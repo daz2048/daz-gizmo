@@ -1,6 +1,11 @@
 import {
+  gradeMatch,
+  gradeMultiSelect,
+  gradeOrder,
+  gradeTrueFalse,
   gradeTyping,
   ratingForResult,
+  ratingForScore,
   type BlankGrade,
   type CardScheduler,
   type Question,
@@ -17,7 +22,13 @@ import { previewIntervals } from './answer.ts';
 export type AnswerResult =
   | { kind: 'typing'; typed: string[] }
   | { kind: 'multiple_choice'; chosen: number }
-  | { kind: 'flashcard'; rating: RatingValue };
+  | { kind: 'flashcard'; rating: RatingValue }
+  | { kind: 'true_false'; answer: boolean }
+  | { kind: 'multi_select'; chosen: number[] }
+  /** `arrangement[k]` is the index into the question's `items` placed at position `k`. */
+  | { kind: 'order_items'; arrangement: number[] }
+  /** `chosen[i]` is the index into the question's `rights` picked for left item `i`. */
+  | { kind: 'match_pairs'; chosen: (number | null)[] };
 
 export interface Verdict {
   rating: RatingValue;
@@ -25,9 +36,14 @@ export interface Verdict {
   /** Typing only: how each blank went. */
   perBlank?: BlankGrade[];
   exact?: boolean;
+  /** Order and match only: how many positions or pairs were right. */
+  score?: { right: number; total: number };
 }
 
-/** Turns what the user did into a rating: typing via core's grader, multiple choice 3 or 1. */
+/**
+ * Turns what the user did into a rating: typing via core's grader, choices 3 or 1, and order or match
+ * by the share that was right.
+ */
 export function judge(question: Question, result: AnswerResult): Verdict {
   if (question.kind === 'typing' && result.kind === 'typing') {
     const grade = gradeTyping(question.answers, result.typed);
@@ -41,6 +57,30 @@ export function judge(question: Question, result: AnswerResult): Verdict {
   if (question.kind === 'multiple_choice' && result.kind === 'multiple_choice') {
     const correct = result.chosen === question.correctIndex;
     return { rating: correct ? 3 : 1, correct };
+  }
+  if (question.kind === 'true_false' && result.kind === 'true_false') {
+    const correct = gradeTrueFalse(question.answer, result.answer);
+    return { rating: correct ? 3 : 1, correct };
+  }
+  if (question.kind === 'multi_select' && result.kind === 'multi_select') {
+    const correct = gradeMultiSelect(question.correct, result.chosen);
+    return { rating: correct ? 3 : 1, correct };
+  }
+  if (question.kind === 'order_items' && result.kind === 'order_items') {
+    const grade = gradeOrder(question.solution, question.items, result.arrangement);
+    return {
+      rating: ratingForScore(grade.right, grade.total),
+      correct: grade.correct,
+      score: { right: grade.right, total: grade.total },
+    };
+  }
+  if (question.kind === 'match_pairs' && result.kind === 'match_pairs') {
+    const grade = gradeMatch(question.solution, question.rights, result.chosen);
+    return {
+      rating: ratingForScore(grade.right, grade.total),
+      correct: grade.correct,
+      score: { right: grade.right, total: grade.total },
+    };
   }
   if (result.kind === 'flashcard') return { rating: result.rating, correct: result.rating > 1 };
   throw new Error(`Answer of kind ${result.kind} does not fit a ${question.kind} question`);
@@ -76,6 +116,14 @@ export function QuestionPanel({
   if (question.kind === 'multiple_choice') {
     return <ChoicePanel question={question} disabled={disabled} onAnswer={onAnswer} />;
   }
+  if (question.kind === 'true_false')
+    return <TrueFalsePanel question={question} disabled={disabled} onAnswer={onAnswer} />;
+  if (question.kind === 'multi_select')
+    return <MultiSelectPanel question={question} disabled={disabled} onAnswer={onAnswer} />;
+  if (question.kind === 'order_items')
+    return <OrderPanel question={question} disabled={disabled} onAnswer={onAnswer} />;
+  if (question.kind === 'match_pairs')
+    return <MatchPanel question={question} disabled={disabled} onAnswer={onAnswer} />;
   return (
     <FlashcardPanel
       question={question}
@@ -184,6 +232,228 @@ function ChoicePanel({
         ))}
       </ul>
     </div>
+  );
+}
+
+type PanelProps<K extends Question['kind']> = {
+  question: Extract<Question, { kind: K }>;
+  disabled: boolean;
+  onAnswer: (r: AnswerResult) => void;
+};
+
+const panelClass = 'rounded-lg bg-white p-4 dark:bg-slate-900';
+const rowClass =
+  'flex w-full items-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-3 text-left dark:border-slate-600 dark:bg-slate-900';
+
+/** Enter checks the answer when nothing is focused; a focused button or field handles Enter itself. */
+function useCheckOnEnter(check: () => void) {
+  useWindowKeydown((e) => {
+    if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey || e.target !== document.body) {
+      return;
+    }
+    e.preventDefault();
+    check();
+  });
+}
+
+function TrueFalsePanel({ question, disabled, onAnswer }: PanelProps<'true_false'>) {
+  const answer = (value: boolean) => {
+    if (!disabled) onAnswer({ kind: 'true_false', answer: value });
+  };
+  useWindowKeydown((e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || isTextEntry(e.target)) return;
+    const key = e.key.toLowerCase();
+    if (key === 't' || key === '1') answer(true);
+    else if (key === 'f' || key === '2') answer(false);
+  });
+  return (
+    <div data-question-kind="true_false" className="space-y-4">
+      <div className={panelClass}>
+        <p className="mb-2 text-sm text-slate-600 dark:text-slate-400">True or false?</p>
+        <Markdown md={question.statement} />
+      </div>
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Your answer">
+        {[true, false].map((value) => (
+          <Button key={String(value)} disabled={disabled} onClick={() => answer(value)}>
+            <kbd className="rounded border border-slate-400 px-1 text-xs">{value ? 'T' : 'F'}</kbd>
+            {value ? 'True' : 'False'}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_select'>) {
+  const [chosen, setChosen] = useState<number[]>([]);
+  const toggle = (i: number) =>
+    setChosen((c) => (c.includes(i) ? c.filter((x) => x !== i) : [...c, i]));
+  const submit = (values: number[]) => {
+    if (!disabled) onAnswer({ kind: 'multi_select', chosen: values });
+  };
+  useWindowKeydown((e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || isTextEntry(e.target)) return;
+    if (/^[1-9]$/.test(e.key) && Number(e.key) <= question.options.length) {
+      toggle(Number(e.key) - 1);
+    }
+  });
+  useCheckOnEnter(() => chosen.length > 0 && submit(chosen));
+  return (
+    <form
+      data-question-kind="multi_select"
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit(chosen);
+      }}
+    >
+      <div className={panelClass}>
+        <Markdown md={question.prompt} />
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Select all that apply.</p>
+      </div>
+      <ul className="grid gap-2" aria-label="Answer options">
+        {question.options.map((option, i) => (
+          <li key={i}>
+            <label className={`${rowClass} cursor-pointer hover:border-indigo-500`}>
+              <input
+                type="checkbox"
+                checked={chosen.includes(i)}
+                disabled={disabled}
+                onChange={() => toggle(i)}
+              />
+              <kbd className="rounded border border-slate-300 px-1.5 text-xs dark:border-slate-600">
+                {i + 1}
+              </kbd>
+              <Markdown md={option} />
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2">
+        <Button type="submit" variant="primary" disabled={disabled || chosen.length === 0}>
+          Check <span className="text-xs opacity-80">(Enter)</span>
+        </Button>
+        <Button disabled={disabled} onClick={() => submit([])}>
+          I don’t know
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>) {
+  const [arrangement, setArrangement] = useState<number[]>(() => question.items.map((_, i) => i));
+  const move = (from: number, to: number) =>
+    setArrangement((a) => {
+      const next = [...a];
+      [next[from], next[to]] = [next[to] as number, next[from] as number];
+      return next;
+    });
+  const submit = () => {
+    if (!disabled) onAnswer({ kind: 'order_items', arrangement });
+  };
+  useCheckOnEnter(submit);
+  return (
+    <form
+      data-question-kind="order_items"
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <div className={panelClass}>
+        <Markdown md={question.prompt} />
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          Put the items in the right order.
+        </p>
+      </div>
+      <ol className="grid gap-2" aria-label="Items in your order">
+        {arrangement.map((itemIndex, position) => (
+          <li key={itemIndex} className={rowClass}>
+            <span className="w-5 text-sm text-slate-500" aria-hidden="true">
+              {position + 1}.
+            </span>
+            <div className="flex-1">
+              <Markdown md={question.items[itemIndex] ?? ''} />
+            </div>
+            <Button
+              size="sm"
+              disabled={disabled || position === 0}
+              aria-label={`Move item ${position + 1} up`}
+              onClick={() => move(position, position - 1)}
+            >
+              ↑
+            </Button>
+            <Button
+              size="sm"
+              disabled={disabled || position === arrangement.length - 1}
+              aria-label={`Move item ${position + 1} down`}
+              onClick={() => move(position, position + 1)}
+            >
+              ↓
+            </Button>
+          </li>
+        ))}
+      </ol>
+      <Button type="submit" variant="primary" disabled={disabled}>
+        Check <span className="text-xs opacity-80">(Enter)</span>
+      </Button>
+    </form>
+  );
+}
+
+function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>) {
+  const [chosen, setChosen] = useState<(number | null)[]>(() => question.lefts.map(() => null));
+  const submit = () => {
+    if (!disabled) onAnswer({ kind: 'match_pairs', chosen });
+  };
+  useCheckOnEnter(submit);
+  return (
+    <form
+      data-question-kind="match_pairs"
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <div className={panelClass}>
+        <Markdown md={question.prompt} />
+      </div>
+      <ul className="grid gap-2" aria-label="Pairs to match">
+        {question.lefts.map((left, i) => (
+          <li key={i} className={rowClass}>
+            <div id={`match-left-${i}`} className="flex-1">
+              <Markdown md={left} />
+            </div>
+            <select
+              aria-labelledby={`match-left-${i}`}
+              disabled={disabled}
+              value={chosen[i] ?? ''}
+              onChange={(e) =>
+                setChosen((c) =>
+                  c.map((v, j) =>
+                    j === i ? (e.target.value === '' ? null : Number(e.target.value)) : v,
+                  ),
+                )
+              }
+              className="max-w-[50%] rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-600 dark:bg-slate-800"
+            >
+              <option value="">Choose…</option>
+              {question.rights.map((right, r) => (
+                <option key={r} value={r}>
+                  {right}
+                </option>
+              ))}
+            </select>
+          </li>
+        ))}
+      </ul>
+      <Button type="submit" variant="primary" disabled={disabled}>
+        Check <span className="text-xs opacity-80">(Enter)</span>
+      </Button>
+    </form>
   );
 }
 

@@ -24,19 +24,37 @@ a new card blanks one highlight; the number grows with stability until every hig
 | `multiple_choice` | One highlight blanked; wrong options are other highlights from the deck of similar length, never from the same card |
 | `mixed`           | Randomly typing or multiple choice                                                                                  |
 
-Fallbacks: no highlights → flashcard; multiple choice without distractors → typing. Other card types study as flashcards via `cardFace`
-until their dedicated question kinds (true/false, order, match) arrive in Phase 2.
+Fallbacks: no highlights → flashcard; multiple choice without distractors → typing.
+
+True/false, multi-select, order and match cards have no highlights, so they get their own question in every mode except
+`flashcard` (Gizmo only does this in Mixed; the deviation keeps their options and items from staying hidden behind a flip).
+A card too small to quiz (multi-select with fewer than 2 options or no right answer; order or match with fewer than 2 distinct
+items or right-hand sides) falls back to a flashcard. Image questions still study as flashcards via `cardFace`.
+
+| Kind           | Question                                                                                                     | Answer UI                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `true_false`   | The statement                                                                                                | True / False buttons (T/F or 1/2)         |
+| `multi_select` | Options shuffled; right indices tracked                                                                      | Checkboxes (1–9 toggle), Check with Enter |
+| `order_items`  | Items shuffled, never already in order; solution kept as text                                                | Up/down buttons per item, Check           |
+| `match_pairs`  | Left items in card order, right items shuffled (never already lined up); at most `MAX_MATCH_PAIRS` (8) pairs | A select per left item, Check             |
 
 ## Grading
 
 Typing answers are normalised (case, accents, punctuation, whitespace). One typo is forgiven for answers of ≥ 6 characters.
-Wrong → **Again (1)**, typo accepted → **Hard (2)**, exact → **Good (3)**; Easy (4) is only a manual choice. Multiple choice:
-correct → Good, wrong → Again. Flashcard mode: the user picks 1–4.
+Wrong → **Again (1)**, typo accepted → **Hard (2)**, exact → **Good (3)**; Easy (4) is only a manual choice. Multiple choice,
+true/false and multi-select (the exact set of right options): correct → Good, wrong → Again. Order and match are scored by the
+share in the right place (items compared by text, so identical items are interchangeable; an unanswered pair is wrong):
+all right → Good, at least half → **Hard**, less → Again. The review log's `correct` is true only when everything was right, so a
+partly right answer is logged `correct: false` with rating 2, and still counts as retained in the deck retention figure (retention
+counts any rating above Again). Flashcard mode: the user picks 1–4.
 
 ## Session
 
 Queue = due cards first, then up to N new cards/day (default 20). Cards due again within ~10 minutes are re-queued. Keyboard-first
 (1–4, Enter, Space), undo of the last answer, end-of-session summary. Each answer persists the new schedule and a review log atomically.
+
+The **Style** button in the session header switches the question style (the same four choices as Settings) for the rest of the
+session without saving it; the question on screen, or the next one while feedback is showing, is rebuilt in the new style.
 
 ## Stats
 

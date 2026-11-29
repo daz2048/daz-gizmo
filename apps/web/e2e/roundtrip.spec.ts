@@ -28,13 +28,28 @@ async function readCounts(page: Page): Promise<Record<(typeof COUNT_KEYS)[number
 }
 
 const textOf = (card: Card): string => {
-  if (card.type === 'qa') return card.content.question.md;
-  if (card.type === 'fill_blanks') return card.content.text.md;
-  return '';
+  switch (card.type) {
+    case 'qa':
+      return card.content.question.md;
+    case 'fill_blanks':
+      return card.content.text.md;
+    case 'multi_select':
+      return card.content.question.md;
+    case 'order_items':
+      return card.content.prompt.md;
+    case 'match_pairs':
+      return card.content.prompt?.md ?? '';
+    case 'true_false':
+      return card.content.statement.md;
+    default:
+      return '';
+  }
 };
 
-/** Finds the fixture card a question belongs to by its leading label, e.g. "Alpha fact 3:". */
+/** Finds the fixture card a question belongs to: by its full text, else by its leading label, e.g. "Alpha fact 3:". */
 function cardFor(questionText: string): Card | undefined {
+  const exact = fixture.cards.find((c) => textOf(c) !== '' && questionText.includes(textOf(c)));
+  if (exact) return exact;
   return fixture.cards.find((c) => {
     const key = textOf(c).split(':')[0];
     return key !== undefined && key.length > 3 && questionText.includes(`${key}:`);
@@ -47,7 +62,51 @@ function blankedAnswers(card: Card, shownText: string): string[] {
   return highlightsOf(source).filter((h) => !shownText.includes(h));
 }
 
-type Kind = 'typing' | 'multiple_choice' | 'flashcard';
+type Kind =
+  | 'typing'
+  | 'multiple_choice'
+  | 'flashcard'
+  | 'true_false'
+  | 'multi_select'
+  | 'order_items'
+  | 'match_pairs';
+const NATIVE_KINDS: Kind[] = ['true_false', 'multi_select', 'order_items', 'match_pairs'];
+
+/** Answers a true/false, multi-select, order or match question correctly, using the fixture card. */
+async function answerNative(panel: Locator, kind: Kind, card: Card): Promise<void> {
+  if (card.type === 'true_false' && kind === 'true_false') {
+    await panel.getByRole('button', { name: card.content.answer ? 'True' : 'False' }).click();
+  } else if (card.type === 'multi_select' && kind === 'multi_select') {
+    for (const option of card.content.options.filter((o) => o.correct)) {
+      await panel.locator('label', { hasText: option.text.md }).click();
+    }
+    await panel.getByRole('button', { name: /Check/ }).click();
+  } else if (card.type === 'order_items' && kind === 'order_items') {
+    const items = card.content.items.map((i) => i.md);
+    for (const [position, text] of items.entries()) {
+      const shown = await panel.locator('ol li .md').allInnerTexts();
+      for (let at = shown.indexOf(text); at > position; at--) {
+        await panel.getByRole('button', { name: `Move item ${at + 1} up` }).click();
+      }
+    }
+    await panel.getByRole('button', { name: /Check/ }).click();
+  } else if (card.type === 'match_pairs' && kind === 'match_pairs') {
+    const rows = panel.locator('ul[aria-label="Pairs to match"] > li');
+    expect(await rows.count()).toBe(card.content.pairs.length);
+    for (let i = 0; i < card.content.pairs.length; i++) {
+      const left = await rows.nth(i).locator('.md').innerText();
+      const pair = card.content.pairs.find((p) => p.left.md === left);
+      expect(pair, `no pair for ${left}`).toBeDefined();
+      await rows
+        .nth(i)
+        .getByRole('combobox')
+        .selectOption({ label: (pair as (typeof card.content.pairs)[number]).right.md });
+    }
+    await panel.getByRole('button', { name: /Check/ }).click();
+  } else {
+    throw new Error(`question kind ${kind} does not fit card type ${card.type}`);
+  }
+}
 
 /** Resolves once the session has moved past the card whose progress text was `before` (or ended). */
 const waitForAdvance = (page: Page, before: string) =>
@@ -75,6 +134,12 @@ async function answerCurrent(page: Page, kinds: Set<Kind>): Promise<void> {
 
   const card = cardFor(shown);
   expect(card, `no fixture card for question:\n${shown}`).toBeDefined();
+  if (NATIVE_KINDS.includes(kind)) {
+    await answerNative(panel, kind, card as Card);
+    await expect(page.getByTestId('feedback')).toContainText('Correct');
+    await page.keyboard.press('Enter');
+    return;
+  }
   const answers = blankedAnswers(card as Card, shown);
   expect(answers.length).toBeGreaterThan(0);
 
@@ -163,10 +228,11 @@ test('import → study → backup → wipe → restore keeps everything identica
   await expect(page.getByTestId('session-summary')).toContainText('Accuracy');
   await expect(page.getByTestId('session-summary')).toContainText('100%');
 
-  // ---- study the mixed-types deck: non-qa cards must be studied as flashcards without errors
+  // ---- study the mixed-types deck: true/false, multi-select, order and match are asked as themselves
   await page.goto('/');
   await page.getByRole('link', { name: /Study Zeta mixed types/ }).click();
   await studyUntilSummary(page, kinds);
+  for (const kind of NATIVE_KINDS) expect(kinds.has(kind), `${kind} was never asked`).toBe(true);
   expect(kinds.has('flashcard')).toBe(true);
 
   const before = await readCounts(page);

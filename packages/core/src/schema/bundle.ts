@@ -7,7 +7,11 @@ import { DeckSchema, FolderSchema, MediaSchema } from './deck.ts';
 import { ReviewLogSchema, ScheduleSchema } from './schedule.ts';
 
 export const BUNDLE_SCHEMA_ID = 'daz-gizmo/bundle';
-export const BUNDLE_VERSION = 1;
+/**
+ * 2: `ReviewLog.questionKind` gained true_false, multi_select, order_items and match_pairs.
+ * Version 1 bundles are upgraded on parse; the data itself is unchanged.
+ */
+export const BUNDLE_VERSION = 2;
 
 /**
  * The contract between the Gizmo exporter and the app, and also the app's own backup format,
@@ -29,8 +33,16 @@ export type ExportBundle = z.infer<typeof ExportBundleSchema>;
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
+/** Upgrades older bundle versions to the current one; anything else is left for the schema to reject. */
+function migrateBundle(input: unknown): unknown {
+  if (typeof input === 'object' && input !== null && 'version' in input && input.version === 1) {
+    return { ...input, version: BUNDLE_VERSION };
+  }
+  return input;
+}
+
 export function parseBundle(input: unknown): ParseResult<ExportBundle> {
-  const result = ExportBundleSchema.safeParse(input);
+  const result = ExportBundleSchema.safeParse(migrateBundle(input));
   if (result.success) return { ok: true, value: result.data };
   return {
     ok: false,

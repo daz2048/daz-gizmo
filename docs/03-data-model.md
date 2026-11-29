@@ -15,6 +15,8 @@ schedule     { cardId (pk), due, state, stability, stabilityFast, difficulty, sc
                learningStep, reps, lapses, lastReview }                                       // idx: due, state, [state+due]
 reviewLogs   { id, cardId, deckId, rating(1-4), state, reviewedAt, due, scheduledDays,
                stability, difficulty, questionKind, correct, durationMs }                     // idx: cardId, reviewedAt, deckId
+                                                                                              // questionKind: flashcard | typing | multiple_choice | true_false |
+                                                                                              //   multi_select | order_items | match_pairs
 media        { id (= sha256), mime, size, blob, sourceUrl? }                                  // images as Blobs
 settings     { key, value }                                                                   // study prefs, lastBackupAt, ...
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
@@ -44,12 +46,12 @@ is not a highlight.
 > The exact mapping from Gizmo's real payload is finalised after recon (ADR 0003). The normaliser maps whatever Gizmo returns to
 > `Rich`; anything unmappable is listed in the report and kept in `data/raw/`, never silently dropped.
 
-## `ExportBundle v1` (the contract between exporter and app)
+## `ExportBundle v2` (the contract between exporter and app)
 
 ```jsonc
 {
   "schema": "daz-gizmo/bundle",
-  "version": 1,
+  "version": 2,
   "exportedAt": 1764417600000,
   "source": "gizmo", // or "app-backup"
   "folders": [],
@@ -63,3 +65,13 @@ is not a highlight.
 
 Validated by the same zod schema on both sides (`parseBundle`) plus `checkBundleIntegrity` (duplicate ids, orphan cards/schedules,
 missing media). The app's own backup uses the identical shape, so **scrape-import and backup-restore share one code path**.
+
+Version history (a change to the contract needs a bump and a migration in `parseBundle`):
+
+| Version | Change                                                                                                                                                |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | First release                                                                                                                                         |
+| 2       | `reviewLogs[].questionKind` also allows `true_false`, `multi_select`, `order_items`, `match_pairs`. v1 bundles are upgraded on parse; no data changes |
+
+Files written before the bump (v1 backups and exports) stay importable. Everything written now is v2, so an older build of the app
+cannot read a new backup.

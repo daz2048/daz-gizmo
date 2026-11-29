@@ -1,12 +1,19 @@
-import { buildQuestion, type CardScheduler, type Question, type Rng } from '@daz-gizmo/core';
+import {
+  buildQuestion,
+  type CardScheduler,
+  type Question,
+  type QuestionMode,
+  type Rng,
+} from '@daz-gizmo/core';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
+import { SelectField } from '../../components/Field.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import { formatDateTime, formatInterval } from '../../lib/format.ts';
 import { isTextEntry, useWindowKeydown } from '../../lib/hooks.ts';
-import type { StudySettings } from '../settings/studySettings.ts';
+import { QUESTION_MODES, type StudySettings } from '../settings/studySettings.ts';
 import { applyAnswer, commitAnswer, undoAnswer, type AppliedAnswer } from './answer.ts';
 import { QuestionPanel, judge, type AnswerResult, type Verdict } from './QuestionPanel.tsx';
 import type { QueueItem, StudyQueue } from './queue.ts';
@@ -34,8 +41,7 @@ export interface StudySessionProps {
 
 interface Feedback {
   question: Exclude<Question, { kind: 'flashcard' }>;
-  typed: string[] | undefined;
-  chosen: number | undefined;
+  result: AnswerResult;
   verdict: Verdict;
   nextDue: number;
 }
@@ -61,13 +67,19 @@ export function StudySession({
   const toast = useToast();
   const shownAt = useRef(0);
   const [busy, setBusy] = useState(false);
+  // Changing the style mid-session is local to the session; the saved default lives in Settings.
+  const [mode, setMode] = useState<QuestionMode>(settings.questionMode);
+  const [styleOpen, setStyleOpen] = useState(false);
 
-  const makeQuestion = (item: QueueItem | undefined): Question | null => {
+  const makeQuestion = (
+    item: QueueItem | undefined,
+    style: QuestionMode = mode,
+  ): Question | null => {
     if (!item) return null;
     shownAt.current = now();
     return buildQuestion({
       card: item.card,
-      mode: settings.questionMode,
+      mode: style,
       ...(item.schedule
         ? { schedule: { reps: item.schedule.reps, stability: item.schedule.stability } }
         : {}),
@@ -110,8 +122,7 @@ export function StudySession({
             ? null
             : {
                 question: answered,
-                typed: result.kind === 'typing' ? result.typed : undefined,
-                chosen: result.kind === 'multiple_choice' ? result.chosen : undefined,
+                result,
                 verdict,
                 nextDue: applied.schedule.due,
               },
@@ -146,6 +157,13 @@ export function StudySession({
   };
 
   const proceed = () => setView((v) => ({ ...v, feedback: null }));
+
+  // `view.question` is always the one still to be answered (built ahead while feedback is showing),
+  // so it is rebuilt in the new style either way; the feedback on screen keeps its own question.
+  const changeMode = (next: QuestionMode) => {
+    setMode(next);
+    setView((v) => ({ ...v, question: makeQuestion(currentItem(v.session), next) }));
+  };
 
   useWindowKeydown((e) => {
     if (finished) return;
@@ -189,6 +207,14 @@ export function StudySession({
         <div className="flex gap-2">
           <Button
             size="sm"
+            aria-expanded={styleOpen}
+            aria-controls="question-style-panel"
+            onClick={() => setStyleOpen((o) => !o)}
+          >
+            <span aria-hidden="true">⚙ </span>Style
+          </Button>
+          <Button
+            size="sm"
             onClick={() => void handleUndo()}
             disabled={busy || view.session.answers.length === 0}
             title="Ctrl/Cmd+Z"
@@ -200,6 +226,25 @@ export function StudySession({
           </Button>
         </div>
       </header>
+      {styleOpen && (
+        <div
+          id="question-style-panel"
+          className="mb-4 rounded-lg border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+        >
+          <SelectField
+            label="Question style"
+            value={mode}
+            hint="Applies to the rest of this session. Change the default in Settings."
+            onChange={(e) => changeMode(e.target.value as QuestionMode)}
+          >
+            {QUESTION_MODES.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      )}
       <div
         role="progressbar"
         aria-label="Session progress"
@@ -220,7 +265,7 @@ export function StudySession({
         item &&
         view.question && (
           <QuestionPanel
-            key={`${view.session.index}:${view.session.answers.length}`}
+            key={`${view.session.index}:${view.session.answers.length}:${mode}`}
             question={view.question}
             item={item}
             scheduler={scheduler}
@@ -243,18 +288,24 @@ function FeedbackPanel({
   now: number;
   onContinue: () => void;
 }) {
-  const { verdict, question } = feedback;
+  const { verdict, question, result } = feedback;
   const continueButton = useRef<HTMLButtonElement>(null);
   // Moves focus onto the result so screen readers announce it; Enter/Space still work from anywhere.
   useEffect(() => continueButton.current?.focus(), []);
+  // Order and match answers can be mostly right: that is rated Hard rather than Again.
+  const partly = !verdict.correct && verdict.rating === 2;
   const tone = verdict.correct
     ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100'
-    : 'border-red-400 bg-red-50 text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100';
+    : partly
+      ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100'
+      : 'border-red-400 bg-red-50 text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100';
   const heading = verdict.correct
     ? verdict.exact === false
       ? 'Correct (typo accepted)'
       : 'Correct'
-    : 'Incorrect';
+    : partly
+      ? 'Partly correct'
+      : 'Incorrect';
   return (
     <div data-testid="feedback" className="space-y-4">
       <div role="status" className={`rounded-lg border p-3 ${tone}`}>
@@ -269,8 +320,8 @@ function FeedbackPanel({
                 {question.answers.length > 1 && <span>Blank {i + 1}: </span>}
                 {verdict.perBlank?.[i]?.correct ? 'you typed ' : 'expected '}
                 <strong>{expected}</strong>
-                {!verdict.perBlank?.[i]?.correct && feedback.typed?.[i]
-                  ? ` (you typed “${feedback.typed[i]}”)`
+                {!verdict.perBlank?.[i]?.correct && result.kind === 'typing' && result.typed[i]
+                  ? ` (you typed “${result.typed[i]}”)`
                   : ''}
               </li>
             ))}
@@ -279,6 +330,24 @@ function FeedbackPanel({
         {question.kind === 'multiple_choice' && !verdict.correct && (
           <p className="mt-1 text-sm">
             Correct answer: <strong>{question.options[question.correctIndex]}</strong>
+          </p>
+        )}
+        {question.kind === 'true_false' && !verdict.correct && (
+          <p className="mt-1 text-sm">
+            The statement is <strong>{question.answer ? 'true' : 'false'}</strong>.
+          </p>
+        )}
+        {question.kind === 'multi_select' && !verdict.correct && result.kind === 'multi_select' && (
+          <p className="mt-1 text-sm">
+            {result.chosen.length === 0
+              ? 'You selected nothing.'
+              : `You selected ${result.chosen.length} of ${question.options.length}; the right answers are marked below.`}
+          </p>
+        )}
+        {verdict.score && (
+          <p className="mt-1 text-sm">
+            {verdict.score.right} of {verdict.score.total}{' '}
+            {question.kind === 'order_items' ? 'in the right place' : 'pairs matched'}
           </p>
         )}
       </div>

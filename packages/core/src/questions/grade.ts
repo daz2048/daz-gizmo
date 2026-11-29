@@ -69,3 +69,59 @@ export function ratingForResult(result: { correct: boolean; exact: boolean }): R
   if (!result.correct) return 1;
   return result.exact ? 3 : 2;
 }
+
+export function gradeTrueFalse(expected: boolean, answered: boolean): boolean {
+  return expected === answered;
+}
+
+/** Right only when exactly the correct options were ticked. */
+export function gradeMultiSelect(correct: readonly number[], chosen: readonly number[]): boolean {
+  const want = new Set(correct);
+  const got = new Set(chosen);
+  return want.size === got.size && [...want].every((i) => got.has(i));
+}
+
+export interface PartialGrade {
+  /** True only when every position or pair is right. */
+  correct: boolean;
+  right: number;
+  total: number;
+  perItem: boolean[];
+}
+
+function partial(perItem: boolean[]): PartialGrade {
+  const right = perItem.filter(Boolean).length;
+  return { correct: right === perItem.length, right, total: perItem.length, perItem };
+}
+
+/**
+ * `arrangement[k]` is the index into `items` that the user put in position `k`. Items are compared by
+ * text, so identical items are interchangeable.
+ */
+export function gradeOrder(
+  solution: readonly string[],
+  items: readonly string[],
+  arrangement: readonly number[],
+): PartialGrade {
+  return partial(solution.map((expected, k) => items[arrangement[k] ?? -1] === expected));
+}
+
+/** `chosen[i]` is the index into `rights` picked for left item `i`, or `null` when left unanswered. */
+export function gradeMatch(
+  solution: readonly string[],
+  rights: readonly string[],
+  chosen: readonly (number | null)[],
+): PartialGrade {
+  return partial(
+    solution.map((expected, i) => {
+      const pick = chosen[i];
+      return pick !== null && pick !== undefined && rights[pick] === expected;
+    }),
+  );
+}
+
+/** Everything right is Good, at least half is Hard, less is Again. */
+export function ratingForScore(right: number, total: number): RatingValue {
+  if (total <= 0 || right >= total) return 3;
+  return right * 2 >= total ? 2 : 1;
+}
