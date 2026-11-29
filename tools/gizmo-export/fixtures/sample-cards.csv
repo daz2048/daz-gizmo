@@ -1,0 +1,11 @@
+deck,front,back
+Biology,What is the powerhouse of the cell?,The ==mitochondria==
+Biology,"Name two organelles, one per line","Nucleus
+Ribosome"
+Biology,"Say ""hello"" in a quote",Quoted
+History,When did the Battle of Hastings happen?,1066
+History,Image card,![diagram](https://cdn.example.test/img/diagram.png)
+History,Duplicate front,First
+History,Duplicate front,Second
+,,
+History,,Back only

@@ -1,0 +1,49 @@
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { renderMarkdown } from '../lib/markdown.ts';
+import { useDb } from './DbContext.tsx';
+
+export interface MarkdownProps {
+  md: string;
+  className?: string;
+}
+
+/**
+ * Renders sanitised card Markdown. Stored images arrive as placeholders and are pointed at object
+ * URLs made from the media table here, then revoked again when the content changes or unmounts.
+ */
+export const Markdown = memo(function Markdown({ md, className = '' }: MarkdownProps) {
+  const db = useDb();
+  const html = useMemo(() => renderMarkdown(md), [md]);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const images = [
+      ...(root.current?.querySelectorAll<HTMLImageElement>('img[data-media-id]') ?? []),
+    ];
+    if (images.length === 0) return;
+    const urls: string[] = [];
+    let cancelled = false;
+    void (async () => {
+      for (const img of images) {
+        const row = await db.media.get(img.dataset['mediaId'] ?? '');
+        if (cancelled) return;
+        if (row?.blob) {
+          const url = URL.createObjectURL(row.blob);
+          urls.push(url);
+          img.src = url;
+        } else {
+          img.alt = img.alt ? `${img.alt} (image not loaded)` : 'image not loaded';
+          img.classList.add('md-missing');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+      for (const url of urls) URL.revokeObjectURL(url);
+    };
+  }, [html, db]);
+
+  return (
+    <div ref={root} className={`md ${className}`} dangerouslySetInnerHTML={{ __html: html }} />
+  );
+});

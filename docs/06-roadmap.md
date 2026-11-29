@@ -1,0 +1,56 @@
+# 06 — Roadmap and acceptance criteria
+
+Status legend: ✅ done · 🟡 built, needs your input/verification · ⏳ not started
+
+## Phase 0 — Bootstrap + data rescue
+
+| Item                                                                                 | Status                                                  |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Repo scaffold, tooling, docs, verify script                                          | ✅ (CI workflow skipped: blocked by org content policy) |
+| `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                      |
+| `gizmo-export` login/recon/extract/media/normalize/verify (135 offline tests)        | 🟡 built; never run against real Gizmo yet              |
+| Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                  |
+| Run login → recon, then implement the real `gizmo-v1` mapper from redacted fixtures  | ⏳ you + Copilot                                        |
+| Run the export, verify, commit `data/bundles/gizmo-export-<date>.json`               | ⏳ you (commit needs your approval)                     |
+
+**Accept:** every deck you own is in the bundle; card counts match the UI per deck; zod-valid; 0 silently dropped fields; PDF cross-check
+passes; `npm run verify` green.
+
+## Phase 1 — MVP app
+
+Status: ✅ built and verified with synthetic data (102 unit tests incl. a 2200-card scale test, and the Playwright round trip).
+Still to do: import your **real** bundle once the rescue has produced it.
+
+Dexie DB + persistence + backup/restore; idempotent bundle import; deck/folder/card CRUD for Q&A + Fill-the-blanks with a highlight editor;
+Memorise session (flashcards-only, typing, MCQ) with FSRS; due queue; search; basic stats.
+
+**Accept:** import a real bundle → study a full session → backup → wipe DB → restore → identical state (Playwright e2e); `npm run verify` green.
+
+Known gaps (accepted for now):
+
+- Other 5 card types import, list and study as flashcards, but cannot yet be created or edited (Phase 2).
+- Deleting a card or deck also deletes its review history (the streak loses those days).
+- A card deleted locally comes back on the next _merge_ import of the same bundle (import is idempotent by `origin.gizmoId`).
+- Remote `https` images inside card content still load; the exporter rewrites Gizmo images to local `media:` references.
+- Backups do not yet carry study settings (needs an optional `settings` section in the bundle).
+
+## Phase 2 — Parity
+
+Multi-select, order, match, true/false and image-question editors and question kinds (label editor for images); print/PDF; CSV/TSV import
+(Quizlet/Anki text) and Anki-friendly CSV export, optional `.apkg`; notes; star/move/bulk edit.
+
+## Phase 3 — Optional AI (BYOK, browser → provider)
+
+Magic Import (paste/PDF → cards), AI distractors, AI tutor. Only after a decision on provider and key handling.
+
+## Risks
+
+| Risk                                | Mitigation                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------------- |
+| Gizmo ToS vs automation             | Track A first; read-only, throttled, own content, assisted mode; your call to run |
+| Gizmo changes UI/API mid-extraction | Raw capture is lossless; normaliser re-runnable                                   |
+| IndexedDB data loss                 | persist(), fixed origin, committed JSON backups, backup nag, restore e2e test     |
+| Unknown payload format              | Recon before the content mapper (ADR 0003)                                        |
+| Review history not obtainable       | Accept a fresh FSRS schedule; the content is what matters                         |
+| Images are large                    | Not in git: hashed files + IndexedDB Blobs                                        |
+| Session expiry during export        | Resumable extract with checkpoint                                                 |

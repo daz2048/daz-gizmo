@@ -1,0 +1,10 @@
+{
+  "seq": 1,
+  "url": "https://api.example.test/v1/decks?cursor=[REDACTED]&limit=20",
+  "pattern": "api.example.test/v1/decks?cursor&limit",
+  "method": "GET",
+  "status": 200,
+  "capturedAt": 1767268800000,
+  "contentType": "application/json",
+  "body": { "items": [{ "title": "Synthetic Biology", "cardCount": 3 }] }
+}

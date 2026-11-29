@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { checkBundleIntegrity, parseBundle } from '../src/index.ts';
+import { SHA_A, sampleBundle } from './fixtures.ts';
+
+describe('bundle schema', () => {
+  it('accepts a valid bundle and applies defaults for omitted collections', () => {
+    const { schedule: _s, reviewLogs: _r, media: _m, ...rest } = sampleBundle();
+    const parsed = parseBundle(rest);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.value.schedule).toEqual([]);
+      expect(parsed.value.cards).toHaveLength(2);
+    }
+  });
+
+  it('survives a JSON round trip unchanged', () => {
+    const bundle = sampleBundle();
+    const parsed = parseBundle(JSON.parse(JSON.stringify(bundle)));
+    expect(parsed.ok && parsed.value).toEqual(bundle);
+  });
+
+  it('rejects unknown card types and a wrong schema id with readable paths', () => {
+    const bad = sampleBundle() as unknown as Record<string, unknown>;
+    bad.schema = 'something-else';
+    (bad.cards as unknown[])[0] = { id: 'x', type: 'hologram' };
+    const parsed = parseBundle(bad);
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) {
+      expect(parsed.errors.some((e) => e.startsWith('schema'))).toBe(true);
+      expect(parsed.errors.some((e) => e.startsWith('cards.0'))).toBe(true);
+    }
+  });
+});
+
+describe('checkBundleIntegrity', () => {
+  it('passes for a consistent bundle', () => {
+    expect(checkBundleIntegrity(sampleBundle())).toEqual({ errors: [], warnings: [] });
+  });
+
+  it('reports orphans, duplicates and missing media', () => {
+    const bundle = sampleBundle();
+    bundle.cards.push({ ...bundle.cards[0]!, id: 'c1' });
+    bundle.cards.push({ ...bundle.cards[0]!, id: 'c3', deckId: 'nope' });
+    bundle.cards.push({
+      id: 'c4',
+      deckId: 'd1',
+      type: 'image_question',
+      position: 2,
+      starred: false,
+      createdAt: 1,
+      updatedAt: 1,
+      content: { mediaId: SHA_A, labels: [] },
+    });
+    bundle.decks.push({ id: 'd2', title: 'Empty', createdAt: 1, updatedAt: 1 });
+    const report = checkBundleIntegrity(bundle);
+    expect(report.errors).toContain('duplicate card id: c1');
+    expect(report.errors).toContain('card c3: missing deck nope');
+    expect(report.warnings).toContain(`card c4: media ${SHA_A} not listed in bundle`);
+    expect(report.warnings.some((w) => w.includes('deck d2'))).toBe(true);
+  });
+});

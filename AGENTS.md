@@ -1,0 +1,38 @@
+# AGENTS.md — conventions for AI agents and contributors
+
+## Project
+
+Private, single-user, browser-only flashcard app + Gizmo rescue tool. See `README.md` and `docs/`.
+
+## Stack and commands
+
+- npm workspaces: `apps/*`, `packages/*`, `tools/*`. Node 26 (`.nvmrc`), TypeScript `~6.0` strict, ESM, `.ts` import extensions allowed.
+- TypeScript is pinned to 6.0.x because `typescript-eslint` does not support 7 yet (see ADR 0005).
+- `npm run verify` runs: format:check → lint → typecheck → test → build. It must pass before work is considered done.
+- Unit tests: Vitest. E2E: Playwright (`apps/web/e2e`). Run the smallest relevant command while developing.
+- Format with Prettier (`npm run format`); lint with ESLint (`npm run lint`).
+
+## Architecture rules
+
+- `packages/core` is framework-free and the single source of truth for schemas. The `ExportBundle` zod schema is the contract between
+  the exporter and the app, and is also the app's backup format. Change it only with a version bump and a migration.
+- The app is browser-only. No server, no network calls except the optional future BYOK AI provider.
+- Rich text is Markdown with `==highlight==` spans, `$LaTeX$` and `![](media:<sha256>)` images. Content comes from a third party: always sanitise rendered HTML.
+- IndexedDB schema changes need a new Dexie `version(n)` plus a migration test.
+
+## Privacy and safety
+
+- `data/raw/`, `data/media/`, `data/.browser-profile/` are **never committed** (the browser profile contains live Gizmo session cookies).
+- Never write or print tokens, cookies, auth headers or personal data to files, logs or docs. `tools/gizmo-export/src/redact.ts` is mandatory for anything persisted.
+- Never commit or push without explicit user authorisation.
+
+## Scraper guardrails (tools/gizmo-export)
+
+Read-only (GET), single-threaded, jittered throttle, own decks only, stop on 429/403/captcha, never click mutating or AI controls.
+Do not invent Gizmo endpoints or field names: discover them via `recon` and keep them in config/fixtures.
+Gizmo's terms forbid automated copying; this tool exists only to back up the user's own content and is run at the user's discretion.
+
+## Testing notes
+
+- Tests must not hit the network or launch a real browser, except Playwright e2e against the local app.
+- Fixtures contain synthetic data only.

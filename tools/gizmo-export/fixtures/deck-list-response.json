@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "11111111-2222-3333-4444-555555555555",
+      "title": "Synthetic Biology",
+      "description": "Fake deck used only in tests",
+      "cardCount": 3,
+      "coverUrl": "https://cdn.example.test/covers/9f8e7d6c5b4a39281706f5e4d3c2b1a0.png",
+      "createdAt": "2026-01-01T10:00:00.000Z",
+      "owner": { "name": "Test User", "email": "test.user@example.test" }
+    },
+    {
+      "id": "66666666-7777-8888-9999-000000000000",
+      "title": "Synthetic History",
+      "cardCount": 0,
+      "coverUrl": null,
+      "createdAt": "2026-01-02T10:00:00.000Z",
+      "owner": { "name": "Test User", "email": "test.user@example.test" }
+    }
+  ],
+  "nextCursor": "c3ludGhldGljLWN1cnNvci12YWx1ZQ",
+  "hasMore": true,
+  "limit": 20,
+  "accessToken": "synthetic-access-token-value",
+  "firstName lastName and a sentence used as a key": 1
+}

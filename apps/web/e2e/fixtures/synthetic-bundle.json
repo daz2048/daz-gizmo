@@ -1,0 +1,749 @@
+{
+  "schema": "daz-gizmo/bundle",
+  "version": 1,
+  "exportedAt": 1767225600000,
+  "source": "gizmo",
+  "folders": [
+    {
+      "id": "folder-syn",
+      "name": "Synthetic",
+      "position": 0,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000
+    }
+  ],
+  "decks": [
+    {
+      "id": "deck-alpha",
+      "title": "Alpha facts",
+      "description": "Synthetic deck alpha",
+      "folderId": "folder-syn",
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-deck-alpha",
+        "scrapedAt": 1767225600000
+      }
+    },
+    {
+      "id": "deck-beta",
+      "title": "Beta blanks",
+      "description": "Synthetic deck beta",
+      "folderId": "folder-syn",
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-deck-beta",
+        "scrapedAt": 1767225600000
+      }
+    },
+    {
+      "id": "deck-zeta",
+      "title": "Zeta mixed types",
+      "description": "Synthetic deck zeta",
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-deck-zeta",
+        "scrapedAt": 1767225600000
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-alpha-0",
+      "deckId": "deck-alpha",
+      "position": 0,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-0",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 1: which word names item 1?"
+        },
+        "answer": {
+          "md": "Item 1 is called ==quillon=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-1",
+      "deckId": "deck-alpha",
+      "position": 1,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-1",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 2: which word names item 2?"
+        },
+        "answer": {
+          "md": "Item 2 is called ==brambex=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-2",
+      "deckId": "deck-alpha",
+      "position": 2,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-2",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 3: which word names item 3?"
+        },
+        "answer": {
+          "md": "Item 3 is called ==tarnova=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-3",
+      "deckId": "deck-alpha",
+      "position": 3,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-3",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 4: which word names item 4?"
+        },
+        "answer": {
+          "md": "Item 4 is called ==velmora=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-4",
+      "deckId": "deck-alpha",
+      "position": 4,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-4",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 5: which word names item 5?"
+        },
+        "answer": {
+          "md": "Item 5 is called ==kestrin=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-5",
+      "deckId": "deck-alpha",
+      "position": 5,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-5",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 6: which word names item 6?"
+        },
+        "answer": {
+          "md": "Item 6 is called ==dorvane=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-6",
+      "deckId": "deck-alpha",
+      "position": 6,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-6",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 7: which word names item 7?"
+        },
+        "answer": {
+          "md": "Item 7 is called ==sylphic=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-7",
+      "deckId": "deck-alpha",
+      "position": 7,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-7",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 8: which word names item 8?"
+        },
+        "answer": {
+          "md": "Item 8 is called ==mordant=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-8",
+      "deckId": "deck-alpha",
+      "position": 8,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-8",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 9: which word names item 9?"
+        },
+        "answer": {
+          "md": "Item 9 is called ==ostrava=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-9",
+      "deckId": "deck-alpha",
+      "position": 9,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-9",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 10: which word names item 10?"
+        },
+        "answer": {
+          "md": "Item 10 is called ==pellucid=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-10",
+      "deckId": "deck-alpha",
+      "position": 10,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-10",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 11: which word names item 11?"
+        },
+        "answer": {
+          "md": "Item 11 is called ==fandrel=="
+        }
+      }
+    },
+    {
+      "id": "card-alpha-11",
+      "deckId": "deck-alpha",
+      "position": 11,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-alpha-11",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Alpha fact 12: which word names item 12?"
+        },
+        "answer": {
+          "md": "Item 12 is called ==gossamer=="
+        }
+      }
+    },
+    {
+      "id": "card-beta-0",
+      "deckId": "deck-beta",
+      "position": 0,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-0",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 1: the town of ==harlow== lies beside ==embercrest== lake."
+        }
+      }
+    },
+    {
+      "id": "card-beta-1",
+      "deckId": "deck-beta",
+      "position": 1,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-1",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 2: the town of ==juniper== lies beside ==stonebrook== lake."
+        }
+      }
+    },
+    {
+      "id": "card-beta-2",
+      "deckId": "deck-beta",
+      "position": 2,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-2",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 3: the town of ==wexley== lies beside ==moonfall== lake."
+        }
+      }
+    },
+    {
+      "id": "card-beta-3",
+      "deckId": "deck-beta",
+      "position": 3,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-3",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 4: the town of ==thornby== lies beside ==ashgrove== lake."
+        }
+      }
+    },
+    {
+      "id": "card-beta-4",
+      "deckId": "deck-beta",
+      "position": 4,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-4",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 5: the town of ==calder== lies beside ==frostmere== lake."
+        }
+      }
+    },
+    {
+      "id": "card-beta-5",
+      "deckId": "deck-beta",
+      "position": 5,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-5",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 6: the town of ==bexhill== lies beside ==sunhaven== lake."
+        }
+      }
+    },
+    {
+      "id": "card-beta-6",
+      "deckId": "deck-beta",
+      "position": 6,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-6",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 7: the town of ==rowan== lies beside ==greywater== lake."
+        }
+      }
+    },
+    {
+      "id": "card-beta-7",
+      "deckId": "deck-beta",
+      "position": 7,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-beta-7",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Beta fact 8: the town of ==elmsworth== lies beside ==copperfield== lake."
+        }
+      }
+    },
+    {
+      "id": "card-zeta-0",
+      "deckId": "deck-zeta",
+      "position": 0,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-0",
+        "scrapedAt": 1767225600000
+      },
+      "type": "multi_select",
+      "content": {
+        "question": {
+          "md": "Zeta multi-select: which of these are synthetic colours?"
+        },
+        "options": [
+          {
+            "text": {
+              "md": "Glimmer"
+            },
+            "correct": true
+          },
+          {
+            "text": {
+              "md": "Dustwhite"
+            },
+            "correct": true
+          },
+          {
+            "text": {
+              "md": "Table"
+            },
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "card-zeta-1",
+      "deckId": "deck-zeta",
+      "position": 1,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-1",
+        "scrapedAt": 1767225600000
+      },
+      "type": "order_items",
+      "content": {
+        "prompt": {
+          "md": "Zeta order: sort the synthetic stages"
+        },
+        "items": [
+          {
+            "md": "First"
+          },
+          {
+            "md": "Second"
+          },
+          {
+            "md": "Third"
+          }
+        ]
+      }
+    },
+    {
+      "id": "card-zeta-2",
+      "deckId": "deck-zeta",
+      "position": 2,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-2",
+        "scrapedAt": 1767225600000
+      },
+      "type": "match_pairs",
+      "content": {
+        "prompt": {
+          "md": "Zeta match: pair the synthetic things"
+        },
+        "pairs": [
+          {
+            "left": {
+              "md": "Alpha"
+            },
+            "right": {
+              "md": "One"
+            }
+          },
+          {
+            "left": {
+              "md": "Beta"
+            },
+            "right": {
+              "md": "Two"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "card-zeta-3",
+      "deckId": "deck-zeta",
+      "position": 3,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-3",
+        "scrapedAt": 1767225600000
+      },
+      "type": "true_false",
+      "content": {
+        "statement": {
+          "md": "Zeta true or false: synthetic cards are made up"
+        },
+        "answer": true
+      }
+    },
+    {
+      "id": "card-zeta-4",
+      "deckId": "deck-zeta",
+      "position": 4,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-4",
+        "scrapedAt": 1767225600000
+      },
+      "type": "image_question",
+      "content": {
+        "mediaId": "8a01ed7c63ad1a00d6ef207c1645104c272e5ee6c6ad4a8830042fe61758d504",
+        "caption": {
+          "md": "Zeta image: name the shape"
+        },
+        "labels": [
+          {
+            "id": "l1",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.3,
+            "h": 0.3,
+            "text": "Square"
+          }
+        ]
+      }
+    },
+    {
+      "id": "card-zeta-5",
+      "deckId": "deck-zeta",
+      "position": 5,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-5",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Zeta picture: what does this show? ![](media:b26679c9006f519b516401e0a0d2351bac2d3377ca99d83ad56135e1c4f9970d)"
+        },
+        "answer": {
+          "md": "A single pixel"
+        }
+      }
+    },
+    {
+      "id": "card-zeta-6",
+      "deckId": "deck-zeta",
+      "position": 6,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-6",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Zeta plain: a card without any highlights"
+        },
+        "answer": {
+          "md": "Studied as a flashcard"
+        }
+      }
+    },
+    {
+      "id": "card-zeta-7",
+      "deckId": "deck-zeta",
+      "position": 7,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-7",
+        "scrapedAt": 1767225600000
+      },
+      "type": "qa",
+      "content": {
+        "question": {
+          "md": "Zeta maths: what is $x^2$ when $x = 3$?"
+        },
+        "answer": {
+          "md": "It is ==nine== ($9$)"
+        }
+      }
+    },
+    {
+      "id": "card-zeta-8",
+      "deckId": "deck-zeta",
+      "position": 8,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-8",
+        "scrapedAt": 1767225600000
+      },
+      "type": "fill_blanks",
+      "content": {
+        "text": {
+          "md": "Zeta blanks: **bold** text with a ==hiddenword== inside"
+        }
+      }
+    },
+    {
+      "id": "card-zeta-9",
+      "deckId": "deck-zeta",
+      "position": 9,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "origin": {
+        "source": "gizmo",
+        "gizmoId": "syn-zeta-9",
+        "scrapedAt": 1767225600000
+      },
+      "type": "true_false",
+      "content": {
+        "statement": {
+          "md": "Zeta true or false: this one is false"
+        },
+        "answer": false
+      }
+    }
+  ],
+  "media": [
+    {
+      "id": "b26679c9006f519b516401e0a0d2351bac2d3377ca99d83ad56135e1c4f9970d",
+      "mime": "image/png",
+      "size": 70,
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="
+    },
+    {
+      "id": "8a01ed7c63ad1a00d6ef207c1645104c272e5ee6c6ad4a8830042fe61758d504",
+      "mime": "image/png",
+      "size": 1234
+    }
+  ],
+  "schedule": [],
+  "reviewLogs": []
+}

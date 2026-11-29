@@ -1,0 +1,44 @@
+{
+  "name": "daz-gizmo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Private, single-user, browser-only flashcard app inspired by gizmo.ai, plus a tool to rescue existing Gizmo cards.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @daz-gizmo/web",
+    "build": "npm run build -w @daz-gizmo/web",
+    "preview": "npm run preview -w @daz-gizmo/web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @daz-gizmo/web",
+    "verify": "bash scripts/verify-all.sh",
+    "export:login": "npm run cli -w @daz-gizmo/gizmo-export -- login",
+    "export:recon": "npm run cli -w @daz-gizmo/gizmo-export -- recon",
+    "export:run": "npm run cli -w @daz-gizmo/gizmo-export -- extract",
+    "export:media": "npm run cli -w @daz-gizmo/gizmo-export -- media",
+    "export:normalize": "npm run cli -w @daz-gizmo/gizmo-export -- normalize",
+    "export:verify": "npm run cli -w @daz-gizmo/gizmo-export -- verify"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.16.0",
+    "@types/node": "^26.6.11",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

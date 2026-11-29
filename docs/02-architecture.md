@@ -1,0 +1,49 @@
+# 02 — Architecture
+
+```
+┌────────────────────────── Browser (Chromium, localhost:5173 fixed) ───────────────────────────┐
+│ React 19 + TS + Vite                                                                           │
+│   features/ (decks, cards, study, importExport, search, stats, settings)                       │
+│        │                                                                                       │
+│        ▼                                                                                       │
+│   packages/core  (pure TS: zod schemas, content parser, question generators, FSRS wrapper)     │
+│        │                                                                                       │
+│        ▼                                                                                       │
+│   Dexie (IndexedDB)  ──  navigator.storage.persist()  ──  File System Access API backups       │
+└────────────────────────────────────────────────────────────────────────────────────────────────┘
+        ▲ import bundle (file picker)                                │ export backup JSON
+        │                                                            ▼
+ tools/gizmo-export (Node + Playwright, run locally)          data/backups/*.json (committed)
+```
+
+## Stack
+
+Vite 8, React 19, TypeScript 6 (strict), React Router, Tailwind 4, Dexie + `dexie-react-hooks`, `ts-fsrs` v6, zod 4, KaTeX,
+MiniSearch. Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e2e. npm workspaces. ESLint + Prettier.
+
+## Packages
+
+| Package              | Responsibility                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| `packages/core`      | Schemas (`ExportBundle v1`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
+| `apps/web`           | UI, Dexie persistence, import/backup/restore, study session                                              |
+| `tools/gizmo-export` | Playwright CLI: login, recon, extract, media, normalize, verify                                          |
+
+## Browser-only risks and mitigations
+
+IndexedDB lives per origin in one browser profile and can be wiped by "clear site data", profile loss or an origin change.
+
+1. **Fixed origin**: Vite `server.port = 5173` with `strictPort` (a different port is a different, empty database).
+2. `navigator.storage.persist()` is requested on first run; Settings shows the status.
+3. **Backups are first-class**: Settings → Export backup / Restore (schema-versioned JSON). The File System Access API writes into
+   `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when the last backup is > 7 days old.
+4. Backups are committed to the private repo (text only). Images are **not** in git: they are Blobs in IndexedDB and files in
+   `data/media/<sha256>.<ext>` (gitignored; covered by your normal machine backup).
+5. Import is **idempotent** (upsert by `origin.gizmoId`) so re-importing a newer scrape never duplicates.
+6. Dexie versioned migrations with a migration test that opens a fixture of each old version.
+7. Future AI (Phase 3): key stored locally, calls go browser → provider (BYOK); no proxy.
+
+## Security
+
+Card content originates from a third party and is rendered as HTML: output is always sanitised (DOMPurify) and covered by a test.
+No secrets are stored in the app; the Gizmo browser profile used by the exporter is gitignored and must be deleted after use.

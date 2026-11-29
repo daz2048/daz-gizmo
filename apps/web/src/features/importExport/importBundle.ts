@@ -1,0 +1,424 @@
+import {
+  checkBundleIntegrity,
+  contentHash,
+  parseBundle,
+  type ExportBundle,
+  type Origin,
+} from '@daz-gizmo/core';
+import type { AppDb } from '../../db/dexie.ts';
+import { withContentHash } from '../../db/repositories/cards.ts';
+import type {
+  CardRow,
+  DeckRow,
+  EntityCounts,
+  FolderRow,
+  ImportCounts,
+  ImportRunRow,
+  MediaRow,
+  ReviewLogRow,
+  ScheduleRow,
+} from '../../db/types.ts';
+import { base64ToBytes, sha256Hex } from '../../lib/binary.ts';
+import { newId } from '../../lib/ids.ts';
+
+export type ImportMode = 'merge' | 'replace';
+
+export interface ImportOptions {
+  /** `merge` (default) adds what is new; `replace` wipes the content tables first. */
+  mode?: ImportMode;
+  /** In merge mode, replace local items that match a bundle item instead of leaving them alone. */
+  overwrite?: boolean;
+  now?: number;
+  /** Provenance hash of the source file; derived from the bundle when omitted. */
+  bundleHash?: string;
+}
+
+export interface ImportResult {
+  runId: string;
+  counts: ImportCounts;
+  warnings: string[];
+}
+
+export type PreparedBundle =
+  | { ok: true; bundle: ExportBundle; warnings: string[]; bundleHash: string }
+  | { ok: false; errors: string[] };
+
+const emptyEntity = (): EntityCounts => ({ added: 0, updated: 0, skipped: 0 });
+
+export const emptyCounts = (): ImportCounts => ({
+  folders: emptyEntity(),
+  decks: emptyEntity(),
+  cards: emptyEntity(),
+  schedule: emptyEntity(),
+  reviewLogs: emptyEntity(),
+  media: emptyEntity(),
+});
+
+/** Validates a parsed JSON value; refuses on schema or referential errors, passes warnings on. */
+export function validateBundle(input: unknown, bundleHash?: string): PreparedBundle {
+  const parsed = parseBundle(input);
+  if (!parsed.ok) return { ok: false, errors: parsed.errors };
+  const report = checkBundleIntegrity(parsed.value);
+  if (report.errors.length > 0) return { ok: false, errors: report.errors };
+  return {
+    ok: true,
+    bundle: parsed.value,
+    warnings: report.warnings,
+    bundleHash: bundleHash ?? bundleFingerprint(parsed.value),
+  };
+}
+
+export async function readBundleFile(file: Blob): Promise<PreparedBundle> {
+  const text = await file.text();
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { ok: false, errors: ['The file is not valid JSON.'] };
+  }
+  return validateBundle(json, await sha256Hex(text));
+}
+
+function bundleFingerprint(bundle: ExportBundle): string {
+  const lean = { ...bundle, media: bundle.media.map((m) => ({ ...m, dataBase64: undefined })) };
+  return contentHash(lean);
+}
+
+interface Keyed {
+  id: string;
+  origin?: Origin | undefined;
+}
+
+interface Resolution<T extends Keyed> {
+  item: T;
+  localId: string;
+  existing: T | undefined;
+  /** A second bundle item pointing at an origin already handled in this run. */
+  repeat: boolean;
+}
+
+/**
+ * Matches bundle items to local ones: first by `origin.gizmoId`, then by id. Unmatched items keep
+ * their bundle id unless it is taken by a different item, in which case they get a fresh one.
+ */
+function resolveAll<T extends Keyed>(
+  items: readonly T[],
+  byId: ReadonlyMap<string, T>,
+  byOrigin: ReadonlyMap<string, T>,
+): Resolution<T>[] {
+  const assignedByOrigin = new Map<string, string>();
+  const usedIds = new Set<string>();
+  return items.map((item) => {
+    const gizmoId = item.origin?.gizmoId;
+    const claimed = gizmoId ? assignedByOrigin.get(gizmoId) : undefined;
+    if (claimed) return { item, localId: claimed, existing: undefined, repeat: true };
+
+    let existing = gizmoId ? byOrigin.get(gizmoId) : undefined;
+    if (!existing) {
+      const sameId = byId.get(item.id);
+      const clash = sameId?.origin && item.origin && sameId.origin.gizmoId !== item.origin.gizmoId;
+      if (sameId && !clash) existing = sameId;
+    }
+    let localId = existing?.id ?? item.id;
+    if (!existing && (byId.has(localId) || usedIds.has(localId))) localId = newId();
+    usedIds.add(localId);
+    if (gizmoId) assignedByOrigin.set(gizmoId, localId);
+    return { item, localId, existing, repeat: false };
+  });
+}
+
+function tally<T extends Keyed>(
+  resolutions: Resolution<T>[],
+  counts: EntityCounts,
+  overwrite: boolean,
+): Resolution<T>[] {
+  const write: Resolution<T>[] = [];
+  for (const r of resolutions) {
+    if (r.repeat) counts.skipped++;
+    else if (!r.existing) {
+      counts.added++;
+      write.push(r);
+    } else if (overwrite) {
+      counts.updated++;
+      write.push(r);
+    } else counts.skipped++;
+  }
+  return write;
+}
+
+function indexByOrigin<T extends Keyed>(rows: readonly T[]): Map<string, T> {
+  const out = new Map<string, T>();
+  for (const row of rows) if (row.origin) out.set(row.origin.gizmoId, row);
+  return out;
+}
+
+function indexById<T extends Keyed>(rows: readonly (T | undefined)[]): Map<string, T> {
+  const out = new Map<string, T>();
+  for (const row of rows) if (row) out.set(row.id, row);
+  return out;
+}
+
+export interface ImportPlan {
+  counts: ImportCounts;
+  wipe: boolean;
+  folders: FolderRow[];
+  decks: DeckRow[];
+  cards: CardRow[];
+  schedule: ScheduleRow[];
+  reviewLogs: ReviewLogRow[];
+  media: MediaRow[];
+  /** Media ids that stay when a replace wipes the media table (their bytes are kept). */
+  keepMediaIds: string[];
+}
+
+/** Reads the database and works out what an import would do, without writing anything. */
+export async function planImport(
+  db: AppDb,
+  bundle: ExportBundle,
+  mediaWithData: ReadonlySet<string>,
+  opts: ImportOptions = {},
+): Promise<ImportPlan> {
+  const replace = opts.mode === 'replace';
+  const overwrite = !replace && (opts.overwrite ?? false);
+  const counts = emptyCounts();
+
+  const [localFolders, localDecks] = replace
+    ? [[], []]
+    : await Promise.all([db.folders.toArray(), db.decks.toArray()]);
+  const gizmoCardIds = bundle.cards.flatMap((c) => (c.origin ? [c.origin.gizmoId] : []));
+  const [cardsById, cardsByOrigin] = replace
+    ? [[], []]
+    : await Promise.all([
+        db.cards.bulkGet(bundle.cards.map((c) => c.id)),
+        db.cards.where('origin.gizmoId').anyOf(gizmoCardIds).toArray(),
+      ]);
+
+  const folderRes = resolveAll(
+    bundle.folders,
+    indexById(localFolders),
+    indexByOrigin(localFolders),
+  );
+  const deckRes = resolveAll(bundle.decks, indexById(localDecks), indexByOrigin(localDecks));
+  const cardRes = resolveAll(bundle.cards, indexById(cardsById), indexByOrigin(cardsByOrigin));
+
+  const folderMap = new Map(folderRes.map((r) => [r.item.id, r.localId]));
+  const deckMap = new Map(deckRes.map((r) => [r.item.id, r.localId]));
+  const cardMap = new Map(cardRes.map((r) => [r.item.id, r.localId]));
+
+  const folders: FolderRow[] = tally(folderRes, counts.folders, overwrite).map(
+    ({ item, localId }) => {
+      const { parentId, ...rest } = item;
+      const mapped = parentId ? folderMap.get(parentId) : undefined;
+      return { ...rest, id: localId, ...(mapped ? { parentId: mapped } : {}) };
+    },
+  );
+  const decks: DeckRow[] = tally(deckRes, counts.decks, overwrite).map(({ item, localId }) => {
+    const { folderId, ...rest } = item;
+    const mapped = folderId ? folderMap.get(folderId) : undefined;
+    return { ...rest, id: localId, ...(mapped ? { folderId: mapped } : {}) };
+  });
+  const writtenCards = tally(cardRes, counts.cards, overwrite);
+  const cards: CardRow[] = writtenCards.map(({ item, localId }) =>
+    withContentHash({ ...item, id: localId, deckId: deckMap.get(item.deckId) ?? item.deckId }),
+  );
+
+  // Schedules follow their card: only cards this run writes bring their schedule along.
+  const replacedCards = new Map(writtenCards.map((r) => [r.item.id, r.existing !== undefined]));
+  const schedule: ScheduleRow[] = [];
+  for (const s of bundle.schedule) {
+    const replaced = replacedCards.get(s.cardId);
+    if (replaced === undefined) {
+      counts.schedule.skipped++;
+      continue;
+    }
+    counts.schedule[replaced ? 'updated' : 'added']++;
+    schedule.push({ ...s, cardId: cardMap.get(s.cardId) ?? s.cardId });
+  }
+
+  const reviewLogs = await planReviewLogs(db, bundle, deckMap, cardMap, replace, overwrite, counts);
+  const media = await planMedia(db, bundle, mediaWithData, replace, overwrite, counts);
+
+  return {
+    counts,
+    wipe: replace,
+    folders,
+    decks,
+    cards,
+    schedule,
+    reviewLogs,
+    media,
+    keepMediaIds: replace ? bundle.media.map((m) => m.id) : [],
+  };
+}
+
+async function planReviewLogs(
+  db: AppDb,
+  bundle: ExportBundle,
+  deckMap: ReadonlyMap<string, string>,
+  cardMap: ReadonlyMap<string, string>,
+  replace: boolean,
+  overwrite: boolean,
+  counts: ImportCounts,
+): Promise<ReviewLogRow[]> {
+  const localCardIds = [
+    ...new Set(bundle.reviewLogs.map((l) => cardMap.get(l.cardId) ?? l.cardId)),
+  ];
+  const existingById = new Map<string, ReviewLogRow>();
+  const naturalKeys = new Set<string>();
+  if (!replace && localCardIds.length > 0) {
+    const [byIds, byCards] = await Promise.all([
+      db.reviewLogs.bulkGet(bundle.reviewLogs.map((l) => l.id)),
+      db.reviewLogs.where('cardId').anyOf(localCardIds).toArray(),
+    ]);
+    for (const row of byIds) if (row) existingById.set(row.id, row);
+    for (const row of byCards) naturalKeys.add(`${row.cardId}|${row.reviewedAt}`);
+  }
+
+  const out: ReviewLogRow[] = [];
+  for (const log of bundle.reviewLogs) {
+    const cardId = cardMap.get(log.cardId) ?? log.cardId;
+    const row: ReviewLogRow = { ...log, cardId, deckId: deckMap.get(log.deckId) ?? log.deckId };
+    const key = `${cardId}|${log.reviewedAt}`;
+    if (existingById.has(log.id)) {
+      if (overwrite) {
+        counts.reviewLogs.updated++;
+        out.push(row);
+      } else counts.reviewLogs.skipped++;
+    } else if (naturalKeys.has(key)) {
+      counts.reviewLogs.skipped++;
+    } else {
+      naturalKeys.add(key);
+      counts.reviewLogs.added++;
+      out.push(row);
+    }
+  }
+  return out;
+}
+
+async function planMedia(
+  db: AppDb,
+  bundle: ExportBundle,
+  withData: ReadonlySet<string>,
+  replace: boolean,
+  overwrite: boolean,
+  counts: ImportCounts,
+): Promise<MediaRow[]> {
+  const existing = indexById(await db.media.bulkGet(bundle.media.map((m) => m.id)));
+  const out: MediaRow[] = [];
+  for (const m of bundle.media) {
+    const row: MediaRow = {
+      id: m.id,
+      mime: m.mime,
+      size: m.size,
+      ...(m.sourceUrl ? { sourceUrl: m.sourceUrl } : {}),
+    };
+    const current = existing.get(m.id);
+    const hasData = withData.has(m.id);
+    if (!current) {
+      counts.media.added++;
+      out.push(row);
+    } else if (hasData && (replace || overwrite || !current.blob)) {
+      counts.media.updated++;
+      out.push(row);
+    } else {
+      counts.media.skipped++;
+    }
+  }
+  return out;
+}
+
+/** Decodes and verifies embedded image data; mismatching bytes are dropped with a warning. */
+async function decodeMedia(
+  bundle: ExportBundle,
+): Promise<{ blobs: Map<string, Blob>; warnings: string[] }> {
+  const blobs = new Map<string, Blob>();
+  const warnings: string[] = [];
+  for (const m of bundle.media) {
+    if (!m.dataBase64) continue;
+    let bytes: Uint8Array<ArrayBuffer>;
+    try {
+      bytes = base64ToBytes(m.dataBase64);
+    } catch {
+      warnings.push(`media ${m.id}: embedded data is not valid base64, bytes not imported`);
+      continue;
+    }
+    if ((await sha256Hex(bytes)) !== m.id) {
+      warnings.push(`media ${m.id}: embedded data does not match its sha-256, bytes not imported`);
+      continue;
+    }
+    blobs.set(m.id, new Blob([bytes], { type: m.mime }));
+  }
+  return { blobs, warnings };
+}
+
+export async function previewImport(
+  db: AppDb,
+  bundle: ExportBundle,
+  opts: ImportOptions = {},
+): Promise<ImportCounts> {
+  const withData = new Set(bundle.media.filter((m) => m.dataBase64).map((m) => m.id));
+  return db.transaction(
+    'r',
+    db.allTables,
+    async () => (await planImport(db, bundle, withData, opts)).counts,
+  );
+}
+
+/**
+ * Imports a validated bundle in a single transaction, so a failure leaves the database untouched.
+ * Merging is idempotent: re-importing the same bundle changes nothing.
+ */
+export async function importBundle(
+  db: AppDb,
+  bundle: ExportBundle,
+  opts: ImportOptions = {},
+): Promise<ImportResult> {
+  const startedAt = opts.now ?? Date.now();
+  const { blobs, warnings } = await decodeMedia(bundle);
+  const withData = new Set(blobs.keys());
+  const bundleHash = opts.bundleHash ?? bundleFingerprint(bundle);
+
+  return db.transaction('rw', db.allTables, async () => {
+    const plan = await planImport(db, bundle, withData, opts);
+
+    if (plan.wipe) {
+      await Promise.all(
+        [db.folders, db.decks, db.cards, db.schedule, db.reviewLogs].map((t) => t.clear()),
+      );
+      await db.media.where('id').noneOf(plan.keepMediaIds).delete();
+    }
+    await db.folders.bulkPut(plan.folders);
+    await db.decks.bulkPut(plan.decks);
+    await db.cards.bulkPut(plan.cards);
+    await db.schedule.bulkPut(plan.schedule);
+    await db.reviewLogs.bulkPut(plan.reviewLogs);
+    await writeMedia(db, plan.media, blobs);
+
+    const run: ImportRunRow = {
+      id: newId(startedAt),
+      source: bundle.source,
+      startedAt,
+      finishedAt: opts.now ?? Date.now(),
+      bundleHash,
+      mode: opts.mode ?? 'merge',
+      overwrite: opts.overwrite ?? false,
+      counts: plan.counts,
+    };
+    await db.importRuns.add(run);
+    return { runId: run.id, counts: plan.counts, warnings };
+  });
+}
+
+async function writeMedia(
+  db: AppDb,
+  rows: MediaRow[],
+  blobs: ReadonlyMap<string, Blob>,
+): Promise<void> {
+  const existing = indexById(await db.media.bulkGet(rows.map((r) => r.id)));
+  await db.media.bulkPut(
+    rows.map((row) => {
+      const blob = blobs.get(row.id) ?? existing.get(row.id)?.blob;
+      return blob ? { ...row, blob, size: blob.size } : row;
+    }),
+  );
+}

@@ -1,0 +1,20 @@
+{
+  "deck": { "id": "11111111-2222-3333-4444-555555555555", "title": "Synthetic Biology" },
+  "cards": [
+    {
+      "id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeee1",
+      "type": "basic",
+      "front": "What is the powerhouse of the cell?",
+      "back": "The mitochondria",
+      "image": "https://cdn.example.test/cards/0123456789abcdef0123456789abcdef.jpg?X-Amz-Signature=synthetic&X-Amz-Expires=60"
+    },
+    {
+      "id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeee2",
+      "type": "cloze",
+      "front": "The nucleus holds DNA",
+      "back": null,
+      "image": null
+    }
+  ],
+  "page": { "cursor": null, "limit": 50 }
+}

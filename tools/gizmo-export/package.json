@@ -1,0 +1,16 @@
+{
+  "name": "@daz-gizmo/gizmo-export",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cli": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@daz-gizmo/core": "*",
+    "commander": "^15.1.0",
+    "playwright": "^1.65.1"
+  }
+}
