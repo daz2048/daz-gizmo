@@ -4,12 +4,14 @@
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
 | [01-product-scope.md](01-product-scope.md)     | Goals, non-goals, Gizmo feature parity decisions                        |
 | [02-architecture.md](02-architecture.md)       | Browser-only architecture, stack, data-loss risks and mitigations       |
-| [03-data-model.md](03-data-model.md)           | IndexedDB tables, card content model, `ExportBundle v1` contract        |
+| [03-data-model.md](03-data-model.md)           | IndexedDB tables, card content model, `ExportBundle v2` contract        |
 | [04-study-engine.md](04-study-engine.md)       | FSRS scheduling, progressive blanking, question generation, grading     |
 | [05-gizmo-rescue.md](05-gizmo-rescue.md)       | How the 2000+ Gizmo cards are rescued: tracks, guardrails, verification |
 | [06-roadmap.md](06-roadmap.md)                 | Phases, acceptance criteria and current status                          |
+| [07-backlog.md](07-backlog.md)                 | Detailed, pick-up-ready backlog for the next PRs (Gizmo parity gaps)    |
 | [gizmo-data-request.md](gizmo-data-request.md) | Ready-to-send data-access request to Gizmo                              |
 | [adr/](adr)                                    | Architecture decision records                                           |
+| [../diagrams/](../diagrams/README.md)          | Mermaid diagrams: flows, design, imports, data model                    |
 | [recon/](recon)                                | Findings about Gizmo's network traffic (shapes only, no content/tokens) |
 
 Source research (gizmo.ai help centre, Nov 2026): 7 card types, highlighting powers quizzing, Memorise mode with

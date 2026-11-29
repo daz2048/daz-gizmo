@@ -15,6 +15,7 @@ apps/web/              the app (Vite + React + Dexie)
 packages/core/         framework-free domain logic shared by app and tools (schemas, content, questions, FSRS)
 tools/gizmo-export/    Node + Playwright CLI that backs up YOUR cards from gizmo.ai into an ExportBundle JSON
 docs/                  plan, architecture, data model, ADRs, recon notes
+diagrams/              Mermaid diagrams: architecture, imports, app and study flows, data model, export workflow
 data/                  your private content (bundles + backups tracked as text; raw/media/profile ignored)
 scripts/               verify-all.sh
 ```
@@ -24,9 +25,22 @@ Start with [docs/README.md](docs/README.md).
 ## Quick start
 
 ```bash
-nvm use            # Node 26 (.nvmrc)
+./start            # installs dependencies and opens http://localhost:5173
+```
+
+`./start` (macOS and Linux) prints the branch, commit and worktree state, selects Node 26 through nvm
+(installing it if missing), and runs `npm install` only when dependencies changed since the last run.
+It opens the app in the default browser; use `./start -- --no-open` or `BROWSER=none ./start` to skip
+opening it. If port 5173 is occupied, it opens the URL but exits with an error: the process using that
+port might not be this app. See `./start -h`. The port is fixed on purpose: a different origin uses a
+different, empty IndexedDB database.
+
+The equivalent manual sequence and quality gates are:
+
+```bash
+nvm use
 npm install
-npm run dev        # http://localhost:5173  (fixed port on purpose: a different origin = a different, empty database)
+npm run dev
 npm run verify     # format:check, lint, typecheck, test, build
 npm run test:e2e   # Playwright (run `npx playwright install chromium` once)
 ```

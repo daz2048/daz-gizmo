@@ -305,6 +305,7 @@ function StudySection() {
         />
         <SelectField
           label="Question style"
+          hint="True/false, multi-select, order and match cards are asked as themselves in every style except flashcards only."
           value={draft.questionMode}
           onChange={(e) => setDraft({ ...draft, questionMode: e.target.value as QuestionMode })}
         >

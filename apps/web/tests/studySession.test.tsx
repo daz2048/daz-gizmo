@@ -1,7 +1,8 @@
-import { createScheduler, type CardScheduler, type Question } from '@daz-gizmo/core';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { createScheduler, seededRng, type CardScheduler, type Question } from '@daz-gizmo/core';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createCard, createDeck } from '../src/db/index.ts';
+import type { CardDraft } from '../src/db/repositories/cards.ts';
 import type { AppDb } from '../src/db/dexie.ts';
 import { buildStudyQueue } from '../src/features/study/queue.ts';
 import { StudySession } from '../src/features/study/StudySession.tsx';
@@ -204,5 +205,266 @@ describe('judge', () => {
       correct: false,
     });
     expect(() => judge(choice, { kind: 'typing', typed: [] })).toThrow();
+  });
+
+  it('rates order and match by the share right: all Good, half Hard, less Again', () => {
+    const order: Question = {
+      kind: 'order_items',
+      cardId: 'c',
+      prompt: '',
+      items: ['b', 'a', 'd', 'c'],
+      solution: ['a', 'b', 'c', 'd'],
+      reveal: '',
+    };
+    expect(judge(order, { kind: 'order_items', arrangement: [1, 0, 3, 2] })).toMatchObject({
+      rating: 3,
+      correct: true,
+    });
+    expect(judge(order, { kind: 'order_items', arrangement: [0, 1, 3, 2] })).toMatchObject({
+      rating: 2,
+      correct: false,
+      score: { right: 2, total: 4 },
+    });
+    expect(judge(order, { kind: 'order_items', arrangement: [0, 1, 2, 3] })).toMatchObject({
+      rating: 1,
+      correct: false,
+      score: { right: 0, total: 4 },
+    });
+
+    const pairs: Question = {
+      kind: 'match_pairs',
+      cardId: 'c',
+      prompt: '',
+      lefts: ['1', '2'],
+      rights: ['y', 'x'],
+      solution: ['x', 'y'],
+      reveal: '',
+    };
+    expect(judge(pairs, { kind: 'match_pairs', chosen: [1, 0] }).rating).toBe(3);
+    expect(judge(pairs, { kind: 'match_pairs', chosen: [1, null] })).toMatchObject({
+      rating: 2,
+      correct: false,
+    });
+    expect(judge(pairs, { kind: 'match_pairs', chosen: [null, null] }).rating).toBe(1);
+  });
+});
+
+async function startWithCards(
+  drafts: CardDraft[],
+  questionMode: StudySettings['questionMode'],
+  db: AppDb = freshDb(),
+) {
+  const deck = await createDeck(db, { title: 'Mixed' });
+  for (const draft of drafts) await createCard(db, deck.id, draft);
+  const queue = await buildStudyQueue(db, { now: NOW, newPerDay: 20 });
+  renderWithApp(
+    <StudySession
+      queue={queue}
+      settings={settings(questionMode)}
+      scheduler={scheduler}
+      title="Mixed"
+      now={() => NOW}
+      rng={seededRng('study')}
+      onExit={vi.fn()}
+    />,
+    { db },
+  );
+  return db;
+}
+
+const rich = (md: string) => ({ md });
+const kindOnScreen = () =>
+  document.querySelector('[data-question-kind]')?.getAttribute('data-question-kind');
+const lastLog = async (db: AppDb) => (await db.reviewLogs.toArray()).at(-1);
+
+describe('StudySession true/false and multi-select', () => {
+  const tf = (answer: boolean): CardDraft => ({
+    type: 'true_false',
+    content: { statement: rich('The Sun is a star'), answer },
+  });
+
+  it('answers true/false with T or F and logs the kind', async () => {
+    const db = await startWithCards([tf(true)], 'mixed');
+    expect(kindOnScreen()).toBe('true_false');
+    press('t');
+    expect((await screen.findByTestId('feedback')).textContent).toMatch(/Correct/);
+    expect(await lastLog(db)).toMatchObject({
+      questionKind: 'true_false',
+      rating: 3,
+      correct: true,
+    });
+  });
+
+  it('marks the wrong answer Again and says what was true', async () => {
+    const db = await startWithCards([tf(true)], 'typing');
+    press('f');
+    const feedback = await screen.findByTestId('feedback');
+    expect(feedback.textContent).toMatch(/Incorrect/);
+    expect(feedback.textContent).toMatch(/The statement is true/);
+    expect(await lastLog(db)).toMatchObject({ rating: 1, correct: false });
+  });
+
+  it('keeps true/false cards as flip cards in flashcards-only mode', async () => {
+    await startWithCards([tf(true)], 'flashcard');
+    expect(kindOnScreen()).toBe('flashcard');
+  });
+
+  const planets: CardDraft = {
+    type: 'multi_select',
+    content: {
+      question: rich('Which are gas giants?'),
+      options: [
+        { text: rich('Jupiter'), correct: true },
+        { text: rich('Mars'), correct: false },
+        { text: rich('Saturn'), correct: true },
+        { text: rich('Venus'), correct: false },
+      ],
+    },
+  };
+
+  it('needs exactly the right set: ticking with keys, checking with Enter', async () => {
+    const db = await startWithCards([planets], 'mixed');
+    expect(kindOnScreen()).toBe('multi_select');
+    const check = screen.getByRole('button', { name: /Check/ }) as HTMLButtonElement;
+    expect(check.disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Jupiter/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Saturn/ }));
+    expect(check.disabled).toBe(false);
+    press('Enter');
+    expect((await screen.findByTestId('feedback')).textContent).toMatch(/Correct/);
+    expect(await lastLog(db)).toMatchObject({ questionKind: 'multi_select', rating: 3 });
+  });
+
+  it('is wrong when one right option is missing, and "I don’t know" counts as Again', async () => {
+    const db = await startWithCards([planets], 'mixed');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Jupiter/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    const feedback = await screen.findByTestId('feedback');
+    expect(feedback.textContent).toMatch(/Incorrect/);
+    expect(feedback.textContent).toMatch(/You selected 1 of 4/);
+    expect(await lastLog(db)).toMatchObject({ rating: 1, correct: false });
+  });
+});
+
+describe('StudySession order and match', () => {
+  const sequence: CardDraft = {
+    type: 'order_items',
+    content: {
+      prompt: rich('Planets from the Sun'),
+      items: ['Mercury', 'Venus', 'Earth', 'Mars'].map(rich),
+    },
+  };
+
+  const shown = () =>
+    within(screen.getByRole('list', { name: 'Items in your order' }))
+      .getAllByRole('listitem')
+      .map((li) => li.querySelector('p')?.textContent);
+
+  /** Reorders with the up buttons until the list reads as `target`. */
+  function arrange(target: string[]) {
+    target.forEach((text, position) => {
+      let at = shown().indexOf(text);
+      while (at > position) {
+        fireEvent.click(screen.getByRole('button', { name: `Move item ${at + 1} up` }));
+        at--;
+      }
+    });
+    expect(shown()).toEqual(target);
+  }
+
+  it('is Good when the order is right', async () => {
+    const db = await startWithCards([sequence], 'mixed');
+    expect(kindOnScreen()).toBe('order_items');
+    expect(shown()).not.toEqual(['Mercury', 'Venus', 'Earth', 'Mars']);
+    arrange(['Mercury', 'Venus', 'Earth', 'Mars']);
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    expect((await screen.findByTestId('feedback')).textContent).toMatch(/Correct/);
+    expect(await lastLog(db)).toMatchObject({ questionKind: 'order_items', rating: 3 });
+  });
+
+  it('is Hard with a "partly correct" result when half the items are in place', async () => {
+    const db = await startWithCards([sequence], 'mixed');
+    arrange(['Venus', 'Mercury', 'Earth', 'Mars']);
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    const feedback = await screen.findByTestId('feedback');
+    expect(feedback.textContent).toMatch(/Partly correct/);
+    expect(feedback.textContent).toMatch(/2 of 4 in the right place/);
+    expect(await lastLog(db)).toMatchObject({ rating: 2, correct: false });
+  });
+
+  it('matches pairs with selects and is Good when all are right', async () => {
+    const pairs: CardDraft = {
+      type: 'match_pairs',
+      content: {
+        prompt: rich('Capital cities'),
+        pairs: [
+          { left: rich('France'), right: rich('Paris') },
+          { left: rich('Spain'), right: rich('Madrid') },
+          { left: rich('Italy'), right: rich('Rome') },
+        ],
+      },
+    };
+    const db = await startWithCards([pairs], 'multiple_choice');
+    expect(kindOnScreen()).toBe('match_pairs');
+    const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
+    expect(selects).toHaveLength(3);
+    const answers = ['Paris', 'Madrid', 'Rome'];
+    selects.forEach((select, i) => {
+      const option = [...select.options].find((o) => o.textContent === answers[i])!;
+      fireEvent.change(select, { target: { value: option.value } });
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    expect((await screen.findByTestId('feedback')).textContent).toMatch(/Correct/);
+    expect(await lastLog(db)).toMatchObject({ questionKind: 'match_pairs', rating: 3 });
+  });
+
+  it('counts a pair left unanswered as wrong', async () => {
+    const pairs: CardDraft = {
+      type: 'match_pairs',
+      content: {
+        pairs: [
+          { left: rich('France'), right: rich('Paris') },
+          { left: rich('Spain'), right: rich('Madrid') },
+        ],
+      },
+    };
+    const db = await startWithCards([pairs], 'mixed');
+    const [first] = screen.getAllByRole('combobox') as HTMLSelectElement[];
+    const paris = [...first!.options].find((o) => o.textContent === 'Paris')!;
+    fireEvent.change(first!, { target: { value: paris.value } });
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    const feedback = await screen.findByTestId('feedback');
+    expect(feedback.textContent).toMatch(/Partly correct/);
+    expect(feedback.textContent).toMatch(/1 of 2 pairs matched/);
+    expect(await lastLog(db)).toMatchObject({ rating: 2, correct: false });
+  });
+});
+
+describe('StudySession style switch', () => {
+  const open = () => fireEvent.click(screen.getByRole('button', { name: /Style/ }));
+  const choose = (value: string) =>
+    fireEvent.change(screen.getByLabelText('Question style'), { target: { value } });
+
+  it('rebuilds the question on screen in the chosen style, for this session only', async () => {
+    const { db } = await startSession('flashcard');
+    expect(kindOnScreen()).toBe('flashcard');
+    open();
+    choose('typing');
+    expect(kindOnScreen()).toBe('typing');
+    expect(screen.getByLabelText('Fill in the blank')).toBeTruthy();
+    // the saved default is untouched
+    expect(await db.settings.count()).toBe(0);
+  });
+
+  it('leaves a question that has been answered alone and applies to the next one', async () => {
+    await startSession('typing');
+    fireEvent.click(screen.getByRole('button', { name: /I don’t know/ }));
+    const feedback = await screen.findByTestId('feedback');
+    open();
+    choose('flashcard');
+    expect(screen.getByTestId('feedback')).toBe(feedback);
+    press('Enter');
+    await waitFor(() => expect(kindOnScreen()).toBe('flashcard'));
   });
 });

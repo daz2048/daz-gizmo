@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkBundleIntegrity, parseBundle } from '../src/index.ts';
+import { BUNDLE_VERSION, checkBundleIntegrity, parseBundle } from '../src/index.ts';
 import { SHA_A, sampleBundle } from './fixtures.ts';
 
 describe('bundle schema', () => {
@@ -17,6 +17,30 @@ describe('bundle schema', () => {
     const bundle = sampleBundle();
     const parsed = parseBundle(JSON.parse(JSON.stringify(bundle)));
     expect(parsed.ok && parsed.value).toEqual(bundle);
+  });
+
+  it('upgrades a version 1 bundle and accepts the question kinds added in version 2', () => {
+    const v1 = { ...sampleBundle(), version: 1 };
+    const parsed = parseBundle(v1);
+    expect(parsed.ok && parsed.value.version).toBe(BUNDLE_VERSION);
+
+    const log = {
+      id: 'r1',
+      cardId: 'c1',
+      deckId: 'd1',
+      rating: 2,
+      state: 2,
+      reviewedAt: 1,
+      due: 2,
+      scheduledDays: 1,
+      stability: 1,
+      difficulty: 5,
+      questionKind: 'match_pairs',
+      correct: false,
+      durationMs: 10,
+    };
+    expect(parseBundle({ ...sampleBundle(), reviewLogs: [log] }).ok).toBe(true);
+    expect(parseBundle({ ...sampleBundle(), version: 3 }).ok).toBe(false);
   });
 
   it('rejects unknown card types and a wrong schema id with readable paths', () => {

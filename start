@@ -1,0 +1,342 @@
+#!/usr/bin/env bash
+# One-command start for the daz-gizmo web app (macOS and Linux, Bash 3.2+).
+set -euo pipefail
+
+START_VERSION="1.1.0"
+APP_PORT=5173
+APP_URL="http://localhost:${APP_PORT}"
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$repo_root"
+
+stamp_file="node_modules/.daz-gizmo-start-bootstrap"
+debug=0
+force_install=0
+show_help=0
+full_help=0
+dev_args=()
+
+if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
+  c_reset=$'\033[0m' c_bold=$'\033[1m' c_dim=$'\033[2m'
+  c_green=$'\033[1;32m' c_yellow=$'\033[1;33m'
+  c_blue=$'\033[1;34m' c_magenta=$'\033[1;35m' c_cyan=$'\033[1;36m'
+else
+  c_reset='' c_bold='' c_dim='' c_green='' c_yellow='' c_blue='' c_magenta='' c_cyan=''
+fi
+# stderr can be a terminal while stdout is piped, so it gets its own colour decision.
+if [[ -t 2 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
+  e_red=$'\033[1;31m' e_dim=$'\033[2m' e_reset=$'\033[0m'
+else
+  e_red='' e_dim='' e_reset=''
+fi
+
+heading() { printf '\n%s>>> %s%s\n' "$c_magenta" "$1" "$c_reset"; }
+info() { printf '  %s%-14s%s %s\n' "$c_dim" "$1" "$c_reset" "$2"; }
+ok() { printf '  %s✓%s %s\n' "$c_green" "$c_reset" "$1"; }
+warn() { printf '  %s!%s %s\n' "$c_yellow" "$c_reset" "$1"; }
+debug_log() {
+  if [[ $debug -eq 1 ]]; then
+    printf '%s[debug +%ss] %s%s\n' "$e_dim" "$SECONDS" "$1" "$e_reset" >&2
+  fi
+}
+die() {
+  printf '\n%s✗ start: %s%s\n' "$e_red" "$1" "$e_reset" >&2
+  if [[ $debug -eq 0 ]]; then
+    printf '  Re-run with ./start -debug for timings, paths and log tails.\n' >&2
+  fi
+  exit 1
+}
+
+print_help() {
+  printf 'Usage: ./start [options] [-- vite-options]\n\n'
+  printf '%sdaz-gizmo start %s: bootstrap when needed, then run the web app%s\n\n' \
+    "$c_cyan" "$START_VERSION" "$c_reset"
+  printf '%sQUICK START%s\n' "$c_bold" "$c_reset"
+  printf '  ./start                   # check tools, install deps if they changed, open %s\n' "$APP_URL"
+  printf '  ./start --install         # force a dependency reinstall first\n'
+  printf '  ./start -- --no-open      # start without opening a browser\n'
+  printf '  ./start -- --open /       # forward options to Vite\n\n'
+  printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
+  printf '  --install       Run npm install even when dependencies look current\n'
+  printf '  -v, --version   Print the script version\n'
+  printf '  -h, --help      Show this help (add --full for the full guide)\n'
+  printf '  -debug          Timings, paths and log tails on stderr\n'
+  if [[ $full_help -eq 0 ]]; then
+    printf '\n%sRun ./start -h --full for details, troubleshooting, privacy and exit status.%s\n' \
+      "$c_dim" "$c_reset"
+    return
+  fi
+  printf '\n%sDETAILS%s\n' "$c_bold" "$c_reset"
+  printf '  Node comes from .nvmrc. If the active Node major differs, nvm selects it and installs it\n'
+  printf '  when missing. npm install runs only when node_modules is missing or a package.json,\n'
+  printf '  package-lock.json, the Node major or the platform changed since the last bootstrap.\n'
+  printf '  The fingerprint lives in %s. The port is fixed because IndexedDB is\n' "$stamp_file"
+  printf '  per-origin: another port would open an empty database.\n'
+  printf '\n%sTROUBLESHOOTING%s\n' "$c_bold" "$c_reset"
+  printf '  "Node 26.x is required": install nvm (https://github.com/nvm-sh/nvm), then re-run.\n'
+  printf '  "port %s is in use": the URL opens, but its owner may not be daz-gizmo.\n' "$APP_PORT"
+  printf '  Set BROWSER=none to skip opening a browser; check Vite output for launch errors.\n'
+  printf '  Broken dependencies: ./start --install, or delete node_modules and re-run.\n'
+  printf '\n%sPRIVACY%s\n' "$c_bold" "$c_reset"
+  printf '  The script reads only git metadata and file names/dates; it never prints card content,\n'
+  printf '  tokens or cookies. Only npm install and nvm install use the network.\n'
+  printf '\n%sEXIT STATUS%s\n' "$c_bold" "$c_reset"
+  printf '  0 ok (or Vite exit status once it runs)\n  1 failure (missing tools, install failure, busy port, bad option)\n'
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h | --help) show_help=1 ;;
+    --full) full_help=1 ;;
+    -debug | --debug) debug=1 ;;
+    --install) force_install=1 ;;
+    -v | --version)
+      printf 'daz-gizmo start %s\n' "$START_VERSION"
+      exit 0
+      ;;
+    --)
+      shift
+      dev_args=("$@")
+      break
+      ;;
+    *) dev_args+=("$1") ;;
+  esac
+  shift
+done
+
+if [[ $show_help -eq 1 || $full_help -eq 1 ]]; then
+  print_help
+  exit 0
+fi
+
+debug_log "repo: $repo_root"
+debug_log "bash: $BASH_VERSION, shell: ${SHELL:-unknown}"
+
+IFS= read -r expected_node <.nvmrc || die "could not read .nvmrc"
+expected_major="${expected_node#v}"
+expected_major="${expected_major%%.*}"
+[[ -n "$expected_major" ]] || die ".nvmrc does not specify a Node version"
+
+node_major_of() {
+  local version="${1#v}"
+  printf '%s' "${version%%.*}"
+}
+
+current_node_major() {
+  if command -v node >/dev/null 2>&1; then
+    node_major_of "$(node --version 2>/dev/null)"
+  fi
+}
+
+printf '%s%s daz-gizmo start %s%s %s(%s)%s\n' \
+  "$c_bold" "$c_cyan" "$START_VERSION" "$c_reset" "$c_dim" "$repo_root" "$c_reset"
+
+heading "Repository"
+if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+  commit="$(git log -1 --format='%h, %cr' 2>/dev/null || printf 'no commits')"
+  [[ -n "$branch" ]] || branch="(detached HEAD)"
+  info "Branch" "${c_bold}${branch}${c_reset}"
+  info "Commit" "$commit"
+
+  if upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)"; then
+    counts="$(git rev-list --left-right --count "${upstream}...HEAD" 2>/dev/null || printf '0 0')"
+    read -r behind ahead <<<"$counts"
+    if [[ "$behind" == 0 && "$ahead" == 0 ]]; then
+      info "Upstream" "$upstream, up to date ${c_dim}(as of last fetch)${c_reset}"
+    else
+      info "Upstream" "$upstream, ${c_yellow}${ahead} ahead, ${behind} behind${c_reset} ${c_dim}(as of last fetch)${c_reset}"
+    fi
+  else
+    info "Upstream" "${c_dim}none${c_reset}"
+  fi
+
+  staged=0 changed=0 untracked=0
+  while IFS= read -r line; do
+    case "$line" in
+      '??'*) untracked=$((untracked + 1)) ;;
+      *)
+        if [[ "${line:0:1}" != " " ]]; then staged=$((staged + 1)); fi
+        if [[ "${line:1:1}" != " " ]]; then changed=$((changed + 1)); fi
+        ;;
+    esac
+  done < <(git status --porcelain 2>/dev/null)
+  if [[ $((staged + changed + untracked)) -eq 0 ]]; then
+    info "Worktree" "${c_green}clean${c_reset}"
+  else
+    info "Worktree" "${c_yellow}dirty${c_reset}: $staged staged, $changed modified, $untracked untracked"
+  fi
+else
+  warn "not a git checkout (or git is not installed)"
+fi
+
+heading "Requirements"
+info "System" "$(uname -s) $(uname -m)"
+if [[ "$(current_node_major)" != "$expected_major" ]]; then
+  nvm_dir="${NVM_DIR:-$HOME/.nvm}"
+  debug_log "active Node major '$(current_node_major)' differs from .nvmrc; nvm dir: $nvm_dir"
+  if [[ -s "$nvm_dir/nvm.sh" ]]; then
+    export NVM_DIR="$nvm_dir"
+    # nvm is not compatible with nounset.
+    set +u
+    # shellcheck source=/dev/null
+    source "$nvm_dir/nvm.sh"
+    if ! nvm use --silent >/dev/null 2>&1; then
+      printf '  %s…%s installing Node %s with nvm (first run only)\n' "$c_blue" "$c_reset" "$expected_node"
+      nvm install || {
+        set -u
+        die "nvm could not install Node $expected_node"
+      }
+      nvm use --silent >/dev/null || {
+        set -u
+        die "nvm could not select Node $expected_node"
+      }
+    fi
+    set -u
+  fi
+fi
+
+command -v node >/dev/null 2>&1 ||
+  die "Node $expected_major.x is required; install nvm (https://github.com/nvm-sh/nvm) and re-run"
+command -v npm >/dev/null 2>&1 || die "npm is required; it ships with Node $expected_major.x"
+node_version="$(node --version)"
+[[ "$(node_major_of "$node_version")" == "$expected_major" ]] ||
+  die "Node $expected_major.x is required (found $node_version); install nvm or run 'nvm install && nvm use'"
+info "Node" "$node_version ${c_dim}($(command -v node))${c_reset}"
+info "npm" "$(npm --version)"
+app_version="$(node -p 'require("./package.json").version' 2>/dev/null || printf 'unknown')"
+info "App version" "$app_version"
+
+heading "Dependencies"
+manifests=(package.json)
+if [[ -f package-lock.json ]]; then manifests+=(package-lock.json); fi
+for manifest in apps/*/package.json packages/*/package.json tools/*/package.json; do
+  if [[ -f "$manifest" ]]; then manifests+=("$manifest"); fi
+done
+debug_log "fingerprint inputs: ${manifests[*]}"
+
+fingerprint() {
+  # shellcheck disable=SC2016 # JavaScript template literals, not shell expansions.
+  node -e '
+const { createHash } = require("node:crypto");
+const { readFileSync } = require("node:fs");
+const hash = createHash("sha256");
+hash.update(`${process.versions.node.split(".")[0]} ${process.platform} ${process.arch}\n`);
+for (const file of process.argv.slice(1)) {
+  hash.update(`${file}\n`);
+  hash.update(readFileSync(file));
+}
+process.stdout.write(hash.digest("hex"));
+' "${manifests[@]}"
+}
+
+install_reason=""
+current_fingerprint="$(fingerprint)"
+if [[ $force_install -eq 1 ]]; then
+  install_reason="requested with --install"
+elif [[ ! -d node_modules ]]; then
+  install_reason="node_modules is missing"
+elif [[ ! -f "$stamp_file" ]]; then
+  install_reason="no bootstrap record yet"
+elif [[ "$(cat "$stamp_file")" != "$current_fingerprint" ]]; then
+  install_reason="manifests, Node major or platform changed"
+fi
+
+if [[ -n "$install_reason" ]]; then
+  printf '  %s…%s npm install (%s)\n' "$c_blue" "$c_reset" "$install_reason"
+  tmp_dir="${TMPDIR:-/tmp}"
+  install_log="$(mktemp "${tmp_dir%/}/daz-gizmo-start.XXXXXX")"
+  debug_log "npm install log: $install_log"
+  install_started=$SECONDS
+  if ! npm install 2>&1 | tee "$install_log"; then
+    if [[ $debug -eq 1 ]]; then
+      printf '%s[debug] npm install log tail:%s\n' "$e_dim" "$e_reset" >&2
+      tail -n 30 "$install_log" >&2
+    fi
+    rm -f "$install_log"
+    die "npm install failed"
+  fi
+  rm -f "$install_log"
+  # npm install can rewrite package-lock.json, so record the post-install fingerprint.
+  fingerprint >"$stamp_file"
+  ok "dependencies installed in $((SECONDS - install_started))s"
+else
+  ok "dependencies are current ${c_dim}(skipped npm install; use --install to force)${c_reset}"
+fi
+
+heading "Data"
+latest_backup="$(
+  # shellcheck disable=SC2016 # JavaScript template literals, not shell expansions.
+  node -e '
+const { readdirSync, statSync } = require("node:fs");
+const dir = "data/backups";
+let latest;
+try {
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith(".json")) continue;
+    const mtime = statSync(`${dir}/${name}`).mtimeMs;
+    if (!latest || mtime > latest.mtime) latest = { name, mtime };
+  }
+} catch {}
+if (latest) process.stdout.write(`${latest.name}\t${Math.floor((Date.now() - latest.mtime) / 86400000)}`);
+'
+)"
+if [[ -z "$latest_backup" ]]; then
+  warn "no backup in data/backups yet (Settings → Export backup)"
+else
+  backup_name="${latest_backup%%$'\t'*}"
+  backup_age="${latest_backup##*$'\t'}"
+  if [[ "$backup_age" -gt 7 ]]; then
+    warn "latest backup $backup_name is ${backup_age} days old (Settings → Export backup)"
+  else
+    ok "latest backup $backup_name (${backup_age} days old)"
+  fi
+fi
+
+heading "Web app"
+if [[ ${#dev_args[@]} -eq 0 ]]; then
+  if ! node -e '
+const server = require("node:net").createServer();
+server.once("error", () => process.exit(1));
+server.listen(Number(process.argv[1]), "localhost", () => server.close(() => process.exit(0)));
+' "$APP_PORT"; then
+    if [[ "${BROWSER:-}" != "none" ]]; then
+      case "$(uname -s)" in
+        Darwin) browser_opener=open ;;
+        Linux) browser_opener=xdg-open ;;
+        *) browser_opener='' ;;
+      esac
+      if [[ -z "$browser_opener" ]] || ! command -v "$browser_opener" >/dev/null 2>&1 ||
+        ! "$browser_opener" "$APP_URL"; then
+        printf '  Could not open %s in the default browser.\n' "$APP_URL" >&2
+        debug_log "browser opener: ${browser_opener:-unavailable}"
+      fi
+    fi
+    die "port $APP_PORT is in use; its owner may not be daz-gizmo ($APP_URL)"
+  fi
+  info "URL" "${c_bold}${c_cyan}${APP_URL}${c_reset}"
+else
+  info "Vite options" "${dev_args[*]}"
+fi
+
+open_requested=0
+if [[ ${#dev_args[@]} -eq 0 ]]; then
+  dev_args=(--open)
+else
+  for arg in "${dev_args[@]}"; do
+    case "$arg" in
+      --open | --open=* | --no-open) open_requested=1 ;;
+    esac
+  done
+  if [[ $open_requested -eq 0 ]]; then
+    dev_args=(--open "${dev_args[@]}")
+  fi
+fi
+# Vite otherwise prefers a running Chromium browser over the macOS default.
+if [[ "$(uname -s)" == "Darwin" && -z "${BROWSER:-}" ]]; then
+  export BROWSER=open
+fi
+info "Stop" "Ctrl+C"
+debug_log "exec: npm run dev -w @daz-gizmo/web -- ${dev_args[*]}"
+printf '\n'
+exec npm run dev -w @daz-gizmo/web -- "${dev_args[@]}"

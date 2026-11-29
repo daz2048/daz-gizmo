@@ -28,7 +28,15 @@ export const ScheduleSchema = z.object({
 });
 export type Schedule = z.infer<typeof ScheduleSchema>;
 
-export const QUESTION_KINDS = ['flashcard', 'typing', 'multiple_choice'] as const;
+export const QUESTION_KINDS = [
+  'flashcard',
+  'typing',
+  'multiple_choice',
+  'true_false',
+  'multi_select',
+  'order_items',
+  'match_pairs',
+] as const;
 export const QuestionKindSchema = z.enum(QUESTION_KINDS);
 export type QuestionKind = z.infer<typeof QuestionKindSchema>;
 
