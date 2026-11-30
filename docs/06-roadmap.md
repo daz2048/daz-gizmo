@@ -28,8 +28,7 @@ Memorise session (flashcards-only, typing, MCQ) with FSRS; due queue; search; ba
 
 Known gaps (accepted for now):
 
-- Other 5 card types import and list, and all but image questions now study as their own question kind (see below), but none of the
-  5 can yet be created or edited (Phase 2).
+- Image questions import and list but remain read-only and study as flashcards.
 - Deleting a card or deck also deletes its review history (the streak loses those days).
 - A card deleted locally comes back on the next _merge_ import of the same bundle (import is idempotent by `origin.gizmoId`).
 - Remote `https` images inside card content still load; the exporter rewrites Gizmo images to local `media:` references.
@@ -37,11 +36,11 @@ Known gaps (accepted for now):
 
 ## Phase 2 — Parity
 
-Status: the **study side** of true/false, multi-select, order and match is built (native question kinds, `ExportBundle` v2, and an
-in-session question-style switch). The rest is not started. Each remaining item is written up with its Gizmo reference, code
+Status: true/false, multi-select, order and match have native study questions and editors, alongside `ExportBundle` v2 and an
+in-session question-style switch. Each remaining item is written up with its Gizmo reference, code
 pointers and acceptance criteria in [07-backlog.md](07-backlog.md).
 
-Remaining: multi-select, order, match and true/false editors; image-question editor and study kind (label editor); print/PDF;
+Remaining: image-question editor and study kind (label editor); print/PDF;
 CSV/TSV import (Quizlet/Anki text) and Anki-friendly CSV export, optional `.apkg`; notes; star/move/bulk edit.
 
 ## Phase 3 — Optional AI (BYOK, browser → provider)

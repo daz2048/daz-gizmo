@@ -4,7 +4,7 @@ import { Badge } from '../../components/Field.tsx';
 import { Button } from '../../components/Button.tsx';
 import type { CardRow, ScheduleRow } from '../../db/types.ts';
 import { formatInterval } from '../../lib/format.ts';
-import { TYPE_LABELS } from './CardEditor.tsx';
+import { isEditable, TYPE_LABELS } from './CardEditor.tsx';
 import { flatten, HighlightedSnippet } from './HighlightedSnippet.tsx';
 
 function scheduleBadge(schedule: ScheduleRow | undefined, now: number) {
@@ -35,7 +35,7 @@ export const CardListItem = memo(function CardListItem({
   onDelete,
 }: CardListItemProps) {
   const face = cardFace(card);
-  const editable = card.type === 'qa' || card.type === 'fill_blanks';
+  const editable = isEditable(card);
   const label = flatten(stripHighlights(face.front)).slice(0, 40) || 'card';
   return (
     <li

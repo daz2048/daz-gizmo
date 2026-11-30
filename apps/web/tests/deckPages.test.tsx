@@ -72,11 +72,11 @@ describe('<DeckPage>', () => {
     return { db, deck };
   }
 
-  it('lists every card type, with the later-phase types read-only', async () => {
+  it('lists these card types with edit actions', async () => {
     await setup();
     expect(await screen.findAllByTestId('card-row')).toHaveLength(3);
-    expect(screen.getAllByRole('button', { name: /^Edit/ })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: /^View/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Edit/ })).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /^View/ })).toBeNull();
     expect(document.querySelectorAll('mark').length).toBe(2);
   });
 

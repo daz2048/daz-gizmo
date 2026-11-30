@@ -230,6 +230,19 @@ test('import → study → backup → wipe → restore keeps everything identica
 
   // ---- study the mixed-types deck: true/false, multi-select, order and match are asked as themselves
   await page.goto('/');
+  await page.getByRole('link', { name: 'Zeta mixed types', exact: true }).click();
+  await page
+    .getByTestId('card-row')
+    .filter({ hasText: 'Zeta multi-select:' })
+    .getByRole('button', { name: /Edit card/ })
+    .click();
+  const importedEditor = page.getByRole('dialog', { name: 'Edit card (Multi-select)' });
+  await expect(importedEditor.getByLabel('Question', { exact: true })).toHaveValue(
+    'Zeta multi-select: which of these are synthetic colours?',
+  );
+  await importedEditor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(importedEditor).toBeHidden();
+  await page.goto('/');
   await page.getByRole('link', { name: /Study Zeta mixed types/ }).click();
   await studyUntilSummary(page, kinds);
   for (const kind of NATIVE_KINDS) expect(kinds.has(kind), `${kind} was never asked`).toBe(true);
@@ -285,4 +298,127 @@ test('import → study → backup → wipe → restore keeps everything identica
   await expect(page.getByTestId('card-row')).toHaveCount(12);
 
   expect(problems).toEqual([]);
+});
+
+test('author native card types, study them, and restore their backup', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    Reflect.deleteProperty(window, 'showSaveFilePicker');
+    Reflect.deleteProperty(window, 'showDirectoryPicker');
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New deck' }).click();
+  const deckDialog = page.getByRole('dialog', { name: 'New deck' });
+  await deckDialog.getByLabel('Title').fill('Authored cards');
+  await deckDialog.getByRole('button', { name: 'Create deck' }).click();
+  await page.getByRole('link', { name: 'Authored cards', exact: true }).click();
+
+  const add = async (type: string) => {
+    await page.getByRole('button', { name: 'Add card' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add card' });
+    await dialog.getByLabel('Card type').selectOption(type);
+    return dialog;
+  };
+  const save = async (dialog: Locator) => {
+    await dialog.getByRole('button', { name: 'Save card' }).click();
+    await expect(dialog).toBeHidden();
+  };
+
+  let dialog = await add('true_false');
+  await dialog.getByLabel('Statement', { exact: true }).fill('Earth is round');
+  await dialog.getByLabel('Correct answer').selectOption('true');
+  await save(dialog);
+
+  dialog = await add('multi_select');
+  await dialog.getByLabel('Question', { exact: true }).fill('Pick colours');
+  await dialog.getByLabel('Option 1', { exact: true }).fill('Red');
+  await dialog.getByLabel('Option 2', { exact: true }).fill('Desk');
+  await dialog.getByLabel('Option 1 is correct').check();
+  await save(dialog);
+
+  dialog = await add('order_items');
+  await dialog.getByLabel('Prompt', { exact: true }).fill('Order steps');
+  await dialog.getByLabel('Item 1', { exact: true }).fill('Second');
+  await dialog.getByLabel('Item 2', { exact: true }).fill('First');
+  await dialog.getByRole('button', { name: 'Move item 2 up' }).click();
+  await save(dialog);
+
+  dialog = await add('match_pairs');
+  await dialog.getByLabel('Prompt (optional)', { exact: true }).fill('Match things');
+  await dialog.getByLabel('Pair 1 left', { exact: true }).fill('Sun');
+  await dialog.getByLabel('Pair 1 right', { exact: true }).fill('Star');
+  await dialog.getByLabel('Pair 2 left', { exact: true }).fill('Earth');
+  await dialog.getByLabel('Pair 2 right', { exact: true }).fill('Planet');
+  await save(dialog);
+  await expect(page.getByTestId('card-row')).toHaveCount(4);
+
+  await page
+    .getByTestId('card-row')
+    .filter({ hasText: 'Earth is round' })
+    .getByRole('button', { name: /Edit card/ })
+    .click();
+  const edit = page.getByRole('dialog', { name: 'Edit card (True / false)' });
+  await edit.getByLabel('Statement', { exact: true }).fill('Earth is spherical');
+  await edit.getByRole('button', { name: 'Save changes' }).click();
+  await expect(edit).toBeHidden();
+
+  await page.goto('/settings');
+  const firstDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export backup' }).click();
+  const firstPath = test.info().outputPath('authored-before-study.json');
+  await (await firstDownload).saveAs(firstPath);
+  const authored = parseBundleFile(firstPath).cards;
+  expect(authored).toHaveLength(4);
+
+  await page.goto('/');
+  await page.getByRole('link', { name: /Study Authored cards/ }).click();
+  const kinds = new Set<string>();
+  for (let i = 0; i < 4; i++) {
+    const panel = page.locator('[data-question-kind]');
+    await panel.waitFor();
+    const kind = (await panel.getAttribute('data-question-kind')) as Kind;
+    kinds.add(kind);
+    const shown = await panel.locator('.md').first().innerText();
+    const card = authored.find((c) => shown.includes(textOf(c)));
+    expect(card).toBeDefined();
+    await answerNative(panel, kind, card as Card);
+    await expect(page.getByTestId('feedback')).toContainText('Correct');
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByTestId('session-summary')).toContainText('100%');
+  expect([...kinds].sort()).toEqual([...NATIVE_KINDS].sort());
+
+  await page.goto('/settings');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export backup' }).click();
+  const backupPath = test.info().outputPath('authored-after-study.json');
+  await (await download).saveAs(backupPath);
+  const backup = parseBundleFile(backupPath);
+  expect(backup.cards).toEqual(authored);
+  expect(backup.reviewLogs).toHaveLength(4);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.deleteDatabase('daz-gizmo');
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      }),
+  );
+  await page.reload();
+  await expect(page.getByTestId('count-cards')).toHaveText('0');
+  await page.getByTestId('restore-input').setInputFiles(backupPath);
+  const restore = page.getByRole('dialog', { name: 'Restore from backup' });
+  await restore.getByRole('button', { name: 'Replace all data' }).click();
+  await expect(restore).toBeHidden();
+  await expect(page.getByTestId('count-cards')).toHaveText('4');
+  await expect(page.getByTestId('count-reviewLogs')).toHaveText('4');
+  const restoredDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export backup' }).click();
+  const restoredPath = test.info().outputPath('authored-restored.json');
+  await (await restoredDownload).saveAs(restoredPath);
+  const restored = parseBundleFile(restoredPath);
+  expect(restored.cards).toEqual(backup.cards);
+  expect(restored.reviewLogs).toEqual(backup.reviewLogs);
 });

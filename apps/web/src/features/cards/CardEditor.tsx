@@ -7,12 +7,11 @@ import { Markdown } from '../../components/Markdown.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import { createCard, updateCardContent, type CardDraft } from '../../db/repositories/cards.ts';
 import type { CardRow } from '../../db/types.ts';
+import { initialDrafts, toCardDraft, validateDraft, type EditableType } from './editorDrafts.ts';
 import { MarkdownEditor, type MarkdownEditorHandle } from './MarkdownEditor.tsx';
+import { NativeCardFields } from './NativeCardFields.tsx';
 
-type EditableType = 'qa' | 'fill_blanks';
-
-export const isEditable = (card: CardRow): boolean =>
-  card.type === 'qa' || card.type === 'fill_blanks';
+export const isEditable = (card: CardRow): boolean => card.type !== 'image_question';
 
 export const TYPE_LABELS: Record<CardRow['type'], string> = {
   qa: 'Question & answer',
@@ -65,57 +64,30 @@ function ReadOnlyCard({ card, onClose }: { card: CardRow; onClose: () => void })
   );
 }
 
-function initialFields(card: CardRow | undefined) {
-  if (card?.type === 'qa')
-    return { question: card.content.question.md, answer: card.content.answer?.md ?? '', text: '' };
-  if (card?.type === 'fill_blanks') return { question: '', answer: '', text: card.content.text.md };
-  return { question: '', answer: '', text: '' };
-}
-
 function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
   const db = useDb();
   const toast = useToast();
   const [type, setType] = useState<EditableType>(
-    card?.type === 'fill_blanks' ? 'fill_blanks' : 'qa',
+    card && card.type !== 'image_question' ? card.type : 'qa',
   );
-  const [fields, setFields] = useState(() => initialFields(card));
+  const [fields, setFields] = useState(() => initialDrafts(card));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const firstField = useRef<MarkdownEditorHandle>(null);
   const editing = card !== undefined;
 
-  const draft = (): CardDraft =>
-    type === 'qa'
-      ? {
-          type: 'qa',
-          content: {
-            question: { md: fields.question },
-            ...(fields.answer.trim() ? { answer: { md: fields.answer } } : {}),
-          },
-        }
-      : { type: 'fill_blanks', content: { text: { md: fields.text } } };
-
-  const validate = (): string | null => {
-    if (type === 'qa' && !fields.question.trim()) return 'Enter a question.';
-    if (type === 'fill_blanks' && !fields.text.trim()) return 'Enter the text for this card.';
-    if (type === 'fill_blanks' && highlightsOf(fields.text).length === 0) {
-      return 'Highlight at least one word or phrase: highlights become the blanks.';
-    }
-    return null;
-  };
-
   const save = async (another: boolean) => {
-    const problem = validate();
+    const problem = validateDraft(type, fields);
     setError(problem);
     if (problem || saving) return;
     setSaving(true);
     try {
-      const saved = draft();
+      const saved = toCardDraft(type, fields);
       if (card) await updateCardContent(db, card.id, saved);
       else await createCard(db, deckId, saved);
       onSaved?.(saved);
       if (another && !editing) {
-        setFields({ question: '', answer: '', text: '' });
+        setFields(initialDrafts());
         toast('Card added', 'success');
         firstField.current?.focus();
       } else {
@@ -140,7 +112,7 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
     }
   };
 
-  const answerHasHighlight = highlightsOf(fields.answer).length > 0;
+  const answerHasHighlight = highlightsOf(fields.qa.answer).length > 0;
 
   return (
     <form onSubmit={onSubmit} onKeyDown={onKeyDown} className="space-y-4" noValidate>
@@ -152,6 +124,10 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
         >
           <option value="qa">{TYPE_LABELS.qa}</option>
           <option value="fill_blanks">{TYPE_LABELS.fill_blanks}</option>
+          <option value="true_false">{TYPE_LABELS.true_false}</option>
+          <option value="multi_select">{TYPE_LABELS.multi_select}</option>
+          <option value="order_items">{TYPE_LABELS.order_items}</option>
+          <option value="match_pairs">{TYPE_LABELS.match_pairs}</option>
         </SelectField>
       )}
       {type === 'qa' ? (
@@ -159,13 +135,13 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
           <MarkdownEditor
             ref={firstField}
             label="Question"
-            value={fields.question}
-            onChange={(question) => setFields((f) => ({ ...f, question }))}
+            value={fields.qa.question}
+            onChange={(question) => setFields((f) => ({ ...f, qa: { ...f.qa, question } }))}
           />
           <MarkdownEditor
             label="Answer"
-            value={fields.answer}
-            onChange={(answer) => setFields((f) => ({ ...f, answer }))}
+            value={fields.qa.answer}
+            onChange={(answer) => setFields((f) => ({ ...f, qa: { ...f.qa, answer } }))}
             hint={
               answerHasHighlight
                 ? undefined
@@ -173,13 +149,20 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
             }
           />
         </>
-      ) : (
+      ) : type === 'fill_blanks' ? (
         <MarkdownEditor
           ref={firstField}
           label="Text"
-          value={fields.text}
-          onChange={(text) => setFields((f) => ({ ...f, text }))}
+          value={fields.fill_blanks.text}
+          onChange={(text) => setFields((f) => ({ ...f, fill_blanks: { ...f.fill_blanks, text } }))}
           hint="Select words and press Highlight to turn them into blanks."
+        />
+      ) : (
+        <NativeCardFields
+          type={type}
+          fields={fields}
+          setFields={setFields}
+          firstField={firstField}
         />
       )}
       <p className="text-xs text-slate-500 dark:text-slate-400">
