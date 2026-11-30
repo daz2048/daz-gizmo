@@ -8,9 +8,12 @@ import { LanguageMenu } from '../features/language/LanguageMenu.tsx';
 import { UpdateBanner } from '../features/pwa/UpdateBanner.tsx';
 import { ServiceBanner } from '../features/service/ServiceBanner.tsx';
 import { useHomeStats } from '../features/stats/StatsPanel.tsx';
+import { StreakDialog } from '../features/stats/StreakDialog.tsx';
+import { ensureStreakSeed } from '../features/stats/streakSeed.ts';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
 import { APP_NAME } from '../lib/project.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
+import { useDb } from './DbContext.tsx';
 import {
   BellIcon,
   CloseIcon,
@@ -139,67 +142,78 @@ function TopBar({
 }) {
   const { t } = useTranslation('shell');
   const stats = useHomeStats();
+  const db = useDb();
+  const [streakOpen, setStreakOpen] = useState(false);
+  useEffect(() => {
+    void ensureStreakSeed(db, Date.now());
+  }, [db]);
   // Below md a study session keeps only the menu and the streak, so the card gets the screen.
   const extra = studying ? 'max-md:hidden' : '';
   return (
-    <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-slate-200 bg-white/90 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
-      <button
-        type="button"
-        onClick={onMenu}
-        aria-label={menuOpen ? t('topBar.closeMenu') : t('topBar.openMenu')}
-        aria-expanded={menuOpen}
-        aria-controls="sidebar"
-        className={`${roundButton} md:hidden`}
-      >
-        {menuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
-      </button>
-      <span className="flex-1" />
-      <Link
-        to={soon('history')}
-        aria-label={t('topBar.studyHistory')}
-        className={`${roundButton} ${extra}`}
-      >
-        <HistoryIcon size={18} />
-      </Link>
-      <Link
-        to={soon('gems')}
-        className={`${chip} hidden sm:flex`}
-        aria-label={t('topBar.gems', { count: 0 })}
-      >
-        <GemIcon size={20} />0
-      </Link>
-      <Link to={soon('classmates')} className={`${chip} hidden lg:flex`}>
-        <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
-        {t('topBar.classmates', { count: 0 })}
-      </Link>
-      <span
-        className={chip}
-        role="status"
-        aria-label={t('topBar.streak', { count: stats?.streak ?? 0 })}
-        title={t('topBar.streakTitle')}
-      >
-        <FlameIcon size={20} />
-        {stats?.streak ?? 0}
-      </span>
-      <Link
-        to={soon('notifications')}
-        aria-label={t('topBar.notifications')}
-        className={`${roundButton} ${extra}`}
-      >
-        <BellIcon size={18} />
-      </Link>
-      <div className={extra}>
-        <LanguageMenu />
+    <>
+      <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-slate-200 bg-white/90 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+        <button
+          type="button"
+          onClick={onMenu}
+          aria-label={menuOpen ? t('topBar.closeMenu') : t('topBar.openMenu')}
+          aria-expanded={menuOpen}
+          aria-controls="sidebar"
+          className={`${roundButton} md:hidden`}
+        >
+          {menuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
+        </button>
+        <span className="flex-1" />
+        <Link
+          to={soon('history')}
+          aria-label={t('topBar.studyHistory')}
+          className={`${roundButton} ${extra}`}
+        >
+          <HistoryIcon size={18} />
+        </Link>
+        <Link
+          to={soon('gems')}
+          className={`${chip} hidden sm:flex`}
+          aria-label={t('topBar.gems', { count: 0 })}
+        >
+          <GemIcon size={20} />0
+        </Link>
+        <Link to={soon('classmates')} className={`${chip} hidden lg:flex`}>
+          <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+          {t('topBar.classmates', { count: 0 })}
+        </Link>
+        <button
+          type="button"
+          className={chip}
+          aria-label={t('topBar.streak', { count: stats?.streak ?? 0 })}
+          title={t('topBar.streakTitle')}
+          data-testid="streak-chip"
+          disabled={!stats}
+          onClick={() => setStreakOpen(true)}
+        >
+          <FlameIcon size={20} />
+          {stats?.streak ?? 0}
+        </button>
+        <Link
+          to={soon('notifications')}
+          aria-label={t('topBar.notifications')}
+          className={`${roundButton} ${extra}`}
+        >
+          <BellIcon size={18} />
+        </Link>
+        <div className={extra}>
+          <LanguageMenu />
+        </div>
+        <ThemeToggle className={extra} />
+        <Link
+          to="/settings"
+          aria-label={t('nav.settings')}
+          className={`${extra} grid size-9 pointer-coarse:size-11 place-items-center rounded-full bg-gradient-to-br from-orange-300 to-rose-400 text-sm font-bold text-white`}
+        >
+          J
+        </Link>
       </div>
-      <ThemeToggle className={extra} />
-      <Link
-        to="/settings"
-        aria-label={t('nav.settings')}
-        className={`${extra} grid size-9 pointer-coarse:size-11 place-items-center rounded-full bg-gradient-to-br from-orange-300 to-rose-400 text-sm font-bold text-white`}
-      >
-        J
-      </Link>
-    </div>
+      {streakOpen && stats && <StreakDialog stats={stats} onClose={() => setStreakOpen(false)} />}
+    </>
   );
 }
 

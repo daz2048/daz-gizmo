@@ -65,3 +65,13 @@ Escape closes the Style panel and returns focus to the button, so the switch wor
 ## Stats
 
 Due today, new available, streak, last-30-days heatmap, retention per deck (all derived from `reviewLogs`).
+
+**Streak.** Consecutive local days with at least one review, ending today; a day not yet reviewed keeps it alive until midnight. It
+starts with 64 days (`STREAK_SEED_DAYS`), so it carries on from the Gizmo streak: the first time the app opens it stores
+`streak.seed = { days: 64, anchor }` in the local `settings` table, where `anchor` is the day of the first review here (or today), and
+the 64 days before the anchor count like review days. Settings → Study → "Reset streak to 0" sets `days` to 0 (streak and best streak
+both lose the 64; real reviews still count) and the seed is never written again. The seed is not part of backups.
+
+Clicking the streak chip in the top bar opens the streak dialog, laid out like Gizmo's: four Sunday-to-Saturday weeks with a flame or
+gem per day and today ringed, and "N questions to get <tier>" for today. A day's gem tier comes from its review count only (Flame 1,
+Topaz 25, Sapphire 50, Amethyst 100, Pearl 165; `streakTiers.ts`); nothing is stored and it never changes what counts as a streak day.

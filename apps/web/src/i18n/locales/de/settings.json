@@ -131,5 +131,15 @@
   },
   "about": {
     "title": "Über"
+  },
+  "streak": {
+    "title": "Serie (Tage in Folge)",
+    "help": "Deine Serie begann bei {{count}} Tagen, damit sie an Gizmo anknüpft. Beim Zurücksetzen werden Serie und beste Serie auf 0 gesetzt; Tage, an denen du hier gelernt hast, zählen weiterhin.",
+    "none": "Deine Serie wird nur aus deinen eigenen Wiederholungen berechnet.",
+    "reset": "Serie auf 0 zurücksetzen",
+    "dialogTitle": "Deine Serie auf 0 zurücksetzen?",
+    "dialogBody": "Die {{count}} Starttage werden aus deiner Serie und deiner besten Serie entfernt. Tage, an denen du in dieser App gelernt hast, zählen weiterhin. Das lässt sich nicht rückgängig machen.",
+    "confirm": "Serie zurücksetzen",
+    "done": "Serie auf 0 zurückgesetzt."
   }
 }

@@ -22,4 +22,5 @@ export const SETTING_KEYS = {
   questionMode: 'study.questionMode',
   desiredRetention: 'study.desiredRetention',
   mascot: 'appearance.mascot',
+  streakSeed: 'streak.seed',
 } as const;

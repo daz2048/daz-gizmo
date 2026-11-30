@@ -133,5 +133,15 @@
   },
   "about": {
     "title": "À propos"
+  },
+  "streak": {
+    "title": "Série de jours",
+    "help": "Votre série a démarré à {{count}} jours pour prolonger celle de Gizmo. La réinitialiser remet la série et la meilleure série à 0 ; les jours étudiés ici comptent toujours.",
+    "none": "Votre série est calculée uniquement à partir de vos propres révisions.",
+    "reset": "Remettre la série à 0",
+    "dialogTitle": "Remettre votre série à 0 ?",
+    "dialogBody": "Les {{count}} jours de départ sont retirés de votre série et de votre meilleure série. Les jours étudiés dans cette application comptent toujours. Cette action est irréversible.",
+    "confirm": "Réinitialiser la série",
+    "done": "Série remise à 0."
   }
 }

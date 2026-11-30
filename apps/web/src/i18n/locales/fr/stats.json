@@ -14,5 +14,26 @@
   "heatmapLabel": "Révisions par jour, des plus anciennes aux plus récentes",
   "dayReviews_one": "{{day}} : {{count}} révision",
   "dayReviews_many": "{{day}} : {{count}} de révisions",
-  "dayReviews_other": "{{day}} : {{count}} révisions"
+  "dayReviews_other": "{{day}} : {{count}} révisions",
+  "streak": {
+    "title_one": "Série de {{count}} jour",
+    "title_many": "Série de {{count}} jours",
+    "title_other": "Série de {{count}} jours",
+    "close": "Fermer",
+    "todayTier": "Aujourd’hui : {{tier}}",
+    "noneYet": "Aucune révision pour l’instant aujourd’hui",
+    "toNext_one": "Encore {{count}} question pour atteindre : {{tier}}",
+    "toNext_many": "Encore {{count}} questions pour atteindre : {{tier}}",
+    "toNext_other": "Encore {{count}} questions pour atteindre : {{tier}}",
+    "topTier": "Palier maximal atteint aujourd’hui",
+    "calendarLabel": "Calendrier de la série",
+    "daySeeded": "{{day}} : série de départ",
+    "tiers": {
+      "flame": "Flamme",
+      "topaz": "Topaze",
+      "sapphire": "Saphir",
+      "amethyst": "Améthyste",
+      "pearl": "Perle"
+    }
+  }
 }

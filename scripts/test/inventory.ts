@@ -264,7 +264,7 @@ export const AREAS: Record<string, Area> = {
   stats: {
     source: ['apps/web/src/features/stats', 'apps/web/src/features/profile'],
     unit: web('stats'),
-    e2e: ['study-keyboard', 'deck-tree'],
+    e2e: ['study-keyboard', 'deck-tree', 'streak'],
   },
   content: {
     source: ['apps/web/src/lib/markdown.ts', 'apps/web/src/components/Markdown.tsx'],

@@ -135,5 +135,15 @@
   },
   "about": {
     "title": "O aplikacji"
+  },
+  "streak": {
+    "title": "Seria dni",
+    "help": "Twoja seria zaczęła się od {{count}} dni, by kontynuować serię z Gizmo. Zresetowanie ustawia serię i najlepszą serię na 0; dni, w które uczyłeś(-aś) się tutaj, nadal się liczą.",
+    "none": "Twoja seria jest liczona tylko na podstawie Twoich własnych powtórek.",
+    "reset": "Zresetuj serię do 0",
+    "dialogTitle": "Zresetować serię do 0?",
+    "dialogBody": "Początkowe dni ({{count}}) zostaną usunięte z Twojej serii i najlepszej serii. Dni, w które uczyłeś(-aś) się w tej aplikacji, nadal się liczą. Tej operacji nie można cofnąć.",
+    "confirm": "Zresetuj serię",
+    "done": "Seria zresetowana do 0."
   }
 }

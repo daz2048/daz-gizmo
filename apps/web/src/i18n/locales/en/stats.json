@@ -12,5 +12,24 @@
   "reviewsHeading_other": "Reviews in the last 30 days ({{count}} reviews)",
   "heatmapLabel": "Reviews per day, oldest first",
   "dayReviews_one": "{{day}}: {{count}} review",
-  "dayReviews_other": "{{day}}: {{count}} reviews"
+  "dayReviews_other": "{{day}}: {{count}} reviews",
+  "streak": {
+    "title_one": "{{count}} day streak",
+    "title_other": "{{count}} day streak",
+    "close": "Close",
+    "todayTier": "Today: {{tier}}",
+    "noneYet": "No reviews yet today",
+    "toNext_one": "{{count}} question to get: {{tier}}",
+    "toNext_other": "{{count}} questions to get: {{tier}}",
+    "topTier": "Top tier reached today",
+    "calendarLabel": "Streak calendar",
+    "daySeeded": "{{day}}: starting streak",
+    "tiers": {
+      "flame": "Flame",
+      "topaz": "Topaz",
+      "sapphire": "Sapphire",
+      "amethyst": "Amethyst",
+      "pearl": "Pearl"
+    }
+  }
 }

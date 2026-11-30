@@ -16,5 +16,28 @@
   "dayReviews_one": "{{day}}: кількість повторень: {{count}}",
   "dayReviews_few": "{{day}}: кількість повторень: {{count}}",
   "dayReviews_many": "{{day}}: кількість повторень: {{count}}",
-  "dayReviews_other": "{{day}}: кількість повторень: {{count}}"
+  "dayReviews_other": "{{day}}: кількість повторень: {{count}}",
+  "streak": {
+    "title_one": "Серія: {{count}} день",
+    "title_few": "Серія: {{count}} дні",
+    "title_many": "Серія: {{count}} днів",
+    "title_other": "Серія: {{count}} дня",
+    "close": "Закрити",
+    "todayTier": "Сьогодні: {{tier}}",
+    "noneYet": "Сьогодні ще немає повторень",
+    "toNext_one": "Ще {{count}} запитання до рівня: {{tier}}",
+    "toNext_few": "Ще {{count}} запитання до рівня: {{tier}}",
+    "toNext_many": "Ще {{count}} запитань до рівня: {{tier}}",
+    "toNext_other": "Ще {{count}} запитання до рівня: {{tier}}",
+    "topTier": "Найвищий рівень досягнуто сьогодні",
+    "calendarLabel": "Календар серії",
+    "daySeeded": "{{day}}: початкова серія",
+    "tiers": {
+      "flame": "Полум’я",
+      "topaz": "Топаз",
+      "sapphire": "Сапфір",
+      "amethyst": "Аметист",
+      "pearl": "Перлина"
+    }
+  }
 }

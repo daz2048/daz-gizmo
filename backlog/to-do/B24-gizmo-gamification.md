@@ -39,7 +39,8 @@ and targets, never other people.
 
 1. **XP and levels.** XP per review (more for a correct answer, a bonus for finishing a session and for due cards), levels on a curve with
    level names; shown on Profile → Stats and as a small chip in the top bar. Pure functions over `reviewLogs`, unit-tested.
-2. **Collection.** Collectables unlocked at streak milestones (1, 2, 5, 10, 20, 30, 50, 75, 100, 365 days), based on the best streak so
+2. **Collection.** (Already built from this slice: the streak starts at 64 days with a reset in Settings, and the streak dialog shows
+   daily gem tiers Flame to Pearl by review count; see [04-study-engine.md](../../docs/04-study-engine.md). The monster collection below is not built.) Collectables unlocked at streak milestones (1, 2, 5, 10, 20, 30, 50, 75, 100, 365 days), based on the best streak so
    they stay unlocked; a "Collection" section on Profile with locked silhouettes and the day count still needed.
 3. **Badges.** Best streak, total cards studied, retention, "crowns" for a deck fully studied; derived, shown on Profile.
 4. **Solo leagues.** A weekly league (Monday to Sunday, local time): tiers named after weather or animals, promotion by beating your own

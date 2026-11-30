@@ -20,7 +20,7 @@ reviewLogs   { id, cardId, deckId, rating(1-4), state, reviewedAt, due, schedule
 media        { id (= sha256), mime, size, blob, sourceUrl? }                                  // images as Blobs
 deletions    { kind: 'deck'|'card', id, gizmoId?, deletedAt }                                 // pk [kind+id]; Dexie version 2
 mascots      { id (= media sha256), name, mime, width, height, animated, addedAt }            // uploaded home-page mascots; Dexie version 3
-settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, ...
+settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, streak.seed (local), ...
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
 notes        { id, deckId?, title, md, createdAt, updatedAt }                                 // Phase 2/3, only if the data shows usage
 ```
