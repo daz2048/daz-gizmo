@@ -40,7 +40,7 @@ export async function launchContext(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (/Executable doesn't exist|playwright install/i.test(message)) {
-      throw new Error('Chromium is not installed. Run: npx playwright install chromium', {
+      throw new Error('Chromium is not installed. Run: ./bootstrap', {
         cause: error,
       });
     }

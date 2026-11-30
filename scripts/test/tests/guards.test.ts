@@ -140,6 +140,12 @@ describe('guard.no-network-src', () => {
     expect(await noNetworkSrc(repo({ 'apps/web/src/a.ts': 'export const a = 1;' }))).toEqual([]);
     expect(await noNetworkSrc(repo({ 'tools/x/src/a.ts': 'fetch(u);' }))).toEqual([]);
   });
+
+  it('allows marked dev-service calls only in the exact local service module', () => {
+    const source = '// guard:allow-dev-service\nfetch(serviceUrl);';
+    expect(networkFindings('apps/web/src/features/service/useDevService.ts', source)).toEqual([]);
+    expect(networkFindings('apps/web/src/other.ts', source)).toHaveLength(1);
+  });
 });
 
 describe('guard.no-network-dist and guard.bundle-size', () => {

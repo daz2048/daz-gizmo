@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p scripts/test/tsconfig.json",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p scripts/test/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json",
     "test": "npm run test --workspaces --if-present && vitest run -c scripts/test/vitest.config.ts",
     "t": "tsx scripts/test/t.ts",
     "test:e2e": "npm run test:e2e -w @daz-gizmo/web",

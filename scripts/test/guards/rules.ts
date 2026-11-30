@@ -66,14 +66,23 @@ const NETWORK_PATTERNS: [string, RegExp][] = [
   ['remote import', /\bimport\s*\(\s*['"`]https?:/],
 ];
 const NETWORK_ROOTS = ['apps/web/src/', 'packages/core/src/'];
+const DEV_SERVICE_NETWORK_FILE = 'apps/web/src/features/service/useDevService.ts';
+const DEV_SERVICE_NETWORK_MARKER = 'guard:allow-dev-service';
 
 export function networkFindings(file: string, source: string): string[] {
+  const original = source.split('\n');
   const code = stripComments(source).split('\n');
-  return code.flatMap((line, index) =>
-    NETWORK_PATTERNS.filter(([, pattern]) => pattern.test(line)).map(
-      ([kind]) => `${file}:${index + 1}: ${kind} (the app makes no network calls)`,
-    ),
-  );
+  return code.flatMap((line, index) => {
+    const markedForDevService =
+      file === DEV_SERVICE_NETWORK_FILE &&
+      (original[index]?.includes(DEV_SERVICE_NETWORK_MARKER) ||
+        original[index - 1]?.includes(DEV_SERVICE_NETWORK_MARKER));
+    return markedForDevService
+      ? []
+      : NETWORK_PATTERNS.filter(([, pattern]) => pattern.test(line)).map(
+          ([kind]) => `${file}:${index + 1}: ${kind} (the app makes no network calls)`,
+        );
+  });
 }
 
 export const noNetworkSrc: Check = (root) =>

@@ -76,7 +76,7 @@ const TOPICS: Record<string, Topic> = {
           'installed Chrome (keep it the same for every command).',
         ],
       ],
-      ['TROUBLESHOOTING', ['"Chromium is not installed": run npx playwright install chromium']],
+      ['TROUBLESHOOTING', ['"Chromium is not installed": run ./bootstrap']],
       ...GLOBAL_FULL,
     ],
   },

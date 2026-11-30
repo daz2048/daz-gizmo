@@ -25,7 +25,8 @@ Start with [docs/README.md](docs/README.md).
 ## Quick start
 
 ```bash
-./start            # installs dependencies and opens http://localhost:5173
+./start            # installs dependencies, runs the app in the background, opens http://localhost:5173
+./start status     # also: stop, restart, skip, logs -f; ./start --foreground runs attached
 ```
 
 `./start` (macOS and Linux) prints the branch, commit and worktree state, selects Node 26 through nvm
@@ -35,6 +36,18 @@ opening it. If port 5173 is occupied, it opens the URL but exits with an error: 
 port might not be this app. See `./start -h`. The port is fixed on purpose: a different origin uses a
 different, empty IndexedDB database.
 
+The app runs as a background service, so closing the terminal does not stop it. The service watches the repository: source edits
+hot-reload, while a changed `package.json`, lockfile or Vite/TypeScript config restarts the dev server (running `npm install` first when
+needed) after a 60 second notice in the web UI with **Restart now** and **Skip**. New or changed files in `data/bundles` and
+`data/backups` are announced in the app with their deck and card counts; nothing is imported without your confirmation. Logs are in
+`data/.run/service/service.log` (`./start logs -f`); add `--verbose` or `-debug` for more. Details: [B16](docs/backlog/to-do/B16-always-on-start-service.md).
+
+For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
+`./start` never downloads browsers: when the versioned bootstrap marker is missing or stale, it offers to run `./bootstrap` interactively.
+`./bootstrap --check` changes nothing and lists the NEW/UPDATE/REPAIR decision, installed sizes and command readiness. On Linux it also
+launches all three browsers to verify host libraries; rerun `./bootstrap --with-deps` if they are missing. The disposable
+`./scripts/bootstrap/docker-smoke` validates the clean Debian case without making Docker an app runtime dependency.
+
 The equivalent manual sequence and quality gates are:
 
 ```bash
@@ -43,7 +56,7 @@ npm install
 npm run dev
 npm run t          # quick loop: changed files only (npm run t -- --area study for one area)
 npm run verify     # every gate: format, lint, typecheck, tests, contracts, guards, build
-npm run test:e2e   # Playwright (run `npx playwright install chromium` once)
+npm run test:e2e   # Playwright (run `./bootstrap` once; it installs all three browsers)
 # E2E_TARGET=preview npm run test:e2e   # the same specs against the production build
 ```
 
@@ -69,6 +82,9 @@ IndexedDB can be wiped by "clear site data", a profile reset or a different orig
 the last backup is older than 7 days. Keep backups in `data/backups/` (committed to this private repo, text only).
 Images are not in git: they live in IndexedDB and in `data/media/` (gitignored), so include that folder in your
 normal machine backup.
+
+Backups are manual today. Automatic, verified backups to a folder, a safety copy before every restore, and a restore assistant are planned as
+[B12](docs/backlog/to-do/B12-automatic-backups-and-restore-safety.md); do that before relying on the app for real data.
 
 ## Status
 

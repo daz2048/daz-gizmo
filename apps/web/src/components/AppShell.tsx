@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BackupBanner } from '../features/importExport/BackupBanner.tsx';
+import { ServiceBanner } from '../features/service/ServiceBanner.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 
 const link = ({ isActive }: { isActive: boolean }) =>
@@ -37,6 +38,7 @@ export function AppShell() {
           </NavLink>
         </nav>
       </header>
+      <ServiceBanner />
       <BackupBanner />
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
         <ErrorBoundary key={pathname}>

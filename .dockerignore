@@ -1,0 +1,12 @@
+.git/
+.github/
+.smoke/
+node_modules/
+apps/*/dist/
+apps/*/playwright-report/
+apps/*/test-results/
+data/
+imports_gizmo_ai/
+.env
+.env.*
+!.env.example

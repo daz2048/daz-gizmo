@@ -121,7 +121,7 @@ npm run smoke -- -v | -d                 # stream stage output | timings, paths 
 npm run smoke:check               # is the last full run valid for exactly this worktree?
 npm run test:e2e -- e2e/<spec>    # unchanged: one spec against the dev server (reused if running)
 E2E_TARGET=preview npm run test:e2e   # the production build on port 4173 (always rebuilt, never a reused server)
-E2E_BROWSERS=cross npm run test:e2e   # also Firefox and WebKit, `@core` specs only (npx playwright install firefox webkit)
+E2E_BROWSERS=cross npm run test:e2e   # also Firefox and WebKit, `@core` specs only (`./bootstrap --cross`)
 npm run test:e2e -- --grep @harness   # the harness self-tests: prove the console and network guards fail a test
 ```
 
@@ -266,6 +266,11 @@ Hardening, all required:
   10 per weekly run, well inside the free allowance. Daily instead of weekly is a one-line change.
 - Playwright: `npx playwright install --with-deps chromium` (add `firefox webkit` only in the weekly job); `CI=1` selects `retries: 1`, the
   `github` plus `html` reporters and a few parallel workers once isolation is shown (T7).
+- Local setup: `./bootstrap` installs all three browser builds, and `./bootstrap --check` distinguishes a new install, an
+  outdated marker, an incomplete browser and missing Linux libraries. The shell logic is mocked on macOS and Linux shapes;
+  native Linux additionally launches Chromium, Firefox and WebKit after checking the shared libraries.
+  `./scripts/bootstrap/docker-smoke` is the clean Debian container check for that last boundary. Docker is not a runtime
+  dependency: it is only the disposable clean-host fallback when the native host is unsupported or hard to reproduce.
 - Artifacts are Playwright reports and traces from **synthetic** fixtures only; nothing from `data/` is ever uploaded.
 - After the first green runs, make `verify` and `e2e` required checks on `main` (branch protection or rulesets on a private repo may need a
   paid plan; see open questions).
@@ -434,7 +439,8 @@ Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Ne
 
 - **T0 flake check (Node 26.12.1, this Mac, clean `origin/main` copy):** `npm run verify` 10 of 10 green, 29 to 39 s each (the first was cold).
   `CI=true npm run test:e2e` 10 of 10 green, 15 s each, none passed only on retry. No flake found. Firefox 1572 downloads as a 108 MB zip and WebKit
-  2388 as an 82 MB zip (Chromium plus headless shell are 583 MB on disk here), so the cross-browser install is cheap enough to leave opt-in.
+  2388 as an 82 MB zip (Chromium plus headless shell are 583 MB on disk here). `./bootstrap` therefore installs all three by default;
+  `E2E_BROWSERS=cross` remains opt-in for test time, not browser installation.
 - **T5:** [e2e/support/test.ts](../apps/web/e2e/support/test.ts) is the one `test` every spec imports. Two auto guards run on every test: a console
   guard (uncaught page error or `console.error`) and a network guard (a request to any origin but the app's own is aborted and fails the test;
   `allowedProblems` lets a spec declare an expected console message, `fsAccess` keeps the real pickers). Each test has a fresh context. Helpers in
@@ -444,6 +450,8 @@ Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Ne
   tagged `@core`; the CSP spec declares its expected console message.
   [harness.spec.ts](../apps/web/e2e/harness.spec.ts) proves each guard fails a test (`test.fail`) and stays quiet otherwise. Shown red once by hand:
   with `test.fail()` removed, all four guard cases failed with the intended message. Evidence: 12 passed on the dev server (20 s) and 12 passed on
-  `E2E_TARGET=preview` (13 s). Not yet run: Firefox and WebKit (not installed; the T7 slice proves them).
+  `E2E_TARGET=preview` (13 s). The first installed cross-browser run passed Chromium and Firefox's `@core` round trip; WebKit exposed an existing
+  IndexedDB `Blob` write failure (`UnknownError: Error preparing Blob/File data to be stored in object store`), which remains a T7 acceptance
+  item rather than being masked as a bootstrap failure.
 - **Also:** the stale "remote images still load" paragraph in this plan is fixed (B5d is done; `local-images.spec.ts` covers it), and the B12
   backup plan now records what the Minecraft game (`gry-darka`, `tools-daz`) does for backup and restore.

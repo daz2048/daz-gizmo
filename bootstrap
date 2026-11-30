@@ -1,0 +1,387 @@
+#!/usr/bin/env bash
+# Developer setup for daz-gizmo (macOS and Linux, Bash 3.2+): Node, dependencies and Playwright.
+# ./start reads the versioned completion marker and offers this script; it never downloads browsers itself.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$repo_root"
+
+script_cmd="./bootstrap"
+debug=0
+force_install=0
+check_only=0
+state_only=0
+cross_requested=0
+with_deps=0
+show_help=0
+full_help=0
+# shellcheck source=scripts/lib/setup.sh
+source scripts/lib/setup.sh
+
+print_help() {
+  printf 'Usage: ./bootstrap [options]\n\n'
+  printf '%sdaz-gizmo bootstrap %s: set up Node, dependencies and every Playwright browser%s\n\n' \
+    "$c_cyan" "$BOOTSTRAP_VERSION" "$c_reset"
+  printf '%sQUICK START%s\n' "$c_bold" "$c_reset"
+  printf '  ./bootstrap               # install or repair Node, npm dependencies, Chromium, Firefox and WebKit\n'
+  printf '  ./bootstrap --check       # read-only: print the plan, installed sizes and command readiness\n'
+  printf '  ./bootstrap --cross       # explicit alias for a missing Firefox/WebKit cross-browser run\n'
+  printf '  ./bootstrap --with-deps   # also install Playwright system libraries on Linux (may use sudo)\n\n'
+  printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
+  printf '  --check         Change nothing; exit 2 when a required item is missing or the marker is stale\n'
+  printf '  --cross         Ensure all three browsers (the default); kept for cross-browser error guidance\n'
+  printf '  --with-deps     Install Linux browser libraries with Playwright (Linux only; may request sudo)\n'
+  printf '  --install       Run npm install even when dependencies look current\n'
+  printf '  -v, --version   Print the script version\n'
+  printf '  -h, --help      Show this help (add --full for the full guide)\n'
+  printf '  -debug          Timings, paths and install-log tails on stderr\n'
+  if [[ $full_help -eq 0 ]]; then
+    printf '\n%sRun ./bootstrap -h --full for details, Linux/Docker policy, privacy and exit status.%s\n' \
+      "$c_dim" "$c_reset"
+    return
+  fi
+  printf '\n%sDETAILS%s\n' "$c_bold" "$c_reset"
+  printf '  ./start ensures only app runtime needs (Node and npm dependencies). Its interactive offer and this\n'
+  printf '  script use %s, a versioned no-network marker containing only versions,\n' "$bootstrap_marker"
+  printf '  hashes and Playwright cache directories. It becomes stale when bootstrap, manifests, Node major,\n'
+  printf '  platform or browser files change. The next ./start offers to repair or update it; --check explains why.\n'
+  printf '  Default installs are repair-only: existing matching browser builds are left alone, and a new Playwright\n'
+  printf '  version causes only its new builds to download. Chromium includes its headless shell. Firefox and WebKit\n'
+  printf '  are required even though only the E2E_BROWSERS=cross @core specs use them.\n'
+  printf '  Browsers use PLAYWRIGHT_BROWSERS_PATH (by default ~/Library/Caches/ms-playwright on macOS or\n'
+  printf '  ~/.cache/ms-playwright on Linux). Sizes are shown after discovery.\n'
+  printf '\n%sLINUX AND DOCKER%s\n' "$c_bold" "$c_reset"
+  printf '  The shell has to work natively on macOS Bash 3.2+ and Linux Bash 5.x. Native Linux installs are\n'
+  printf '  verified by launching all three headless browsers, which catches missing shared libraries. If that\n'
+  printf '  fails, this script asks before installing libraries; --with-deps answers yes (and never installs sudo).\n'
+  printf '  Use ./scripts/bootstrap/docker-smoke for the clean Debian/Playwright-library smoke in a disposable\n'
+  printf '  local image. Docker is only a reproducible clean-host test: normal users run ./bootstrap on their host.\n'
+  printf '\n%sTROUBLESHOOTING%s\n' "$c_bold" "$c_reset"
+  printf '  "Node 26.x is required": install nvm (https://github.com/nvm-sh/nvm), then re-run.\n'
+  printf '  "playwright install failed": check the network or proxy, then re-run; downloads resume.\n'
+  printf '  Linux launch failure: ./bootstrap --with-deps; this may request the host password for system packages.\n'
+  printf '  Keep the package manager and Playwright cache writable. This script never edits app or personal data.\n'
+  printf '\n%sPRIVACY%s\n' "$c_bold" "$c_reset"
+  printf '  Reads .nvmrc, package manifests, the setup scripts and Playwright cache. It never reads card content,\n'
+  printf '  tokens or cookies. Only nvm install, npm install and Playwright downloads/system packages use the network;\n'
+  printf '  --check does not download or change files. Browser launch verification opens no page and sends no traffic.\n'
+  printf '\n%sEXIT STATUS%s\n' "$c_bold" "$c_reset"
+  printf '  0 ready\n  1 failure (missing tools, failed install/repair, bad option)\n'
+  printf '  2 --check found an incomplete, stale or changed setup\n'
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h | --help) show_help=1 ;;
+    --full) full_help=1 ;;
+    -debug | --debug) debug=1 ;;
+    --check) check_only=1 ;;
+    --state) state_only=1 ;;
+    --cross) cross_requested=1 ;;
+    --with-deps) with_deps=1 ;;
+    --install) force_install=1 ;;
+    -v | --version)
+      printf 'daz-gizmo bootstrap %s\n' "$BOOTSTRAP_VERSION"
+      exit 0
+      ;;
+    *) die "unknown option: $1 (see ./bootstrap -h)" ;;
+  esac
+  shift
+done
+
+if [[ $show_help -eq 1 || $full_help -eq 1 ]]; then
+  print_help
+  exit 0
+fi
+if [[ $check_only -eq 1 && $force_install -eq 1 ]]; then
+  die "--check and --install cannot be combined"
+fi
+if [[ $state_only -eq 1 && ($check_only -eq 1 || $force_install -eq 1 || $with_deps -eq 1) ]]; then
+  die "--state cannot be combined with install/check flags"
+fi
+
+debug_log "repo: $repo_root"
+debug_log "bash: $BASH_VERSION, shell: ${SHELL:-unknown}"
+os_name="$(uname -s)"
+if [[ $with_deps -eq 1 && "$os_name" != "Linux" ]]; then
+  die "--with-deps is only valid on Linux"
+fi
+
+read_nvmrc
+if [[ $state_only -eq 1 ]]; then
+  state="$(bootstrap_marker_state)"
+  printf '%s\n' "$state"
+  [[ "${state%%|*}" == "ready" ]] && exit 0
+  exit 2
+fi
+
+marker_state="$(bootstrap_marker_state)"
+state_kind="${marker_state%%|*}"
+state_reason="${marker_state#*|}"
+
+mode="install or repair"
+if [[ $check_only -eq 1 ]]; then mode="check only, no changes"; fi
+printf '%s%s daz-gizmo bootstrap %s%s %s(%s)%s\n' \
+  "$c_bold" "$c_cyan" "$BOOTSTRAP_VERSION" "$c_reset" "$c_dim" "$mode" "$c_reset"
+heading "Plan"
+case "$state_kind" in
+  new) info "NEW SETUP" "$state_reason" ;;
+  update) info "UPDATE" "$state_reason" ;;
+  repair) warn "REPAIR" "$state_reason" ;;
+  ready)
+    if [[ $force_install -eq 1 ]]; then
+      info "REFRESH" "dependencies were explicitly forced with --install"
+    else
+      ok "UP TO DATE" "$state_reason"
+    fi
+    ;;
+  *) die "unknown bootstrap marker state: $state_kind" ;;
+esac
+if [[ $cross_requested -eq 1 ]]; then
+  info "Cross-browser" "all three browsers are always included; --cross documents the intended repair"
+fi
+
+missing=0
+deps_ready=0
+pw_available=0
+linux_libraries_ready=1
+
+heading "Requirements"
+info "System" "$os_name $(uname -m)"
+if [[ $check_only -eq 1 && "$(current_node_major)" != "$expected_major" ]]; then
+  # nvm would select/install Node outside check mode. Selecting an already installed version changes only this shell.
+  nvm_dir="${NVM_DIR:-$HOME/.nvm}"
+  if [[ -s "$nvm_dir/nvm.sh" ]]; then
+    export NVM_DIR="$nvm_dir"
+    set +u
+    # shellcheck source=/dev/null
+    source "$nvm_dir/nvm.sh"
+    nvm use --silent >/dev/null 2>&1 || true
+    set -u
+  fi
+fi
+if [[ $check_only -eq 1 && "$(current_node_major)" != "$expected_major" ]]; then
+  warn "Node $expected_major.x is not available ${c_dim}(./bootstrap installs it with nvm)${c_reset}"
+  missing=1
+else
+  ensure_node
+  info "Node" "$node_version ${c_dim}($(command -v node))${c_reset}"
+  info "npm" "$(npm --version)"
+
+  heading "Dependencies"
+  install_reason="$(deps_install_reason)"
+  if [[ -z "$install_reason" ]]; then
+    ok "UP TO DATE: no npm install needed ${c_dim}(use --install to force)${c_reset}"
+    deps_ready=1
+  elif [[ $check_only -eq 1 ]]; then
+    warn "INSTALL or REPAIR: npm install needed ($install_reason)"
+    missing=1
+  else
+    info "INSTALL or REPAIR" "$install_reason"
+    install_deps "$install_reason"
+    deps_ready=1
+  fi
+fi
+
+playwright() { npx --no-install playwright "$@"; }
+
+# Lines of "<browser>\t<install dir>\t<label>" for the builds this Playwright version uses. Offline.
+scan_browsers() {
+  local line dir label=""
+  playwright install --dry-run chromium firefox webkit 2>/dev/null | while IFS= read -r line; do
+    case "$line" in
+      '') ;;
+      *'Install location:'*)
+        dir="${line#*Install location:}"
+        dir="${dir#"${dir%%[![:space:]]*}"}"
+        case "${dir##*/}" in
+          chromium-* | chromium_headless_shell-*) printf 'chromium\t%s\t%s\n' "$dir" "$label" ;;
+          firefox-*) printf 'firefox\t%s\t%s\n' "$dir" "$label" ;;
+          webkit-*) printf 'webkit\t%s\t%s\n' "$dir" "$label" ;;
+        esac
+        ;;
+      ' '*) ;;
+      *) label="${line%% (playwright*}" ;;
+    esac
+  done
+}
+
+# Sets bi_installed (0/1), bi_label and bi_mb for one browser from browser_scan.
+browser_info() {
+  local name dir label size kb=0 found=0 incomplete=0
+  bi_installed=0 bi_label="" bi_mb=0
+  while IFS=$'\t' read -r name dir label; do
+    [[ "$name" == "$1" ]] || continue
+    found=1
+    [[ -n "$bi_label" ]] || bi_label="$label"
+    if [[ -f "$dir/INSTALLATION_COMPLETE" ]]; then
+      size="$(du -sk "$dir" 2>/dev/null | cut -f1)"
+      kb=$((kb + ${size:-0}))
+    else
+      incomplete=1
+    fi
+  done <<<"$browser_scan"
+  bi_mb=$((kb / 1024))
+  if [[ $found -eq 1 && $incomplete -eq 0 ]]; then bi_installed=1; fi
+}
+
+browser_title() {
+  case "$1" in
+    chromium) printf 'Chromium' ;;
+    firefox) printf 'Firefox' ;;
+    webkit) printf 'WebKit' ;;
+  esac
+}
+
+verify_linux_browsers() {
+  local log tmp_dir
+  tmp_dir="${TMPDIR:-/tmp}"
+  log="$(mktemp "${tmp_dir%/}/daz-gizmo-browser-smoke.XXXXXX")"
+  if node scripts/bootstrap/verify-browsers.mjs >"$log" 2>&1; then
+    rm -f "$log"
+    ok "Linux libraries and all browser launches verified"
+    return 0
+  fi
+  warn "Linux browser launch failed ${c_dim}(installed binaries are not enough without host libraries)${c_reset}"
+  if [[ $debug -eq 1 ]]; then
+    printf '%s[debug] browser launch log:%s\n' "$e_dim" "$e_reset" >&2
+    cat "$log" >&2
+  else
+    tail -n 12 "$log" >&2
+  fi
+  rm -f "$log"
+  return 1
+}
+
+install_linux_deps() {
+  step "Playwright Linux libraries (system packages; may request sudo)"
+  if playwright install-deps chromium firefox webkit; then
+    ok "Linux browser libraries installed"
+  else
+    die "Playwright system-library install failed"
+  fi
+}
+
+ready_browsers=0
+if [[ $deps_ready -eq 1 && -x node_modules/.bin/playwright ]]; then
+  pw_version="$(playwright --version 2>/dev/null || true)"
+  pw_version="${pw_version#Version }"
+  heading "Playwright browsers (${pw_version:-unknown})"
+  browser_scan="$(scan_browsers)"
+  debug_log "playwright browser dirs: $(printf '%s' "$browser_scan" | cut -f2 | tr '\n' ' ')"
+  [[ -n "$browser_scan" ]] || die "could not read the browser list from playwright install --dry-run"
+  pw_available=1
+
+  to_install=()
+  for browser in chromium firefox webkit; do
+    browser_info "$browser"
+    if [[ $bi_installed -eq 0 ]]; then to_install+=("$browser"); fi
+  done
+  if [[ $check_only -eq 0 && ${#to_install[@]} -gt 0 ]]; then
+    info "INSTALL or REPAIR" "${to_install[*]} for Playwright $pw_version"
+    step "playwright install ${to_install[*]} (downloads may be several hundred MB)"
+    install_started=$SECONDS
+    playwright install "${to_install[@]}" ||
+      die "playwright install failed (network, proxy or disk space?)"
+    ok "browsers installed in $((SECONDS - install_started))s"
+    browser_scan="$(scan_browsers)"
+  fi
+
+  installed_count=0
+  for browser in chromium firefox webkit; do
+    browser_info "$browser"
+    title="$(browser_title "$browser")"
+    case "$browser" in
+      chromium) purpose="browser e2e and the Gizmo exporter" ;;
+      firefox) purpose="E2E_BROWSERS=cross Firefox fallback" ;;
+      webkit) purpose="E2E_BROWSERS=cross WebKit/Safari fallback" ;;
+    esac
+    if [[ $bi_installed -eq 1 ]]; then
+      ok "$title: $bi_label ${c_dim}(${bi_mb} MB; $purpose)${c_reset}"
+      installed_count=$((installed_count + 1))
+    else
+      if [[ $check_only -eq 1 ]]; then
+        warn "$title: INSTALL REQUIRED ${c_dim}($purpose)${c_reset}"
+      else
+        warn "$title: still missing after Playwright install"
+      fi
+      missing=1
+    fi
+  done
+  if [[ $installed_count -eq 3 ]]; then ready_browsers=1; fi
+
+  if [[ "$os_name" == "Linux" && $ready_browsers -eq 1 ]]; then
+    if [[ $check_only -eq 0 && $with_deps -eq 1 ]]; then
+      install_linux_deps
+    fi
+    if verify_linux_browsers; then
+      linux_libraries_ready=1
+    else
+      linux_libraries_ready=0
+      if [[ $check_only -eq 0 && $with_deps -eq 0 ]]; then
+        repair_answer=n
+        if [[ -t 0 && -t 1 && -z "${CI:-}" ]]; then
+          prompt "Install the missing Playwright Linux libraries now? This may request sudo [y/N]"
+          IFS= read -r repair_answer || repair_answer=n
+        else
+          info "Automatic" "non-interactive; not changing host system packages"
+        fi
+        case "$repair_answer" in
+          [yY] | [yY][eE][sS])
+            install_linux_deps
+            if verify_linux_browsers; then linux_libraries_ready=1; else missing=1; fi
+            ;;
+          *) missing=1 ;;
+        esac
+      else
+        missing=1
+      fi
+    fi
+  fi
+else
+  heading "Playwright browsers"
+  warn "unknown until the npm dependencies are installed"
+  missing=1
+fi
+debug_log "playwright available: $pw_available"
+
+mark() {
+  if [[ $1 -eq 1 ]]; then printf '%s✓%s' "$c_green" "$c_reset"; else printf '%s✗%s' "$c_yellow" "$c_reset"; fi
+}
+
+commands_ready=$ready_browsers
+if [[ "$os_name" == "Linux" && $linux_libraries_ready -eq 0 ]]; then commands_ready=0; fi
+
+heading "Ready"
+info "App" "$(mark "$deps_ready") ./start"
+info "Verify" "$(mark "$deps_ready") npm run verify"
+info "Browser tests" "$(mark "$commands_ready") npm run test:e2e"
+info "Exporter" "$(mark "$commands_ready") npm run export:login"
+info "Cross-browser" "$(mark "$commands_ready") E2E_BROWSERS=cross npm run test:e2e"
+if [[ "$os_name" == "Linux" ]]; then
+  info "Linux libraries" "$(mark "$linux_libraries_ready") all three headless launches"
+fi
+
+if [[ $check_only -eq 0 && $missing -eq 0 ]]; then
+  marker_linux_libraries=0
+  if [[ "$os_name" == "Linux" && $linux_libraries_ready -eq 1 ]]; then
+    marker_linux_libraries=1
+  fi
+  write_bootstrap_marker "$pw_version" "$browser_scan" "$marker_linux_libraries"
+  ok "completion record written ${c_dim}($bootstrap_marker)${c_reset}"
+fi
+
+if [[ $missing -eq 1 || ($check_only -eq 1 && $state_kind != "ready") ]]; then
+  if [[ $check_only -eq 1 ]]; then
+    fix_cmd="./bootstrap"
+    cross_note=""
+    if [[ $cross_requested -eq 1 ]]; then fix_cmd="$fix_cmd --cross"; fi
+    if [[ "$os_name" == "Linux" && $linux_libraries_ready -eq 0 ]]; then fix_cmd="$fix_cmd --with-deps"; fi
+    if [[ $cross_requested -eq 1 ]]; then cross_note=" (--cross is an explicit alias for the default set.)"; fi
+    printf '\n  Run %s to install or repair what is missing.%s\n' "$fix_cmd" "$cross_note"
+    exit 2
+  fi
+  die "setup is incomplete; see the warnings above"
+fi
+
+ok "daz-gizmo bootstrap $BOOTSTRAP_VERSION is ready"

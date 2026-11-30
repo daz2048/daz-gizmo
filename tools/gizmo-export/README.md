@@ -13,9 +13,10 @@ has no data export. You run it yourself, logged in as yourself; the tool never s
 ## Prerequisites
 
 ```bash
-npm install                      # at the repo root, once
-npx playwright install chromium  # once; the tool launches a visible (headed) Chromium
+./bootstrap                      # once, at the repo root: Node, npm install and Playwright Chromium
 ```
+
+`./bootstrap` installs npm dependencies plus Chromium, Firefox and WebKit; the tool launches a visible (headed) Chromium.
 
 All commands run from the repo root. Each has a root alias; extra flags go after `--`:
 
@@ -160,7 +161,7 @@ validation and the report.
 
 | Symptom                                      | Fix                                                                                                                                                                                                             |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Chromium is not installed`                  | `npx playwright install chromium`                                                                                                                                                                               |
+| `Chromium is not installed`                  | `./bootstrap`                                                                                                                                                                                                   |
 | Session expired / login page appears         | `npm run export:login` again                                                                                                                                                                                    |
 | Nothing recorded                             | `config show`; `apiHosts` must be the hosts recon found (maybe `app.gizmo.ai`)                                                                                                                                  |
 | App renders empty or logs you out            | You probably used `--strict-guard`; re-run without it (the default only observes)                                                                                                                               |

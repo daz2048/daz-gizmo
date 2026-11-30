@@ -266,8 +266,16 @@ export const AREAS: Record<string, Area> = {
     e2e: ['roundtrip'],
   },
   start: {
-    source: ['start'],
-    unit: web('start'),
+    source: [
+      'start',
+      'bootstrap',
+      'scripts/lib',
+      'scripts/bootstrap',
+      'scripts/dev-service',
+      'apps/web/src/features/service',
+      'apps/web/src/components/AppShell.tsx',
+    ],
+    unit: web('start', 'devService', 'serviceBanner'),
     e2e: [],
   },
   scripts: {
@@ -276,8 +284,12 @@ export const AREAS: Record<string, Area> = {
     e2e: [],
   },
   'e2e-harness': {
-    source: ['apps/web/e2e/support', 'apps/web/playwright.config.ts'],
-    unit: [],
+    source: [
+      'apps/web/e2e/support',
+      'apps/web/playwright.config.ts',
+      'apps/web/playwright.preflight.ts',
+    ],
+    unit: web('playwrightPreflight'),
     e2e: ['harness', 'roundtrip', 'deletion-safety', 'local-images'],
   },
 };
