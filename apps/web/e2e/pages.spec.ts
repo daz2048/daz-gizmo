@@ -8,11 +8,11 @@ import { type Page } from '@playwright/test';
 import { expect, test } from './support/test.ts';
 
 /**
- * GitHub Pages serves the app from a sub-address (/julia-studyfox/) and answers any unknown address with its
+ * GitHub Pages serves the app from a sub-address (/daz-gizmo/) and answers any unknown address with its
  * 404 page. This spec builds the app the way the Pages build does and serves it the same way, so a base-path or
  * deep-link regression shows up here, not after publishing.
  */
-const BASE = '/julia-studyfox/';
+const BASE = '/daz-gizmo/';
 const PORT = 4174;
 const webDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TYPES: Record<string, string> = {

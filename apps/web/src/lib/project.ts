@@ -1,5 +1,5 @@
 /** Where the project lives; the "coming soon" pages send people here to comment. */
-export const REPO_URL = 'https://github.com/daz2048/julia-studyfox';
+export const REPO_URL = 'https://github.com/daz2048/daz-gizmo';
 export const ISSUES_URL = `${REPO_URL}/issues`;
 
 export const APP_NAME = 'Julia Studyfox';

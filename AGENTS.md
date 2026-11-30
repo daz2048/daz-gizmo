@@ -27,7 +27,7 @@ Julia Studyfox: a single-user, browser-only flashcard app (hosted on GitHub Page
 - Rich text is Markdown with `==highlight==` spans, `$LaTeX$` and `![](media:<sha256>)` images. Content comes from a third party: always sanitise rendered HTML.
 - Appearance: `<html data-theme>` is set by `features/theme` (default light; dark; match my device). Tailwind's `dark:` variant follows that attribute, never `prefers-color-scheme` directly, so do not add a `@media (prefers-color-scheme)` rule.
 - Anything the UI shows that is not built links to `/coming-soon/<slug>` through `features/comingSoon/features.ts`; do not add dead buttons, and delete the entry when the feature is built.
-- Hosting is static (GitHub Pages under `/julia-studyfox/`): use `import.meta.env.BASE_URL` for asset URLs and keep `VITE_BASE` working (`e2e/pages.spec.ts`).
+- Hosting is static (GitHub Pages under `/daz-gizmo/`): use `import.meta.env.BASE_URL` for asset URLs and keep `VITE_BASE` working (`e2e/pages.spec.ts`).
 - Names kept on purpose from before the rename, because they are data contracts: the IndexedDB database `daz-gizmo`, the schema ids `daz-gizmo/bundle`, `daz-gizmo/public-deck-catalog` and `daz-gizmo/gizmo-import-snapshot`, the id-hash prefix `daz-gizmo/` in the exporter and the `daz-gizmo.dismissedDataNotices` key. Renaming any of them would orphan existing data or invalidate generated files.
 - IndexedDB schema changes need a new Dexie `version(n)` plus a migration test (`contract.dexie-upgrade` checks every version generically; a new table needs a sample row there).
 

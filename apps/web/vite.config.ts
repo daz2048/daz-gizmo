@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 
 /**
  * GitHub Pages serves a 404 page for any address it has no file for. Copying index.html to 404.html lets the app
- * handle a deep link such as /julia-studyfox/decks/abc itself instead of showing GitHub's error.
+ * handle a deep link such as /daz-gizmo/decks/abc itself instead of showing GitHub's error.
  */
 const spaFallback = (): Plugin => {
   let outDir = '';
@@ -22,7 +22,7 @@ const spaFallback = (): Plugin => {
   };
 };
 
-// "/" for local use; the Pages build sets VITE_BASE=/julia-studyfox/ (see docs/09-github-pages.md).
+// "/" for local use; the Pages build sets VITE_BASE=/daz-gizmo/ (see docs/09-github-pages.md).
 const base = process.env['VITE_BASE'] ?? '/';
 
 export default defineConfig({

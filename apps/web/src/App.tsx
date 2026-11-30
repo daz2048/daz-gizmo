@@ -7,7 +7,7 @@ import { ToastProvider } from './components/Toast.tsx';
 import { ThemeProvider } from './features/theme/ThemeContext.tsx';
 import { AppRoutes } from './routes.tsx';
 
-/** The address the app is served under: "/" normally, "/julia-studyfox/" on GitHub Pages. */
+/** The address the app is served under: "/" normally, "/daz-gizmo/" on GitHub Pages. */
 const routerBasename = () => import.meta.env.BASE_URL.replace(/\/+$/, '') || undefined;
 
 export function App() {

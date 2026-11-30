@@ -2,7 +2,7 @@
 
 A free, **private, single-user** flashcard app that runs in your browser: highlight-driven quizzing and spaced repetition,
 with your cards kept on your own device. It is built to be hosted as a static site on GitHub Pages
-(not published yet; see [docs/09-github-pages.md](docs/09-github-pages.md)).
+and is published at **https://daz2048.github.io/daz-gizmo/** (see [docs/09-github-pages.md](docs/09-github-pages.md)).
 
 It started as a way to rescue a few thousand custom cards from [gizmo.ai](https://gizmo.ai), which has no data export, and
 the repository still contains that rescue tool. Julia Studyfox is an independent project and is **not affiliated with, or
