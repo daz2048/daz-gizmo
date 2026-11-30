@@ -524,7 +524,7 @@ Branch `feat/studyfox-shell-themes-pages`, PR #13. Not a T6 slice, but it adds b
 
 ### 2026-11-30: T6 fourth slice, `study-keyboard`
 
-Branch `test/b11-t6-study-keyboard`, PR #PR. Remaining T6 specs: `search`, `persistence`, `rescue-to-app`, `a11y`.
+Branch `test/b11-t6-study-keyboard`, PR #15. Remaining T6 specs: `search`, `persistence`, `rescue-to-app`, `a11y`.
 
 - [study-keyboard.spec.ts](../apps/web/e2e/study-keyboard.spec.ts) imports the fixture and studies the eight Beta fill-the-blanks cards with key presses
   only. In the default Mixed style it answers a typing question (type, Tab, Enter) or a multiple-choice one (its digit), gives a wrong answer and takes it
