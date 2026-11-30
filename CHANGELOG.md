@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.21.0 — Search shows where it matched
+
+_2026-11-30 · PR #21_
+
+- Search results mark the words that matched, in the card or deck title and in the snippet below it.
+- When the match is deep inside a long card, the snippet shows the text around it instead of only the start.
+- Opening a card from search marks it on its deck page for screen readers too, not just with a coloured border.
+
 ## 0.20.0 — Clearer restarts and start problems
 
 _2026-11-30 · PR #20_
