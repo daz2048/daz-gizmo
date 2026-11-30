@@ -3,6 +3,17 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.26.0 — Palettes, animated scenery and optional weather
+
+_2026-11-30 · PR #26_
+
+- Pick four light palettes and four dark palettes independently, with a plain, soft-gradient or scenery background.
+- Choose a sky and time of day, including rain with a hopping frog. Turn animations off or hold them still while studying.
+- Opt in to live weather for a typed city or an approximate IP-based location; Home shows a small weather chip linking to its settings.
+  Nothing is requested before you opt in, and your location stays out of backups.
+- New appearance and weather labels currently fall back to English in the other five languages; translation, sun-based theme switching,
+  contrast and performance follow-ups are tracked in B15 and B22.
+
 ## 0.25.0 — A streak calendar and a 64-day head start
 
 _2026-11-30 · PR #25_

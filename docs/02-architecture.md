@@ -63,10 +63,17 @@ without a connection. It touches only same-origin files, never your cards. Detai
 ## Security
 
 Card content originates from a third party and is rendered as HTML: output is always sanitised (DOMPurify) and covered by a test.
-The app makes no network requests (the offline service worker only answers same-origin requests from its cache and the network),
-so no card can load anything remote: only `media:` images render (from stored blobs), and every
+The app makes no network requests unless you switch on live weather (below; the offline service worker only answers same-origin requests
+from its cache and the network), so no card can load anything remote: only `media:` images render (from stored blobs), and every
 other image source, `srcset`, media element and SVG image is stripped and shown as a placeholder. A Content-Security-Policy in
 `apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
+**Live weather** ([ADR 0008](adr/0008-optional-weather-requests.md)) is the one feature that talks to the internet. It is off by default and
+opt-in from Settings → Appearance, which lists what is sent before anything is: coordinates rounded to about 1 km to `api.open-meteo.com`, a typed city
+name to `geocoding-api.open-meteo.com`, and, only if you choose "Use my approximate location", your IP address to `ipwho.is`. Requests carry no cookies and
+no referrer. Only `features/weather/http.ts` may call `fetch` (the `guard.no-network-src` stage allows its one marked line), the built-output guard lists
+those hosts and the two attribution links as the only remote hosts, and the production CSP gets `connect-src 'self'` plus the three hosts at build time
+(`connectSrc` in `vite.config.ts`; the development server keeps none so hot reload works). The place and the last answer live in `localStorage`, not in
+backups. A failed, unknown or stale (over two hours) answer shows no weather; the scenery falls back to the scene picked by hand.
 The public-deck catalogue is shipped as static Vite chunks and imported into IndexedDB only after the
 user confirms the preview; it does not contact Gizmo at runtime.
 Home-page mascots: built-in ones are the image files in the repo-root `mascots/` folder, found at build time with

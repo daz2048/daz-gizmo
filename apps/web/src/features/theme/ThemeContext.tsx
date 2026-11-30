@@ -9,6 +9,7 @@ import {
 } from 'react';
 import {
   applyTheme,
+  browserStorage as storage,
   readThemePreference,
   watchDevice,
   writeThemePreference,
@@ -23,14 +24,6 @@ interface ThemeState {
 }
 
 const ThemeContext = createContext<ThemeState | null>(null);
-
-const storage = (): Storage | undefined => {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
-};
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>

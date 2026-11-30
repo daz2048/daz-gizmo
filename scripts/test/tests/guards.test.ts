@@ -147,6 +147,12 @@ describe('guard.no-network-src', () => {
     expect(networkFindings('apps/web/src/other.ts', source)).toHaveLength(1);
   });
 
+  it('allows the marked call only in the weather client module', () => {
+    const source = '// guard:allow-weather\nfetch(url);';
+    expect(networkFindings('apps/web/src/features/weather/http.ts', source)).toEqual([]);
+    expect(networkFindings('apps/web/src/features/weather/openMeteo.ts', source)).toHaveLength(1);
+  });
+
   it('watches the service worker and allows only its marked, same-origin call', async () => {
     const marked = '// guard:allow-sw-fetch\nconst network = (r) => fetch(r);';
     expect(networkFindings('apps/web/sw/sw.js', marked)).toEqual([]);

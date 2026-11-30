@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './palettes.css';
 
 /* Dark mode follows the theme the app sets on <html data-theme>, not the device directly (see features/theme). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -13,6 +14,14 @@
   body {
     @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
   }
+  /* A soft wash of the palette's accent over the page; surfaces keep their own opaque colours so text stays readable. */
+  html[data-background='gradient'] body {
+    background-image: linear-gradient(165deg, var(--color-indigo-100), var(--color-white) 45%);
+    background-attachment: fixed;
+  }
+  html[data-theme='dark'][data-background='gradient'] body {
+    background-image: linear-gradient(165deg, var(--color-indigo-950), var(--color-slate-950) 50%);
+  }
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     @apply outline-2 outline-offset-2 outline-indigo-500;
   }
@@ -23,6 +32,18 @@
   :where(a, button, input, select, textarea, summary, label) {
     touch-action: manipulation;
   }
+}
+
+/* With the Scenery background the sidebar and page sit on translucent, blurred surfaces so text never lands on the moving sky. */
+html[data-background='scenery'] body {
+  isolation: isolate;
+}
+html[data-background='scenery'] .scenery-surface {
+  background-color: color-mix(in oklab, var(--color-white) 75%, transparent);
+  backdrop-filter: blur(3px);
+}
+html[data-background='scenery'][data-theme='dark'] .scenery-surface {
+  background-color: color-mix(in oklab, var(--color-slate-950) 55%, transparent);
 }
 
 /* Unlayered on purpose: it must beat the `text-sm` utilities. Below 16px iOS Safari zooms the page when a field gets focus. */
@@ -105,7 +126,7 @@
   color: rgb(100 116 139);
 }
 .md a {
-  color: rgb(79 70 229);
+  color: var(--color-indigo-600);
   text-decoration: underline;
 }
 .md .katex-display {
@@ -119,7 +140,7 @@
   padding: 0 0.15em;
 }
 [data-theme='dark'] .md a {
-  color: rgb(165 180 252);
+  color: var(--color-indigo-300);
 }
 [data-theme='dark'] .md mark.hl {
   background: rgb(34 197 94 / 0.35);

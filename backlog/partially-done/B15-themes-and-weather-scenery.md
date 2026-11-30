@@ -1,11 +1,44 @@
 # B15 — Themes: weather scenery, forced scene, animation control and automatic light/dark
 
-**Status:** Partially done (T1 delivered with the Studyfox look; T2–T5 open) · **Priority:** P3 · **Size:** L (five slices, T1–T5) · **Depends on:** none to start; T3 needs a small ADR (the first network calls the app ever makes) · **Related:** [B9](../to-do/B09-optional-ai-byok.md) (also needs `connect-src`), [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) (browser specs)
+**Status:** Partially done (T1 with the Studyfox look; T2, T3 and the chip built with palettes; T4 and T5 open) · **Priority:** P3 · **Size:** L (five slices, T1–T5) · **Depends on:** none to start; T3 needs a small ADR (the first network calls the app ever makes) · **Related:** [B9](../to-do/B09-optional-ai-byok.md) (also needs `connect-src`), [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) (browser specs)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [02-architecture.md](../../docs/02-architecture.md) (Security). Check the branch and worktree and keep
 unrelated changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
 explicit approval. Run `npm run verify` before calling a slice done. This item needs **no** `ExportBundle` bump and **no** Dexie `version(n)`: appearance is a
 device preference stored in `localStorage`, not in the backup (see [Decision 1](#decisions-recommended-unless-you-object)). If you find you need one, stop and say so.
+
+## Built on 2026-11-30 (amends the plan below)
+
+Palettes, scenery, live weather and the Home chip were built together, with these changes to the plan (the slices below remain the record of intent):
+
+- **Palettes (new):** four light (Studyfox, Cream, Mint, Sky) and four dark (Slate, Midnight, Forest, Plum), chosen independently, plus a background of Plain,
+  Soft gradient or Scenery. A palette re-tints Tailwind's `slate` and `indigo` variables in `styles/palettes.css`, so no component changed.
+- **Decision 2 amended:** an approximate location is allowed, but only when the person picks "Use my approximate location" after reading what is sent (it asks
+  `ipwho.is` once and reveals the IP address); a typed city avoids it, and a failed lookup asks for a city instead of guessing. See
+  [ADR 0008](../../docs/adr/0008-optional-weather-requests.md).
+- **Settings differ from the model below:** one on/off for animations (default from reduced motion) instead of Full/Static/Off, `calmWhileStudying` as planned,
+  `liveWeather` on/off with the place and last answer in `julia-studyfox.weather`; the light/dark mode keeps its own key `julia-studyfox.theme`, and the rest is in
+  `julia-studyfox.appearance`. Fixed scene and time are the fallback whenever live weather is off or unavailable.
+- **Chip answered:** the Home header shows a weather chip (icon, place, temperature, rain chance) once live weather is on; it links to the weather settings.
+- **Surfaces:** the sidebar and page use a translucent blurred surface only while the background is Scenery; rain, snow and visitors draw in front of the
+  page so they stay visible, the sky behind it.
+- **Not built yet:** T4 (dark between sunset and sunrise) and T5's contrast audit, performance profile and the remaining docs.
+
+## Remaining work and release hand-off
+
+- **Translations (open; [B22](../to-do/B22-translation-review-and-completion.md)):** the new palette, background, scenery and weather strings are English
+  only. French, Polish, Spanish, German and Ukrainian currently fall back to English; the missing keys are recorded in
+  [untranslated.json](../../apps/web/src/i18n/untranslated.json). Translate the new `settings` and `home.weather` keys, refresh that inventory and check the
+  layouts in all five languages.
+- **Follow the sun (open; T4):** automatic dark between sunset and sunrise, with the documented device-preference and polar-day/night fallbacks.
+- **Contrast (open; T5):** measure AA contrast across every palette and scene, day and night, including Study, Settings and dialogs; fix any failures.
+- **Performance (open; T5):** profile full motion, animations off and hidden tabs; record CPU and rendering evidence. Passing functional tests is not a
+  performance or contrast audit.
+- **Release bookkeeping (resolved for this PR):** add the appearance release after the already-merged streak release (0.25.0, PR #25), with its own minor
+  version and matching [CHANGELOG](../../CHANGELOG.md) entry. Never reuse the streak release's version.
+- **Shared-tree separation (resolved for this PR):** prepare the appearance branch in a separate worktree from current `main`; include only appearance
+  changes and directly related documentation. Keep unrelated import work in the original checkout untouched; the streak changes are already in `main`.
+  Stage explicit paths and recheck the branch, worktree and upstream immediately before committing or pushing.
 
 ## Goal
 
@@ -238,7 +271,7 @@ theme-colour editor (accent colours, custom palettes); lightning or other flashi
 | Slice | Status | Date       | PR / note                                                                                                                                                                                                                                                                                                                                                                                  |
 | ----- | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | T1    | done   | 2026-11-30 | PR #13 (Studyfox shell). Light is the default (not System), as the new look is light; Dark and Match my device are chosen in Settings or with the top bar button. Key `julia-studyfox.theme`; no pre-paint script was needed because `ThemeProvider` applies the theme during the first render. `.md` dark block moved; e2e `shell.spec.ts` covers default, reload and live device change. |
-| T2    | open   |            |                                                                                                                                                                                                                                                                                                                                                                                            |
-| T3    | open   |            | needs ADR 0006 first                                                                                                                                                                                                                                                                                                                                                                       |
+| T2    | done   | 2026-11-30 | Scenery engine (`features/scenery`), fixed scene and time, animations on/off, calm while studying, translucent surfaces. e2e in `shell.spec.ts`. Contrast audit left to T5.                                                                                                                                                                                                                |
+| T3    | done   | 2026-11-30 | [ADR 0008](../../docs/adr/0008-optional-weather-requests.md), `features/weather`, CSP `connect-src` at build time, network guard exception, e2e `weather.spec.ts`. The Home chip landed with it.                                                                                                                                                                                           |
 | T4    | open   |            |                                                                                                                                                                                                                                                                                                                                                                                            |
 | T5    | open   |            |                                                                                                                                                                                                                                                                                                                                                                                            |

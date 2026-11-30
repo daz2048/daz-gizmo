@@ -28,6 +28,14 @@ export const THEME_PREFERENCES: readonly { value: ThemePreference; readonly labe
 /** The default is the light look; a device that prefers dark only matters once "Match my device" is chosen. */
 export const DEFAULT_THEME: ThemePreference = 'light';
 
+export const browserStorage = (): Storage | undefined => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
 const isPreference = (value: unknown): value is ThemePreference =>
   value === 'light' || value === 'dark' || value === 'auto';
 
@@ -61,10 +69,7 @@ const DARK_QUERY = '(prefers-color-scheme: dark)';
 export const deviceIsDark = (): boolean =>
   typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches;
 
-/** The browser's address bar and the installed app's status bar follow the chosen theme (slate-950 and white). */
-const THEME_COLORS: Record<ResolvedTheme, string> = { light: '#ffffff', dark: '#020617' };
-
-/** Puts the resolved theme on `<html data-theme>`, which the CSS and Tailwind's `dark:` variant read. */
+/** Puts the resolved theme on `<html data-theme>`, which the CSS and Tailwind's `dark:` variant read. The palette sets the browser's theme-color. */
 export function applyTheme(
   preference: ThemePreference,
   root: HTMLElement = document.documentElement,
@@ -72,9 +77,6 @@ export function applyTheme(
   const resolved = resolveTheme(preference, deviceIsDark());
   root.dataset['theme'] = resolved;
   root.style.colorScheme = resolved;
-  root.ownerDocument
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', THEME_COLORS[resolved]);
   return resolved;
 }
 

@@ -2,7 +2,8 @@
   "title": "Settings",
   "appearance": {
     "title": "Appearance",
-    "themeHelp": "Light is the default. “Match my device” follows your system setting and changes with it."
+    "themeHelp": "Light is the default. “Match my device” follows your system setting and changes with it.",
+    "deviceOnly": "Palette and background are saved on this device only. They are not part of your backups."
   },
   "theme": {
     "legend": "Theme",
@@ -138,6 +139,98 @@
     "dialogBody": "The starting {{count}} days are removed from your streak and best streak. Days you studied in this app still count. This cannot be undone.",
     "confirm": "Reset streak",
     "done": "Starting streak days removed."
+  },
+  "palette": {
+    "legend": {
+      "light": "Light palette",
+      "dark": "Dark palette"
+    },
+    "help": "Each look has its own palette, so switching between light and dark changes the colours too.",
+    "names": {
+      "studyfox": "Studyfox",
+      "cream": "Cream",
+      "mint": "Mint",
+      "sky": "Sky",
+      "slate": "Slate",
+      "midnight": "Midnight",
+      "forest": "Forest",
+      "plum": "Plum"
+    }
+  },
+  "background": {
+    "legend": "Background",
+    "plain": "Plain",
+    "gradient": "Soft gradient",
+    "scenery": "Scenery"
+  },
+  "scenery": {
+    "scene": {
+      "legend": "Scene",
+      "clear": "Clear",
+      "partly-cloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "rain": "Rain (with a frog)",
+      "snow": "Snow",
+      "storm": "Storm"
+    },
+    "time": {
+      "legend": "Time of day",
+      "live": "Follow the clock",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night",
+      "dawn": "Dawn"
+    },
+    "animations": "Animate the scenery",
+    "calm": "Hold still while I study",
+    "help": "The scenery is only decoration. It stops moving in a hidden tab, and starts still if your device asks for reduced motion.",
+    "following": "The scenery follows the live weather in {{place}}. Turn live weather off to pick a scene by hand."
+  },
+  "weather": {
+    "title": "Live weather",
+    "intro": "Show the weather where you are: the scenery follows it (rain, snow, night) and Home shows a small weather icon. It is off by default and nothing is sent until you turn it on.",
+    "turnOn": "Turn on live weather",
+    "turnOff": "Turn off",
+    "forget": "Forget my location",
+    "consent": "Before you turn it on, this is what leaves your device:",
+    "sends": {
+      "coordinates": "Your place, rounded to about 1 km, goes to api.open-meteo.com to get the weather.",
+      "city": "A city name you type goes to geocoding-api.open-meteo.com to find it.",
+      "ip": "\"Use my approximate location\" asks ipwho.is once, which sees your IP address. Typing a city instead avoids that."
+    },
+    "useApproximate": "Use my approximate location",
+    "cancel": "Cancel",
+    "orCity": "Or type a city instead:",
+    "cityLabel": "City",
+    "cityPlaceholder": "For example Warsaw",
+    "search": "Search",
+    "searching": "Searching…",
+    "pickCity": "Pick the right one:",
+    "noCities": "No cities found. Try a nearby city or another spelling.",
+    "searchFailed": "City search is unavailable. Try again; your place has not changed.",
+    "status": {
+      "locating": "Finding your approximate location…",
+      "loading": "Loading the weather…",
+      "ready": "{{scene}}, {{temperature}} °C in {{place}}.",
+      "unavailable": "The weather is unavailable right now, so the scenery shows the scene you picked. Trying again soon.",
+      "needsPlace": "Type a city to see the weather there.",
+      "lookupFailed": "Could not work out your approximate location. Type a city instead."
+    },
+    "source": {
+      "estimated": "Place: {{place}} (approximate, from your IP address). Type a city to change it.",
+      "chosen": "Place: {{place}} (the city you chose)."
+    },
+    "credit": "Weather data by",
+    "conditions": {
+      "clear": "Clear",
+      "partly-cloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "rain": "Rain",
+      "snow": "Snow",
+      "storm": "Storm"
+    }
   },
   "about": {
     "title": "About"
