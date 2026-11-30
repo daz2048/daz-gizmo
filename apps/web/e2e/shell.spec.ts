@@ -173,7 +173,7 @@ test('on a phone the sidebar is behind a menu button and closes after navigating
 test('importing still works through the dialog from Settings', async ({ page }) => {
   await importBundleThroughUi(page);
   await page.goto('/decks');
-  await expect(page.getByTestId('deck-row')).toHaveCount(3);
+  await expect(page.getByTestId('deck-card')).toHaveCount(2);
 });
 
 test('a backup reminder can be postponed for three days, including after reload', async ({

@@ -22,7 +22,6 @@
       "title": "Noch keine Stapel.",
       "body": "Erstelle einen Stapel, stöbere in den mitgelieferten <publicDecks>Öffentlichen Stapeln</publicDecks> oder importiere ein Paket bzw. stelle eine Sicherung in den <settings>Einstellungen</settings> wieder her."
     },
-    "emptyFolder": "Leerer Ordner.",
     "addDeck": "Stapel hinzufügen",
     "renameFolder": "Umbenennen",
     "deleteFolder": "Löschen",
@@ -52,7 +51,6 @@
     "retention": "{{percent}} % Behaltensquote",
     "retentionTitle": "Anteil der Wiederholungen, die nicht mit „Nochmal“ bewertet wurden, letzte 90 Tage",
     "archived": "Archiviert",
-    "study": "Lernen",
     "edit": "Bearbeiten",
     "restore": "Wiederherstellen",
     "archive": "Archivieren",

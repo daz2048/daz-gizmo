@@ -29,7 +29,9 @@ Imported Gizmo decks become a tree: a Gizmo deck with subdecks is a folder, and 
 folder plus a deck with the same Gizmo id, which the app shows as that folder's own "Cards" list. Folders and decks share one order
 inside their parent through `position`, taken from Gizmo's `child_decks` order, so the app lists subdecks exactly as Gizmo does
 (empty subdecks included). Decks without a `position` (created here) follow, by title. A merge import keeps the `position` of
-already-imported Gizmo folders and decks current, since the app never edits it.
+already-imported Gizmo folders and decks current, since the app never edits it. My decks (and the Home page) list only the top level of
+this tree, like Gizmo: one card per top-level deck or folder that counts everything inside it. Subdecks are listed on their parent's page,
+where a deck is also edited, archived, renamed or deleted; archived decks have their own list on My decks.
 
 `schedule` is the flat, JSON-friendly state of the FSRS scheduler (see [04-study-engine.md](04-study-engine.md)).
 

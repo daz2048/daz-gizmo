@@ -1,5 +1,5 @@
 import { type Page } from '@playwright/test';
-import { openImportDialog } from './support/app.ts';
+import { openDeck, openImportDialog } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 // Synthetic fixture: Alpha facts (12 cards), Beta blanks (8), Zeta mixed types (10).
@@ -29,8 +29,8 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
   await page.getByRole('button', { name: 'Save study settings' }).click();
   // a full page load right away could cut the pending IndexedDB write short
   await expect(page.getByText('Study settings saved')).toBeVisible();
-  await page.goto('/');
-  await page.getByRole('link', { name: /Study Alpha facts/ }).click();
+  await openDeck(page, ['Synthetic', 'Alpha facts']);
+  await page.getByRole('link', { name: 'Study deck' }).click();
   await page.locator('[data-question-kind="flashcard"]').waitFor();
   await page.keyboard.press('Space');
   await page.keyboard.press('3');
@@ -39,20 +39,17 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
   await page.goto('/');
   await expect(page.getByTestId('stat-streak')).toContainText('1');
 
-  // ---- delete the studied deck, and one card of another deck
-  await page
-    .getByTestId('deck-row')
-    .filter({ hasText: 'Alpha facts' })
-    .getByRole('button', {
-      name: /^Delete/,
-    })
-    .click();
+  // ---- delete the studied deck from its own page, and one card of another deck
+  await openDeck(page, ['Synthetic', 'Alpha facts']);
+  await page.getByRole('button', { name: /^Delete Alpha facts$/ }).click();
   const deleteDeck = page.getByRole('dialog', { name: 'Delete deck?' });
   await expect(deleteDeck).toContainText('review history stays');
   await deleteDeck.getByRole('button', { name: 'Delete deck' }).click();
-  await expect(page.getByTestId('deck-row')).toHaveCount(2);
+  // it was inside the Synthetic folder, so that is where the page goes next
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synthetic');
+  await expect(page.getByTestId('subdeck-row')).toHaveCount(1);
 
-  await page.getByRole('link', { name: 'Beta blanks', exact: true }).click();
+  await page.getByTestId('subdeck-row').filter({ hasText: 'Beta blanks' }).click();
   await page
     .getByTestId('card-row')
     .first()
@@ -120,9 +117,8 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
   await expect(dialog).toBeHidden();
   await expectCounts(page, { decks: 3, cards: TOTAL_CARDS, reviewLogs: 1, deletions: 0 });
   // the fixture carries no schedules, so the brought-back deck starts new; its review still counts
+  await openDeck(page, ['Synthetic', 'Alpha facts']);
+  await expect(page.getByText('12 cards · 0 due · 12 new')).toBeVisible();
   await page.goto('/');
-  await expect(page.getByTestId('deck-row').filter({ hasText: 'Alpha facts' })).toContainText(
-    '12 new',
-  );
   await expect(page.getByTestId('stat-streak')).toContainText('1');
 });

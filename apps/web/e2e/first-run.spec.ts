@@ -26,7 +26,7 @@ test('empty app → folder, deck and cards of each editable type → reload keep
   // ---- the empty state explains what to do and reports nothing
   await page.goto('/');
   await expect(page.getByText('No decks yet.')).toBeVisible();
-  await expect(page.getByTestId('deck-row')).toHaveCount(0);
+  await expect(page.getByTestId('deck-card')).toHaveCount(0);
   await page.getByRole('link', { name: 'Settings', exact: true }).first().click();
   expect(Object.values(await readCounts(page))).toEqual([0, 0, 0, 0, 0, 0]);
   await page.goto('/');
@@ -36,15 +36,17 @@ test('empty app → folder, deck and cards of each editable type → reload keep
   const folderDialog = page.getByRole('dialog', { name: 'New folder' });
   await folderDialog.getByLabel('Name').fill('Languages');
   await folderDialog.getByRole('button', { name: 'Create folder' }).click();
+  // a top-level folder is one card; its decks are listed on its own page
   await expect(page.getByRole('heading', { name: /Languages/ })).toBeVisible();
-  await expect(page.getByText('Empty folder.')).toBeVisible();
+  await page.getByRole('link', { name: 'Languages', exact: true }).click();
+  await expect(page.getByText('This deck is empty.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Add deck' }).click();
+  await page.getByRole('button', { name: /^Add deck/ }).click();
   const deckDialog = page.getByRole('dialog', { name: 'New deck' });
   await expect(deckDialog.getByLabel('Folder')).toHaveValue(/.+/);
   await deckDialog.getByLabel('Title').fill('Capitals');
   await deckDialog.getByRole('button', { name: 'Create deck' }).click();
-  await page.getByRole('link', { name: 'Capitals', exact: true }).click();
+  await page.getByTestId('subdeck-row').filter({ hasText: 'Capitals' }).click();
   await expect(page.getByText('This deck has no cards yet.')).toBeVisible();
 
   // ---- a Q&A card whose answer is highlighted, a fill-the-blanks card, then the native types
@@ -125,7 +127,7 @@ test('empty app → folder, deck and cards of each editable type → reload keep
   await expect(page.getByTestId('card-row').first()).toContainText('Capital of France?');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Languages/ })).toBeVisible();
-  await expect(page.getByTestId('deck-row')).toHaveCount(1);
+  await expect(page.getByTestId('deck-card')).toHaveCount(1);
   await page.goto(deckUrl);
   await expect(page.getByTestId('card-row')).toHaveCount(6);
   expect(await readCounts(page)).toMatchObject({ folders: 1, decks: 1, cards: 6 });
@@ -146,7 +148,7 @@ test('the highlighted cards are studied as blanks', async ({ page }) => {
   await saveCard(page, dialog);
 
   await page.goto('/');
-  await page.getByRole('link', { name: /Study Blanks/ }).click();
+  await page.getByRole('link', { name: /Study deck Blanks/ }).click();
   await useSessionStyle(page, 'mixed');
   const panel = page.locator('[data-question-kind]');
   await panel.waitFor();

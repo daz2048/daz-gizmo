@@ -1,5 +1,5 @@
 import { type Page } from '@playwright/test';
-import { readBundle, readCounts } from './support/app.ts';
+import { openDeck, readBundle, readCounts } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 /**
@@ -212,8 +212,8 @@ test('a version 1 database opens with its data intact and keeps working', async 
   // ---- the deck, its folder and its cards are where they were, in order
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Legacy/ })).toBeVisible();
-  await expect(page.getByTestId('deck-row')).toHaveCount(1);
-  await page.getByRole('link', { name: 'Legacy deck', exact: true }).click();
+  await expect(page.getByTestId('deck-card')).toHaveCount(1);
+  await openDeck(page, ['Legacy', 'Legacy deck']);
   const rows = page.getByTestId('card-row');
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText('Legacy question one?');
@@ -223,7 +223,7 @@ test('a version 1 database opens with its data intact and keeps working', async 
   // ---- the old schedule and history still drive study: one card is due, two are new
   await page.goto('/');
   await expect(page.getByTestId('stat-new')).toHaveText('2');
-  await page.getByRole('link', { name: /Study Legacy deck/ }).click();
+  await page.getByRole('link', { name: /Study deck Legacy$/ }).click();
   for (let i = 0; i < 3; i++) {
     await page.locator('[data-question-kind="flashcard"]').waitFor();
     const progress = await page.getByTestId('study-progress').innerText();
@@ -243,8 +243,7 @@ test('a version 1 database opens with its data intact and keeps working', async 
   expect(afterStudy.schedule).toBe(3);
 
   // ---- tables added after version 1 work on the upgraded database: delete a card, back up
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Legacy deck', exact: true }).click();
+  await openDeck(page, ['Legacy', 'Legacy deck']);
   await page
     .getByTestId('card-row')
     .filter({ hasText: 'Legacy statement is true' })

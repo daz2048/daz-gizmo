@@ -52,6 +52,15 @@ export async function importBundleThroughUi(page: Page, file: string = FIXTURE_P
   await expect(dialog).toBeHidden();
 }
 
+/** Opens a deck from My decks, which lists only top-level decks: `['Synthetic', 'Alpha facts']` goes through the Synthetic folder. */
+export async function openDeck(page: Page, path: readonly [string, ...string[]]) {
+  await page.goto('/decks');
+  await page.getByRole('link', { name: path[0], exact: true }).click();
+  for (const name of path.slice(1)) {
+    await page.getByTestId('subdeck-row').filter({ hasText: name }).click();
+  }
+}
+
 /**
  * Switches the running study session to another question style. Flashcards are the saved default, so
  * specs that need typed, multiple-choice or native questions choose Mixed for that session only.

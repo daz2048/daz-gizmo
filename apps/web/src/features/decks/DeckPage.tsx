@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { ConfirmDialog, Dialog } from '../../components/Dialog.tsx';
@@ -17,6 +17,7 @@ import { useDebounced, useTick } from '../../lib/hooks.ts';
 import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
 import { getSearchIndex, searchIndex } from '../search/searchIndex.ts';
+import { DeckActions } from './DeckActions.tsx';
 import { DeckTrail, StudyDeckButton } from './DeckNavigation.tsx';
 import { buildDeckTree, folderTrail } from './tree.ts';
 
@@ -32,6 +33,7 @@ export function DeckPage() {
   const { t } = useTranslation('decks');
   const { deckId = '' } = useParams();
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const db = useDb();
   const toast = useToast();
   const tick = useTick(60_000);
@@ -146,6 +148,19 @@ export function DeckPage() {
               ...(deck.archivedAt !== undefined ? [t('status.archived')] : []),
             ].join(' · ')}
           </p>
+          <div className="mt-2 -ml-2 flex flex-wrap items-center gap-1">
+            <DeckActions
+              deck={deck}
+              cardCount={cards.length}
+              onDeleted={() =>
+                void navigate(
+                  deck.folderId && folders?.has(deck.folderId)
+                    ? `/folders/${deck.folderId}`
+                    : '/decks',
+                )
+              }
+            />
+          </div>
         </div>
         <div className="flex gap-2">
           <Button onClick={() => setDialog({ kind: 'edit' })}>{t('deck.addCard')}</Button>
