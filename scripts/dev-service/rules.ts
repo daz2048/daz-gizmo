@@ -8,7 +8,7 @@ export type ChangeKind =
   | 'restart'
   /** A card file the exporter or a backup dropped in data/: the app is told, nothing restarts. */
   | 'data'
-  /** The supervisor itself changed: only a manual `./start-gizmo.sh stop && ./start-gizmo.sh` picks it up. */
+  /** The supervisor itself changed: a service relaunch picks it up (web UI or `./start-gizmo.sh restart --service`). */
   | 'service'
   /** App source: Vite hot-reloads it. */
   | 'hmr'

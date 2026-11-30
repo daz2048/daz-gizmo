@@ -3,14 +3,16 @@
  *
  *   run      supervise the Vite dev server in this process (what the background service executes)
  *   launch   start `run` detached from the terminal and wait until the app answers
- *   status | health [--wait N] | probe <url> | stop | restart | skip | logs
+ *   restart  restart the dev server and report each step (--no-wait returns at once; --service relaunches the service)
+ *   selfcheck  exit 0 once this file and its modules load (the service runs it before a relaunch)
+ *   status | health [--wait N] | probe <url> | stop | skip | logs
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Logger, rotateLog, type LogLevel } from './logger.ts';
-import type { Snapshot } from './protocol.ts';
+import type { RestartRecord, Snapshot } from './protocol.ts';
 import { Service, type CommandSpec } from './service.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -19,6 +21,34 @@ const logFile = join(stateDir, 'service.log');
 const stateFile = join(stateDir, 'service.json');
 const version = process.env['DAZ_START_VERSION'] ?? 'dev';
 const selfPath = fileURLToPath(import.meta.url);
+const relaunchLog = join(stateDir, 'relaunch.log');
+
+const tty = process.stdout.isTTY === true && !process.env['NO_COLOR'];
+const paint = (code: string) => (text: string) => (tty ? `\u001b[${code}m${text}\u001b[0m` : text);
+const bold = paint('1');
+const dim = paint('2');
+const red = paint('31');
+const green = paint('32');
+const yellow = paint('33');
+const cyan = paint('36');
+
+/** `-debug` details go to stderr so they never mix with output other commands parse. */
+let debugOn = false;
+const debugLog = (text: string) => {
+  if (debugOn) console.error(dim(`debug: ${text}`));
+};
+
+/** Exit status of the relaunch helper, once its last line is written. */
+const RELAUNCH_EXIT = /^relaunch: exit (\d+)$/m;
+const RELAUNCH_SH = [
+  'echo "relaunch: stopping the old service"',
+  'bash "$0" stop || { echo "relaunch: exit 1"; exit 1; }',
+  'echo "relaunch: starting the new service"',
+  'bash "$0" --no-alias -- --no-open "$@"',
+  'code=$?',
+  'echo "relaunch: exit $code"',
+  'exit $code',
+].join('\n');
 
 interface State {
   pid: number;
@@ -73,9 +103,9 @@ function splitArgs(argv: string[]): { own: string[]; dev: string[] } {
   return at === -1 ? { own: argv, dev: [] } : { own: argv.slice(0, at), dev: argv.slice(at + 1) };
 }
 
-function tail(lines = 20): string {
+function tail(lines = 20, file = logFile): string {
   try {
-    return readFileSync(logFile, 'utf8').trimEnd().split('\n').slice(-lines).join('\n');
+    return readFileSync(file, 'utf8').trimEnd().split('\n').slice(-lines).join('\n');
   } catch {
     return '';
   }
@@ -128,6 +158,20 @@ async function run(own: string[], devArgs: string[]): Promise<void> {
     },
     prepareCommand: existsSync(join(root, 'start-gizmo.sh'))
       ? { cmd: 'bash', args: [join(root, 'start-gizmo.sh'), '--prepare'] }
+      : null,
+    selfcheckCommand: { cmd: process.execPath, args: [selfPath, 'selfcheck'] },
+    // The new service reuses this one's Vite options; the tab that is already open just reloads.
+    relaunchCommand: existsSync(join(root, 'start-gizmo.sh'))
+      ? {
+          cmd: 'bash',
+          args: [
+            '-c',
+            RELAUNCH_SH,
+            join(root, 'start-gizmo.sh'),
+            ...devArgs.filter((a) => a !== '--open' && !a.startsWith('--open=')),
+          ],
+          env: { BROWSER: 'none' },
+        }
       : null,
     onExit: (code) => process.exit(code),
   });
@@ -271,6 +315,7 @@ async function status(own: string[]): Promise<number> {
     `state     ${snap.phase}, ${snap.restarts} restart(s), ${snap.clients} open UI tab(s)`,
   );
   if (snap.appUrl) console.log(`app       ${snap.appUrl}`);
+  if (snap.lastRestart) console.log(`last      ${describeRecord(snap.lastRestart)}`);
   if (snap.lastError) console.log(`problem   ${snap.lastError}`);
   if (snap.restart) {
     const when = snap.restart.skipped
@@ -281,6 +326,7 @@ async function status(own: string[]): Promise<number> {
     console.log(`pending   restart ${when}: ${snap.restart.reasons.join('; ')}`);
   }
   if (snap.service) console.log(`note      ${snap.service}`);
+  if (snap.relaunch?.step === 'failed') console.log(`relaunch  failed: ${snap.relaunch.error}`);
   for (const d of snap.data) {
     const what = d.status === 'unreadable' ? d.problem : `${d.decks} deck(s), ${d.cards} card(s)`;
     console.log(`data      ${d.status} ${d.path} (${what})`);
@@ -309,11 +355,7 @@ async function stop(): Promise<number> {
   return 1;
 }
 
-async function control(
-  path: '/restart' | '/skip',
-  okText: string,
-  failText: string,
-): Promise<number> {
+async function control(path: '/skip', okText: string, failText: string): Promise<number> {
   const state = readState();
   if (!state) {
     console.error('not running; start it with ./start-gizmo.sh');
@@ -342,6 +384,282 @@ function logs(own: string[]): number {
     logFile,
   ];
   return spawnSync('tail', args, { stdio: 'inherit' }).status ?? 1;
+}
+
+// ------------------------------------------------------------------ restart (with a report)
+
+async function snapshotOf(state: State): Promise<Snapshot | null> {
+  const res = await call(state, 'GET', '/status');
+  return res?.ok ? ((await res.json()) as Snapshot) : null;
+}
+
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function duration(ms: number): string {
+  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
+  const m = Math.floor(ms / 60_000);
+  return m < 60
+    ? `${m}m ${Math.floor((ms % 60_000) / 1000)}s`
+    : `${Math.floor(m / 60)}h ${m % 60}m`;
+}
+
+function describeRecord(r: RestartRecord): string {
+  const at = new Date(r.startedAt).toLocaleTimeString();
+  const outcome =
+    r.finishedAt === null
+      ? `in progress (${r.step})`
+      : r.step === 'done'
+        ? `ok in ${duration(r.finishedAt - r.startedAt)}`
+        : `failed: ${r.error ?? 'unknown error'}`;
+  return `restart #${r.id} at ${at} by ${r.trigger}, ${outcome}`;
+}
+
+/** What is running before anything is changed, so the result can be compared with it. */
+const row = (label: string, text: string) => console.log(`  ${label.padEnd(12)}${text}`);
+
+function printBefore(state: State, snap: Snapshot): void {
+  console.log(
+    `${bold(cyan('julia-studyfox service'))} pid ${state.pid}, up ${duration(Date.now() - state.startedAt)}, start ${snap.version}`,
+  );
+  row(
+    'dev server',
+    `${snap.phase}${snap.devServerPid ? `, pid ${snap.devServerPid}` : ''}${snap.appUrl ? `, ${snap.appUrl}` : ''}`,
+  );
+  if (snap.lastError) row('problem', yellow(snap.lastError));
+  row(
+    'restarts',
+    snap.lastRestart
+      ? `${snap.restarts} so far; last ${describeRecord(snap.lastRestart)}`
+      : 'none yet',
+  );
+  row(
+    'pending',
+    snap.restart
+      ? `${snap.restart.reasons.join('; ')}${snap.restart.install ? ' (npm install first)' : ''}`
+      : dim('no changed files; restarting on request'),
+  );
+  row('web UI', `${snap.clients} open tab(s)`);
+}
+
+function printLogTail(file = logFile, lines = 15): void {
+  const text = tail(lines, file);
+  if (!text) return;
+  console.error(dim(`\nlast lines of ${file}:`));
+  console.error(text);
+}
+
+const STEP_TEXT: Record<RestartRecord['step'], string> = {
+  stopping: 'stopping the dev server',
+  installing: 'running npm install (dependencies changed)',
+  starting: 'starting the dev server',
+  done: 'dev server is ready',
+  failed: 'dev server did not come back',
+};
+
+async function restart(own: string[]): Promise<number> {
+  const state = readState();
+  if (!state) {
+    console.error('not running; start it with ./start-gizmo.sh');
+    return 1;
+  }
+  debugLog(`state file ${stateFile}: pid ${state.pid}, control ${state.url}`);
+  const before = await snapshotOf(state);
+  if (!before) {
+    console.error(red(`✗ the service (pid ${state.pid}) does not answer`));
+    printLogTail();
+    console.error('Try ./start-gizmo.sh stop && ./start-gizmo.sh; re-run with -debug for details.');
+    return 1;
+  }
+  printBefore(state, before);
+  if (before.service)
+    console.log(
+      yellow(`  ${'note'.padEnd(12)}${before.service}`) +
+        dim(`\n  ${''.padEnd(12)}a dev-server restart does not apply it`),
+    );
+
+  const asked = Date.now();
+  const res = await call(state, 'POST', '/restart');
+  if (!res?.ok) {
+    console.error(red(`✗ restart request failed (HTTP ${res?.status ?? 'no answer'})`));
+    printLogTail();
+    return 1;
+  }
+  const { id } = (await res.json()) as { id: number | null };
+  if (id === null) {
+    console.error(red('✗ the service is shutting down; start it again with ./start-gizmo.sh'));
+    return 1;
+  }
+  console.log(`${bold('→')} restart #${id} requested`);
+  if (own.includes('--no-wait')) {
+    console.log(
+      dim('  not waiting (--no-wait); follow it with ./start-gizmo.sh status or logs -f'),
+    );
+    return 0;
+  }
+
+  const timeoutMs = Number(process.env['DAZ_RESTART_TIMEOUT_SECONDS'] ?? 180) * 1000;
+  const stamp = () => dim(`${duration(Date.now() - asked).padStart(6)}  `);
+  let shown = '';
+  let lastProblem: string | null = null;
+  let snap: Snapshot | null = before;
+  let record: RestartRecord | null = null;
+  while (Date.now() - asked < timeoutMs) {
+    snap = alive(state.pid) ? await snapshotOf(state) : null;
+    if (!snap) {
+      console.error(red(`✗ the service (pid ${state.pid}) stopped answering during the restart`));
+      printLogTail();
+      return 1;
+    }
+    record = snap.lastRestart && snap.lastRestart.id >= id ? snap.lastRestart : null;
+    debugLog(`+${Date.now() - asked}ms phase=${snap.phase} step=${record?.step ?? '-'}`);
+    if (record && record.step !== shown) {
+      shown = record.step;
+      if (record.step !== 'done' && record.step !== 'failed')
+        console.log(`${stamp()}${STEP_TEXT[record.step]}`);
+    }
+    if (snap.lastError && snap.lastError !== lastProblem && record?.step !== 'failed') {
+      lastProblem = snap.lastError;
+      console.log(`${stamp()}${yellow(snap.lastError)}`);
+    }
+    if (record?.finishedAt) break;
+    await sleep(250);
+  }
+
+  if (!record?.finishedAt) {
+    console.error(red(`✗ restart #${id} not finished after ${duration(timeoutMs)}`));
+    printLogTail();
+    console.error('Check ./start-gizmo.sh status; re-run with -debug for each step.');
+    return 1;
+  }
+  const took = duration(record.finishedAt - record.startedAt);
+  if (record.step === 'failed') {
+    console.error(red(`✗ restart #${id} failed after ${took}: ${record.error ?? 'unknown error'}`));
+    printLogTail();
+    console.error(
+      'Fix the problem shown above, then ./start-gizmo.sh restart (-debug for details).',
+    );
+    return 1;
+  }
+  console.log(`${stamp()}${STEP_TEXT.done}`);
+  const url = snap?.appUrl ?? null;
+  const problem = url ? await checkApp(url) : 'the dev server did not report its address';
+  debugLog(`app check ${url ?? '-'}: ${problem ?? 'ok'}`);
+  if (problem) {
+    console.error(red(`✗ restart #${id} finished in ${took}, but ${problem}`));
+    printLogTail();
+    return 1;
+  }
+  console.log(
+    green(`✓ restart #${id} done in ${took}`) +
+      `: dev server pid ${snap?.devServerPid ?? '?'} serves the app at ${bold(cyan(url ?? ''))}`,
+  );
+  row(
+    'web UI',
+    snap && snap.clients > 0
+      ? `${snap.clients} open tab(s) reload by themselves and show a "restarted" notice`
+      : 'no tab open',
+  );
+  row('log', `./start-gizmo.sh logs ${dim(`(${logFile})`)}`);
+  return 0;
+}
+
+/** `restart --service`: new supervisor code, new pid, same address. */
+async function relaunch(): Promise<number> {
+  const state = readState();
+  if (!state) {
+    console.error('not running; start it with ./start-gizmo.sh');
+    return 1;
+  }
+  const before = await snapshotOf(state);
+  if (!before) {
+    console.error(
+      red(
+        `✗ the service (pid ${state.pid}) does not answer; run ./start-gizmo.sh stop && ./start-gizmo.sh`,
+      ),
+    );
+    return 1;
+  }
+  printBefore(state, before);
+  const asked = Date.now();
+  const res = await call(state, 'POST', '/relaunch');
+  if (!res?.ok) {
+    console.error(
+      red(
+        res?.status === 409
+          ? '✗ a relaunch is already running, or this service cannot relaunch itself (it predates the feature)'
+          : `✗ relaunch request failed (HTTP ${res?.status ?? 'no answer'})`,
+      ),
+    );
+    console.error('Use ./start-gizmo.sh stop && ./start-gizmo.sh instead.');
+    return 1;
+  }
+  console.log(`${bold('→')} service relaunch requested (old pid ${state.pid})`);
+
+  const timeoutMs = Number(process.env['DAZ_RESTART_TIMEOUT_SECONDS'] ?? 180) * 1000;
+  const stamp = () => dim(`${duration(Date.now() - asked).padStart(6)}  `);
+  const say = (() => {
+    let last = '';
+    return (text: string) => {
+      if (text !== last) console.log(`${stamp()}${(last = text)}`);
+    };
+  })();
+  while (Date.now() - asked < timeoutMs) {
+    if (alive(state.pid)) {
+      const snap = await snapshotOf(state);
+      const step = snap?.relaunch?.step;
+      debugLog(`+${Date.now() - asked}ms old service relaunch=${step ?? '-'}`);
+      if (step === 'failed') {
+        console.error(red(`✗ ${snap?.relaunch?.error ?? 'relaunch failed'}`));
+        console.error(
+          `The old service (pid ${state.pid}) keeps running. Fix the error, then try again.`,
+        );
+        return 1;
+      }
+      if (step === 'checking') say('checking that the new service code loads');
+      else if (step === 'relaunching') say('stopping the old service');
+    } else {
+      const exit = RELAUNCH_EXIT.exec(tail(5, relaunchLog));
+      const next = readState();
+      debugLog(
+        `+${Date.now() - asked}ms new state=${next?.pid ?? '-'} helper exit=${exit?.[1] ?? '-'}`,
+      );
+      if (next && next.pid !== state.pid) {
+        say(`new service pid ${next.pid} is starting the dev server`);
+        const result = await checkHealth(next);
+        if ('url' in result) {
+          const snap = await snapshotOf(next);
+          console.log(
+            green(`✓ service relaunched in ${duration(Date.now() - asked)}`) +
+              `: pid ${state.pid} → ${next.pid}, start ${snap?.version ?? next.version}, app at ${bold(cyan(result.url))}`,
+          );
+          row('web UI', 'open tabs reload by themselves and show a "service relaunched" notice');
+          row(
+            'log',
+            `./start-gizmo.sh logs ${dim(`(${logFile}; relaunch output ${relaunchLog})`)}`,
+          );
+          return 0;
+        }
+        debugLog(result.problem);
+      } else if (exit && exit[1] !== '0') {
+        console.error(red(`✗ the new service did not start (exit ${exit[1]})`));
+        printLogTail(relaunchLog, 25);
+        console.error('Fix the problem, then run ./start-gizmo.sh (-debug for details).');
+        return 1;
+      } else say('old service stopped; starting the new one');
+    }
+    await sleep(300);
+  }
+  console.error(red(`✗ the relaunch did not finish within ${duration(timeoutMs)}`));
+  printLogTail(relaunchLog, 25);
+  console.error('Check ./start-gizmo.sh status; if nothing runs, start it with ./start-gizmo.sh.');
+  return 1;
 }
 
 // ------------------------------------------------------------------ dispatch
@@ -374,13 +692,11 @@ switch (command) {
     process.exit(await stop());
     break;
   case 'restart':
-    process.exit(
-      await control(
-        '/restart',
-        'restarting the dev server',
-        'restart request failed (see ./start-gizmo.sh logs)',
-      ),
-    );
+    debugOn = own.includes('--debug');
+    process.exit(own.includes('--service') ? await relaunch() : await restart(own));
+    break;
+  case 'selfcheck':
+    process.exit(0);
     break;
   case 'skip':
     process.exit(await control('/skip', 'restart skipped', 'no restart countdown is running'));

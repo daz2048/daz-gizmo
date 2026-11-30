@@ -1,8 +1,10 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  closeSync,
   existsSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   renameSync,
@@ -18,7 +20,7 @@ import type { AddressInfo } from 'node:net';
 import { join, relative } from 'node:path';
 import { scanDataFile, type DataFileInfo } from './dataScan.ts';
 import type { Logger } from './logger.ts';
-import type { DataNotice, Phase, Snapshot } from './protocol.ts';
+import type { DataNotice, Phase, RelaunchState, RestartRecord, Snapshot } from './protocol.ts';
 import { classifyPath, isHashTracked, type DataKind } from './rules.ts';
 
 export interface CommandSpec {
@@ -36,6 +38,10 @@ export interface ServiceOptions {
   childCommand: (ctx: { first: boolean }) => CommandSpec;
   /** Runs after the dev server stops when dependencies changed (installs, checks Node). */
   prepareCommand?: CommandSpec | null;
+  /** Loads the supervisor code as it is on disk now; a failure stops a relaunch before the service is touched. */
+  selfcheckCommand?: CommandSpec | null;
+  /** Detached helper that stops this service and starts a new one; it outlives this process. */
+  relaunchCommand?: CommandSpec | null;
   devArgs?: string[];
   port?: number;
   watch?: boolean;
@@ -63,6 +69,8 @@ const MAX_DATA_NOTICES = 10;
 const MAX_UNREADABLE_RETRIES = 5;
 const CRASH_WINDOW_MS = 60_000;
 const MAX_CRASHES = 5;
+const SELFCHECK_TIMEOUT_MS = 30_000;
+const RELAUNCH_LOG = 'relaunch.log';
 
 function hashFile(path: string): string {
   try {
@@ -90,6 +98,9 @@ export class Service {
   private crashTimes: number[] = [];
   private backoffTimer: NodeJS.Timeout | null = null;
   private restarts = 0;
+  private restartSeq = 0;
+  private lastRestart: RestartRecord | null = null;
+  private relaunchState: RelaunchState | null = null;
   private lastError: string | null = null;
   private startedAt = Date.now();
 
@@ -171,7 +182,11 @@ export class Service {
                 this.restartAt === null ? null : Math.max(0, this.restartAt - Date.now()),
               skipped,
             },
+      devServerPid: this.child?.pid ?? null,
+      lastRestart: this.lastRestart,
       service: this.serviceNote,
+      serviceKey: this.serviceNote ? this.serviceNoteHash : null,
+      relaunch: this.relaunchState,
       data: this.dataNotices,
     };
   }
@@ -262,9 +277,9 @@ export class Service {
     const key = `${rel}:${hash}`;
     if (this.serviceNoteHash === key) return;
     this.serviceNoteHash = key;
-    this.serviceNote = `${reason}. Run ./start-gizmo.sh stop && ./start-gizmo.sh to use it.`;
+    this.serviceNote = `${reason}. Relaunch the service to use it (./start-gizmo.sh restart --service).`;
     this.log.warn(
-      `${reason}; the running service keeps its old code until ./start-gizmo.sh stop && ./start-gizmo.sh`,
+      `${reason}; the running service keeps its old code until it is relaunched (./start-gizmo.sh restart --service)`,
     );
     this.broadcast();
   }
@@ -353,11 +368,93 @@ export class Service {
     return [...this.changed.values()].map((c) => c.reason).join('; ') || 'none';
   }
 
+  /**
+   * Replaces the whole service with the code now on disk. The new code must load first (self-check), so a
+   * broken edit leaves this service running; then a detached helper stops this process and starts a new one.
+   */
+  async relaunch(source: string): Promise<boolean> {
+    const spec = this.opts.relaunchCommand;
+    if (!spec || this.shuttingDown) return false;
+    const fail = (error: string) => {
+      this.relaunchState = { step: 'failed', error, at: Date.now() };
+      this.log.error(`service relaunch stopped, this service keeps running: ${error}`);
+      this.broadcast();
+      return false;
+    };
+    this.log.info(`service relaunch requested by ${source}; checking that the new code loads`);
+    this.relaunchState = { step: 'checking', error: null, at: Date.now() };
+    this.broadcast();
+    if (this.opts.selfcheckCommand) {
+      const problem = await this.runSelfcheck(this.opts.selfcheckCommand);
+      if (problem) return fail(`the new service code does not load: ${problem}`);
+    }
+    const logPath = join(this.opts.stateDir, RELAUNCH_LOG);
+    let out: number;
+    try {
+      out = openSync(logPath, 'w');
+    } catch (e) {
+      return fail(`cannot write ${logPath}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    try {
+      const helper = spawn(spec.cmd, spec.args, {
+        cwd: this.opts.root,
+        env: { ...process.env, ...spec.env },
+        detached: true,
+        stdio: ['ignore', out, out],
+      });
+      helper.once('error', (e) => fail(`relaunch helper could not start: ${e.message}`));
+      helper.unref();
+      this.log.info(
+        `relaunch helper pid ${helper.pid ?? '?'} will stop this service and start a new one (output: ${logPath})`,
+      );
+    } finally {
+      closeSync(out);
+    }
+    this.relaunchState = { step: 'relaunching', error: null, at: Date.now() };
+    this.broadcast();
+    return true;
+  }
+
+  /** Null when the command exits 0 within the timeout, otherwise the reason with its last output lines. */
+  private runSelfcheck(spec: CommandSpec): Promise<string | null> {
+    return new Promise((resolve) => {
+      const p = spawn(spec.cmd, spec.args, {
+        cwd: this.opts.root,
+        env: { ...process.env, ...spec.env },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let output = '';
+      for (const s of [p.stdout, p.stderr]) s?.on('data', (c: Buffer) => (output += c.toString()));
+      const timer = setTimeout(() => p.kill('SIGKILL'), SELFCHECK_TIMEOUT_MS);
+      p.once('error', (e) => {
+        clearTimeout(timer);
+        resolve(e.message);
+      });
+      p.once('exit', (code, signal) => {
+        clearTimeout(timer);
+        if (code === 0) return resolve(null);
+        const last = output.replace(ANSI, '').trim().split('\n').slice(-3).join(' | ');
+        resolve(`exit ${code ?? signal}${last ? `: ${last}` : ''}`);
+      });
+    });
+  }
+
   private async doRestart(trigger: string): Promise<void> {
     const began = Date.now();
     const needsInstall = [...this.changed.values()].some((c) => c.install);
+    const record: RestartRecord = {
+      id: ++this.restartSeq,
+      trigger,
+      reasons: [...this.changed.values()].map((c) => c.reason),
+      install: needsInstall && !!this.opts.prepareCommand,
+      step: 'stopping',
+      startedAt: began,
+      finishedAt: null,
+      error: null,
+    };
+    this.lastRestart = record;
     this.log.info(
-      `restarting dev server (trigger: ${trigger}; changes: ${this.describeChanged()})`,
+      `restart #${record.id} begins (trigger: ${trigger}; changes: ${this.describeChanged()})`,
     );
     this.clearTimers();
     if (this.backoffTimer) clearTimeout(this.backoffTimer);
@@ -367,6 +464,7 @@ export class Service {
     this.log.verbose(`dev server stopped after ${Date.now() - began}ms`);
 
     if (needsInstall && this.opts.prepareCommand) {
+      this.setStep('installing');
       const ok = await this.runPrepare(this.opts.prepareCommand);
       if (!ok) {
         this.lastError = 'dependency install failed; see the log, fix it, then restart';
@@ -375,6 +473,7 @@ export class Service {
         return;
       }
     }
+    this.setStep('starting');
     for (const rel of this.changed.keys()) {
       this.baseline.set(rel, hashFile(join(this.opts.root, rel)));
     }
@@ -384,7 +483,24 @@ export class Service {
     this.lastError = null;
     this.restarts++;
     this.startChild();
-    this.log.info(`dev server relaunched in ${Date.now() - began}ms (restart #${this.restarts})`);
+    this.log.info(`dev server launched ${Date.now() - began}ms into restart #${record.id}`);
+  }
+
+  private setStep(step: RestartRecord['step']): void {
+    const r = this.lastRestart;
+    if (!r || r.finishedAt !== null) return;
+    r.step = step;
+    if (step === 'done' || step === 'failed') {
+      r.finishedAt = Date.now();
+      r.error = step === 'failed' ? (this.lastError ?? 'the dev server did not start') : null;
+      const took = `${((r.finishedAt - r.startedAt) / 1000).toFixed(1)}s`;
+      if (step === 'done')
+        this.log.info(
+          `restart #${r.id} done in ${took}: dev server pid ${this.child?.pid ?? '?'}, ${this.appUrl ?? 'address not reported'}`,
+        );
+      else this.log.error(`restart #${r.id} failed after ${took}: ${r.error}`);
+    }
+    this.broadcast();
   }
 
   private runPrepare(spec: CommandSpec): Promise<boolean> {
@@ -670,6 +786,8 @@ export class Service {
     if (this.phase === phase) return;
     this.log.debug(`phase ${this.phase} -> ${phase}`);
     this.phase = phase;
+    if (phase === 'running') this.setStep('done');
+    else if (phase === 'failed') this.setStep('failed');
     this.broadcast();
   }
 
@@ -763,8 +881,19 @@ export class Service {
       const source = origin ? 'web UI' : 'command line';
       if (url.pathname === '/restart') {
         this.log.info(`restart requested by ${source}`);
+        void this.restart(source);
+        res.writeHead(202, { ...cors, 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ id: this.lastRestart?.id ?? null }));
+        return;
+      }
+      if (url.pathname === '/relaunch') {
+        const busy = this.relaunchState && this.relaunchState.step !== 'failed';
+        if (busy || this.shuttingDown || !this.opts.relaunchCommand) {
+          res.writeHead(409, cors).end();
+          return;
+        }
         res.writeHead(202, cors).end();
-        void this.restart(source === 'web UI' ? 'web UI' : 'cli');
+        void this.relaunch(source);
         return;
       }
       if (url.pathname === '/skip') {

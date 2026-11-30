@@ -122,8 +122,37 @@
       "message": "<strong>Restart skipped.</strong> {{reasons}} will only apply after a restart.",
       "restartNow": "Restart now"
     },
+    "restarted": {
+      "label": "Dev server restarted",
+      "message": "<strong>Dev server restarted</strong> at {{time}} ({{trigger}}, took {{seconds}} s). Refresh the page if something looks out of date.",
+      "plain": "<strong>Dev server restarted.</strong> Refresh the page if something looks out of date.",
+      "relaunched": "<strong>Service relaunched</strong> with its new code at {{time}}. Refresh the page if something looks out of date.",
+      "refresh": "Refresh page",
+      "dismiss": "Dismiss",
+      "trigger": {
+        "commandLine": "from the command line",
+        "webUi": "from this app",
+        "filesChanged": "after files changed",
+        "recovery": "after a crash"
+      }
+    },
+    "relaunching": {
+      "label": "Relaunching the service",
+      "title": "Relaunching the service…",
+      "body": "This page reloads by itself when it is back."
+    },
+    "relaunchFailed": {
+      "label": "Service relaunch failed",
+      "title": "The service was not relaunched.",
+      "body": "The current service keeps running.",
+      "retry": "Try again"
+    },
     "scriptChanged": {
-      "label": "Service script changed"
+      "label": "Service script changed",
+      "title": "Service update ready.",
+      "relaunch": "Restart service",
+      "later": "Later",
+      "dismiss": "Dismiss"
     },
     "data": {
       "label": "New card data",

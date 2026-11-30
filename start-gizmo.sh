@@ -3,7 +3,7 @@
 # Runs the app as a background service that survives closing the terminal; see ./start-gizmo.sh -h.
 set -euo pipefail
 
-START_VERSION="2.1.0"
+START_VERSION="2.2.0"
 # DAZ_APP_PORT exists for tests; browser data lives per address, so keep the default for real use.
 APP_PORT="${DAZ_APP_PORT:-5173}"
 PORT_TRIES=10
@@ -38,12 +38,15 @@ print_help() {
   printf '%sQUICK START%s\n' "$c_bold" "$c_reset"
   printf '  ./start-gizmo.sh                   # check tools, install deps if they changed, run in the background, open %s\n' "$APP_URL"
   printf '  ./start-gizmo.sh status            # is it running, pending restarts, new card files\n'
+  printf '  ./start-gizmo.sh restart           # restart the dev server and report each step and the result\n'
+  printf '  ./start-gizmo.sh restart --service # relaunch the whole service after its scripts changed\n'
   printf '  ./start-gizmo.sh logs -f           # follow the service log\n'
   printf '  ./start-gizmo.sh stop              # stop the service\n'
   printf '  ./start-gizmo.sh --foreground      # run attached to this terminal (Ctrl+C stops it)\n'
   printf '  ./start-gizmo.sh -- --no-open      # start without opening a browser\n\n'
   printf '%sCOMMANDS%s\n' "$c_bold" "$c_reset"
-  printf '  status | stop | logs [-f] [-n N] | restart (dev server now) | skip (cancel a restart countdown)\n\n'
+  printf '  status | stop | logs [-f] [-n N] | skip (cancel a restart countdown)\n'
+  printf '  restart [--no-wait] [--service]    dev server now, waits and reports (--no-wait returns at once)\n\n'
   printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
   printf '  --foreground    Do not detach; the service stops with this terminal command\n'
   printf '  --install       Run npm install even when dependencies look current\n'
@@ -72,10 +75,16 @@ print_help() {
   printf '  Vite/TypeScript config restarts the dev server (running npm install first when needed).\n'
   printf '  Before a restart the web UI shows a 60 second notice with Restart now and Skip buttons\n'
   printf '  (or use ./start-gizmo.sh restart and ./start-gizmo.sh skip). With no UI tab open it restarts right away.\n'
+  printf '  ./start-gizmo.sh restart prints what runs and what is pending, each step with its time (stopping,\n'
+  printf '  npm install, starting), then checks that the address serves the app: ✓ or ✗ with the log tail.\n'
+  printf '  After a restart the web UI shows a short "restarted" notice with a Refresh page button.\n'
   printf '  New or changed files in data/bundles and data/backups are detected, counted (decks and\n'
   printf '  cards only) and announced in the web UI; nothing is imported without your confirmation.\n'
-  printf '  Changes to ./start-gizmo.sh or scripts/dev-service need ./start-gizmo.sh stop && ./start-gizmo.sh to take effect.\n'
-  printf '  Environment: DAZ_SERVICE_COUNTDOWN_SECONDS (default 60), BROWSER=none (no browser).\n'
+  printf '  Changes to ./start-gizmo.sh, .nvmrc or scripts/dev-service need a service relaunch: the web UI notice\n'
+  printf '  offers Restart service, Later (1 hour) and Dismiss, or run ./start-gizmo.sh restart --service. The new\n'
+  printf '  code must load first, otherwise the old service keeps running; output goes to data/.run/service/relaunch.log.\n'
+  printf '  Environment: DAZ_SERVICE_COUNTDOWN_SECONDS (default 60), DAZ_RESTART_TIMEOUT_SECONDS (default 180,\n'
+  printf '  how long restart waits), BROWSER=none (no browser).\n'
   printf '  Development tooling (Playwright browsers for tests and the exporter) is not part of ./start-gizmo.sh;\n'
   printf '  when its versioned marker is missing, stale or incomplete, ./start-gizmo.sh offers to run ./bootstrap.\n'
   printf '  DAZ_BOOTSTRAP_PROMPT=never suppresses that offer; always forces it for automation tests. The\n'
@@ -150,6 +159,7 @@ service_cmd() {
 
 if [[ -n "$subcommand" ]]; then
   ensure_node
+  if [[ $debug -eq 1 ]]; then sub_args+=(--debug); fi
   service_cmd "$subcommand" ${sub_args[@]+"${sub_args[@]}"}
   exit $?
 fi

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { get, type IncomingMessage } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -199,8 +199,60 @@ describe('Service', () => {
     writeFileSync(join(root, 'package.json'), '{"version":"2"}');
     service.handlePath('package.json');
     await until(() => service.snapshot().restart?.restartInMs != null, 'countdown');
-    expect((await post(service.url, '/restart')).status).toBe(202);
+    const res = await post(service.url, '/restart');
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ id: 1 });
     await until(() => service.snapshot().restarts === 1, 'restart now');
+  });
+
+  it('records each restart step, its trigger and how long it took', async () => {
+    const { service, log } = await makeService();
+    const pid = service.snapshot().devServerPid;
+    expect(pid).toBeGreaterThan(0);
+    await service.restart('command line');
+    expect(service.snapshot().lastRestart).toMatchObject({ id: 1, step: 'starting' });
+    await until(() => service.snapshot().lastRestart?.step === 'done', 'restart done');
+    const snap = service.snapshot();
+    expect(snap.lastRestart).toMatchObject({
+      trigger: 'command line',
+      install: false,
+      error: null,
+    });
+    expect(snap.lastRestart?.finishedAt).toBeGreaterThanOrEqual(snap.lastRestart?.startedAt ?? 0);
+    expect(snap.devServerPid).not.toBe(pid);
+    expect(log()).toMatch(
+      /restart #1 done in \d+\.\ds: dev server pid \d+, http:\/\/localhost:5173/,
+    );
+  });
+
+  it('keeps running when the new service code does not load', async () => {
+    const { service } = await makeService({
+      selfcheckCommand: {
+        cmd: process.execPath,
+        args: ['-e', 'console.error("SyntaxError: x"); process.exit(1)'],
+      },
+      relaunchCommand: { cmd: process.execPath, args: ['-e', ''] },
+    });
+    expect((await post(service.url, '/relaunch')).status).toBe(202);
+    await until(() => service.snapshot().relaunch?.step === 'failed', 'relaunch failure');
+    expect(service.snapshot().relaunch?.error).toMatch(/does not load: exit 1: SyntaxError: x/);
+    expect(service.snapshot().phase).toBe('running');
+  });
+
+  it('hands a relaunch to a detached helper once the new code loads', async () => {
+    const { root, service } = await makeService({
+      selfcheckCommand: { cmd: process.execPath, args: ['-e', ''] },
+      relaunchCommand: {
+        cmd: process.execPath,
+        args: ['-e', 'require("fs").writeFileSync("relaunched", process.env.MARK)'],
+        env: { MARK: 'yes' },
+      },
+    });
+    expect(await service.relaunch('test')).toBe(true);
+    expect(service.snapshot().relaunch?.step).toBe('relaunching');
+    await until(() => existsSync(join(root, 'relaunched')), 'helper ran');
+    expect(readFileSync(join(root, 'relaunched'), 'utf8')).toBe('yes');
+    expect((await post(service.url, '/relaunch')).status).toBe(409);
   });
 
   it('announces new and changed card files, but not the ones present at start', async () => {

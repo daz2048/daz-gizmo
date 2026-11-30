@@ -122,8 +122,37 @@
       "message": "<strong>Neustart übersprungen.</strong> {{reasons}} wird erst nach einem Neustart wirksam.",
       "restartNow": "Jetzt neu starten"
     },
+    "restarted": {
+      "label": "Entwicklungsserver neu gestartet",
+      "message": "<strong>Entwicklungsserver neu gestartet</strong> um {{time}} ({{trigger}}, Dauer {{seconds}} s). Lade die Seite neu, wenn etwas veraltet aussieht.",
+      "plain": "<strong>Entwicklungsserver neu gestartet.</strong> Lade die Seite neu, wenn etwas veraltet aussieht.",
+      "relaunched": "<strong>Dienst neu gestartet</strong> mit neuem Code um {{time}}. Lade die Seite neu, wenn etwas veraltet aussieht.",
+      "refresh": "Seite neu laden",
+      "dismiss": "Schließen",
+      "trigger": {
+        "commandLine": "über die Kommandozeile",
+        "webUi": "aus dieser App",
+        "filesChanged": "nach Dateiänderungen",
+        "recovery": "nach einem Absturz"
+      }
+    },
+    "relaunching": {
+      "label": "Dienst wird neu gestartet",
+      "title": "Dienst wird neu gestartet…",
+      "body": "Diese Seite lädt sich selbst neu, sobald er wieder da ist."
+    },
+    "relaunchFailed": {
+      "label": "Neustart des Dienstes fehlgeschlagen",
+      "title": "Der Dienst wurde nicht neu gestartet.",
+      "body": "Der aktuelle Dienst läuft weiter.",
+      "retry": "Erneut versuchen"
+    },
     "scriptChanged": {
-      "label": "Dienstskript geändert"
+      "label": "Dienstskript geändert",
+      "title": "Dienst-Update bereit.",
+      "relaunch": "Dienst neu starten",
+      "later": "Später",
+      "dismiss": "Schließen"
     },
     "data": {
       "label": "Neue Kartendaten",
