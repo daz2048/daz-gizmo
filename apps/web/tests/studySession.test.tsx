@@ -472,4 +472,15 @@ describe('StudySession style switch', () => {
     press('Enter');
     await waitFor(() => expect(kindOnScreen()).toBe('flashcard'));
   });
+
+  it('closes on Escape and returns focus to the Style button', async () => {
+    await startSession('flashcard');
+    open();
+    const style = screen.getByRole('button', { name: /Style/ });
+    expect(style.getAttribute('aria-expanded')).toBe('true');
+    press('Escape');
+    expect(style.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByLabelText('Question style')).toBeNull();
+    expect(document.activeElement).toBe(style);
+  });
 });

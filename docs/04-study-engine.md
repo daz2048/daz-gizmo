@@ -55,6 +55,7 @@ Queue = due cards first, then up to N new cards/day (default 20). Cards due agai
 
 The **Style** button in the session header switches the question style (the same four choices as Settings) for the rest of the
 session without saving it; the question on screen, or the next one while feedback is showing, is rebuilt in the new style.
+Escape closes the Style panel and returns focus to the button, so the switch works from the keyboard alone.
 
 ## Stats
 

@@ -232,7 +232,7 @@ export const AREAS: Record<string, Area> = {
   study: {
     source: ['apps/web/src/features/study'],
     unit: web('study', 'studySession'),
-    e2e: ['roundtrip'],
+    e2e: ['roundtrip', 'study-keyboard'],
   },
   cards: {
     source: ['apps/web/src/features/cards', 'apps/web/src/features/decks'],
@@ -248,7 +248,7 @@ export const AREAS: Record<string, Area> = {
   stats: {
     source: ['apps/web/src/features/stats'],
     unit: web('stats'),
-    e2e: [],
+    e2e: ['study-keyboard'],
   },
   content: {
     source: ['apps/web/src/lib/markdown.ts', 'apps/web/src/components/Markdown.tsx'],
@@ -304,6 +304,7 @@ export const AREAS: Record<string, Area> = {
       'harness',
       'roundtrip',
       'first-run',
+      'study-keyboard',
       'import-edge',
       'security',
       'migration',

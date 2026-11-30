@@ -173,7 +173,7 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `roundtrip.spec.ts` (exists)    | Import, idempotent re-import, study every native kind, backup, wipe, restore, counts identical. Move onto the shared fixtures; keep the v1 fixture on purpose (exercises `migrateBundle`)                                                                                                 |
 | `first-run.spec.ts` (done)      | Empty state has no errors; create folder, deck and a card of every editable type (Q&A, fill-the-blanks with the highlight editor, and the B1 types); reload and everything is still there                                                                                                 |
-| `study-keyboard.spec.ts`        | A whole session by keyboard only (Space, 1–4, Enter, Escape), switching question style mid-session, summary, stats and streak update                                                                                                                                                      |
+| `study-keyboard.spec.ts` (done) | A whole session by keyboard only (Space, 1–4, Enter, Escape), switching question style mid-session, summary, stats and streak update                                                                                                                                                      |
 | `search.spec.ts`                | Search across decks finds cards, shows highlighted snippets, opens the card                                                                                                                                                                                                               |
 | `import-edge.spec.ts` (done)    | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                                                                                                     |
 | `security.spec.ts` (done)       | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes                                                                        |
@@ -521,3 +521,19 @@ Branch `feat/studyfox-shell-themes-pages`, PR #13. Not a T6 slice, but it adds b
 - `guard.privacy-paths` now also rejects tracked files in `data/bundles/`, `data/backups/` and `imports_gizmo_ai/` (except placeholders), because the
   repository is public.
 - Run these specs with `E2E_TARGET=preview` while `./start-gizmo.sh` is running in another checkout (port 5173 is taken).
+
+### 2026-11-30: T6 fourth slice, `study-keyboard`
+
+Branch `test/b11-t6-study-keyboard`, PR #15. Remaining T6 specs: `search`, `persistence`, `rescue-to-app`, `a11y`.
+
+- [study-keyboard.spec.ts](../apps/web/e2e/study-keyboard.spec.ts) imports the fixture and studies the eight Beta fill-the-blanks cards with key presses
+  only. In the default Mixed style it answers a typing question (type, Tab, Enter) or a multiple-choice one (its digit), gives a wrong answer and takes it
+  back with Ctrl/Cmd+Z, then reaches **Style** with Tab, opens it with Enter, picks Flashcards by typing into the select and closes it with Escape. The
+  flashcards are shown with Space and rated Again, Hard, Easy, then Good until the queue is empty. The summary's answered count, cards and accuracy,
+  the home page streak (0, then 1, "extended today"), today's heatmap cell and the review-log count all match the answers the spec gave.
+- **App change:** Escape closes the Style panel and returns focus to its button ([04-study-engine.md](04-study-engine.md)); before, the panel could
+  only be closed with the mouse or by tabbing back to the button. A unit test in `studySession.test.tsx` covers it.
+- **Evidence:** 1 test passed ten times in a row with `E2E_TARGET=preview` (about 2 s each). Mixed picks typing or multiple choice at random, so the
+  repeats cover both. Shown red once by hand: with the Escape branch disabled the spec fails on the still-open panel. The first draft raced the last
+  answer against the summary replacing the progress line (4 of 5 failed); it now waits for the line to change or disappear in one browser-side check,
+  as `roundtrip` does. The `study` and `stats` areas run it.
