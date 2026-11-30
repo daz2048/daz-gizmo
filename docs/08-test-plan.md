@@ -458,7 +458,7 @@ Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Ne
 
 ### 2026-11-30: T6 first slice, `first-run` and `import-edge`
 
-Branch `test/b11-t6-browser-specs` (own worktree off `origin/main`). Remaining T6 specs: `study-keyboard`, `search`, `security`, `persistence`,
+Branch `test/b11-t6-browser-specs` (own worktree off `origin/main`), PR #9. Remaining T6 specs: `study-keyboard`, `search`, `security`, `persistence`,
 `migration`, `rescue-to-app`, `a11y`.
 
 - [first-run.spec.ts](../apps/web/e2e/first-run.spec.ts): the empty state; a folder, a deck in it, then a card of every editable type (Q&A and
