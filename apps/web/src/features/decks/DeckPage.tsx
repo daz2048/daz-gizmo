@@ -16,7 +16,8 @@ import type { CardRow } from '../../db/types.ts';
 import { useDebounced, useTick } from '../../lib/hooks.ts';
 import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
-import { matchingCardIds } from '../search/searchIndex.ts';
+import { matchingCardIds, folderKey } from '../search/searchIndex.ts';
+import { searchPath } from '../search/searchQuery.ts';
 import { useSearchIndex } from '../search/useSearchIndex.ts';
 import { DeckActions } from './DeckActions.tsx';
 import { ExportButton } from '../importExport/ExportDialog.tsx';
@@ -125,6 +126,8 @@ export function DeckPage() {
 
   const shown = filtered?.slice(0, visible) ?? [];
   const hiddenCount = (filtered?.length ?? 0) - shown.length;
+  // The deck holding this one (for a Gizmo deck's own cards, the deck they belong to): the wider place to search.
+  const parent = deck.folderId ? folders?.get(deck.folderId)?.folder : undefined;
 
   return (
     <div>
@@ -181,6 +184,25 @@ export function DeckPage() {
           }}
         />
       </div>
+
+      {debounced.trim() !== '' && (
+        <p className="mb-3 flex flex-wrap items-center gap-x-4 text-sm">
+          {parent && (
+            <Link
+              className="inline-flex items-center underline pointer-coarse:min-h-11"
+              to={searchPath(debounced, folderKey(parent.id))}
+            >
+              {t('deck.searchWithin', { deck: parent.name })}
+            </Link>
+          )}
+          <Link
+            className="inline-flex items-center underline pointer-coarse:min-h-11"
+            to={searchPath(debounced)}
+          >
+            {t('deck.searchEverywhere')}
+          </Link>
+        </p>
+      )}
 
       {cards.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">

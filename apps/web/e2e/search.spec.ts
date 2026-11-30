@@ -157,6 +157,7 @@ function treeBundle() {
       card('c-rates', 'd-rates', 'What speeds up a reaction?', 'A ==catalyst=='),
       card('c-old', 'd-old', 'Legacy catalyst note'),
       card('c-polish', 'd-polish', 'Kto sprawował władzę?', 'Władze były komunistyczne'),
+      card('c-polish-2', 'd-polish', 'Katalizator to catalyst'),
     ],
   };
 }
@@ -195,6 +196,44 @@ test('search finds decks by their place in the tree, whatever the emoji, accents
   await results(page).first().getByRole('link').click();
   await expect(page).toHaveURL(/\/decks\/d-old$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Old notes' })).toBeVisible();
+});
+
+test('a deck searches itself and its subdecks, and a deck page can widen the search', async ({
+  page,
+}) => {
+  const file = test.info().outputPath('tree.json');
+  writeFileSync(file, JSON.stringify(treeBundle()));
+  await importBundleThroughUi(page, file);
+
+  // "catalyst" is on a card in a subdeck, on one in an archived subdeck, and on one outside the deck.
+  await page.goto('/folders/f-chem');
+  await page
+    .getByRole('searchbox', { name: 'Search in this deck and its subdecks' })
+    .fill('catalyst');
+  await expect(page).toHaveURL(/\/folders\/f-chem\?q=catalyst$/);
+  await expect(page.getByRole('heading', { name: 'Cards (2)' })).toBeVisible();
+  await expect(results(page)).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: /^Subdecks/ })).toHaveCount(0);
+
+  // Opening a result and coming Back shows the same search, because the address holds it.
+  await results(page).filter({ hasText: 'Reaction rates' }).getByRole('link').click();
+  await expect(page).toHaveURL(/\/decks\/d-rates\?card=c-rates$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/folders\/f-chem\?q=catalyst$/);
+  await expect(results(page)).toHaveCount(2);
+
+  // A deck page filters its own cards and offers the wider searches.
+  await page.goto('/decks/d-rates');
+  await page.getByRole('searchbox', { name: 'Search in this deck', exact: true }).fill('catalyst');
+  await expect(page.getByTestId('card-row')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Search all of “Module 2”' }).click();
+  await expect(page).toHaveURL(/\/search\?q=catalyst&in=folder%3Af-mod$/);
+  await expect(page.getByText('Searching in Module 2')).toBeVisible();
+  await expect(results(page)).toHaveCount(2);
+
+  await page.getByRole('link', { name: 'Search everywhere' }).click();
+  await expect(page).toHaveURL(/\/search\?q=catalyst$/);
+  await expect(results(page)).toHaveCount(3);
 });
 
 test('results catch up when another tab changes the cards', async ({ page, context }) => {

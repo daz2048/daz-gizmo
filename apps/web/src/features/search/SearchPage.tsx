@@ -34,7 +34,10 @@ export function SearchPage() {
       {scopeTitle && (
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           {t('scope.in', { deck: scopeTitle })} ·{' '}
-          <Link className="underline" to={searchPath(query)}>
+          <Link
+            className="inline-flex items-center underline pointer-coarse:min-h-11"
+            to={searchPath(query)}
+          >
             {t('scope.everywhere')}
           </Link>
         </p>
