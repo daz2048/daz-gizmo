@@ -3,6 +3,16 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.24.0 — My decks shows only your top-level decks
+
+_2026-11-30 · PR #24_
+
+- My decks, and the deck list on Home, now show one card for each top-level deck, like Gizmo: its name, its cards counted with everything
+  inside it, how many are due or new, and a Study deck button. Click the card to open it.
+- Subdecks are listed on their parent's page, not on My decks, so the list stays short however many subdecks you have.
+- Edit, Archive and Delete for a deck, and Add deck, Rename and Delete for a folder, are now on that deck's or folder's own page.
+- Archived decks still have their own list at the bottom of My decks, to restore or delete.
+
 ## 0.23.0 — Nine new animated mascots
 
 _2026-11-30 · PR #23_

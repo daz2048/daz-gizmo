@@ -127,6 +127,44 @@ test('subdecks keep Gizmo order, and Study deck is at every level and off when e
   );
 });
 
+test('My decks lists only top-level decks; the rest is on their own pages, where it is managed', async ({
+  page,
+}) => {
+  await page.goto('/decks');
+  const cards = page.getByTestId('deck-card');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Root deck');
+  await expect(cards).toContainText('5 cards');
+  const main = page.getByRole('main');
+  for (const nested of [
+    'Zulu module',
+    'Mike module',
+    'Yankee topic',
+    'Bravo topic',
+    'Alpha module',
+  ]) {
+    await expect(main.getByText(nested)).toHaveCount(0);
+  }
+
+  // the whole card opens the deck, not only its title
+  await cards.click({ position: { x: 24, y: 12 } });
+  await expect(page).toHaveURL(/\/folders\/f-root$/);
+
+  // a subdeck leaves the tree when archived, and comes back from the archived list on My decks
+  await subdecks(page).filter({ hasText: 'Alpha module' }).click();
+  await page.getByRole('button', { name: /^Archive Alpha module$/ }).click();
+  await expect(page.getByRole('button', { name: /^Restore Alpha module$/ })).toBeVisible();
+  await page.goto('/decks');
+  await page.getByLabel(/Show archived decks \(1\)/).check();
+  await expect(cards).toContainText('3 cards');
+  await page
+    .getByTestId('deck-row')
+    .getByRole('button', { name: /^Restore Alpha module$/ })
+    .click();
+  await expect(page.getByTestId('deck-row')).toHaveCount(0);
+  await expect(cards).toContainText('5 cards');
+});
+
 test('the profile shows your stats and your top-level decks', async ({ page }) => {
   await page.goto('/');
   await page

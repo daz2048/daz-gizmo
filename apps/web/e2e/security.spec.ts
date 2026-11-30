@@ -151,7 +151,7 @@ async function chooseQuestionStyle(page: Page, style: 'flashcard' | 'mixed') {
 
 async function startStudy(page: Page) {
   await page.goto('/');
-  await page.getByRole('link', { name: /^Study Payloads/ }).click();
+  await page.getByRole('link', { name: /^Study deck Payloads/ }).click();
 }
 
 /** Resolves once the session has moved past the question whose progress text was `before` (or ended). */
@@ -169,8 +169,8 @@ test('script-bearing card text renders as inert text in lists, editor and search
 
   // the home page: a deck title and description are plain text
   await page.goto('/');
-  await expect(page.getByTestId('deck-row')).toHaveCount(1);
-  await expect(page.getByTestId('deck-row')).toContainText('<img src=x onerror=');
+  await expect(page.getByTestId('deck-card')).toHaveCount(1);
+  await expect(page.getByTestId('deck-card')).toContainText('<img src=x onerror=');
   await expect(page.locator('main img[src="x"]')).toHaveCount(0);
   await expectInert(page, 'home');
 

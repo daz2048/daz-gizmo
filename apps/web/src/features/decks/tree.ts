@@ -1,5 +1,6 @@
 import type { DeckCounts } from '../../db/repositories/counts.ts';
 import type { DeckRow, FolderRow } from '../../db/types.ts';
+import type { Retention } from '../stats/stats.ts';
 
 export interface FolderNode {
   kind: 'folder';
@@ -137,6 +138,22 @@ export function countsUnder(
     out.due += c.due;
     out.unseen += c.unseen;
   }
+  return out;
+}
+
+/** Reviews and retained reviews summed over a node's subtree; `rate` is null until one has been reviewed. */
+export function retentionUnder(
+  node: TreeNode,
+  retention: ReadonlyMap<string, Retention> | undefined,
+): Retention {
+  const out: Retention = { reviews: 0, retained: 0, rate: null };
+  for (const deck of decksUnder(node)) {
+    const r = retention?.get(deck.id);
+    if (!r) continue;
+    out.reviews += r.reviews;
+    out.retained += r.retained;
+  }
+  if (out.reviews > 0) out.rate = out.retained / out.reviews;
   return out;
 }
 

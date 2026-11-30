@@ -3,6 +3,7 @@ import { highlightsOf, type Card } from '@julia-studyfox/core';
 import {
   FIXTURE_PATH,
   fixtureBundle,
+  openDeck,
   readBundle,
   readCounts,
   useSessionStyle,
@@ -182,9 +183,15 @@ test('import → study → backup → wipe → restore keeps everything identica
   await expect(page.getByTestId('count-cards')).toHaveText(String(fixtureBundle.cards.length));
   await expect(page.getByTestId('count-decks')).toHaveText('3');
 
-  // ---- the home page lists the decks with due/new badges
+  // ---- the home page lists only the top-level decks: the Synthetic folder (Alpha and Beta inside it) and Zeta
   await page.goto('/');
-  await expect(page.getByTestId('deck-row')).toHaveCount(3);
+  await expect(page.getByTestId('deck-card')).toHaveCount(2);
+  await expect(page.getByTestId('deck-card').filter({ hasText: 'Synthetic' })).toContainText(
+    '20 cards',
+  );
+  await expect(page.getByTestId('deck-card').filter({ hasText: 'Zeta mixed types' })).toContainText(
+    '10 cards',
+  );
   await expect(page.getByTestId('stat-new')).toHaveText('20');
 
   // ---- one study session with typing and multiple-choice answers
@@ -218,7 +225,7 @@ test('import → study → backup → wipe → restore keeps everything identica
   await importedEditor.getByRole('button', { name: 'Save changes' }).click();
   await expect(importedEditor).toBeHidden();
   await page.goto('/');
-  await page.getByRole('link', { name: /Study Zeta mixed types/ }).click();
+  await page.getByRole('link', { name: /Study deck Zeta mixed types/ }).click();
   await useSessionStyle(page, 'mixed');
   await studyUntilSummary(page, kinds);
   for (const kind of NATIVE_KINDS) expect(kinds.has(kind), `${kind} was never asked`).toBe(true);
@@ -280,8 +287,8 @@ test('import → study → backup → wipe → restore keeps everything identica
 
   // restored data is usable: a deck opens and shows its cards
   await page.goto('/');
-  await expect(page.getByTestId('deck-row')).toHaveCount(3);
-  await page.getByRole('link', { name: 'Alpha facts', exact: true }).click();
+  await expect(page.getByTestId('deck-card')).toHaveCount(2);
+  await openDeck(page, ['Synthetic', 'Alpha facts']);
   await expect(page.getByTestId('card-row')).toHaveCount(12);
 });
 
@@ -351,7 +358,7 @@ test('author native card types, study them, and restore their backup', async ({ 
   expect(authored).toHaveLength(4);
 
   await page.goto('/');
-  await page.getByRole('link', { name: /Study Authored cards/ }).click();
+  await page.getByRole('link', { name: /Study deck Authored cards/ }).click();
   await useSessionStyle(page, 'mixed');
   const kinds = new Set<string>();
   for (let i = 0; i < 4; i++) {

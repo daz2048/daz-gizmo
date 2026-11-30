@@ -25,7 +25,6 @@
       "title": "Aucun paquet pour l’instant.",
       "body": "Créez un paquet, parcourez les <publicDecks>paquets publics</publicDecks> inclus, ou importez un lot ou restaurez une sauvegarde dans les <settings>Paramètres</settings>."
     },
-    "emptyFolder": "Dossier vide.",
     "addDeck": "Ajouter un paquet",
     "renameFolder": "Renommer",
     "deleteFolder": "Supprimer",
@@ -56,7 +55,6 @@
     "retention": "{{percent}} % de rétention",
     "retentionTitle": "Part des révisions non notées « À revoir », sur les 90 derniers jours",
     "archived": "Archivé",
-    "study": "Étudier",
     "edit": "Modifier",
     "restore": "Restaurer",
     "archive": "Archiver",

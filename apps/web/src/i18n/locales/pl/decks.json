@@ -28,7 +28,6 @@
       "title": "Nie ma jeszcze żadnych talii.",
       "body": "Utwórz talię, przeglądaj wbudowane <publicDecks>publiczne talie</publicDecks> albo zaimportuj paczkę lub przywróć kopię zapasową w <settings>Ustawieniach</settings>."
     },
-    "emptyFolder": "Pusty folder.",
     "addDeck": "Dodaj talię",
     "renameFolder": "Zmień nazwę",
     "deleteFolder": "Usuń",
@@ -60,7 +59,6 @@
     "retention": "Retencja: {{percent}}%",
     "retentionTitle": "Odsetek powtórek nieoznaczonych jako „Jeszcze raz”, ostatnie 90 dni",
     "archived": "Zarchiwizowana",
-    "study": "Ucz się",
     "edit": "Edytuj",
     "restore": "Przywróć",
     "archive": "Archiwizuj",

@@ -22,7 +22,6 @@
       "title": "No decks yet.",
       "body": "Create a deck, browse the bundled <publicDecks>Public decks</publicDecks>, or import a bundle or restore a backup in <settings>Settings</settings>."
     },
-    "emptyFolder": "Empty folder.",
     "addDeck": "Add deck",
     "renameFolder": "Rename",
     "deleteFolder": "Delete",
@@ -52,7 +51,6 @@
     "retention": "{{percent}}% retention",
     "retentionTitle": "Share of reviews not marked Again, last 90 days",
     "archived": "Archived",
-    "study": "Study",
     "edit": "Edit",
     "restore": "Restore",
     "archive": "Archive",

@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../../components/DbContext.tsx';
 import { countsPerDeck } from '../../db/repositories/counts.ts';
 import { listDecks } from '../../db/repositories/decks.ts';
 import { listFolders } from '../../db/repositories/folders.ts';
 import { useTick } from '../../lib/hooks.ts';
+import { FolderActions } from './DeckActions.tsx';
 import { DeckTrail, StudyDeckButton, SubdeckRow } from './DeckNavigation.tsx';
 import { buildDeckTree, countsUnder, folderTrail, studyPath } from './tree.ts';
 
@@ -13,6 +14,7 @@ import { buildDeckTree, countsUnder, folderTrail, studyPath } from './tree.ts';
 export function FolderPage() {
   const { t } = useTranslation('decks');
   const { folderId = '' } = useParams();
+  const navigate = useNavigate();
   const db = useDb();
   const tick = useTick(60_000);
   const tree = useLiveQuery(
@@ -56,6 +58,18 @@ export function FolderPage() {
               ? t('folder.summary', { count: total.total, due: total.due, unseen: total.unseen })
               : t('cardCount', { count: total.total })}
           </p>
+          <div className="mt-2 -ml-2 flex flex-wrap items-center gap-1">
+            <FolderActions
+              folder={node.folder}
+              onDeleted={() =>
+                void navigate(
+                  node.folder.parentId && tree.folders.has(node.folder.parentId)
+                    ? `/folders/${node.folder.parentId}`
+                    : '/decks',
+                )
+              }
+            />
+          </div>
         </div>
         <StudyDeckButton to={studyPath(node)} cards={total.total} />
       </header>

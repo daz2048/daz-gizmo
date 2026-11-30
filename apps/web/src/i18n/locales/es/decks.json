@@ -25,7 +25,6 @@
       "title": "Aún no hay mazos.",
       "body": "Crea un mazo, explora los <publicDecks>mazos públicos</publicDecks> incluidos, o importa un paquete o restaura una copia de seguridad en <settings>Ajustes</settings>."
     },
-    "emptyFolder": "Carpeta vacía.",
     "addDeck": "Añadir mazo",
     "renameFolder": "Renombrar",
     "deleteFolder": "Eliminar",
@@ -56,7 +55,6 @@
     "retention": "{{percent}} % de retención",
     "retentionTitle": "Porcentaje de repasos no marcados como «Otra vez», últimos 90 días",
     "archived": "Archivado",
-    "study": "Estudiar",
     "edit": "Editar",
     "restore": "Restaurar",
     "archive": "Archivar",
