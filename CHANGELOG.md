@@ -3,6 +3,13 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.28.0 — Social planned: opt-in design, parked
+
+_2026-11-30 · PR #28_
+
+- Planned an optional Social feature (friends, leagues, study groups, shared decks, challenges) on Supabase. It is off by default, and the app stays browser-only until it is built and turned on. Nothing is built or switched on yet.
+- The decision is in ADR 0010 and backlog item B25, with the chosen flow, the options set aside and the blockers. Work is parked until a Supabase project, mail and captcha accounts, a legal decision on minors and GDPR, and a moderation owner exist.
+
 ## 0.27.0 — Import from Anki, CSV and pasted text; export for other apps
 
 _2026-11-30 · PR #27_

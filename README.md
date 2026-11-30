@@ -9,7 +9,7 @@ the repository still contains that rescue tool. Julia Studyfox is an independent
 endorsed by, Gizmo**; "Gizmo" is the name of that third-party product. Its look is inspired by the Gizmo home screen, but all
 artwork (the fox, the icons) is original.
 
-- Browser-only: React + IndexedDB, **no server, no accounts, no sync, no friends**.
+- Browser-only by default: React + IndexedDB, **no server, no accounts, no sync**. An opt-in Social feature (friends, leagues, groups, shared decks, on Supabase) is planned and not built: [ADR 0010](docs/adr/0010-optional-social-supabase.md), [B25](backlog/to-do/B25-social.md).
 - Light by default, with dark and "match my device" themes (Settings, or the button in the top bar), four colour palettes for each, and a
   soft-gradient or animated **scenery** background (sun, stars, rain with a hopping frog, snow, fog, storm) that can be switched off or held still.
 - Optional **live weather**: off by default; when you turn it on, the scenery follows the weather at a rough place (found from your IP address only if you
