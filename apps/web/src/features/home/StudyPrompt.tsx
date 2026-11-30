@@ -47,6 +47,7 @@ export function StudyPrompt() {
         <input
           id="home-study-input"
           type="search"
+          data-search-target
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('studyPrompt.placeholder')}

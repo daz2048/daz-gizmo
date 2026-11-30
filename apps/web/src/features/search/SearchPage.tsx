@@ -25,6 +25,7 @@ export function SearchPage() {
       <input
         id="global-search"
         type="search"
+        data-search-target
         autoFocus
         className={inputClass}
         placeholder={t('placeholder')}

@@ -236,6 +236,45 @@ test('a deck searches itself and its subdecks, and a deck page can widen the sea
   await expect(results(page)).toHaveCount(3);
 });
 
+test('the top bar searches from any page, and "/" and Ctrl+K only move focus to a search box', async ({
+  page,
+}) => {
+  await importBundleThroughUi(page);
+
+  // Home has a box of its own, which "/" reaches.
+  await page.goto('/');
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Search your decks and cards')).toBeFocused();
+
+  // Elsewhere the top bar's box is reached, and Enter opens the results.
+  await page.goto('/decks');
+  await page.keyboard.press('/');
+  await expect(page.locator('#quick-search')).toBeFocused();
+  await page.keyboard.type('pellu');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/search\?q=pellu$/);
+  await expect(results(page)).toHaveCount(1);
+  // The search page has its own box, so the top bar's steps aside.
+  await expect(page.locator('#quick-search')).toHaveCount(0);
+
+  // Ctrl+K does the same and never leaves the page.
+  await page.goto(`/decks/${ALPHA}`);
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#quick-search')).toBeFocused();
+  await expect(page).toHaveURL(new RegExp(`/decks/${ALPHA}$`));
+
+  // While typing in a card, the keys are just keys.
+  await page.getByRole('button', { name: 'Add card' }).click();
+  const question = page
+    .getByRole('dialog', { name: 'Add card' })
+    .getByLabel('Question', { exact: true });
+  await question.click();
+  await page.keyboard.type('a/b');
+  await page.keyboard.press('Control+k');
+  await expect(question).toHaveValue('a/b');
+  await expect(question).toBeFocused();
+});
+
 test('results catch up when another tab changes the cards', async ({ page, context }) => {
   await importBundleThroughUi(page);
   await page.goto('/search');

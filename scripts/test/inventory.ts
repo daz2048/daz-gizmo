@@ -263,7 +263,7 @@ export const AREAS: Record<string, Area> = {
   },
   search: {
     source: ['apps/web/src/features/search'],
-    unit: web('search', 'searchPage'),
+    unit: web('search', 'searchPage', 'quickSearch'),
     e2e: ['search'],
   },
   stats: {

@@ -8,6 +8,8 @@ import { BackupBanner } from '../features/importExport/BackupBanner.tsx';
 import { LanguageMenu } from '../features/language/LanguageMenu.tsx';
 import { UpdateBanner } from '../features/pwa/UpdateBanner.tsx';
 import { ServiceBanner } from '../features/service/ServiceBanner.tsx';
+import { QuickSearch } from '../features/search/QuickSearch.tsx';
+import { useSearchShortcut } from '../features/search/useSearchShortcut.ts';
 import { useHomeStats } from '../features/stats/StatsPanel.tsx';
 import { StreakDialog } from '../features/stats/StreakDialog.tsx';
 import { ensureStreakSeed } from '../features/stats/streakSeed.ts';
@@ -163,6 +165,7 @@ function TopBar({
         >
           {menuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
         </button>
+        <QuickSearch buttonClass={roundButton} />
         <span className="flex-1" />
         <Link
           to={soon('history')}
@@ -227,6 +230,7 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const studying = pathname === '/study' || pathname.startsWith('/study/');
   const { appearance } = useAppearance();
+  useSearchShortcut(!studying);
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
     if (!menuOpen) return;
