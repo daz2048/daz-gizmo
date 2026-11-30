@@ -3,8 +3,10 @@
 # Runs the app as a background service that survives closing the terminal; see ./start-gizmo.sh -h.
 set -euo pipefail
 
-START_VERSION="2.0.0"
-APP_PORT=5173
+START_VERSION="2.1.0"
+# DAZ_APP_PORT exists for tests; browser data lives per address, so keep the default for real use.
+APP_PORT="${DAZ_APP_PORT:-5173}"
+PORT_TRIES=10
 APP_URL="http://localhost:${APP_PORT}"
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,6 +25,8 @@ show_help=0
 full_help=0
 foreground=0
 prepare_only=0
+skip_alias=0
+bootstrap_ran=0
 subcommand=""
 sub_args=()
 dev_args=()
@@ -43,6 +47,7 @@ print_help() {
   printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
   printf '  --foreground    Do not detach; the service stops with this terminal command\n'
   printf '  --install       Run npm install even when dependencies look current\n'
+  printf '  --no-alias      Do not add or fix the gizmo shell alias\n'
   printf '  --verbose       Log every watched file decision to %s\n' "$service_log"
   printf '  -v, --version   Print the script version\n'
   printf '  -h, --help      Show this help (add --full for the full guide)\n'
@@ -56,8 +61,12 @@ print_help() {
   printf '  Node comes from .nvmrc. If the active Node major differs, nvm selects it and installs it\n'
   printf '  when missing. npm install runs only when node_modules is missing or a package.json,\n'
   printf '  package-lock.json, the Node major or the platform changed since the last bootstrap.\n'
-  printf '  The fingerprint lives in %s. The port is fixed because IndexedDB is\n' "$stamp_file"
-  printf '  per-origin: another port would open an empty database.\n'
+  printf '  The fingerprint lives in %s.\n' "$stamp_file"
+  printf '  Before opening the browser the script checks that the address really serves julia-studyfox.\n'
+  printf '  A running service that does not (old version, crashed dev server) is stopped and restarted.\n'
+  printf '  When port %s is taken by something else, the next free port is used with a warning:\n' "$APP_PORT"
+  printf '  browser data (IndexedDB) is per address, so the app on another port starts empty.\n'
+  printf '  Every start reports the gizmo alias: all good, added, fixed (pointed elsewhere) or left alone.\n'
   printf '  The service runs in its own session, so closing the terminal does not stop it. It watches\n'
   printf '  the repository: source edits hot-reload through Vite; a changed package.json, lockfile or\n'
   printf '  Vite/TypeScript config restarts the dev server (running npm install first when needed).\n'
@@ -77,7 +86,8 @@ print_help() {
   printf '  HTTP requests and state changes. Failures say to re-run with -debug.\n'
   printf '\n%sTROUBLESHOOTING%s\n' "$c_bold" "$c_reset"
   printf '  "Node 26.x is required": install nvm (https://github.com/nvm-sh/nvm), then re-run.\n'
-  printf '  "port %s is in use": the URL opens, but its owner may not be julia-studyfox.\n' "$APP_PORT"
+  printf '  "port %s is busy": the owner is shown; stop it (lsof -iTCP:%s) and re-run to get your data back.\n' \
+    "$APP_PORT" "$APP_PORT"
   printf '  Set BROWSER=none to skip opening a browser; check ./start-gizmo.sh logs for launch errors.\n'
   printf '  Broken dependencies: ./start-gizmo.sh stop, then ./start-gizmo.sh --install, or delete node_modules and re-run.\n'
   printf '  Dev server keeps crashing: ./start-gizmo.sh logs -n 100; the service retries with backoff, then waits\n'
@@ -88,7 +98,7 @@ print_help() {
   printf '  127.0.0.1 and accepts only local pages. ./start-gizmo.sh uses npm/nvm only; if you accept the optional\n'
   printf '  bootstrap offer, ./bootstrap may download Playwright browsers and Linux system libraries.\n'
   printf '\n%sEXIT STATUS%s\n' "$c_bold" "$c_reset"
-  printf '  0 ok (or Vite exit status in --foreground)\n  1 failure (missing tools, install failure, busy port, bad option)\n  3 status: not running\n'
+  printf '  0 ok (or Vite exit status in --foreground)\n  1 failure (missing tools, install failure, no working port, app check failed)\n  3 status: not running\n'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -100,6 +110,7 @@ while [[ $# -gt 0 ]]; do
     --foreground) foreground=1 ;;
     --prepare) prepare_only=1 ;;
     --install) force_install=1 ;;
+    --no-alias) skip_alias=1 ;;
     status | stop | restart | skip | logs)
       if [[ -z "$subcommand" && ${#dev_args[@]} -eq 0 ]]; then
         subcommand="$1"
@@ -230,14 +241,26 @@ offer_bootstrap() {
 
   if [[ $debug -eq 1 ]]; then bootstrap_args+=(--debug); fi
   if [[ $force_install -eq 1 ]]; then bootstrap_args+=(--install); fi
+  if [[ $skip_alias -eq 1 ]]; then bootstrap_args+=(--no-alias); fi
   ./bootstrap ${bootstrap_args[@]+"${bootstrap_args[@]}"} ||
     die "developer bootstrap failed; app start stopped"
   force_install=0
+  bootstrap_ran=1
 }
 
 offer_bootstrap
 
-# Opens the app in the default browser; used when the service is already up and for a busy port.
+# ./bootstrap prints the same section, so it is not repeated right after it.
+if [[ $prepare_only -eq 0 && $bootstrap_ran -eq 0 ]]; then
+  heading "Shell alias"
+  if [[ $skip_alias -eq 1 ]]; then
+    info "Skipped" "--no-alias ${c_dim}(state: $(alias_state))${c_reset}"
+  else
+    ensure_alias
+  fi
+fi
+
+# Opens a URL in the default browser. Only called for an address that passed the app check.
 open_browser() {
   [[ "${BROWSER:-}" != "none" ]] || return 0
   case "$(uname -s)" in
@@ -246,21 +269,63 @@ open_browser() {
     *) browser_opener='' ;;
   esac
   if [[ -z "$browser_opener" ]] || ! command -v "$browser_opener" >/dev/null 2>&1 ||
-    ! "$browser_opener" "$APP_URL"; then
-    printf '  Could not open %s in the default browser.\n' "$APP_URL" >&2
+    ! "$browser_opener" "$1"; then
+    printf '  Could not open %s in the default browser.\n' "$1" >&2
     debug_log "browser opener: ${browser_opener:-unavailable}"
   fi
 }
 
+# Exit 0 when nothing listens on the port.
+port_free() {
+  node -e '
+const server = require("node:net").createServer();
+server.once("error", () => process.exit(1));
+server.listen(Number(process.argv[1]), "localhost", () => server.close(() => process.exit(0)));
+' "$1"
+}
+
+# "pid 123 (node)" for the process listening on a port, when lsof can tell.
+port_owner() {
+  command -v lsof >/dev/null 2>&1 || return 0
+  lsof -nP -iTCP:"$1" -sTCP:LISTEN -Fpc 2>/dev/null |
+    awk '/^p/ { pid = substr($0, 2) } /^c/ { printf "pid %s (%s)", pid, substr($0, 2); exit }'
+}
+
+# Sets chosen_port to the first free port from $1 on, reporting each busy one.
+choose_port() {
+  local port=$1 last=$(($1 + PORT_TRIES - 1)) owner what
+  while [[ $port -le $last ]]; do
+    if port_free "$port"; then
+      chosen_port=$port
+      return 0
+    fi
+    owner="$(port_owner "$port")"
+    if service_cmd probe "http://localhost:$port" >/dev/null 2>&1; then
+      what="julia-studyfox from another process or checkout"
+    else
+      what="another program"
+    fi
+    warn "port $port is busy: $what${owner:+, $owner}"
+    port=$((port + 1))
+  done
+  return 1
+}
+
 if [[ $prepare_only -eq 0 ]] && service_cmd status --quiet; then
-  heading "Web app"
-  ok "already running ${c_dim}(./start-gizmo.sh status, ./start-gizmo.sh logs -f, ./start-gizmo.sh stop)${c_reset}"
-  info "URL" "${c_bold}${c_cyan}${APP_URL}${c_reset}"
-  if [[ $force_install -eq 1 ]]; then
-    warn "--install ignored: run ./start-gizmo.sh stop first, then ./start-gizmo.sh --install"
+  heading "Running service"
+  if health="$(service_cmd health)"; then
+    ok "already running and answering ${c_dim}(./start-gizmo.sh status, ./start-gizmo.sh logs -f, ./start-gizmo.sh stop)${c_reset}"
+    info "URL" "${c_bold}${c_cyan}${health}${c_reset}"
+    if [[ $force_install -eq 1 ]]; then
+      warn "--install ignored: run ./start-gizmo.sh stop first, then ./start-gizmo.sh --install"
+    fi
+    if [[ ${#dev_args[@]} -eq 0 ]]; then open_browser "$health"; fi
+    exit 0
   fi
-  if [[ ${#dev_args[@]} -eq 0 ]]; then open_browser; fi
-  exit 0
+  warn "a service is running but the app is not working: $health"
+  step "stopping it and starting a fresh one"
+  service_cmd stop >/dev/null || die "could not stop the old service; see ./start-gizmo.sh logs"
+  ok "old service stopped"
 fi
 
 heading "Dependencies"
@@ -305,56 +370,102 @@ else
 fi
 
 heading "Web app"
-if [[ ${#dev_args[@]} -eq 0 ]]; then
-  if ! node -e '
-const server = require("node:net").createServer();
-server.once("error", () => process.exit(1));
-server.listen(Number(process.argv[1]), "localhost", () => server.close(() => process.exit(0)));
-' "$APP_PORT"; then
-    open_browser
-    die "port $APP_PORT is in use; its owner may not be julia-studyfox ($APP_URL)"
-  fi
-  info "URL" "${c_bold}${c_cyan}${APP_URL}${c_reset}"
-else
-  info "Vite options" "${dev_args[*]}"
-fi
+# Options the script handles itself; everything else goes to Vite unchanged.
+user_port=0
+want_open=1
+open_path=""
+vite_args=()
+i=0
+while [[ $i -lt ${#dev_args[@]} ]]; do
+  arg="${dev_args[$i]}"
+  case "$arg" in
+    --port | --port=*) user_port=1; vite_args+=("$arg") ;;
+    --no-open) want_open=0 ;;
+    --open=*) open_path="${arg#--open=}" ;;
+    --open)
+      next="${dev_args[$((i + 1))]:-}"
+      if [[ -n "$next" && "$next" != -* ]]; then
+        open_path="$next"
+        i=$((i + 1))
+      fi
+      ;;
+    *) vite_args+=("$arg") ;;
+  esac
+  i=$((i + 1))
+done
+if [[ ${#vite_args[@]} -gt 0 ]]; then info "Vite options" "${vite_args[*]}"; fi
 
-open_requested=0
-if [[ ${#dev_args[@]} -eq 0 ]]; then
-  dev_args=(--open)
-else
-  for arg in "${dev_args[@]}"; do
-    case "$arg" in
-      --open | --open=* | --no-open) open_requested=1 ;;
-    esac
-  done
-  if [[ $open_requested -eq 0 ]]; then
-    dev_args=(--open "${dev_args[@]}")
+# Picks the port from $1 on and explains a fallback; sets port.
+pick_port() {
+  choose_port "$1" ||
+    die "ports $1-$(($1 + PORT_TRIES - 1)) are all busy; stop what uses $APP_PORT (see: lsof -iTCP:$APP_PORT) and re-run"
+  port=$chosen_port
+  if [[ $port -ne $APP_PORT ]]; then
+    warn "using port $port instead of $APP_PORT"
+    info "Your data" "decks and progress are stored per address, so http://localhost:$port starts empty;"
+    info "" "free port $APP_PORT and re-run to get back to them, or move them with Settings → Export/Import backup"
   fi
-fi
-# Vite otherwise prefers a running Chromium browser over the macOS default.
-if [[ "$(uname -s)" == "Darwin" && -z "${BROWSER:-}" ]]; then
-  export BROWSER=open
-fi
+}
+port=""
+if [[ $user_port -eq 0 ]]; then pick_port "$APP_PORT"; fi
 
 service_flags=()
 if [[ $verbose -eq 1 ]]; then service_flags+=(--verbose); fi
 if [[ $debug -eq 1 ]]; then service_flags+=(--debug); fi
 
 if [[ $foreground -eq 1 ]]; then
+  # Attached: Vite opens the browser itself once it is listening.
+  fg_args=()
+  if [[ -n "$port" ]]; then fg_args+=(--port "$port"); fi
+  if [[ $want_open -eq 1 ]]; then fg_args+=("--open${open_path:+=$open_path}"); else fg_args+=(--no-open); fi
+  fg_args+=(${vite_args[@]+"${vite_args[@]}"})
+  # Vite otherwise prefers a running Chromium browser over the macOS default.
+  if [[ "$(uname -s)" == "Darwin" && -z "${BROWSER:-}" ]]; then
+    export BROWSER=open
+  fi
+  info "URL" "${c_bold}${c_cyan}http://localhost:${port:-?}${c_reset}"
   info "Stop" "Ctrl+C"
   info "Log" "$service_log"
-  debug_log "exec: node $service_main run --foreground ${service_flags[*]-} -- ${dev_args[*]}"
+  debug_log "exec: node $service_main run --foreground ${service_flags[*]-} -- ${fg_args[*]}"
   printf '\n'
   DAZ_START_VERSION="$START_VERSION" exec node "$service_main" run --foreground \
-    ${service_flags[@]+"${service_flags[@]}"} -- "${dev_args[@]}"
+    ${service_flags[@]+"${service_flags[@]}"} -- "${fg_args[@]}"
 fi
 
-debug_log "launch: node $service_main launch ${service_flags[*]-} -- ${dev_args[*]}"
-printf '  %s…%s starting the service in the background\n' "$c_blue" "$c_reset"
-service_cmd launch ${service_flags[@]+"${service_flags[@]}"} -- "${dev_args[@]}" ||
-  die "the service did not start; see $service_log"
+# Background: start, then check the address really serves the app before opening a browser. A failed
+# check stops that service and tries the next free port.
+attempt=1
+max_attempts=3
+while :; do
+  launch_args=()
+  if [[ -n "$port" ]]; then launch_args+=(--port "$port"); fi
+  launch_args+=(${vite_args[@]+"${vite_args[@]}"})
+  debug_log "launch (attempt $attempt): node $service_main launch ${service_flags[*]-} -- ${launch_args[*]-}"
+  step "starting the service in the background${port:+ on port $port}"
+  problem=""
+  if service_cmd launch ${service_flags[@]+"${service_flags[@]}"} -- ${launch_args[@]+"${launch_args[@]}"}; then
+    step "checking the app answers before opening the browser"
+    if app_url="$(service_cmd health --wait "${DAZ_HEALTH_WAIT:-20}")"; then break; fi
+    problem="$app_url"
+  else
+    problem="the service did not start"
+  fi
+  warn "${port:+port $port: }$problem"
+  service_cmd stop >/dev/null 2>&1 || true
+  if [[ -z "$port" || $attempt -ge $max_attempts ]]; then
+    die "the app did not start; see ./start-gizmo.sh logs -n 100, or re-run with -debug"
+  fi
+  attempt=$((attempt + 1))
+  pick_port $((port + 1))
+done
+
+ok "app is working at ${c_bold}${c_cyan}${app_url}${c_reset}"
 ok "running in the background; closing this terminal will not stop it"
 info "Stop" "./start-gizmo.sh stop"
 info "Status" "./start-gizmo.sh status"
 info "Logs" "./start-gizmo.sh logs -f   ${c_dim}($service_log)${c_reset}"
+if [[ $want_open -eq 1 ]]; then
+  open_browser "${app_url}${open_path}"
+else
+  info "Browser" "not opened (--no-open)"
+fi

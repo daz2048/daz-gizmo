@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { cardMarkdown } from '../content/face.ts';
 import { extractMediaIds } from '../content/media.ts';
 import { CardSchema } from './card.ts';
-import { IdSchema, TimestampSchema } from './common.ts';
+import { IdSchema, MediaIdSchema, TimestampSchema } from './common.ts';
 import { DeckSchema, FolderSchema, MediaSchema } from './deck.ts';
 import { ReviewLogSchema, ScheduleSchema } from './schedule.ts';
 
@@ -11,9 +11,10 @@ export const BUNDLE_SCHEMA_ID = 'daz-gizmo/bundle';
  * 2: `ReviewLog.questionKind` gained true_false, multi_select, order_items and match_pairs.
  * 3: optional `settings` section, so a restore can bring back the study preferences.
  * 4: `deletions`, so deleted decks and cards stay deleted across a restore and keep their review history.
+ * 5: `mascots` (uploaded home-page mascots, bytes in `media`) and `settings.appearance.mascot`.
  * Older bundles are upgraded on parse; their data is unchanged.
  */
-export const BUNDLE_VERSION = 4;
+export const BUNDLE_VERSION = 5;
 
 /**
  * A deck or card the user deleted. Imports skip items that match it (by Gizmo id or by id) unless asked
@@ -33,8 +34,25 @@ export const StudyPrefsSchema = z.object({
   questionMode: z.string().optional(),
   desiredRetention: z.number().optional(),
 });
-export const BundleSettingsSchema = z.object({ study: StudyPrefsSchema.optional() });
+/** `mascot` is `builtin:<slug>` or `upload:<sha256>`; the app falls back to its default if it is unknown. */
+export const AppearancePrefsSchema = z.object({ mascot: z.string().min(1).max(200).optional() });
+export const BundleSettingsSchema = z.object({
+  study: StudyPrefsSchema.optional(),
+  appearance: AppearancePrefsSchema.optional(),
+});
 export type BundleSettings = z.infer<typeof BundleSettingsSchema>;
+
+/** A mascot image the user uploaded; its bytes are the `media` entry with the same id. */
+export const MascotSchema = z.object({
+  id: MediaIdSchema,
+  name: z.string().min(1).max(60),
+  mime: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  animated: z.boolean(),
+  addedAt: TimestampSchema,
+});
+export type Mascot = z.infer<typeof MascotSchema>;
 
 /**
  * The contract between the Gizmo exporter and the app, and also the app's own backup format,
@@ -52,6 +70,7 @@ export const ExportBundleSchema = z.object({
   schedule: z.array(ScheduleSchema).default([]),
   reviewLogs: z.array(ReviewLogSchema).default([]),
   deletions: z.array(DeletionSchema).default([]),
+  mascots: z.array(MascotSchema).default([]),
   settings: BundleSettingsSchema.optional(),
 });
 export type ExportBundle = z.infer<typeof ExportBundleSchema>;
@@ -66,6 +85,7 @@ function migrateBundle(input: unknown): unknown {
   if (bundle.version === 1) bundle = { ...bundle, version: 2 };
   if (bundle.version === 2) bundle = { ...bundle, version: 3 };
   if (bundle.version === 3) bundle = { ...bundle, version: 4 };
+  if (bundle.version === 4) bundle = { ...bundle, version: 5 };
   return bundle;
 }
 
@@ -91,6 +111,7 @@ export function emptyBundle(source: ExportBundle['source'], exportedAt: number):
     schedule: [],
     reviewLogs: [],
     deletions: [],
+    mascots: [],
   };
 }
 
@@ -119,6 +140,7 @@ export function checkBundleIntegrity(bundle: ExportBundle): IntegrityReport {
     ['schedule', bundle.schedule.map((s) => s.cardId)],
     ['reviewLog', bundle.reviewLogs.map((r) => r.id)],
     ['deletion', bundle.deletions.map((d) => `${d.kind}:${d.id}`)],
+    ['mascot', bundle.mascots.map((m) => m.id)],
   ];
   for (const [name, ids] of collections) {
     for (const id of duplicates(ids)) errors.push(`duplicate ${name} id: ${id}`);
@@ -159,6 +181,9 @@ export function checkBundleIntegrity(bundle: ExportBundle): IntegrityReport {
   for (const d of bundle.deletions) {
     const live = d.kind === 'card' ? cardIds : deckIds;
     if (live.has(d.id)) errors.push(`${d.kind} ${d.id} is listed and also marked deleted`);
+  }
+  for (const m of bundle.mascots) {
+    if (!mediaIds.has(m.id)) errors.push(`mascot ${m.id}: media not listed in bundle`);
   }
   for (const d of bundle.decks) {
     if (!bundle.cards.some((c) => c.deckId === d.id))

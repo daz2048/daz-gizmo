@@ -25,7 +25,7 @@ const TOKEN = 'zzsecurity';
 const md = (text: string) => ({ md: text });
 const stamp = { createdAt: 1767225600000, updatedAt: 1767225600000 };
 
-/** A version-4 bundle whose every text field carries every payload, one card per type. */
+/** A current-version bundle whose every text field carries every payload, one card per type. */
 function payloadBundle() {
   const card = (n: number, body: Record<string, unknown>) => ({
     id: `card-sec-${n}`,

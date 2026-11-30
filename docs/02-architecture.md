@@ -28,7 +28,7 @@ MiniSearch. Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e
 
 | Package              | Responsibility                                                                                           |
 | -------------------- | -------------------------------------------------------------------------------------------------------- |
-| `packages/core`      | Schemas (`ExportBundle v4`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
+| `packages/core`      | Schemas (`ExportBundle v5`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
 | `apps/web`           | UI, Dexie persistence, import/backup/restore, study session                                              |
 | `tools/gizmo-export` | Playwright CLI: recursive extract, exact snapshots/diffs, media, normalize, verify, catalogue build      |
 
@@ -37,6 +37,7 @@ MiniSearch. Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e
 IndexedDB lives per origin in one browser profile and can be wiped by "clear site data", profile loss or an origin change.
 
 1. **Fixed origin**: Vite `server.port = 5173` with `strictPort` (a different port is a different, empty database).
+   `./start-gizmo.sh` moves to another port only when 5173 belongs to another program, and warns that the data there is separate.
 2. `navigator.storage.persist()` is requested on first run; Settings shows the status.
 3. **Backups are first-class**: Settings → Export backup / Restore (schema-versioned JSON). The File System Access API writes into
    `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when the last backup is > 7 days old.
@@ -55,4 +56,8 @@ other image source, `srcset`, media element and SVG image is stripped and shown 
 `apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
 The public-deck catalogue is shipped as static Vite chunks and imported into IndexedDB only after the
 user confirms the preview; it does not contact Gizmo at runtime.
+Home-page mascots: built-in ones are the image files in the repo-root `mascots/` folder, found at build time with
+`import.meta.glob` (a static site cannot list a folder at runtime) and emitted as hashed files, never inlined as `data:` URLs, so the
+CSP still allows them. Uploaded mascots are checked by their bytes (PNG/APNG, GIF, WebP, JPEG, SVG), uploaded SVGs are sanitised with
+DOMPurify, and every mascot renders through `<img>` from `'self'` or a `blob:` URL, which never runs scripts.
 No secrets are stored in the app; the Gizmo browser profile used by the exporter is gitignored and must be deleted after use.

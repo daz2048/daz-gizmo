@@ -6,6 +6,7 @@ import type {
   DeletionRow,
   FolderRow,
   ImportRunRow,
+  MascotRow,
   MediaRow,
   ReviewLogRow,
   ScheduleRow,
@@ -22,6 +23,7 @@ export class AppDb extends Dexie {
   reviewLogs!: Table<ReviewLogRow, string>;
   media!: Table<MediaRow, string>;
   deletions!: Table<DeletionRow, [DeletionRow['kind'], string]>;
+  mascots!: Table<MascotRow, string>;
   settings!: Table<SettingRow, string>;
   importRuns!: Table<ImportRunRow, string>;
 
@@ -40,6 +42,7 @@ export class AppDb extends Dexie {
       this.reviewLogs,
       this.media,
       this.deletions,
+      this.mascots,
     ];
   }
 

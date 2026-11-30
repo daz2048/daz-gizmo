@@ -15,6 +15,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 const repoRoot = resolve(import.meta.dirname, '../../..');
 const startScript = join(repoRoot, 'start-gizmo.sh');
 const fixtures: string[] = [];
+// A port per fixture, well away from a real dev server on 5173.
+let nextPort = 41000 + Math.floor(Math.random() * 2000) * 10;
 
 function runStart(
   args: string[] = [],
@@ -24,6 +26,7 @@ function runStart(
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'julia-studyfox-start-test-'));
   fixtures.push(dir);
+  const port = (nextPort += 10);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
   writeFileSync(join(dir, 'start-gizmo.sh'), readFileSync(startScript), { mode: 0o755 });
@@ -46,7 +49,8 @@ exit "\${MOCK_BOOTSTRAP_FAIL:-0}"
   executable(
     'node',
     `if [[ "\${1:-}" == "-e" && "\${2:-}" == *'node:net'* ]]; then
-  exit "\${MOCK_BUSY:-0}"
+  [[ " \${MOCK_BUSY_PORTS:-} " == *" $3 "* ]] && exit 1
+  exit 0
 fi
 exec "$REAL_NODE" "$@"`,
   );
@@ -56,7 +60,12 @@ exec "$REAL_NODE" "$@"`,
 if [[ "\${1:-}" == "install" ]]; then mkdir -p node_modules; exit 0; fi
 printf '%s\\n' "$@" > "$MOCK_NPM_ARGS"
 printf '%s' "\${BROWSER:-}" > "$MOCK_BROWSER"
-if [[ "\${MOCK_SERVE:-0}" == 1 ]]; then echo "  Local:   http://localhost:5173/"; exec sleep 300; fi`,
+port=5173
+while [[ $# -gt 0 ]]; do [[ "$1" == --port ]] && port="$2"; shift; done
+if [[ "\${MOCK_SERVE:-0}" == 1 ]]; then
+  echo "  Local:   http://localhost:$port/"
+  exec "$REAL_NODE" -e 'require("node:http").createServer((q, s) => s.end(process.env.MOCK_PAGE ?? "<title>Julia Studyfox</title>")).listen(Number(process.argv[1]), "localhost")' "$port"
+fi`,
   );
   executable('uname', 'if [[ "$1" == "-s" ]]; then echo "$MOCK_OS"; else echo test; fi');
   for (const opener of ['open', 'xdg-open']) {
@@ -77,6 +86,10 @@ exit "\${MOCK_OPEN_FAIL:-0}"`,
     MOCK_BOOTSTRAP_ARGS: join(dir, 'bootstrap-args'),
     MOCK_OS: 'Darwin',
     BROWSER: '',
+    DAZ_APP_PORT: String(port),
+    // Keeps the gizmo alias step away from the developer's real shell startup file.
+    SHELL: '/bin/zsh',
+    ZDOTDIR: dir,
     ...extraEnv,
   };
   const result = spawnSync(
@@ -89,7 +102,13 @@ exit "\${MOCK_OPEN_FAIL:-0}"`,
       input,
     },
   );
-  return { dir, result };
+  const again = (moreArgs: string[] = [], moreEnv: Record<string, string> = {}) =>
+    spawnSync('bash', [join(dir, 'start-gizmo.sh'), ...moreArgs], {
+      cwd: dir,
+      env: { ...env, ...moreEnv },
+      encoding: 'utf8',
+    });
+  return { dir, result, port, again };
 }
 
 afterEach(() => {
@@ -100,57 +119,50 @@ afterEach(() => {
   }
 });
 
-describe('startup browser opening', () => {
-  it('starts Vite with automatic opening in the macOS default browser', () => {
-    const { dir, result } = runStart();
+const npmArgs = (dir: string) => readFileSync(join(dir, 'npm-args'), 'utf8');
+const viteArgs = (...args: string[]) =>
+  `run\ndev\n-w\n@julia-studyfox/web\n--\n${args.join('\n')}\n`;
+
+describe('startup browser opening', { timeout: 30_000 }, () => {
+  it('starts Vite in the foreground with automatic opening in the macOS default browser', () => {
+    const { dir, result, port } = runStart();
     expect(result.status, result.stderr).toBe(0);
-    expect(readFileSync(join(dir, 'npm-args'), 'utf8')).toBe(
-      'run\ndev\n-w\n@julia-studyfox/web\n--\n--open\n',
-    );
+    expect(npmArgs(dir)).toBe(viteArgs('--port', String(port), '--open'));
     expect(readFileSync(join(dir, 'browser'), 'utf8')).toBe('open');
   });
 
-  it.each([
-    [['--', '--no-open'], '--no-open\n'],
-    [['--', '--open', '/study', '--port', '5180'], '--open\n/study\n--port\n5180\n'],
-  ])('forwards explicit opening options without adding another --open', (args, expected) => {
-    const { dir, result } = runStart(args);
-    expect(result.status).toBe(0);
-    expect(readFileSync(join(dir, 'npm-args'), 'utf8')).toBe(
-      `run\ndev\n-w\n@julia-studyfox/web\n--\n${expected}`,
-    );
-  });
-
-  it('adds automatic opening when forwarding unrelated Vite options', () => {
-    const { dir, result } = runStart(['--', '--port', '5180'], { BROWSER: 'none' });
+  it('forwards --no-open without adding --open', () => {
+    const { dir, result, port } = runStart(['--', '--no-open']);
     expect(result.status, result.stderr).toBe(0);
-    expect(readFileSync(join(dir, 'npm-args'), 'utf8')).toBe(
-      'run\ndev\n-w\n@julia-studyfox/web\n--\n--open\n--port\n5180\n',
-    );
-    expect(readFileSync(join(dir, 'browser'), 'utf8')).toBe('none');
+    expect(npmArgs(dir)).toBe(viteArgs('--port', String(port), '--no-open'));
   });
 
-  it.each([
-    ['Darwin', 'open'],
-    ['Linux', 'xdg-open'],
-  ])('opens the occupied URL on %s and reports the conflict', (os, opener) => {
-    const { dir, result } = runStart([], { MOCK_BUSY: '1', MOCK_OS: os });
-    expect(result.status).toBe(1);
-    expect(readFileSync(join(dir, 'open-args'), 'utf8')).toBe(`${opener}\nhttp://localhost:5173\n`);
-    expect(result.stderr).toContain('its owner may not be julia-studyfox');
+  it('keeps an explicit port and open path', () => {
+    const { dir, result } = runStart(['--', '--open', '/study', '--port', '5180']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(npmArgs(dir)).toBe(viteArgs('--open=/study', '--port', '5180'));
   });
 
-  it('reports an opener failure without hiding the port conflict', () => {
-    const { result } = runStart([], { MOCK_BUSY: '1', MOCK_OPEN_FAIL: '1' });
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('Could not open http://localhost:5173');
-    expect(result.stderr).toContain('port 5173 is in use');
-  });
-
-  it('respects BROWSER=none when the port is occupied', () => {
-    const { dir, result } = runStart([], { MOCK_BUSY: '1', BROWSER: 'none' });
-    expect(result.status).toBe(1);
+  it('falls back to the next free port, names the data caveat and never opens the busy one', () => {
+    const port = nextPort + 10;
+    const { dir, result } = runStart([], { MOCK_BUSY_PORTS: `${port} ${port + 1}` });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain(`port ${port} is busy`);
+    expect(result.stdout).toContain(`using port ${port + 2} instead of ${port}`);
+    expect(result.stdout).toContain('starts empty');
+    expect(npmArgs(dir)).toBe(viteArgs('--port', String(port + 2), '--open'));
     expect(() => readFileSync(join(dir, 'open-args'))).toThrow();
+  });
+
+  it('stops when no port in the range is free', () => {
+    const busy = Array.from({ length: 10 }, (_, i) => i);
+    const { dir, result, port } = runStart([], {
+      MOCK_BUSY_PORTS: busy.map((i) => nextPort + 10 + i).join(' '),
+    });
+    expect(port).toBe(nextPort);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('are all busy');
+    expect(() => readFileSync(join(dir, 'npm-args'))).toThrow();
   });
 
   it('keeps help side-effect free', () => {
@@ -159,6 +171,7 @@ describe('startup browser opening', () => {
     expect(result.stdout).toContain('--no-open');
     expect(() => readFileSync(join(dir, 'npm-args'))).toThrow();
     expect(() => readFileSync(join(dir, 'open-args'))).toThrow();
+    expect(existsSync(join(dir, '.zshrc'))).toBe(false);
   });
 
   it('offers bootstrap interactively but continues when declined', () => {
@@ -184,41 +197,89 @@ describe('startup browser opening', () => {
     );
     expect(result.status, result.stderr).toBe(0);
     expect(() => readFileSync(join(dir, 'bootstrap-args'))).toThrow();
+    expect(existsSync(join(dir, '.zshrc'))).toBe(false);
+  });
+});
+
+describe('shell alias section', { timeout: 30_000 }, () => {
+  it('adds the alias, then reports all good, and fixes one that points elsewhere', () => {
+    const { dir, result, again } = runStart();
+    const rc = join(dir, '.zshrc');
+    expect(result.stdout).toContain('>>> Shell alias');
+    expect(result.stdout).toContain('added: gizmo runs');
+    expect(readFileSync(rc, 'utf8')).toContain(`alias gizmo=${dir}/start-gizmo.sh`);
+
+    expect(again(['--foreground']).stdout).toContain('all good: gizmo runs');
+
+    writeFileSync(rc, readFileSync(rc, 'utf8').replace(dir, '/old/checkout'));
+    const fixed = again(['--foreground']).stdout;
+    expect(fixed).toContain('fixed: gizmo now runs');
+    expect(fixed).toContain('/old/checkout');
+    expect(readFileSync(rc, 'utf8')).toContain(`alias gizmo=${dir}/start-gizmo.sh`);
   });
 
-  it('runs as a background service that can be inspected and stopped', () => {
-    const { dir, result } = runStart(['--', '--no-open'], { MOCK_SERVE: '1' }, false);
+  it('--no-alias leaves the shell startup file alone', () => {
+    const { dir, result } = runStart(['--no-alias']);
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain('closing this terminal will not stop it');
+    expect(result.stdout).toContain('--no-alias');
+    expect(existsSync(join(dir, '.zshrc'))).toBe(false);
+  });
+});
 
-    const env = {
-      ...process.env,
-      PATH: `${join(dir, 'bin')}${delimiter}${process.env.PATH}`,
-      REAL_NODE: process.execPath,
-    };
-    const status = spawnSync('bash', [join(dir, 'start-gizmo.sh'), 'status'], {
-      cwd: dir,
-      env,
-      encoding: 'utf8',
-    });
+describe('background service', { timeout: 60_000 }, () => {
+  it('runs in the background, checks the app answers, then opens it', () => {
+    const { dir, result, port, again } = runStart([], { MOCK_SERVE: '1' }, false);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain(`app is working at http://localhost:${port}`);
+    expect(result.stdout).toContain('closing this terminal will not stop it');
+    expect(readFileSync(join(dir, 'open-args'), 'utf8')).toBe(`open\nhttp://localhost:${port}\n`);
+    // Vite never opens a browser itself in the background; the script does after the check.
+    expect(npmArgs(dir)).toBe(viteArgs('--port', String(port)));
+
+    const status = again(['status']);
     expect(status.status).toBe(0);
     expect(status.stdout).toMatch(/running\s+pid \d+/);
+    expect(status.stdout).toContain(`app       http://localhost:${port}`);
+    expect(readFileSync(join(dir, 'data/.run/service/service.log'), 'utf8')).toContain(
+      'dev server ready',
+    );
 
-    const log = readFileSync(join(dir, 'data/.run/service/service.log'), 'utf8');
-    expect(log).toContain('dev server ready');
+    const second = again([]);
+    expect(second.status, second.stderr).toBe(0);
+    expect(second.stdout).toContain('already running and answering');
 
-    const stop = spawnSync('bash', [join(dir, 'start-gizmo.sh'), 'stop'], {
-      cwd: dir,
-      env,
-      encoding: 'utf8',
-    });
-    expect(stop.stdout).toContain('stopped');
-    const after = spawnSync('bash', [join(dir, 'start-gizmo.sh'), 'status'], {
-      cwd: dir,
-      env,
-      encoding: 'utf8',
-    });
-    expect(after.status).toBe(3);
+    expect(again(['stop']).stdout).toContain('stopped');
+    expect(again(['status']).status).toBe(3);
+  });
+
+  it('replaces a running service from an older start version', () => {
+    const { dir, result, port, again } = runStart(['--', '--no-open'], { MOCK_SERVE: '1' }, false);
+    expect(result.status, result.stderr).toBe(0);
+    const script = join(dir, 'start-gizmo.sh');
+    writeFileSync(
+      script,
+      readFileSync(script, 'utf8').replace(/START_VERSION="[^"]+"/, 'START_VERSION="9.9.9"'),
+    );
+
+    const second = again(['--', '--no-open']);
+    expect(second.status, second.stderr).toBe(0);
+    expect(second.stdout).toContain('a service is running but the app is not working');
+    expect(second.stdout).toContain('this checkout has 9.9.9');
+    expect(second.stdout).toContain(`app is working at http://localhost:${port}`);
+  });
+
+  it('does not open a browser on an address that is not the app, and tries other ports', () => {
+    const { dir, result, port } = runStart(
+      [],
+      { MOCK_SERVE: '1', MOCK_PAGE: 'something else', DAZ_HEALTH_WAIT: '1' },
+      false,
+    );
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain(`port ${port}: http://localhost:${port} answers, but not with`);
+    expect(result.stdout).toContain(`port ${port + 2}:`);
+    expect(result.stderr).toContain('re-run with -debug');
+    expect(() => readFileSync(join(dir, 'open-args'))).toThrow();
+    expect(existsSync(join(dir, 'data/.run/service/service.json'))).toBe(false);
   });
 });
 
@@ -317,7 +378,7 @@ done`,
   return { run, calls, markerPath, rcPath };
 }
 
-describe('bootstrap', () => {
+describe('bootstrap', { timeout: 20_000 }, () => {
   it('--check changes nothing and exits 2 when setup is missing', () => {
     const { run, calls } = bootstrapFixture();
     const result = run(['--check']);

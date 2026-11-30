@@ -40,9 +40,11 @@ Start with [docs/README.md](docs/README.md).
 `./start-gizmo.sh` (macOS and Linux) prints the branch, commit and worktree state, selects Node 26 through nvm
 (installing it if missing), and runs `npm install` only when dependencies changed since the last run.
 It opens the app in the default browser; use `./start-gizmo.sh -- --no-open` or `BROWSER=none ./start-gizmo.sh` to skip
-opening it. If port 5173 is occupied, it opens the URL but exits with an error: the process using that
-port might not be this app. See `./start-gizmo.sh -h`. The port is fixed on purpose: a different origin uses a
-different, empty IndexedDB database.
+opening it. Before opening the browser it checks that the address really serves this app. A running service
+that does not (an old version, or a crashed dev server) is stopped and started fresh. If something else holds
+port 5173, it names the owner and uses the next free port, with a warning. A different origin uses a different,
+empty IndexedDB database, so free 5173 and re-run to get back to your data. Every start also reports the `gizmo`
+alias: all good, added, fixed or left alone (`--no-alias` skips it). See `./start-gizmo.sh -h`.
 
 The app runs as a background service, so closing the terminal does not stop it. The service watches the repository: source edits
 hot-reload, while a changed `package.json`, lockfile or Vite/TypeScript config restarts the dev server (running `npm install` first when

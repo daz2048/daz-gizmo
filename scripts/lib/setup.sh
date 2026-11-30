@@ -327,25 +327,27 @@ alias_state() {
 
 # Installs or refreshes the alias and reports what happened; never replaces an alias the user wrote.
 ensure_alias() {
-  local state rc tmp
+  local state rc tmp old_line
   state="$(alias_state)"
   rc="$(alias_rc_file)"
   case "$state" in
-    ready) ok "alias ${alias_name} ${c_dim}($rc)${c_reset}" ;;
+    ready) ok "all good: ${alias_name} runs $repo_root/start-gizmo.sh ${c_dim}($rc)${c_reset}" ;;
     unsupported)
       warn "alias ${alias_name} not installed: unsupported shell ${SHELL:-unknown}. Add this to your shell startup file:"
       printf '    %s\n' "$(alias_line)"
       ;;
     foreign)
-      warn "alias ${alias_name} not installed: $rc already defines its own ${alias_name} alias"
+      warn "left alone: $rc already defines its own ${alias_name} alias; use ./start-gizmo.sh from the checkout"
       ;;
     missing)
       mkdir -p "$(dirname "$rc")"
       if [[ -s "$rc" ]]; then printf '\n' >>"$rc"; fi
       printf '%s\n%s\n%s\n' "$alias_begin" "$(alias_line)" "$alias_end" >>"$rc"
-      ok "alias ${alias_name} added to $rc ${c_dim}(open a new terminal, or run: source $rc)${c_reset}"
+      ok "added: ${alias_name} runs $repo_root/start-gizmo.sh ${c_dim}($rc)${c_reset}"
+      info "This terminal" "run: source $rc ${c_dim}(new terminals have it already)${c_reset}"
       ;;
     stale)
+      old_line="$(awk -v b="$alias_begin" -v e="$alias_end" '$0 == b { on = 1; next } $0 == e { on = 0 } on' "$rc")"
       tmp="$(mktemp)"
       ALIAS_LINE="$(alias_line)" awk -v b="$alias_begin" -v e="$alias_end" '
         $0 == b { print; print ENVIRON["ALIAS_LINE"]; skip = 1; next }
@@ -354,7 +356,9 @@ ensure_alias() {
       ' "$rc" >"$tmp"
       cat "$tmp" >"$rc"
       rm -f "$tmp"
-      ok "alias ${alias_name} updated in $rc ${c_dim}(open a new terminal, or run: source $rc)${c_reset}"
+      ok "fixed: ${alias_name} now runs $repo_root/start-gizmo.sh ${c_dim}($rc)${c_reset}"
+      info "Was" "${old_line:-(empty block)}"
+      info "This terminal" "run: source $rc ${c_dim}(new terminals have it already)${c_reset}"
       ;;
   esac
 }

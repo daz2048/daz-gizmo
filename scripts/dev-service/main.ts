@@ -3,7 +3,7 @@
  *
  *   run      supervise the Vite dev server in this process (what the background service executes)
  *   launch   start `run` detached from the terminal and wait until the app answers
- *   status | stop | restart | skip | logs
+ *   status | health [--wait N] | probe <url> | stop | restart | skip | logs
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from 'node:fs';
@@ -53,6 +53,20 @@ async function call(state: State, method: 'GET' | 'POST', path: string): Promise
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Returns null when `url` serves the julia-studyfox page, otherwise what is wrong with it. */
+async function checkApp(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return `${url} answered HTTP ${res.status}`;
+    const page = await res.text();
+    return page.includes('<title>Julia Studyfox')
+      ? null
+      : `${url} answers, but not with the julia-studyfox page`;
+  } catch {
+    return `${url} does not answer`;
+  }
+}
 
 function splitArgs(argv: string[]): { own: string[]; dev: string[] } {
   const at = argv.indexOf('--');
@@ -194,6 +208,49 @@ async function launch(own: string[], devArgs: string[]): Promise<number> {
   return 1;
 }
 
+// ------------------------------------------------------------------ health
+
+/**
+ * Exit 0 and print the app URL only when the service is current, the dev server is running and the URL serves
+ * the app; otherwise print the problem (exit 1, or 3 when no service runs). `--wait N` retries for N seconds.
+ */
+async function health(own: string[]): Promise<number> {
+  const w = own.indexOf('--wait');
+  const deadline = Date.now() + (w === -1 ? 0 : Number(own[w + 1] ?? 0) * 1000);
+  for (;;) {
+    const state = readState();
+    if (!state) {
+      console.log('not running');
+      return 3;
+    }
+    const result = await checkHealth(state);
+    if ('url' in result) {
+      console.log(result.url);
+      return 0;
+    }
+    if (Date.now() >= deadline) {
+      console.log(result.problem);
+      return 1;
+    }
+    await sleep(500);
+  }
+}
+
+async function checkHealth(state: State): Promise<{ url: string } | { problem: string }> {
+  const res = await call(state, 'GET', '/status');
+  const snap = res?.ok ? ((await res.json()) as Snapshot) : null;
+  if (!snap) return { problem: `the service (pid ${state.pid}) does not answer` };
+  if (snap.version !== version)
+    return { problem: `the service runs start ${snap.version}, this checkout has ${version}` };
+  if (snap.phase !== 'running')
+    return {
+      problem: `the dev server is ${snap.phase}${snap.lastError ? ` (${snap.lastError})` : ''}`,
+    };
+  if (!snap.appUrl) return { problem: 'the dev server did not report its address' };
+  const problem = await checkApp(snap.appUrl);
+  return problem ? { problem } : { url: snap.appUrl };
+}
+
 // ------------------------------------------------------------------ small commands
 
 async function status(own: string[]): Promise<number> {
@@ -213,6 +270,7 @@ async function status(own: string[]): Promise<number> {
   console.log(
     `state     ${snap.phase}, ${snap.restarts} restart(s), ${snap.clients} open UI tab(s)`,
   );
+  if (snap.appUrl) console.log(`app       ${snap.appUrl}`);
   if (snap.lastError) console.log(`problem   ${snap.lastError}`);
   if (snap.restart) {
     const when = snap.restart.skipped
@@ -303,6 +361,15 @@ switch (command) {
   case 'status':
     process.exit(await status(own));
     break;
+  case 'health':
+    process.exit(await health(own));
+    break;
+  case 'probe': {
+    const problem = own[0] ? await checkApp(own[0]) : 'usage: probe <url>';
+    if (problem) console.log(problem);
+    process.exit(problem ? 1 : 0);
+    break;
+  }
   case 'stop':
     process.exit(await stop());
     break;

@@ -1,0 +1,16 @@
+{
+  "mascots": {
+    "owl.svg": {
+      "name": "Owl",
+      "animated": false,
+      "credit": "Original artwork made for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "blob.svg": {
+      "name": "Bobbing blob",
+      "animated": true,
+      "credit": "Original artwork made for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    }
+  }
+}

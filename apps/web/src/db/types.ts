@@ -1,4 +1,12 @@
-import type { Card, Deck, Deletion, Folder, ReviewLog, Schedule } from '@julia-studyfox/core';
+import type {
+  Card,
+  Deck,
+  Deletion,
+  Folder,
+  Mascot,
+  ReviewLog,
+  Schedule,
+} from '@julia-studyfox/core';
 
 export type FolderRow = Folder;
 export type DeckRow = Deck;
@@ -7,6 +15,7 @@ export type CardRow = Card & { contentHash: string };
 export type ScheduleRow = Schedule;
 export type ReviewLogRow = ReviewLog;
 export type DeletionRow = Deletion;
+export type MascotRow = Mascot;
 
 /** `blob` is absent when a bundle listed the image but its bytes have not been loaded yet. */
 export interface MediaRow {

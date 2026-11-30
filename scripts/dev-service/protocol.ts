@@ -22,6 +22,8 @@ export interface Snapshot {
   startedAt: number;
   restarts: number;
   lastError: string | null;
+  /** The address Vite reported (for example http://localhost:5173) once the dev server is ready. */
+  appUrl: string | null;
   clients: number;
   /** Present when something changed that needs a restart; `restartInMs` is null once skipped. */
   restart: {

@@ -221,12 +221,13 @@ export const AREAS: Record<string, Area> = {
   db: {
     source: ['apps/web/src/db'],
     unit: web('db', 'persist', 'scale', 'contracts/dexie-upgrade'),
-    alsoRun: ['import-export', 'study', 'stats', 'search'],
+    alsoRun: ['import-export', 'study', 'stats', 'search', 'mascots'],
     e2e: ['deletion-safety', 'migration'],
   },
   'import-export': {
     source: ['apps/web/src/features/importExport', 'apps/web/src/features/publicDecks'],
     unit: web('importExport', 'backupBanner', 'publicDecks'),
+    alsoRun: ['mascots'],
     e2e: ['roundtrip', 'import-edge', 'local-images', 'public-catalog'],
   },
   study: {
@@ -239,6 +240,11 @@ export const AREAS: Record<string, Area> = {
     unit: web('editing', 'cardEditor', 'deckPages'),
     alsoRun: ['search'],
     e2e: ['roundtrip', 'first-run'],
+  },
+  mascots: {
+    source: ['apps/web/src/features/mascots', 'mascots'],
+    unit: web('mascots'),
+    e2e: ['mascots'],
   },
   search: {
     source: ['apps/web/src/features/search'],
