@@ -1,9 +1,10 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
-Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). T1 is ready for you to add
-(workflow files are blocked for Copilot). T0 and T5–T10 are still plan only. Written 2026-11-29.
-Backlog item: [B11](07-backlog.md#b11--test-tiers-full-smoke-gate-and-github-actions-l). Model: the stage runner, profiles and result marker
-in the `daz-dariamin` repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
+Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
+T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5–T8/T10 are still plan only. Written 2026-11-29.
+Backlog items: [B11](backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
+[B17](backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
+repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
 
 ## Resume contract
 
@@ -179,8 +180,8 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `a11y.spec.ts`                  | axe-core finds no serious or critical issue on every route in empty and populated states; dialogs trap focus and close on Escape                                                                                   |
 | `scale.spec.ts` (Chromium only) | 2,200 synthetic cards import, list, search, back up and restore within budgets set at about 3× the measured baseline so they catch regressions without flaking                                                     |
 
-Known gap pinned, not hidden: remote `https` images still load ([B5d](07-backlog.md#b5--data-integrity-gaps-m)). The network guard lets the
-synthetic fixture stay offline; a dedicated `test.fail` case documents the remote-image behaviour until B5d removes it.
+Known gap pinned, not hidden: remote `https` images still load ([B5d](backlog/done/B05-data-integrity-gaps.md)). The network
+guard lets the synthetic fixture stay offline; a dedicated `test.fail` case documents the remote-image behaviour until B5d removes it.
 
 When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog item adds its own e2e to the matching spec.
 
@@ -201,7 +202,7 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 ## Runner design
 
 - **Node/TypeScript** run with `tsx` (already a dev dependency), arguments via `node:util` `parseArgs`: no new dependency, and it makes
-  `verify` Bash-free, which is part of [B10](07-backlog.md#b10--native-windows-support-m-estimated-24-engineering-days). Retire
+  `verify` Bash-free, which is part of [B10](backlog/to-do/B10-native-windows-support.md). Retire
   `scripts/verify-all.sh` once `npm run verify` runs through it (update [README.md](../README.md), [AGENTS.md](../AGENTS.md)).
 - **Inventory:** one declarative file (for example `scripts/test/inventory.ts`) is the source for profiles, areas and CI selection. Each
   stage has: ID, command and cwd, area(s), tier, source globs it depends on, profiles, CI membership, estimate, `slow`/`local-only` flags,
@@ -224,6 +225,7 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 
 > **Blocked for Copilot:** creating or editing `.github/workflows/**` is denied by org content policy (see the Phase 0 note in
 > [06-roadmap.md](06-roadmap.md)). The workflow files below must be added by you; copy the skeletons, or get the policy relaxed first.
+> Pick up the workflow-only work from [B17](backlog/to-do/B17-github-actions-ci.md); B11 now owns the local runner and smoke gate only.
 
 ### What runs where
 
@@ -327,22 +329,22 @@ jobs:
 Each slice is small enough to review alone and keeps `npm run verify` green. Do them in order unless the dependency column says otherwise.
 Sizes: S a few files, M a feature with tests, L a new subsystem.
 
-| Slice | What                                                                                                                                                                                                                                | Size | Needs                 | Exit evidence                                                                                                          |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| T0    | Baseline and inventory. Table above is done; remaining: run `verify` and `test:e2e` 10× each to spot flakes, record Firefox/WebKit install size                                                                                     | S    | none                  | Flake counts and sizes in the progress log                                                                             |
-| T1    | Minimal CI: add `ci.yml` as it is today (`verify`, Chromium `test:e2e`), required checks if the plan allows                                                                                                                         | S    | you add the file      | A PR shows both checks green and a red run on a deliberately broken commit                                             |
-| T2    | Runner skeleton and inventory: stages, logs, `--list/--only/--from/--keep-going/-v/-d/-h`, `npm run verify` through it, `.smoke/` ignores; retire `verify-all.sh`                                                                   | M    | T0                    | `verify` output equivalent to today; a failing stage prints log tail and rerun commands; `--list` works                |
-| T3    | Fast and area loops: `npm run t`, area map, `slow` tagging of `start.test.ts` and `scale.test.ts`, jsdom→Node split if it pays, `test:watch`                                                                                        | M    | T2                    | `npm run t` under 10 s on a typical edit, measured; area run matches the map; AGENTS.md "Stack and commands" updated   |
-| T4    | Contracts and guards: bundle-schema snapshot plus per-version fixtures, generic Dexie upgrade test, `privacy-paths`, `secrets`, `data-valid`, `no-network-src/dist`, `bundle-size`, `docs-links`                                    | M    | T2                    | Each guard has a negative test (a temp tree that violates it) and fails when the rule is broken once by hand           |
-| T5    | Browser harness: shared fixtures (console and network guards, import and counts helpers), `E2E_TARGET=preview` on port 4173, `retries`/reporters by `CI`, tags, Firefox/WebKit as opt-in projects, `roundtrip` moved onto it        | M    | T2                    | `roundtrip` passes on dev and preview; network guard fails when a remote request is injected                           |
-| T6    | Browser specs, one PR each: `first-run`, `study-keyboard`, `search`, `import-edge`, `security`, `persistence`, `migration`, `rescue-to-app`, `a11y`                                                                                 | L    | T5                    | Each spec green on Chromium; `security` fails when the sanitiser is bypassed; `rescue-to-app` leaves `data/` untouched |
-| T7    | Scale and cross-browser: `scale.spec`, budgets from measured baseline, `@core` on Firefox/WebKit, parallel workers once isolation is shown                                                                                          | M    | T6                    | Three consecutive green runs on each browser; budgets recorded with the measured baseline                              |
-| T8    | Smoke profile and evidence: `npm run smoke`, `script.start`, worktree fingerprint, `smoke:check`, timing history, optional `./smoke`, docs ([README.md](../README.md), [AGENTS.md](../AGENTS.md) "run `npm run smoke` before a PR") | M    | T4, T7                | Full run on a clean tree passes and `smoke:check` is green; editing a file turns it red; a `--skip` run is rejected    |
-| T9    | CI upgrade: `nightly.yml` (smoke, audit), Chromium `e2e` runs the full spec set, Dependabot, promote Firefox/WebKit to PR once stable                                                                                               | S    | T7, T8, you add files | First weekly run green; audit finding path documented                                                                  |
-| T10   | Optional coverage: `@vitest/coverage-v8`, thresholds set at baseline minus 2 points in CI only, ratchet up                                                                                                                          | S    | T2                    | Threshold failure shown once, then green                                                                               |
+| Slice       | What                                                                                                                                                                                                                                | Size | Needs                     | Exit evidence                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| T0          | Baseline and inventory. Table above is done; remaining: run `verify` and `test:e2e` 10× each to spot flakes, record Firefox/WebKit install size                                                                                     | S    | none                      | Flake counts and sizes in the progress log                                                                             |
+| T1 / B17 A1 | Minimal CI: add `ci.yml` as it is today (`verify`, Chromium `test:e2e`), required checks if the plan allows                                                                                                                         | S    | B11 T2, you add the file  | A PR shows both checks green and a red run on a deliberately broken commit                                             |
+| T2          | Runner skeleton and inventory: stages, logs, `--list/--only/--from/--keep-going/-v/-d/-h`, `npm run verify` through it, `.smoke/` ignores; retire `verify-all.sh`                                                                   | M    | T0                        | `verify` output equivalent to today; a failing stage prints log tail and rerun commands; `--list` works                |
+| T3          | Fast and area loops: `npm run t`, area map, `slow` tagging of `start.test.ts` and `scale.test.ts`, jsdom→Node split if it pays, `test:watch`                                                                                        | M    | T2                        | `npm run t` under 10 s on a typical edit, measured; area run matches the map; AGENTS.md "Stack and commands" updated   |
+| T4          | Contracts and guards: bundle-schema snapshot plus per-version fixtures, generic Dexie upgrade test, `privacy-paths`, `secrets`, `data-valid`, `no-network-src/dist`, `bundle-size`, `docs-links`                                    | M    | T2                        | Each guard has a negative test (a temp tree that violates it) and fails when the rule is broken once by hand           |
+| T5          | Browser harness: shared fixtures (console and network guards, import and counts helpers), `E2E_TARGET=preview` on port 4173, `retries`/reporters by `CI`, tags, Firefox/WebKit as opt-in projects, `roundtrip` moved onto it        | M    | T2                        | `roundtrip` passes on dev and preview; network guard fails when a remote request is injected                           |
+| T6          | Browser specs, one PR each: `first-run`, `study-keyboard`, `search`, `import-edge`, `security`, `persistence`, `migration`, `rescue-to-app`, `a11y`                                                                                 | L    | T5                        | Each spec green on Chromium; `security` fails when the sanitiser is bypassed; `rescue-to-app` leaves `data/` untouched |
+| T7          | Scale and cross-browser: `scale.spec`, budgets from measured baseline, `@core` on Firefox/WebKit, parallel workers once isolation is shown                                                                                          | M    | T6                        | Three consecutive green runs on each browser; budgets recorded with the measured baseline                              |
+| T8          | Smoke profile and evidence: `npm run smoke`, `script.start`, worktree fingerprint, `smoke:check`, timing history, optional `./smoke`, docs ([README.md](../README.md), [AGENTS.md](../AGENTS.md) "run `npm run smoke` before a PR") | M    | T4, T7                    | Full run on a clean tree passes and `smoke:check` is green; editing a file turns it red; a `--skip` run is rejected    |
+| T9 / B17 A2 | CI upgrade: `nightly.yml` (smoke, audit), Chromium `e2e` runs the full spec set, Dependabot, promote Firefox/WebKit to PR once stable                                                                                               | S    | B11 T7, T8; you add files | First weekly run green; audit finding path documented                                                                  |
+| T10         | Optional coverage: `@vitest/coverage-v8`, thresholds set at baseline minus 2 points in CI only, ratchet up                                                                                                                          | S    | T2                        | Threshold failure shown once, then green                                                                               |
 
-T1 can be done first and independently: it gives CI today. T3 is the slice that delivers the quicker loop you asked for; T8 delivers the
-full smoke. T6 specs can interleave with feature work, since each feature PR adds its e2e anyway.
+B17 A1 (test-plan T1) can be done independently as soon as B11 T2 merges: it gives CI today. B11 T3 delivers the quick loop; B11 T8
+delivers the full smoke. B11 T6 specs can interleave with feature work, since each feature PR adds its e2e anyway.
 
 ## Guardrails
 
@@ -376,7 +378,7 @@ full smoke. T6 specs can interleave with feature work, since each feature PR add
 
 ## Acceptance checklist
 
-- [ ] CI runs `verify` and Chromium e2e on every PR (T1)
+- [ ] CI runs `verify` and Chromium e2e on every PR (B17 A1 / T1)
 - [x] Every verify stage has a stable ID, classification and a rerun command (T2; the smoke-only stages arrive with T5–T8)
 - [x] `npm run t` finishes in under 10 s on a typical change and never builds or opens a browser (T3)
 - [x] Bundle-schema and Dexie-upgrade contracts fail when the rules in AGENTS.md are broken (T4)
@@ -384,18 +386,19 @@ full smoke. T6 specs can interleave with feature work, since each feature PR add
 - [ ] Round trip, keyboard study, search, import edge cases, XSS, persistence, migration, rescue→app and a11y run in a real browser (T6)
 - [ ] 2,200-card scale budget and Firefox/WebKit fallback are covered (T7)
 - [ ] `npm run smoke` passes on a clean tree and `smoke:check` ties the result to that exact tree (T8)
-- [ ] Weekly CI runs the full set and `npm audit` (T9)
+- [ ] Weekly CI runs the full set and `npm audit` (B17 A2 / T9)
 - [ ] Docs, README and AGENTS.md describe the profiles; the roadmap's "CI skipped" note is updated
 
 ## Progress log
 
 Add one dated entry per slice: owner, start, blocker, next action, evidence.
 
-### 2026-11-30: T1 (prepared), T2, T3, T4
+### 2026-11-30: B17 A1 prepared; B11 T2, T3, T4 implemented
 
 Branch `feat/test-tiers-b11`. Next action: you add `.github/workflows/ci.yml` from the skeleton above, then T0 (flake runs) and T5.
 
-- **T1:** the skeleton above is pinned and matches today's commands. Not added: Copilot cannot create `.github/workflows/**`.
+- **B17 A1 / T1:** the skeleton above is pinned and matches today's commands. Pick-up details now live in
+  [B17](backlog/to-do/B17-github-actions-ci.md). Not added: Copilot cannot create `.github/workflows/**`.
   [playwright.config.ts](../apps/web/playwright.config.ts) now retries once and writes the HTML report when `CI` is set (this was planned for T5).
   `CI=true` e2e passes (6 specs, 14 s) on a spare port. Evidence still owed by you: a PR with both checks green, and one deliberately red run.
 - **T2:** [scripts/test/](../scripts/test) holds the inventory ([inventory.ts](../scripts/test/inventory.ts)), runner and `npm run verify`

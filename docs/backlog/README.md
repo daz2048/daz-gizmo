@@ -1,0 +1,114 @@
+# Backlog
+
+Pick-up-ready items for the next PRs, one file per item, ranked by value for this app (a private, browser-only, single-user flashcard app whose
+content is mostly Q&A and fill-the-blanks cards). Gizmo references in the items are help-centre articles (help.gizmo.ai, read Nov 2026).
+This folder replaces the old single `07-backlog.md`; every item kept its ID and its text, and finished items keep their full plan.
+
+## How the catalog works
+
+- **The folder is the status.** An item lives in exactly one of [to-do/](to-do), [partially-done/](partially-done) or [done/](done). Done items keep
+  their complete plan, decisions and evidence; they are never deleted.
+- **The item file owns the facts:** its header line holds status, priority, size, dependencies and related items. This index mirrors them for
+  scanning and is the only place that holds **rank** (pickup order). When they disagree, the item file wins and the index is stale.
+- **IDs are permanent.** `B1`–`B17` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B18**.
+- **Moving an item:** when work starts landing, `git mv` the file to the right folder, update its `Status:` line, update its row here, and fix
+  inbound links (`grep -rn "B12-" docs README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
+  `done/` with its last; its progress log records each slice.
+- **Pick-up contract for every item:** read [AGENTS.md](../../AGENTS.md); anything touching the `ExportBundle` contract or the Dexie schema follows its rules
+  (version bump plus migration; new `version(n)` plus a migration test); `npm run verify` stays green; never commit or push without explicit approval.
+
+### Priorities
+
+| Priority | Meaning here                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------ |
+| P0       | Data loss or a privacy leak is happening or imminent; stop and fix                                     |
+| P1       | Protects your data or the project's ability to ship safely: backups, recovery, integrity, tests and CI |
+| P2       | Useful capability with a clear payoff                                                                  |
+| P3       | Optional, exploratory, gated on real data, blocked, or independent of the main path                    |
+
+Sizes are relative: **S** a few files, **M** a feature with UI and tests, **L** a new subsystem. Rank is the pickup order among open items and
+changes whenever you re-rank; priority changes only when the reason for it changes.
+
+## Catalog
+
+### To do (ranked)
+
+| Rank | ID                                                       | Item                                                             | Priority | Size | Depends on                         |
+| ---- | -------------------------------------------------------- | ---------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
+| 2    | [B17](to-do/B17-github-actions-ci.md)                    | GitHub Actions: PR CI, weekly smoke and dependency audit         | P1       | S–M  | B11 T2 for A1; B11 T7–T8 for A2    |
+| 3    | [B12](to-do/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety (S1–S8)                     | P1       | L    | none to start                      |
+| 4    | [B16](to-do/B16-always-on-start-service.md)              | Always-on start service: survives terminal, restarts with notice | P2       | M    | none; V1–V6 built, V7–V10 open     |
+| 5    | [B3](to-do/B03-print-pdf.md)                             | Print / save as PDF                                              | P2       | S    | none                               |
+| 6    | [B7](to-do/B07-study-polish.md)                          | Study polish: hints, hide options, study scope                   | P2       | S–M  | none                               |
+| 7    | [B13](to-do/B13-import-automation.md)                    | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                             |
+| 8    | [B4](to-do/B04-csv-tsv-import-and-export.md)             | CSV/TSV import (Quizlet/Anki text) and export                    | P2       | M    | none                               |
+| 9    | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                     | P3       | L    | rescued data decides               |
+| 10   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                         | P3       | M    | none                               |
+| 11   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                        | P3       | L    | B4                                 |
+| 12   | [B8](to-do/B08-notes.md)                                 | Notes                                                            | P3       | M    | real export contains notes         |
+| 13   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)     |
+| 14   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first |
+| 15   | [B15](to-do/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme              | P3       | L    | none; T3 needs ADR 0006            |
+
+### Partially done
+
+| Rank | ID                                                          | Item                           | Priority | Size | Delivered here      | Remaining      |
+| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | ------------------- | -------------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 in open PR #6 | T0, T5–T8, T10 |
+
+Items arrive here with their first merged slice (B12, B13, B14 and B15 are also sliced but have not landed yet).
+
+### Done
+
+| ID                                              | Item                                                  | Priority | Size | Delivered                   |
+| ----------------------------------------------- | ----------------------------------------------------- | -------- | ---- | --------------------------- |
+| [B1](done/B01-editors-for-native-card-types.md) | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30           |
+| [B5](done/B05-data-integrity-gaps.md)           | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30 |
+
+Also built, without a backlog item: native true/false, multi-select, order and match study questions; `ExportBundle` v4 (study settings in
+backups; deleted decks and cards stay deleted and keep their review history); remote images blocked; the in-session question-style switch
+([04-study-engine.md](../04-study-engine.md)).
+
+## Suggested order
+
+1. **Finish B11's remaining slices:** T0 then T5–T8 (the browser harness, nine specs and smoke evidence). T10 is optional. The runner, quick
+   loop, contracts and guards are in PR #6.
+2. **B17 A1** adds minimal PR CI from the pinned skeleton once PR #6 merges. Keep A2 parked until B11 T7–T8 supply the nightly smoke profile.
+3. **B12** slices S1–S3 (verified backup core, safety snapshots, linked folder), **before you import your real Gizmo bundle**. Once real data is in
+   and you study, the app holds history that exists nowhere else; today the only protection is remembering to click Export. S2 alone closes the
+   one destructive path with no undo. Then S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check).
+4. **B3** print / PDF: small, and doubles as a human-readable copy.
+5. **B7** hints and study scope: small study-quality wins that need no AI.
+6. **B13**, then **B4**, **B2**, **B6**, then **B14**, **B8**, **B9** as the rescued data and your needs dictate.
+
+Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in
+[bundleStats.ts](../../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or
+fill-the-blanks, B2 drops and B3/B7 rise.
+
+B10 is independent of feature-parity work; prioritise it when native Windows support is a goal. B11 slice T2 overlaps with it (a Bash-free `verify`
+runner): do T2 first and trim B10 accordingly.
+
+## Formats at a glance
+
+Native `ExportBundle` JSON is the backup and restore format; Anki is interchange only. Decision and reasoning:
+[B12](to-do/B12-automatic-backups-and-restore-safety.md#decision-which-formats).
+
+| Need                     | Format                                          | Item                                                     |
+| ------------------------ | ----------------------------------------------- | -------------------------------------------------------- |
+| Backup, restore, migrate | `ExportBundle` JSON + manifest + `media/` files | [B12](to-do/B12-automatic-backups-and-restore-safety.md) |
+| Move cards in or out     | Anki plain text, Quizlet CSV/TSV                | [B4](to-do/B04-csv-tsv-import-and-export.md)             |
+| Exit ramp to Anki        | `.apkg`                                         | [B14](to-do/B14-anki-package-apkg.md)                    |
+| Read without software    | Print/PDF, Markdown mirror                      | [B3](to-do/B03-print-pdf.md), B12 S8                     |
+
+## Not code: your actions
+
+- Send the Gizmo data request ([gizmo-data-request.md](../gizmo-data-request.md)).
+- Run `login` → `recon`, then implement the real `gizmo-v1` mapper from the redacted fixtures (needs your run).
+- Run the export, `verify`, and commit `data/bundles/gizmo-export-<date>.json` (a commit needs your explicit approval).
+- Import the real bundle into the app and study a session to confirm the Phase 1 acceptance criteria on real data.
+- Decide the [B12 open decisions](to-do/B12-automatic-backups-and-restore-safety.md#open-decisions-recommended-default-first), and accept or amend the formats decision (it becomes ADR 0006 in B12 S1).
+
+## Not planned
+
+Friends, leagues, XP, Monster Hunt, Gizmo Live, the Shop, public decks and sharing, mobile apps, accounts and sync; scheduled or unattended Gizmo
+scraping; anything that commits or pushes on its own. See [01-product-scope.md](../01-product-scope.md).
