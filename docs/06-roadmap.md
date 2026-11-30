@@ -4,14 +4,14 @@ Status legend: ✅ done · 🟡 built, needs your input/verification · ⏳ not 
 
 ## Phase 0 — Bootstrap + data rescue
 
-| Item                                                                                 | Status                                                  |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Repo scaffold, tooling, docs, verify script                                          | ✅ (CI workflow skipped: blocked by org content policy) |
-| `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                      |
-| `gizmo-export` login/recon/extract/media/normalize/verify (135 offline tests)        | 🟡 built; never run against real Gizmo yet              |
-| Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                  |
-| Run login → recon, then implement the real `gizmo-v1` mapper from redacted fixtures  | ⏳ you + Copilot                                        |
-| Run the export, verify, commit `data/bundles/gizmo-export-<date>.json`               | ⏳ you (commit needs your approval)                     |
+| Item                                                                                 | Status                                                                                            |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Repo scaffold, tooling, docs, verify script                                          | ✅ (CI workflow skipped: blocked by org content policy; plan: [08-test-plan.md](08-test-plan.md)) |
+| `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                                                                |
+| `gizmo-export` login/recon/extract/media/normalize/verify (135 offline tests)        | 🟡 built; never run against real Gizmo yet                                                        |
+| Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                                                            |
+| Run login → recon, then implement the real `gizmo-v1` mapper from redacted fixtures  | ⏳ you + Copilot                                                                                  |
+| Run the export, verify, commit `data/bundles/gizmo-export-<date>.json`               | ⏳ you (commit needs your approval)                                                               |
 
 **Accept:** every deck you own is in the bundle; card counts match the UI per deck; zod-valid; 0 silently dropped fields; PDF cross-check
 passes; `npm run verify` green.

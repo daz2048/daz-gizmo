@@ -13,15 +13,18 @@ and deleted decks and cards that stay deleted and keep their review history; rem
 
 ## Suggested order
 
-1. **B3** print / PDF: small, and doubles as a human-readable backup.
-2. **B7** hints and study scope: small study-quality wins that need no AI.
-3. **B4**, **B2**, **B6**, then **B8**/**B9** as the rescued data and your needs dictate.
+1. **B11** slices T1–T4 (CI, runner, fast loop, contract and privacy guards): about a day, makes every later item cheaper to verify, and
+   gives the repo CI for the first time. The browser specs (T5 onwards) then grow alongside the features below.
+2. **B3** print / PDF: small, and doubles as a human-readable backup.
+3. **B7** hints and study scope: small study-quality wins that need no AI.
+4. **B4**, **B2**, **B6**, then **B8**/**B9** as the rescued data and your needs dictate.
 
 Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in
 [bundleStats.ts](../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or
 fill-the-blanks, B2 drops and B3/B7 rise.
 
-B10 is independent of feature-parity work; prioritize it when native Windows support is a goal.
+B10 is independent of feature-parity work; prioritize it when native Windows support is a goal. B11 slice T2 overlaps with it (a Bash-free
+`verify` runner): do T2 first and trim B10 accordingly.
 
 ---
 
@@ -152,6 +155,32 @@ From the "Known gaps" in [06-roadmap.md](06-roadmap.md), closed before relying o
     Windows validation performed.
 - **Estimate:** about 2–4 engineering days for setup changes, documentation and validation; app-only browser smoke testing should take
   hours and is not expected to require a port.
+
+## B11 — Test tiers, full smoke gate and GitHub Actions (L)
+
+- **Goal:** a quick test loop while developing, a full smoke gate run once before a PR (the `daz-dariamin` `smoke` pattern: named stages,
+  profiles, result marker tied to the exact worktree), and GitHub Actions that run the same stages. Full design, stage inventory, area map,
+  runner and workflow skeletons: [08-test-plan.md](08-test-plan.md). Read it before starting; this entry is the pick-up summary.
+- **Why:** as of 2026-11-29 there are 299 unit tests, one Chromium e2e on the dev server, no CI, no pre-PR gate, and nothing that automatically
+  enforces the AGENTS.md rules (bundle version bump, no network, privacy paths, sanitised content). `npm run verify` is about 25 s, but the web
+  unit suite is slow only because `start.test.ts` takes 10 s of its 11 s.
+- **Profiles (budgets):** `fast` (`npm run t`, changed files only, 10 s), `area` (30 s), `verify` (about 25 s, unchanged name and meaning,
+  every PR in CI), `smoke` (`npm run smoke`, about 3 min: production build in Chromium, Firefox and WebKit, scale, a11y, guards,
+  `./start`; **only before a PR, on the final tree**), weekly CI (smoke plus `npm audit`).
+- **Where:** a Node/TS runner and inventory under `scripts/test/` (replaces [verify-all.sh](../scripts/verify-all.sh)), contract tests in
+  [packages/core/tests](../packages/core/tests) and [apps/web/tests](../apps/web/tests), the Playwright specs and harness in
+  [apps/web/e2e](../apps/web/e2e) and [playwright.config.ts](../apps/web/playwright.config.ts), and `.github/workflows/`.
+- **Slices (details, exit evidence and order in the plan):**
+  - **T0** baseline flake check (S) · **T1** minimal CI: `verify` + Chromium e2e (S) · **T2** runner, inventory, logs (M) · **T3** fast and
+    area loops (M) · **T4** contracts and guards (M) · **T5** browser harness (M) · **T6** nine browser specs, one PR each (L) · **T7** scale and
+    Firefox/WebKit (M) · **T8** `smoke`, `smoke:check`, `./smoke` (M) · **T9** weekly CI, Dependabot (S) · **T10** optional coverage (S).
+- **Accept:** the plan's acceptance checklist; in short, `npm run t` under 10 s, a clean-tree `npm run smoke` passes and `smoke:check` ties it
+  to that tree, each new guard is shown to fail once when the rule is broken, and `npm run verify` stays green throughout.
+- **Blocked by:** `.github/workflows/**` is denied to Copilot by org content policy ([06-roadmap.md](06-roadmap.md), Phase 0), so you add the
+  workflow files (T1, T9) from the skeletons in the plan. Everything else is unblocked.
+- **Never in any profile or CI:** the live Gizmo steps (`export:login`, `export:recon`, `export:run`, `export:media`).
+- **Open:** required status checks on a private repo (plan allowing), weekly versus daily schedule, a11y strictness, whether Firefox/WebKit
+  may ever block a PR. Full list in the plan.
 
 ---
 
