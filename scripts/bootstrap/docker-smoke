@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Reproducible clean-Linux smoke. This is deliberately outside npm run verify because it downloads a Node
+# image, browser builds and Debian system packages.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+command -v docker >/dev/null 2>&1 || {
+  printf 'Docker is required for the clean-Linux bootstrap smoke.\n' >&2
+  exit 1
+}
+docker info >/dev/null 2>&1 || {
+  printf 'Docker is installed but the daemon is not running.\n' >&2
+  exit 1
+}
+
+image="daz-gizmo-bootstrap-smoke:local"
+cleanup() {
+  docker image rm "$image" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+docker build --progress=plain -f scripts/bootstrap/Dockerfile -t "$image" .

@@ -1,16 +1,30 @@
-import { defineConfig, devices } from '@playwright/test';
+import { chromium, defineConfig, devices, firefox, webkit } from '@playwright/test';
+import { assertPlaywrightBrowsers } from './playwright.preflight.ts';
 
 /**
  * `E2E_TARGET=preview` serves the production build with `vite preview` on port 4173, the artifact that ships.
  * The default is the dev server on port 5173, the fixed origin the app uses day to day.
  * `E2E_BROWSERS=cross` adds Firefox and WebKit, which run only specs tagged `@core` (install them first with
- * `npx playwright install firefox webkit`); they exercise the download fallback, since neither has the
+ * `./bootstrap --cross`); they exercise the download fallback, since neither has the
  * File System Access API.
  */
 const preview = process.env['E2E_TARGET'] === 'preview';
 const cross = process.env['E2E_BROWSERS'] === 'cross';
 const port = preview ? 4173 : 5173;
 const origin = `http://localhost:${port}`;
+
+assertPlaywrightBrowsers(
+  [
+    ['Chromium', chromium],
+    ...(cross
+      ? ([
+          ['Firefox', firefox],
+          ['WebKit', webkit],
+        ] as const)
+      : []),
+  ],
+  cross,
+);
 
 export default defineConfig({
   testDir: './e2e',
