@@ -1,11 +1,29 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useDb } from '../../components/DbContext.tsx';
 import { Badge, inputClass } from '../../components/Field.tsx';
 import { useDebounced } from '../../lib/hooks.ts';
-import { getSearchIndex, searchIndex, type SearchHit } from './searchIndex.ts';
+import { getSearchIndex, highlightSegments, searchIndex, type SearchHit } from './searchIndex.ts';
+
+function Highlighted({ text, terms }: { text: string; terms: readonly string[] }) {
+  return (
+    <>
+      {highlightSegments(text, terms).map((seg, i) => (
+        <Fragment key={i}>
+          {seg.match ? (
+            <mark className="rounded bg-amber-300/60 px-0.5 text-inherit dark:bg-amber-500/40">
+              {seg.text}
+            </mark>
+          ) : (
+            seg.text
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 export function SearchPage() {
   const { t } = useTranslation('search');
@@ -86,9 +104,13 @@ export function SearchPage() {
                         </span>
                       )}
                     </div>
-                    <p className="font-medium">{hit.title}</p>
+                    <p className="font-medium">
+                      <Highlighted text={hit.title} terms={hit.terms} />
+                    </p>
                     {hit.kind === 'card' && hit.snippet && (
-                      <p className="text-sm text-slate-600 dark:text-slate-400">{hit.snippet}</p>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        <Highlighted text={hit.snippet} terms={hit.terms} />
+                      </p>
                     )}
                   </Link>
                 </li>

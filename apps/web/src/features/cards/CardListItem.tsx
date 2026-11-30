@@ -44,6 +44,7 @@ export const CardListItem = memo(function CardListItem({
     <li
       id={`card-${card.id}`}
       data-testid="card-row"
+      aria-current={focused ? 'true' : undefined}
       className={`flex flex-wrap gap-3 rounded-lg border bg-white p-3 sm:flex-nowrap dark:bg-slate-900 ${
         focused
           ? 'border-indigo-500 ring-2 ring-indigo-400'

@@ -1,7 +1,7 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
 Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
-T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run`, `import-edge`, `security` and `migration` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
+T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run`, `import-edge`, `security`, `migration`, `study-keyboard` and `search` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
 Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
 [B17](../backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
 repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
@@ -175,7 +175,7 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `roundtrip.spec.ts` (exists)    | Import, idempotent re-import, study every native kind, backup, wipe, restore, counts identical. Move onto the shared fixtures; keep the v1 fixture on purpose (exercises `migrateBundle`)                                                                                                 |
 | `first-run.spec.ts` (done)      | Empty state has no errors; create folder, deck and a card of every editable type (Q&A, fill-the-blanks with the highlight editor, and the B1 types); reload and everything is still there                                                                                                 |
 | `study-keyboard.spec.ts` (done) | A whole session by keyboard only (Space, 1–4, Enter, Escape), switching question style mid-session, summary, stats and streak update                                                                                                                                                      |
-| `search.spec.ts`                | Search across decks finds cards, shows highlighted snippets, opens the card                                                                                                                                                                                                               |
+| `search.spec.ts` (done)         | Search across decks finds cards, shows highlighted snippets, opens the card                                                                                                                                                                                                               |
 | `import-edge.spec.ts` (done)    | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                                                                                                     |
 | `security.spec.ts` (done)       | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes                                                                        |
 | `persistence.spec.ts`           | Settings shows the persistence status; with `page.clock` the backup banner appears after 7 days and clears after a backup; the app is served on the fixed origin                                                                                                                          |
@@ -540,3 +540,18 @@ Branch `test/b11-t6-study-keyboard`, PR #15. Remaining T6 specs: `search`, `pers
   repeats cover both. Shown red once by hand: with the Escape branch disabled the spec fails on the still-open panel. The first draft raced the last
   answer against the summary replacing the progress line (4 of 5 failed); it now waits for the line to change or disappear in one browser-side check,
   as `roundtrip` does. The `study` and `stats` areas run it.
+
+### 2026-11-30: T6 fifth slice, `search`
+
+Branch `test/b11-t6-search`, PR #21. Remaining T6 specs: `persistence`, `rescue-to-app`, `a11y`.
+
+- [search.spec.ts](../apps/web/e2e/search.spec.ts) has two tests. The first checks the empty page (search box focused, hint), imports the fixture, and
+  finds every Alpha and Beta card with "fact", each labelled with its deck and counted. A partial word (`pellu`) finds the one card and marks the whole
+  stored word, the query survives a reload through `?q=`, and the result opens the card on its deck page, marked `aria-current` and scrolled into view.
+  The second finds a deck by two title words (both marked) and opens it, then shows "No results" and returns to the hint when the box is cleared.
+- **App change:** the plan asked for highlighted snippets, which did not exist: results were plain text from the first 140 characters. Search hits now
+  carry MiniSearch's matched terms; titles and snippets mark them with `<mark>` (React text, no HTML, so `security` still holds), and a snippet whose
+  match lies past the first 140 characters is cut around it. The focused card row on the deck page gets `aria-current="true"`. Unit tests in
+  `search.test.ts` cover the marking, the snippet window, and prefix and fuzzy terms.
+- **Evidence:** both tests passed ten times in a row with `E2E_TARGET=preview` (about 2 s each). Shown red once by hand: with highlighting disabled the
+  first test fails on the missing `<mark>`. The `search` area now runs the spec (`cards` and `content` reach it through `alsoRun`).
