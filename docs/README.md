@@ -9,6 +9,7 @@
 | [05-gizmo-rescue.md](05-gizmo-rescue.md)       | How the 2000+ Gizmo cards are rescued: tracks, guardrails, verification |
 | [06-roadmap.md](06-roadmap.md)                 | Phases, acceptance criteria and current status                          |
 | [07-backlog.md](07-backlog.md)                 | Detailed, pick-up-ready backlog for the next PRs (Gizmo parity gaps)    |
+| [08-test-plan.md](08-test-plan.md)             | Test tiers, quick dev loop, full pre-PR smoke gate and GitHub Actions   |
 | [gizmo-data-request.md](gizmo-data-request.md) | Ready-to-send data-access request to Gizmo                              |
 | [adr/](adr)                                    | Architecture decision records                                           |
 | [../diagrams/](../diagrams/README.md)          | Mermaid diagrams: flows, design, imports, data model                    |
