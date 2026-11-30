@@ -4,7 +4,7 @@ import type { Snapshot } from '../../../../../scripts/dev-service/protocol.ts';
 export type { DataNotice, Snapshot } from '../../../../../scripts/dev-service/protocol.ts';
 
 /**
- * Set by `./start` only (it passes the local control URL to Vite). Absent in production builds, in
+ * Set by `./start-gizmo.sh` only (it passes the local control URL to Vite). Absent in production builds, in
  * tests and when Vite runs on its own, so the app makes no request at all in those cases.
  */
 export const serviceUrl: string | undefined = import.meta.env.DEV
@@ -29,7 +29,7 @@ async function post(path: string): Promise<void> {
   }
 }
 
-/** Live state of the `./start` service, or null when the app is not running under it. */
+/** Live state of the `./start-gizmo.sh` service, or null when the app is not running under it. */
 export function useDevService(): DevService | null {
   const [state, setState] = useState<{ snapshot: Snapshot; receivedAt: number } | null>(null);
 

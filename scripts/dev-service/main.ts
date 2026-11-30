@@ -1,5 +1,5 @@
 /**
- * Command line for the daz-gizmo dev service. `./start` calls this; it is not meant to be run directly.
+ * Command line for the daz-gizmo dev service. `./start-gizmo.sh` calls this; it is not meant to be run directly.
  *
  *   run      supervise the Vite dev server in this process (what the background service executes)
  *   launch   start `run` detached from the terminal and wait until the app answers
@@ -112,8 +112,8 @@ async function run(own: string[], devArgs: string[]): Promise<void> {
         : devArgs.filter((a) => a !== '--open' && !a.startsWith('--open='));
       return { cmd: 'npm', args: ['run', 'dev', '-w', '@daz-gizmo/web', '--', ...args] };
     },
-    prepareCommand: existsSync(join(root, 'start'))
-      ? { cmd: 'bash', args: [join(root, 'start'), '--prepare'] }
+    prepareCommand: existsSync(join(root, 'start-gizmo.sh'))
+      ? { cmd: 'bash', args: [join(root, 'start-gizmo.sh'), '--prepare'] }
       : null,
     onExit: (code) => process.exit(code),
   });
@@ -207,7 +207,7 @@ async function status(own: string[]): Promise<number> {
   const snap = res?.ok ? ((await res.json()) as Snapshot) : null;
   console.log(`running   pid ${state.pid}, up since ${new Date(state.startedAt).toLocaleString()}`);
   if (!snap) {
-    console.log('state     not responding (check ./start logs)');
+    console.log('state     not responding (check ./start-gizmo.sh logs)');
     return 0;
   }
   console.log(
@@ -247,7 +247,7 @@ async function stop(): Promise<number> {
       return 0;
     }
   }
-  console.error(`pid ${state.pid} did not stop within 20s; see ./start logs`);
+  console.error(`pid ${state.pid} did not stop within 20s; see ./start-gizmo.sh logs`);
   return 1;
 }
 
@@ -258,7 +258,7 @@ async function control(
 ): Promise<number> {
   const state = readState();
   if (!state) {
-    console.error('not running; start it with ./start');
+    console.error('not running; start it with ./start-gizmo.sh');
     return 1;
   }
   const res = await call(state, 'POST', path);
@@ -311,7 +311,7 @@ switch (command) {
       await control(
         '/restart',
         'restarting the dev server',
-        'restart request failed (see ./start logs)',
+        'restart request failed (see ./start-gizmo.sh logs)',
       ),
     );
     break;

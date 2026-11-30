@@ -11,7 +11,7 @@
   unit suite is slow only because `start.test.ts` takes 10 s of its 11 s.
 - **Profiles (budgets):** `fast` (`npm run t`, changed files only, 10 s), `area` (30 s), `verify` (about 25 s, unchanged name and meaning,
   run by B17 on every PR), `smoke` (`npm run smoke`, about 3 min: production build in Chromium, Firefox and WebKit, scale, a11y, guards,
-  `./start`; **only before a PR, on the final tree**), weekly CI (smoke plus `npm audit`).
+  `./start-gizmo.sh`; **only before a PR, on the final tree**), weekly CI (smoke plus `npm audit`).
 - **Where:** a Node/TS runner and inventory under `scripts/test/` (the retired `scripts/verify-all.sh`), contract tests in
   [packages/core/tests](../../packages/core/tests) and [apps/web/tests](../../apps/web/tests), the Playwright specs and harness in
   [apps/web/e2e](../../apps/web/e2e) and [playwright.config.ts](../../apps/web/playwright.config.ts). Workflow YAML belongs to B17.

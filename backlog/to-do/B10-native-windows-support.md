@@ -7,7 +7,7 @@ T2 makes `verify` Bash-free; do the Windows work without duplicating that runner
 
 - **Goal:** support developing and running the whole repo on native Windows 10/11 (PowerShell or Command Prompt), while preserving the
   existing macOS/Linux workflows. This is not a desktop-app or installer project; the app remains browser-only.
-- **Why:** the web app and Node/Playwright exporter appear mostly platform-neutral, but `./start` is Bash-based. The current start
+- **Why:** the web app and Node/Playwright exporter appear mostly platform-neutral, but `./start-gizmo.sh` is Bash-based. The current start
   instructions cover macOS/Linux only; B11 T2 already supplies the cross-platform TypeScript `verify` runner.
 - **Where:** add a native Windows startup path (for example `start.ps1`, or a shared Node bootstrap); keep the shared `verify` runner;
   document installing/selecting the required Node version and installing

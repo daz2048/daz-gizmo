@@ -58,7 +58,7 @@ Test at the lowest layer that can fail for that reason. Use a browser only for w
 | Rules that must not drift: bundle schema, Dexie upgrades, privacy, no network                            | contract and guard               | `packages/core/tests`, `apps/web/tests`, `scripts/test` |
 | Real IndexedDB, downloads/uploads, keyboard and focus, XSS execution, layout, performance, cross-browser | Playwright                       | `apps/web/e2e`                                          |
 | The rescue → app chain on synthetic data                                                                 | Playwright + exporter CLI        | `apps/web/e2e/rescue-to-app.spec.ts`                    |
-| `./start` really boots the app                                                                           | script smoke (local only)        | inventory stage `script.start`                          |
+| `./start-gizmo.sh` really boots the app                                                                  | script smoke (local only)        | inventory stage `script.start`                          |
 
 Rules for every test:
 
@@ -79,7 +79,7 @@ Rules for every test:
 | `fast`    | `npm run t`                        | Changed files only: Prettier, ESLint, `tsc` for touched workspaces, `vitest related`. No build, no browser | 10 s              | After each change                                          |
 | `area`    | `npm run t -- --area study`        | One area plus its dependents' unit tests plus that area's e2e specs (dev server)                           | 30 s              | Before moving on to the next piece                         |
 | `verify`  | `npm run verify`                   | Format, lint, typecheck, all unit tests, contracts, guards, build                                          | 30 s (25 s today) | Before work is "done"; CI on every PR                      |
-| `smoke`   | `npm run smoke`                    | `verify` plus production-preview e2e in Chromium, Firefox and WebKit, scale, a11y, `./start`               | 5 min (estimate)  | **Once on the final tree before opening or updating a PR** |
+| `smoke`   | `npm run smoke`                    | `verify` plus production-preview e2e in Chromium, Firefox and WebKit, scale, a11y, `./start-gizmo.sh`      | 5 min (estimate)  | **Once on the final tree before opening or updating a PR** |
 | `nightly` | CI schedule (weekly default)       | `smoke` minus local-only stages, plus `npm audit` and an outdated report                                   | 15 min            | CI only                                                    |
 
 `fast` and `area` print `PARTIAL: not regression evidence`. Only an unfiltered `smoke` on an unchanged tree counts as pre-PR evidence.
@@ -100,7 +100,7 @@ A change in `packages/core` widens to everything, because every workspace import
 | `stats`         | `apps/web/src/features/stats`                                | `stats`                              | `study-keyboard`                            | none                                        |
 | `content`       | `apps/web/src/lib/markdown.ts`, `components/Markdown.tsx`    | `markdown`, `markdownComponent`      | `security`                                  | `cards`, `study`, `search` (they render it) |
 | `shell`         | `apps/web/src/components`, `routes.tsx`, `features/settings` | `errorBoundary`                      | `first-run`, `a11y`, `persistence`          | none                                        |
-| `start`         | `./start`                                                    | `start`                              | none                                        | `script.start` stage                        |
+| `start`         | `./start-gizmo.sh`                                           | `start`                              | none                                        | `script.start` stage                        |
 
 Slow files (`start.test.ts`, `scale.test.ts`) are tagged `slow`: excluded from `fast`, run by `area start`/`area db` and by `verify`.
 
@@ -125,12 +125,12 @@ E2E_BROWSERS=cross npm run test:e2e   # also Firefox and WebKit, `@core` specs o
 npm run test:e2e -- --grep @harness   # the harness self-tests: prove the console and network guards fail a test
 ```
 
-Help follows the repo convention already used by [`start`](../start): `-h` is one compact page (Usage, coloured title, QUICK START,
+Help follows the repo convention already used by [`start`](../start-gizmo.sh): `-h` is one compact page (Usage, coloured title, QUICK START,
 OPTIONS, footer `-h --full`), `-h --full` adds details, troubleshooting and exit status; colour only on a terminal and never with
 `NO_COLOR`; help has no side effects and needs no setup. A failing stage says "re-run with `-debug`"; `-debug` never prints card text,
 tokens, cookies or auth headers ([redact.ts](../tools/gizmo-export/src/redact.ts) rules apply to logs too).
 
-An optional `./smoke` Bash wrapper mirrors `./start` (nvm Node selection, then `npm run smoke`). `npm run smoke` must work without it.
+An optional `./smoke` Bash wrapper mirrors `./start-gizmo.sh` (nvm Node selection, then `npm run smoke`). `npm run smoke` must work without it.
 
 ## Full smoke: stage inventory
 
@@ -159,7 +159,7 @@ Stage IDs are stable and map to rerun commands. Times are baseline measurements 
 | `browser.chromium`       | All Playwright specs below against `vite preview` of the production build                                                                                                        | ~45 s | pr, nightly               |
 | `browser.scale`          | 2,200-card import, home, search, backup and restore in real IndexedDB within budgets                                                                                             | ~20 s | nightly (and local smoke) |
 | `browser.cross`          | `@core` subset (round trip, first run, keyboard study) on Firefox and WebKit: exercises the download fallback, no File System Access API                                         | ~60 s | nightly; PR once promoted |
-| `script.start`           | `./start -- --no-open` boots, `http://localhost:5173` returns 200, process stopped by PID                                                                                        | ~10 s | local only                |
+| `script.start`           | `./start-gizmo.sh -- --no-open` boots, `http://localhost:5173` returns 200, process stopped by PID                                                                               | ~10 s | local only                |
 
 Total estimate for local `smoke`: about 3 minutes. Budget: 5 minutes; if it grows past that, split `nightly`-only stages out rather than
 trimming coverage silently.
@@ -195,7 +195,7 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 - **Changed set:** `git diff --name-only HEAD` plus untracked files, or `--since <ref>`.
 - **Format and lint** only the changed files that Prettier/ESLint handle (`eslint --cache`, cache under `.smoke/cache`).
 - **Typecheck** the workspaces that contain a changed file; a changed `packages/core` file typechecks every workspace.
-- **Unit:** `vitest related --run <changed files>` inside each touched workspace, excluding `slow` files unless they changed. `./start`
+- **Unit:** `vitest related --run <changed files>` inside each touched workspace, excluding `slow` files unless they changed. `./start-gizmo.sh`
   changes add `start.test.ts` explicitly (it is not in any module graph).
 - **Environment split (measure first):** only `*.test.tsx` need jsdom. Move the pure-logic web tests to the Node environment (Vitest
   `projects`) and keep the change only if the measured saving is real; jsdom environment plus setup were 43 % of the summed web test time on
@@ -243,7 +243,7 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 | e2e, Chromium, production preview            |         |          |   all   |   all    |    all    |
 | e2e, Firefox + WebKit                        |         |          |   all   |          |    all    |
 | Scale and a11y budgets                       |         |          |   all   |   a11y   |    all    |
-| `./start` really boots                       |         |          |   all   |          |           |
+| `./start-gizmo.sh` really boots              |         |          |   all   |          |           |
 | `npm audit --omit=dev`, outdated report      |         |          |         |          |    all    |
 | **Live Gizmo steps (login, recon, extract)** |  never  |  never   |  never  |  never   |   never   |
 
@@ -471,7 +471,7 @@ Branch `test/b11-t6-browser-specs` (own worktree off `origin/main`), PR #9. Rema
 - **Evidence:** 10 tests passed three times in a row with `E2E_TARGET=preview` (about 10 s). Shown red once by hand: with the integrity check in
   `validateBundle` disabled, the missing-deck case failed. The area map now runs `first-run` for `cards` and `shell` and `import-edge` for
   `import-export`.
-- **Gotcha:** the default dev-server run reuses whatever already listens on port 5173, so with `./start` running in another checkout it silently tests
+- **Gotcha:** the default dev-server run reuses whatever already listens on port 5173, so with `./start-gizmo.sh` running in another checkout it silently tests
   that checkout's code (the network guard caught the other app's dev-service call). Use `E2E_TARGET=preview` from a worktree.
 
 ### 2026-11-30: T6 second slice, `security`

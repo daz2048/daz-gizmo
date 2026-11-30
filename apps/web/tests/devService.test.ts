@@ -20,7 +20,7 @@ describe('classifyPath', () => {
     ['packages/core/package.json', 'restart'],
     ['apps/web/vite.config.ts', 'restart'],
     ['tsconfig.base.json', 'restart'],
-    ['start', 'service'],
+    ['start-gizmo.sh', 'service'],
     ['.nvmrc', 'service'],
     ['scripts/dev-service/service.ts', 'service'],
     ['apps/web/src/features/cards/CardEditor.tsx', 'hmr'],
@@ -108,7 +108,7 @@ async function until(check: () => boolean | Promise<boolean>, what: string, ms =
 async function makeService(extra: Partial<ServiceOptions> = {}) {
   const root = mkdtempSync(join(tmpdir(), 'daz-svc-'));
   writeFileSync(join(root, 'package.json'), '{"version":"1"}');
-  writeFileSync(join(root, 'start'), '#!/bin/sh\n');
+  writeFileSync(join(root, 'start-gizmo.sh'), '#!/bin/sh\n');
   mkdirSync(join(root, 'data/bundles'), { recursive: true });
   const stateDir = join(root, 'data/.run/service');
   mkdirSync(stateDir, { recursive: true });

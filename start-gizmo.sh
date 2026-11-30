@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-command start for the daz-gizmo web app (macOS and Linux, Bash 3.2+).
-# Runs the app as a background service that survives closing the terminal; see ./start -h.
+# Runs the app as a background service that survives closing the terminal; see ./start-gizmo.sh -h.
 set -euo pipefail
 
 START_VERSION="2.0.0"
@@ -10,7 +10,7 @@ APP_URL="http://localhost:${APP_PORT}"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$repo_root"
 
-script_cmd="./start"
+script_cmd="./start-gizmo.sh"
 # shellcheck source=scripts/lib/setup.sh
 source scripts/lib/setup.sh
 
@@ -28,16 +28,16 @@ sub_args=()
 dev_args=()
 
 print_help() {
-  printf 'Usage: ./start [command] [options] [-- vite-options]\n\n'
+  printf 'Usage: ./start-gizmo.sh [command] [options] [-- vite-options]\n\n'
   printf '%sdaz-gizmo start %s: bootstrap when needed, then run the web app as a background service%s\n\n' \
     "$c_cyan" "$START_VERSION" "$c_reset"
   printf '%sQUICK START%s\n' "$c_bold" "$c_reset"
-  printf '  ./start                   # check tools, install deps if they changed, run in the background, open %s\n' "$APP_URL"
-  printf '  ./start status            # is it running, pending restarts, new card files\n'
-  printf '  ./start logs -f           # follow the service log\n'
-  printf '  ./start stop              # stop the service\n'
-  printf '  ./start --foreground      # run attached to this terminal (Ctrl+C stops it)\n'
-  printf '  ./start -- --no-open      # start without opening a browser\n\n'
+  printf '  ./start-gizmo.sh                   # check tools, install deps if they changed, run in the background, open %s\n' "$APP_URL"
+  printf '  ./start-gizmo.sh status            # is it running, pending restarts, new card files\n'
+  printf '  ./start-gizmo.sh logs -f           # follow the service log\n'
+  printf '  ./start-gizmo.sh stop              # stop the service\n'
+  printf '  ./start-gizmo.sh --foreground      # run attached to this terminal (Ctrl+C stops it)\n'
+  printf '  ./start-gizmo.sh -- --no-open      # start without opening a browser\n\n'
   printf '%sCOMMANDS%s\n' "$c_bold" "$c_reset"
   printf '  status | stop | logs [-f] [-n N] | restart (dev server now) | skip (cancel a restart countdown)\n\n'
   printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
@@ -48,7 +48,7 @@ print_help() {
   printf '  -h, --help      Show this help (add --full for the full guide)\n'
   printf '  -debug          Timings, paths, HTTP and state changes in the log; log tail on failure\n'
   if [[ $full_help -eq 0 ]]; then
-    printf '\n%sRun ./start -h --full for details, troubleshooting, privacy and exit status.%s\n' \
+    printf '\n%sRun ./start-gizmo.sh -h --full for details, troubleshooting, privacy and exit status.%s\n' \
       "$c_dim" "$c_reset"
     return
   fi
@@ -62,13 +62,13 @@ print_help() {
   printf '  the repository: source edits hot-reload through Vite; a changed package.json, lockfile or\n'
   printf '  Vite/TypeScript config restarts the dev server (running npm install first when needed).\n'
   printf '  Before a restart the web UI shows a 60 second notice with Restart now and Skip buttons\n'
-  printf '  (or use ./start restart and ./start skip). With no UI tab open it restarts right away.\n'
+  printf '  (or use ./start-gizmo.sh restart and ./start-gizmo.sh skip). With no UI tab open it restarts right away.\n'
   printf '  New or changed files in data/bundles and data/backups are detected, counted (decks and\n'
   printf '  cards only) and announced in the web UI; nothing is imported without your confirmation.\n'
-  printf '  Changes to ./start or scripts/dev-service need ./start stop && ./start to take effect.\n'
+  printf '  Changes to ./start-gizmo.sh or scripts/dev-service need ./start-gizmo.sh stop && ./start-gizmo.sh to take effect.\n'
   printf '  Environment: DAZ_SERVICE_COUNTDOWN_SECONDS (default 60), BROWSER=none (no browser).\n'
-  printf '  Development tooling (Playwright browsers for tests and the exporter) is not part of ./start;\n'
-  printf '  when its versioned marker is missing, stale or incomplete, ./start offers to run ./bootstrap.\n'
+  printf '  Development tooling (Playwright browsers for tests and the exporter) is not part of ./start-gizmo.sh;\n'
+  printf '  when its versioned marker is missing, stale or incomplete, ./start-gizmo.sh offers to run ./bootstrap.\n'
   printf '  DAZ_BOOTSTRAP_PROMPT=never suppresses that offer; always forces it for automation tests. The\n'
   printf '  --prepare path used by service restarts never prompts.\n'
   printf '\n%sLOGS%s\n' "$c_bold" "$c_reset"
@@ -78,14 +78,14 @@ print_help() {
   printf '\n%sTROUBLESHOOTING%s\n' "$c_bold" "$c_reset"
   printf '  "Node 26.x is required": install nvm (https://github.com/nvm-sh/nvm), then re-run.\n'
   printf '  "port %s is in use": the URL opens, but its owner may not be daz-gizmo.\n' "$APP_PORT"
-  printf '  Set BROWSER=none to skip opening a browser; check ./start logs for launch errors.\n'
-  printf '  Broken dependencies: ./start stop, then ./start --install, or delete node_modules and re-run.\n'
-  printf '  Dev server keeps crashing: ./start logs -n 100; the service retries with backoff, then waits\n'
-  printf '  for the next file change or ./start restart.\n'
+  printf '  Set BROWSER=none to skip opening a browser; check ./start-gizmo.sh logs for launch errors.\n'
+  printf '  Broken dependencies: ./start-gizmo.sh stop, then ./start-gizmo.sh --install, or delete node_modules and re-run.\n'
+  printf '  Dev server keeps crashing: ./start-gizmo.sh logs -n 100; the service retries with backoff, then waits\n'
+  printf '  for the next file change or ./start-gizmo.sh restart.\n'
   printf '\n%sPRIVACY%s\n' "$c_bold" "$c_reset"
   printf '  The script reads only git metadata and file names/dates; it never prints card content,\n'
   printf '  tokens or cookies; logs hold file names, counts and hashes only. The service listens on\n'
-  printf '  127.0.0.1 and accepts only local pages. ./start uses npm/nvm only; if you accept the optional\n'
+  printf '  127.0.0.1 and accepts only local pages. ./start-gizmo.sh uses npm/nvm only; if you accept the optional\n'
   printf '  bootstrap offer, ./bootstrap may download Playwright browsers and Linux system libraries.\n'
   printf '\n%sEXIT STATUS%s\n' "$c_bold" "$c_reset"
   printf '  0 ok (or Vite exit status in --foreground)\n  1 failure (missing tools, install failure, busy port, bad option)\n  3 status: not running\n'
@@ -254,10 +254,10 @@ open_browser() {
 
 if [[ $prepare_only -eq 0 ]] && service_cmd status --quiet; then
   heading "Web app"
-  ok "already running ${c_dim}(./start status, ./start logs -f, ./start stop)${c_reset}"
+  ok "already running ${c_dim}(./start-gizmo.sh status, ./start-gizmo.sh logs -f, ./start-gizmo.sh stop)${c_reset}"
   info "URL" "${c_bold}${c_cyan}${APP_URL}${c_reset}"
   if [[ $force_install -eq 1 ]]; then
-    warn "--install ignored: run ./start stop first, then ./start --install"
+    warn "--install ignored: run ./start-gizmo.sh stop first, then ./start-gizmo.sh --install"
   fi
   if [[ ${#dev_args[@]} -eq 0 ]]; then open_browser; fi
   exit 0
@@ -355,6 +355,6 @@ printf '  %s…%s starting the service in the background\n' "$c_blue" "$c_reset"
 service_cmd launch ${service_flags[@]+"${service_flags[@]}"} -- "${dev_args[@]}" ||
   die "the service did not start; see $service_log"
 ok "running in the background; closing this terminal will not stop it"
-info "Stop" "./start stop"
-info "Status" "./start status"
-info "Logs" "./start logs -f   ${c_dim}($service_log)${c_reset}"
+info "Stop" "./start-gizmo.sh stop"
+info "Status" "./start-gizmo.sh status"
+info "Logs" "./start-gizmo.sh logs -f   ${c_dim}($service_log)${c_reset}"
