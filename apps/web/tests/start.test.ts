@@ -172,6 +172,10 @@ describe('startup browser opening', { timeout: 30_000 }, () => {
     const stray = again(['strat']);
     expect(stray.status).toBe(1);
     expect(stray.stderr).toContain('unknown command: strat');
+    const debug = again(['debug', 'status']);
+    expect(debug.status).toBe(3);
+    expect(debug.stderr).toContain('>>> Debug report (exit 3');
+    expect(debug.stderr).toContain('Service state  none');
   });
 
   it('keeps help side-effect free', () => {

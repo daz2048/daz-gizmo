@@ -54,7 +54,7 @@ needed) after a 60 second notice in the web UI with **Restart now** and **Skip**
 and ends with ✓ or ✗ and the log tail; the open tab shows a short "restarted" notice with **Refresh page**. When the service scripts
 themselves change, the app offers **Restart service**, **Later** and **Dismiss**, or run `./start-gizmo.sh restart --service`.
 `status` checks the address really serves the app and lists what needs attention; `stop` reports each step and checks the port is free;
-`logs --errors` shows only problem lines. When the app does not start, the log is diagnosed: a taken port moves to the next one,
+`logs --errors` shows only problem lines. `gizmo debug` (or `-debug`) ends any command with a debug report on stderr: paths, Node, service state, port owner and the log tail. When the app does not start, the log is diagnosed: a taken port moves to the next one,
 missing packages get one `npm install`, a crash one retry; anything else stops with the reason and the log lines that matter. Logs are in
 `data/.run/service/service.log` (`./start-gizmo.sh logs -f`); add `--verbose` or `-debug` for more. Details: [B16](backlog/to-do/B16-always-on-start-service.md).
 
@@ -111,4 +111,5 @@ Backups are manual today. Automatic, verified backups to a folder, a safety copy
 
 ## Status
 
-See [docs/06-roadmap.md](docs/06-roadmap.md).
+See [docs/06-roadmap.md](docs/06-roadmap.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md); the app shows its
+version at the bottom of Home and in Settings → About, linking to the same release notes.

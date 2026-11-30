@@ -1,0 +1,149 @@
+# Release notes
+
+Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
+newest first. The app shows these notes on its Release notes page (Home → version link).
+
+## 0.20.0 — Clearer restarts and start problems
+
+_2026-11-30 · PR #20_
+
+- `gizmo restart` shows what is running, each restart step with its time, then checks the app answers and ends with ✓ or ✗.
+- After a restart the app shows a short "restarted" notice with **Refresh page**; a changed service script can be applied
+  from the app with **Restart service**, postponed with **Later** or dismissed.
+- When the app does not start, the log is diagnosed: a taken port moves to the next one, missing packages get one
+  `npm install`, a crash one retry; otherwise you get the reason and the log lines that matter.
+- `status`, `stop`, `skip` and `logs --errors` explain more, `gizmo start` and `gizmo debug` work, and the version with
+  these release notes is shown at the bottom of Home and in Settings.
+
+## 0.19.0 — Gizmo deck order, Study deck everywhere, Profile
+
+_2026-11-30 · PR #19_
+
+- Subdecks are listed in Gizmo's order, and empty subdecks are kept.
+- Every deck level has its own page with a **Study deck** button that studies the deck and all its subdecks.
+- Profile opens with your stats (streaks, cards, reviews, retention, heatmap) and your decks.
+- Flashcards is the default study style.
+
+## 0.18.0 — Works offline on phones
+
+_2026-11-30 · PR #17_
+
+- Bigger touch targets, phone-friendly forms, full-screen dialogs and a compact study view.
+- The app can be installed on the home screen and opens without a connection.
+- Backup reminders can be postponed for three days.
+
+## 0.17.0 — Six interface languages
+
+_2026-11-30 · PR #18_
+
+- English, French, Polish, Spanish, German and Ukrainian, with a language menu in the top bar and in Settings.
+- Trying a language can be undone within 20 seconds; `?lang=en` always brings English back.
+- Dates, numbers and plurals follow the chosen language.
+
+## 0.16.0 — Choose your mascot
+
+_2026-11-30 · PR #16_
+
+- Pick a built-in mascot or upload your own in Settings → Appearance; it is kept in backups.
+- Start-service improvements.
+
+## 0.15.0 — Keyboard-only study checked
+
+_2026-11-30 · PR #15_
+
+- A browser test studies a whole deck with the keyboard only.
+- Escape now closes the Style panel during study.
+
+## 0.14.0 — gizmo shortcut
+
+_2026-11-30 · PR #14_
+
+- The start script is now `./start-gizmo.sh`, and `./bootstrap` adds a `gizmo` shell shortcut that works from any folder.
+
+## 0.13.0 — Julia Studyfox
+
+_2026-11-30 · PR #13_
+
+- The app is now Julia Studyfox, with a new sidebar, top bar, fox mascot and home page.
+- Light and dark themes, or match your device.
+- Features that are on the way have "coming soon" pages, and the app can be published on GitHub Pages.
+
+## 0.12.0 — Public decks
+
+_2026-11-30 · PR #12_
+
+- Your rescued Gizmo decks (535 decks, 2,705 cards, 66 images) are available offline under Public decks.
+- Add new cards from them, with a preview before anything is overwritten.
+
+## 0.11.0 — Older data upgrades safely
+
+_2026-11-30 · PR #11_
+
+- A browser test opens a database from the first app version and checks every card, schedule and setting survives the upgrade.
+
+## 0.10.0 — Safe rendering checked
+
+_2026-11-30 · PR #10_
+
+- A browser test imports cards full of harmful HTML and checks none of it can run, in every study style.
+
+## 0.9.0 — First-run and import checks
+
+_2026-11-30 · PR #9_
+
+- Browser tests for a first visit (create folders, decks and every card type) and for broken or unusual import files.
+
+## 0.8.0 — App keeps running in the background
+
+_2026-11-30 · PR #8_
+
+- `./start` runs the app as a background service that survives closing the terminal and restarts itself when
+  dependencies or config change, with a notice in the app first.
+- New card files in `data/` are announced in the app.
+- `./bootstrap` installs the browsers needed for tests and the Gizmo exporter.
+
+## 0.7.0 — Browser test harness
+
+_2026-11-30 · PR #7_
+
+- Browser tests fail on any console error or outside network request, and can run against the production build.
+
+## 0.6.0 — One command to check everything
+
+_2026-11-30 · PR #6_
+
+- `npm run verify` runs every check by name and shows how to rerun a failure; `npm run t` checks only what changed.
+- Guards for privacy, secrets, network use and bundle size.
+
+## 0.5.0 — Test plan
+
+_2026-11-30 · PR #5_
+
+- The test strategy and a staged plan to implement it.
+
+## 0.4.0 — Deleted stays deleted
+
+_2026-11-30 · PR #4_
+
+- Deleted decks and cards no longer come back when the same Gizmo export is imported again.
+- Review history is kept after deleting, so streaks and stats stay right; **Bring back what I deleted** undoes it.
+
+## 0.3.0 — Study settings in backups, no remote images
+
+_2026-11-30 · PR #3_
+
+- Backups include your study settings, and restoring a backup brings them back.
+- Images from the internet are never loaded; only images stored with your cards are shown.
+
+## 0.2.0 — Card editors for every type
+
+_2026-11-30 · PR #2_
+
+- Create and edit true/false, multi-select, order and match cards, with checks that they can be studied.
+
+## 0.1.0 — Native questions
+
+_2026-11-29 · PR #1_
+
+- True/false, multi-select, ordering and matching questions with keyboard support.
+- A one-command start for macOS and Linux.

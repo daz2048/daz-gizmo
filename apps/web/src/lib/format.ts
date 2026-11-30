@@ -22,6 +22,10 @@ export function formatDateTime(ms: number): string {
   return new Date(ms).toLocaleString(currentLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+export function formatDate(ms: number): string {
+  return new Date(ms).toLocaleDateString(currentLocale(), { dateStyle: 'medium' });
+}
+
 export function formatTime(ms: number): string {
   return new Date(ms).toLocaleTimeString(currentLocale(), { timeStyle: 'medium' });
 }

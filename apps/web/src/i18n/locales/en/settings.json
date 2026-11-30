@@ -128,5 +128,8 @@
     "warning": "This cannot be undone. Make sure you have a backup you can restore from, then type <0>DELETE</0> to confirm.",
     "typeLabel": "Type DELETE to confirm",
     "deleted": "All data deleted"
+  },
+  "about": {
+    "title": "About"
   }
 }

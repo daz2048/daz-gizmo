@@ -11,6 +11,7 @@ import { SettingsPage } from './features/settings/SettingsPage.tsx';
 import { StudyPage } from './features/study/StudyPage.tsx';
 import { HomePage } from './HomePage.tsx';
 import { PublicDecksPage } from './features/publicDecks/PublicDecksPage.tsx';
+import { ReleaseNotesPage } from './features/releases/ReleaseNotesPage.tsx';
 
 function NotFound() {
   const { t } = useTranslation('shell');
@@ -41,6 +42,7 @@ export function AppRoutes() {
         <Route path="search" element={<SearchPage />} />
         <Route path="public-decks" element={<PublicDecksPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="releases" element={<ReleaseNotesPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

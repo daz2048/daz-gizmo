@@ -54,7 +54,8 @@ print_help() {
   printf '  --verbose       Log every watched file decision to %s\n' "$service_log"
   printf '  -v, --version   Print the script version\n'
   printf '  -h, --help      Show this help (add --full for the full guide)\n'
-  printf '  -debug          Timings, paths, HTTP and state changes in the log; log tail on failure\n'
+  printf '  -debug, debug   Debug report on stderr at the end (paths, Node, service state, port owner, log tail);\n'
+  printf '                  a new service also logs timings, HTTP and state changes\n'
   if [[ $full_help -eq 0 ]]; then
     printf '\n%sRun ./start-gizmo.sh -h --full for details, troubleshooting, privacy and exit status.%s\n' \
       "$c_dim" "$c_reset"
@@ -120,7 +121,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h | --help) show_help=1 ;;
     --full) full_help=1 ;;
-    -debug | --debug) debug=1 ;;
+    -debug | --debug | debug) debug=1 ;;
     --verbose) verbose=1 ;;
     --foreground) foreground=1 ;;
     --prepare) prepare_only=1 ;;
@@ -163,13 +164,52 @@ if [[ $show_help -eq 1 || $full_help -eq 1 ]]; then
   exit 0
 fi
 
+# With -debug, every exit (success, failure, subcommand) ends with a report on stderr: what ran, where, and the
+# service's own view. Only paths, pids, versions and log lines; never card content or secrets.
+debug_report() {
+  local code=$? state_file="data/.run/service/service.json" relaunch_log="data/.run/service/relaunch.log"
+  [[ $debug -eq 1 ]] || return 0
+  {
+    printf '\n%s>>> Debug report%s (exit %s after %ss)\n' "$e_dim" "$e_reset" "$code" "$SECONDS"
+    printf '  %-14s %s\n' "Repository" "$repo_root" "Script" "$START_VERSION, bash $BASH_VERSION, shell ${SHELL:-unknown}"
+    printf '  %-14s %s\n' "Command" "${subcommand:-start}${sub_args[*]:+ ${sub_args[*]}}${dev_args[*]:+ -- ${dev_args[*]}}"
+    printf '  %-14s %s\n' "Node" "$(command -v node || printf 'not on PATH') ($(node --version 2>/dev/null || printf '?'))"
+    printf '  %-14s %s\n' ".nvmrc" "$(cat .nvmrc 2>/dev/null || printf 'missing')"
+    printf '  %-14s %s\n' "Install stamp" "$stamp_file ($([[ -f "$stamp_file" ]] && printf 'present' || printf 'missing'))"
+    if [[ -f "$state_file" ]]; then
+      printf '  %-14s %s\n' "Service state" "$(cat "$state_file")"
+    else
+      printf '  %-14s %s\n' "Service state" "none ($state_file missing: not running)"
+    fi
+    if command -v lsof >/dev/null 2>&1; then
+      local owners
+      owners="$(lsof -nP -iTCP:"$APP_PORT" -sTCP:LISTEN -Fpc 2>/dev/null |
+        awk '/^p/ { pid = substr($0, 2) } /^c/ { printf "pid %s (%s) ", pid, substr($0, 2) }' || true)"
+      printf '  %-14s %s\n' "Port $APP_PORT" "${owners:-free}"
+    fi
+    if [[ -f "$service_log" ]]; then
+      printf '\n%s>>> Last 20 lines of %s%s\n' "$e_dim" "$service_log" "$e_reset"
+      tail -n 20 "$service_log" | sed 's/^/  /'
+    fi
+    if [[ -f "$relaunch_log" ]]; then
+      printf '\n%s>>> Last 10 lines of %s%s\n' "$e_dim" "$relaunch_log" "$e_reset"
+      tail -n 10 "$relaunch_log" | sed 's/^/  /'
+    fi
+  } >&2
+  return "$code"
+}
+trap debug_report EXIT
+
 debug_log "repo: $repo_root"
 debug_log "bash: $BASH_VERSION, shell: ${SHELL:-unknown}"
 
 read_nvmrc
 
 service_cmd() {
-  DAZ_START_VERSION="$START_VERSION" node "$service_main" "$@"
+  local started=$SECONDS code=0
+  DAZ_START_VERSION="$START_VERSION" node "$service_main" "$@" || code=$?
+  debug_log "service $1 -> exit $code ($((SECONDS - started))s)"
+  return "$code"
 }
 
 if [[ -n "$subcommand" ]]; then

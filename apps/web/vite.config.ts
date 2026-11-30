@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -75,11 +76,38 @@ const offlineWorker = (): Plugin => {
   };
 };
 
+/**
+ * Version (root package.json, one minor step per merged PR, see CHANGELOG.md) and the commit it was built from. The
+ * commit date, not the build time, keeps two builds of the same commit identical.
+ */
+const git = (...args: string[]): string => {
+  try {
+    return execFileSync('git', args, {
+      cwd: import.meta.dirname,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return '';
+  }
+};
+const appVersion = (
+  JSON.parse(readFileSync(resolve(import.meta.dirname, '../../package.json'), 'utf8')) as {
+    version: string;
+  }
+).version;
+const buildInfo = {
+  __APP_VERSION__: JSON.stringify(appVersion),
+  __APP_COMMIT__: JSON.stringify(git('rev-parse', '--short', 'HEAD')),
+  __APP_COMMIT_DATE__: JSON.stringify(git('log', '-1', '--format=%cI')),
+};
+
 // "/" for local use; the Pages build sets VITE_BASE=/daz-gizmo/ (see docs/09-github-pages.md).
 const base = process.env['VITE_BASE'] ?? '/';
 
 export default defineConfig({
   base,
+  define: buildInfo,
   plugins: [react(), tailwindcss(), offlineWorker(), spaFallback()],
   server: {
     // IndexedDB is scoped to the origin, so a different port would silently open an empty
