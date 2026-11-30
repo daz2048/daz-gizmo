@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Bunny flying in a rocket</title>
+  <style>
+    .fly { animation: fly 2.6s ease-in-out infinite; }
+    .shadow { animation: shadow 2.6s ease-in-out infinite; transform-origin: 80px 152px; }
+    .flame { animation: flame .25s ease-in-out infinite alternate; transform-origin: 80px 112px; }
+    .ear-l { animation: flutter-l 1.2s ease-in-out infinite; transform-origin: 70px 36px; }
+    .ear-r { animation: flutter-r 1.2s ease-in-out infinite .15s; transform-origin: 90px 36px; }
+    .blink { animation: blink 4s infinite; transform-origin: 80px 70px; }
+    @keyframes fly { 50% { transform: translateY(-9px); } }
+    @keyframes shadow { 50% { transform: scaleX(.7); opacity: .12; } }
+    @keyframes flame { from { transform: scaleY(.8); } to { transform: scaleY(1.2); } }
+    @keyframes flutter-l { 50% { transform: rotate(-9deg); } }
+    @keyframes flutter-r { 50% { transform: rotate(9deg); } }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="rb-body" x1="52" y1="26" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e0e7ff"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <ellipse class="shadow" cx="80" cy="152" rx="30" ry="5" fill="#94a3b8" opacity=".25"/>
+  <g class="fly">
+    <g class="flame">
+      <path d="M67 108c0 16 6 26 13 34 7-8 13-18 13-34z" fill="#fb923c"/>
+      <path d="M73 108c0 10 3 16 7 22 4-6 7-12 7-22z" fill="#fde047"/>
+    </g>
+    <g class="ear-l"><ellipse cx="70" cy="22" rx="6" ry="17" fill="#f1f5f9"/><ellipse cx="70" cy="22" rx="2.5" ry="12" fill="#f9a8d4"/></g>
+    <g class="ear-r"><ellipse cx="90" cy="22" rx="6" ry="17" fill="#f1f5f9"/><ellipse cx="90" cy="22" rx="2.5" ry="12" fill="#f9a8d4"/></g>
+    <path d="M52 90 34 118l18-5zM108 90l18 28-18-5z" fill="#f43f5e"/>
+    <path d="M80 26c20 14 28 36 28 62v26H52V88c0-26 8-48 28-62z" fill="url(#rb-body)"/>
+    <rect x="52" y="100" width="56" height="8" fill="#6366f1" opacity=".35"/>
+    <circle cx="80" cy="70" r="19" fill="#bae6fd" stroke="#6366f1" stroke-width="4"/>
+    <circle cx="80" cy="72" r="13" fill="#fff"/>
+    <g class="blink">
+      <circle cx="75" cy="70" r="2.4" fill="#1e1b4b"/>
+      <circle cx="85" cy="70" r="2.4" fill="#1e1b4b"/>
+    </g>
+    <path d="m78 75h4l-2 2.6z" fill="#f472b6"/>
+    <path d="M77 79c2 2 4 2 6 0" stroke="#1e1b4b" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

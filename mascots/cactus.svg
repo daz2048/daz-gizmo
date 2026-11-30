@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Dancing cactus with a flower</title>
+  <style>
+    .sway { animation: sway 2s ease-in-out infinite; transform-origin: 80px 124px; }
+    .flower { animation: pop 3s ease-in-out infinite; transform-origin: 80px 38px; }
+    .blink { animation: blink 4s infinite; transform-origin: 80px 78px; }
+    @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    @keyframes pop { 0%, 15% { transform: scale(0); } 30% { transform: scale(1.25); } 40%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="cc-body" x1="62" y1="40" x2="98" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="80" cy="152" rx="36" ry="5" fill="#94a3b8" opacity=".25"/>
+  <g class="sway">
+    <path d="M62 98H48V70M98 88h14V60" stroke="#16a34a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="62" y="38" width="36" height="92" rx="18" fill="url(#cc-body)"/>
+    <path d="M80 44v80" stroke="#166534" stroke-width="2" opacity=".35"/>
+    <g class="flower">
+      <g fill="#f472b6">
+        <circle cx="80" cy="28" r="6"/><circle cx="80" cy="46" r="6"/>
+        <circle cx="71" cy="37" r="6"/><circle cx="89" cy="37" r="6"/>
+      </g>
+      <circle cx="80" cy="37" r="5" fill="#fde047"/>
+    </g>
+    <g class="blink">
+      <ellipse cx="72" cy="78" rx="4.5" ry="6" fill="#fff"/>
+      <ellipse cx="88" cy="78" rx="4.5" ry="6" fill="#fff"/>
+      <circle cx="73" cy="79" r="2.6" fill="#052e16"/>
+      <circle cx="89" cy="79" r="2.6" fill="#052e16"/>
+    </g>
+    <path d="M74 90c4 5 8 5 12 0" stroke="#052e16" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="66" cy="88" rx="3.6" ry="2.6" fill="#f9a8d4" opacity=".8"/>
+    <ellipse cx="94" cy="88" rx="3.6" ry="2.6" fill="#f9a8d4" opacity=".8"/>
+    <path d="M68 58l-4-2M92 58l4-2M68 108l-4 2M92 108l4 2M48 78l-5-2M112 68l5-2" stroke="#f0fdf4" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <path d="M48 118h64l-6 30a4 4 0 0 1-4 3H58a4 4 0 0 1-4-3z" fill="#ea580c"/>
+  <rect x="44" y="112" width="72" height="12" rx="5" fill="#c2410c"/>
+</svg>

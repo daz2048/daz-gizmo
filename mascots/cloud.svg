@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Sparkly drifting cloud</title>
+  <style>
+    .drift { animation: drift 5s ease-in-out infinite; }
+    .shadow { animation: shadow 5s ease-in-out infinite; transform-origin: 80px 148px; }
+    .blink { animation: blink 4.5s infinite; transform-origin: 80px 94px; }
+    .s1 { animation: twinkle 2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    .s2 { animation: twinkle 2s ease-in-out infinite .6s; transform-origin: center; transform-box: fill-box; }
+    .s3 { animation: twinkle 2s ease-in-out infinite 1.2s; transform-origin: center; transform-box: fill-box; }
+    @keyframes drift { 0%, 100% { transform: translate(-8px, 2px); } 50% { transform: translate(8px, -4px); } }
+    @keyframes shadow { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px) scaleX(.85); opacity: .14; } }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    @keyframes twinkle { 0%, 100% { transform: scale(.3) rotate(0); opacity: .2; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="cl-body" x1="40" y1="50" x2="120" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0f9ff"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <path id="cl-star" d="M0-9 2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4z"/>
+  </defs>
+  <ellipse class="shadow" cx="80" cy="148" rx="32" ry="5" fill="#94a3b8" opacity=".25"/>
+  <g class="drift">
+    <g fill="url(#cl-body)">
+      <circle cx="52" cy="96" r="24"/>
+      <circle cx="82" cy="76" r="32"/>
+      <circle cx="112" cy="96" r="24"/>
+      <rect x="52" y="90" width="60" height="30" rx="2"/>
+      <rect x="38" y="104" width="92" height="22" rx="11"/>
+    </g>
+    <g class="blink">
+      <ellipse cx="68" cy="92" rx="5" ry="7" fill="#0c4a6e"/>
+      <ellipse cx="96" cy="92" rx="5" ry="7" fill="#0c4a6e"/>
+      <circle cx="69.5" cy="89.5" r="1.8" fill="#fff"/>
+      <circle cx="97.5" cy="89.5" r="1.8" fill="#fff"/>
+    </g>
+    <path d="M74 104c4 5 12 5 16 0" stroke="#0c4a6e" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="58" cy="102" rx="6" ry="4" fill="#f9a8d4" opacity=".7"/>
+    <ellipse cx="106" cy="102" rx="6" ry="4" fill="#f9a8d4" opacity=".7"/>
+    <g transform="translate(34 40)"><use class="s1" href="#cl-star" fill="#fbbf24"/></g>
+    <g transform="translate(128 52)"><use class="s2" href="#cl-star" fill="#f472b6"/></g>
+    <g transform="translate(112 22)"><use class="s3" href="#cl-star" fill="#a78bfa"/></g>
+  </g>
+</svg>

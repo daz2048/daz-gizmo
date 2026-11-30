@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Happy book flapping its pages</title>
+  <style>
+    .hop { animation: hop 1.8s ease-in-out infinite; transform-origin: 80px 144px; }
+    .shadow { animation: shadow 1.8s ease-in-out infinite; transform-origin: 80px 152px; }
+    .wing-l { animation: flap-l .9s ease-in-out infinite; transform-origin: 46px 90px; }
+    .wing-r { animation: flap-r .9s ease-in-out infinite; transform-origin: 114px 90px; }
+    .blink { animation: blink 4s infinite; transform-origin: 80px 76px; }
+    @keyframes hop { 0%, 100% { transform: scale(1.04, .94); } 50% { transform: translateY(-12px) scale(.97, 1.04); } }
+    @keyframes shadow { 50% { transform: scaleX(.7); opacity: .12; } }
+    @keyframes flap-l { 50% { transform: rotate(-28deg); } }
+    @keyframes flap-r { 50% { transform: rotate(28deg); } }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="bk-cover" x1="48" y1="24" x2="112" y2="142" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <ellipse class="shadow" cx="80" cy="152" rx="34" ry="5" fill="#94a3b8" opacity=".25"/>
+  <g class="hop">
+    <path class="wing-l" d="M48 92c-14-14-30-10-34 4 4 12 20 14 34 6z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <path class="wing-r" d="M112 92c14-14 30-10 34 4-4 12-20 14-34 6z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="68" y="136" width="10" height="10" rx="4" fill="#1e3a8a"/>
+    <rect x="86" y="136" width="10" height="10" rx="4" fill="#1e3a8a"/>
+    <rect x="52" y="26" width="64" height="114" rx="10" fill="#fef3c7"/>
+    <rect x="44" y="22" width="66" height="114" rx="10" fill="url(#bk-cover)"/>
+    <rect x="44" y="22" width="12" height="114" rx="6" fill="#1e3a8a" opacity=".45"/>
+    <rect x="62" y="36" width="38" height="12" rx="6" fill="#fff" opacity=".85"/>
+    <g class="blink">
+      <ellipse cx="68" cy="76" rx="6" ry="8" fill="#fff"/>
+      <ellipse cx="92" cy="76" rx="6" ry="8" fill="#fff"/>
+      <circle cx="69" cy="78" r="3.4" fill="#0f172a"/>
+      <circle cx="93" cy="78" r="3.4" fill="#0f172a"/>
+    </g>
+    <path d="M70 95c6 7 14 7 20 0" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="58" cy="92" rx="5" ry="3.4" fill="#f9a8d4" opacity=".75"/>
+    <ellipse cx="102" cy="92" rx="5" ry="3.4" fill="#f9a8d4" opacity=".75"/>
+    <path d="M62 116h34M62 124h22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  </g>
+</svg>

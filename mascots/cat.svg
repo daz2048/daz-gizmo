@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Sleepy cat that wakes up</title>
+  <style>
+    .breathe { animation: breathe 3s ease-in-out infinite; transform-origin: 80px 144px; }
+    .tail { animation: swish 2.2s ease-in-out infinite; transform-origin: 116px 134px; }
+    .eyes { animation: wake 7s ease-in-out infinite; transform-origin: 80px 70px; }
+    .zzz { animation: zzz 7s ease-in-out infinite; }
+    @keyframes breathe { 50% { transform: scale(1.02, 1.04); } }
+    @keyframes swish { 50% { transform: rotate(16deg); } }
+    @keyframes wake {
+      0%, 30% { transform: scaleY(.1); }
+      38%, 88% { transform: scaleY(1); }
+      92% { transform: scaleY(.1); }
+      96%, 100% { transform: scaleY(1); }
+    }
+    @keyframes zzz {
+      0% { opacity: 0; transform: translate(0, 6px); }
+      12%, 26% { opacity: 1; transform: translate(0, 0); }
+      36%, 100% { opacity: 0; transform: translate(4px, -8px); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .zzz { opacity: 0; } }
+  </style>
+  <defs>
+    <linearGradient id="cat-fur" x1="40" y1="36" x2="120" y2="146" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fdba74"/>
+      <stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="80" cy="150" rx="44" ry="6" fill="#94a3b8" opacity=".25"/>
+  <path class="tail" d="M112 136c22 2 32-12 26-34" stroke="#ea580c" stroke-width="11" stroke-linecap="round"/>
+  <g class="breathe">
+    <ellipse cx="80" cy="116" rx="38" ry="30" fill="url(#cat-fur)"/>
+    <ellipse cx="80" cy="126" rx="20" ry="20" fill="#fff7ed"/>
+    <ellipse cx="62" cy="142" rx="12" ry="6" fill="#fff7ed"/>
+    <ellipse cx="98" cy="142" rx="12" ry="6" fill="#fff7ed"/>
+  </g>
+  <path d="M48 52 46 22l24 14zM112 52l2-30-24 14z" fill="#ea580c"/>
+  <path d="m52 46-1-14 12 7zM108 46l1-14-12 7z" fill="#f9a8d4"/>
+  <circle cx="80" cy="70" r="36" fill="url(#cat-fur)"/>
+  <path d="M74 36v10M80 34v12M86 36v10" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>
+  <g class="eyes">
+    <ellipse cx="65" cy="70" rx="7" ry="8" fill="#fff"/>
+    <ellipse cx="95" cy="70" rx="7" ry="8" fill="#fff"/>
+    <ellipse cx="66" cy="71" rx="3" ry="6" fill="#14532d"/>
+    <ellipse cx="94" cy="71" rx="3" ry="6" fill="#14532d"/>
+  </g>
+  <path d="M58 70h14M88 70h14" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+  <path d="m76 82h8l-4 5z" fill="#f472b6"/>
+  <path d="M80 87c0 5-6 6-9 3M80 87c0 5 6 6 9 3" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+  <path d="M52 84 36 80M52 90l-16 6M108 84l16-4M108 90l16 6" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/>
+  <g class="zzz">
+    <path d="M118 30h12l-12 14h12" stroke="#6366f1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
