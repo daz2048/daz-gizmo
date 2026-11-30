@@ -222,7 +222,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/db'],
     unit: web('db', 'persist', 'scale', 'contracts/dexie-upgrade'),
     alsoRun: ['import-export', 'study', 'stats', 'search'],
-    e2e: ['deletion-safety'],
+    e2e: ['deletion-safety', 'migration'],
   },
   'import-export': {
     source: ['apps/web/src/features/importExport'],
@@ -296,6 +296,7 @@ export const AREAS: Record<string, Area> = {
       'first-run',
       'import-edge',
       'security',
+      'migration',
       'deletion-safety',
       'local-images',
     ],

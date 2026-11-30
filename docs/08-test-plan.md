@@ -1,7 +1,7 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
 Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
-T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run`, `import-edge` and `security` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
+T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run`, `import-edge`, `security` and `migration` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
 Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
 [B17](../backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
 repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
@@ -178,7 +178,7 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `import-edge.spec.ts` (done)    | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                              |
 | `security.spec.ts` (done)       | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes |
 | `persistence.spec.ts`           | Settings shows the persistence status; with `page.clock` the backup banner appears after 7 days and clears after a backup; the app is served on the fixed origin                                                   |
-| `migration.spec.ts`             | A pre-existing v1 IndexedDB database, seeded with the raw IndexedDB API before the app loads, opens with its data intact (stays valid as versions are added)                                                       |
+| `migration.spec.ts` (done)      | A pre-existing v1 IndexedDB database, seeded with the raw IndexedDB API before the app loads, opens with its data intact (stays valid as versions are added)                                                       |
 | `rescue-to-app.spec.ts`         | The exporter CLI normalises and verifies `tools/gizmo-export/fixtures/raw-run` into a temp directory (never `data/`), the app imports that bundle, counts match                                                    |
 | `a11y.spec.ts`                  | axe-core finds no serious or critical issue on every route in empty and populated states; dialogs trap focus and close on Escape                                                                                   |
 | `scale.spec.ts` (Chromium only) | 2,200 synthetic cards import, list, search, back up and restore within budgets set at about 3× the measured baseline so they catch regressions without flaking                                                     |
@@ -488,3 +488,19 @@ Branch `test/b11-t6-security` (own worktree off `origin/main`), PR #10. Remainin
   element, no `window.__pwned` canary and no dialog. The page's CSP does not restrict scripts, so the sanitiser is the only defence these tests exercise.
 - **Evidence:** 3 tests passed three times in a row with `E2E_TARGET=preview` (about 9 s). Shown red once by hand: with `sanitizeHtml` returning its
   input unchanged, all three failed with the live `<script>`, `onerror`, `onload` and `javascript:` findings. The `content` area runs it.
+
+### 2026-11-30: T6 third slice, `migration`
+
+Branch `test/b11-t6-migration` (own worktree off `origin/main`), PR #11. Remaining T6 specs: `study-keyboard`, `search`, `persistence`, `rescue-to-app`, `a11y`.
+
+- [migration.spec.ts](../apps/web/e2e/migration.spec.ts) writes a Dexie version 1 database (IndexedDB version 10, the stores and indexes the first release
+  created, written out in the spec rather than imported) with the raw IndexedDB API on a blank same-origin page, so the app has not upgraded it. It
+  holds a folder, a deck, three cards (Q&A, fill-the-blanks, true/false), one due schedule, one review log, an image row, three settings and an import run.
+- The app then opens it: the Settings counts are unchanged, the database is at a newer version, the saved settings and the import history are still
+  shown, the folder, deck and cards appear in order, and the old schedule drives study (one due, two new; a full flashcard session adds three reviews).
+  Tables added after version 1 work on the upgraded database: a card is deleted and the backup lists the deletion, the surviving cards, the old
+  review log and the settings.
+- **Evidence:** 1 test passed three times in a row with `E2E_TARGET=preview` (about 6 s). Shown red once by hand: a version 2 upgrade that clears the
+  `cards` table made it fail with 0 cards instead of 3. This complements the unit-level `contract.dexie-upgrade` stage: that one checks each version
+  step on seeded rows, this one checks the shipped app on a database it did not write. When a new Dexie version is added, extend `OLD_ROWS` only if the
+  old tables change; the version 1 fixture should stay.
