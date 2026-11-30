@@ -70,6 +70,7 @@ export function StudySession({
   // Changing the style mid-session is local to the session; the saved default lives in Settings.
   const [mode, setMode] = useState<QuestionMode>(settings.questionMode);
   const [styleOpen, setStyleOpen] = useState(false);
+  const styleButton = useRef<HTMLButtonElement>(null);
 
   const makeQuestion = (
     item: QueueItem | undefined,
@@ -167,7 +168,16 @@ export function StudySession({
 
   useWindowKeydown((e) => {
     if (finished) return;
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+    if (e.key === 'Escape' && styleOpen) {
+      e.preventDefault();
+      setStyleOpen(false);
+      styleButton.current?.focus();
+    } else if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.shiftKey &&
+      !e.altKey &&
+      e.key.toLowerCase() === 'z'
+    ) {
       if (isTextEntry(e.target) && e.target.value !== '') return;
       e.preventDefault();
       void handleUndo();
@@ -206,6 +216,7 @@ export function StudySession({
         </div>
         <div className="flex gap-2">
           <Button
+            ref={styleButton}
             size="sm"
             aria-expanded={styleOpen}
             aria-controls="question-style-panel"
@@ -234,7 +245,7 @@ export function StudySession({
           <SelectField
             label="Question style"
             value={mode}
-            hint="Applies to the rest of this session. Change the default in Settings."
+            hint="Applies to the rest of this session. Change the default in Settings. Escape closes this panel."
             onChange={(e) => changeMode(e.target.value as QuestionMode)}
           >
             {QUESTION_MODES.map((m) => (

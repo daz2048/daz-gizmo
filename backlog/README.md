@@ -53,10 +53,10 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 ### Partially done
 
-| Rank | ID                                                          | Item                                                | Priority | Size | Delivered here                                                                                                                  | Remaining                 |
-| ---- | ----------------------------------------------------------- | --------------------------------------------------- | -------- | ---- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate                      | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11) | T6 (5 specs), T7, T8, T10 |
-| 17   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR)                                                                                           | T2–T5                     |
+| Rank | ID                                                          | Item                                                | Priority | Size | Delivered here                                                                                                                                             | Remaining                 |
+| ---- | ----------------------------------------------------------- | --------------------------------------------------- | -------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate                      | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11), `study-keyboard` (PR #PR) | T6 (4 specs), T7, T8, T10 |
+| 17   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR)                                                                                                                      | T2–T5                     |
 
 Items arrive here with their first merged slice (B12, B13 and B14 are also sliced but have not landed yet).
 
@@ -73,7 +73,7 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 
 ## Suggested order
 
-1. **Finish B11's remaining slices:** T6 (five of nine browser specs left, one PR each), T7–T8 (scale and cross-browser, smoke evidence); T0 and T5 are done. T10 is optional. The runner, quick
+1. **Finish B11's remaining slices:** T6 (four of nine browser specs left, one PR each), T7–T8 (scale and cross-browser, smoke evidence); T0 and T5 are done. T10 is optional. The runner, quick
    loop, contracts and guards merged in PR #6.
 2. **B17 A1** adds minimal PR CI from the pinned skeleton (PR #6 has merged, so it is unblocked). Keep A2 parked until B11 T7–T8 supply the nightly smoke profile.
 3. **B12** slices S1–S3 (verified backup core, safety snapshots, linked folder), **before you import your real Gizmo bundle**. Once real data is in
