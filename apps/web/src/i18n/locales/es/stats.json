@@ -14,5 +14,26 @@
   "heatmapLabel": "Repasos por día, del más antiguo al más reciente",
   "dayReviews_one": "{{day}}: {{count}} repaso",
   "dayReviews_many": "{{day}}: {{count}} de repasos",
-  "dayReviews_other": "{{day}}: {{count}} repasos"
+  "dayReviews_other": "{{day}}: {{count}} repasos",
+  "streak": {
+    "title_one": "Racha de {{count}} día",
+    "title_many": "Racha de {{count}} días",
+    "title_other": "Racha de {{count}} días",
+    "close": "Cerrar",
+    "todayTier": "Hoy: {{tier}}",
+    "noneYet": "Aún no hay repasos hoy",
+    "toNext_one": "{{count}} pregunta para conseguir: {{tier}}",
+    "toNext_many": "{{count}} preguntas para conseguir: {{tier}}",
+    "toNext_other": "{{count}} preguntas para conseguir: {{tier}}",
+    "topTier": "Nivel máximo alcanzado hoy",
+    "calendarLabel": "Calendario de la racha",
+    "daySeeded": "{{day}}: racha inicial",
+    "tiers": {
+      "flame": "Llama",
+      "topaz": "Topacio",
+      "sapphire": "Zafiro",
+      "amethyst": "Amatista",
+      "pearl": "Perla"
+    }
+  }
 }

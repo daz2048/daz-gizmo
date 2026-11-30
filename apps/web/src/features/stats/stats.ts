@@ -4,6 +4,7 @@ import { countIntroducedSince, listReviewLogsSince } from '../../db/repositories
 import type { ReviewLogRow } from '../../db/types.ts';
 import { addDays, dayKey, startOfDay } from '../../lib/time.ts';
 import { loadStudySettings } from '../settings/studySettings.ts';
+import { loadStreakSeed, seedDays } from './streakSeed.ts';
 
 export interface HeatmapDay {
   day: string;
@@ -24,18 +25,30 @@ export interface HomeStats {
   reviewedToday: boolean;
   heatmap: HeatmapDay[];
   retentionByDeck: Map<string, Retention>;
+  calendar: StreakDay[];
+  reviewsToday: number;
+}
+
+export interface StreakDay {
+  day: string;
+  count: number;
+  /** One of the starting streak days rather than a day with reviews. */
+  seeded: boolean;
+  today: boolean;
+  future: boolean;
 }
 
 /**
  * Consecutive days with at least one review, ending today. A streak that has not been extended yet
- * today is still alive if yesterday had a review.
+ * today is still alive if yesterday had a review. `seeded` days count like review days.
  */
 export function computeStreak(
   reviewedAt: Iterable<number>,
   now: number,
   timeZone?: string,
+  seeded: ReadonlySet<string> = new Set(),
 ): { streak: number; reviewedToday: boolean } {
-  const days = new Set<string>();
+  const days = new Set<string>(seeded);
   for (const t of reviewedAt) days.add(dayKey(t, timeZone));
   const today = dayKey(now, timeZone);
   const reviewedToday = days.has(today);
@@ -67,6 +80,40 @@ export function heatmapDays(
   });
 }
 
+/** Weekday of a day key, 0 = Sunday. */
+const weekday = (key: string) => new Date(`${key}T00:00:00Z`).getUTCDay();
+
+/**
+ * Whole Sunday-to-Saturday weeks ending with the current one, oldest first. Days after today are
+ * marked `future`; days in the seed that had no reviews are marked `seeded`.
+ */
+export function streakCalendar(
+  reviewedAt: Iterable<number>,
+  now: number,
+  seeded: ReadonlySet<string>,
+  weeks = 4,
+  timeZone?: string,
+): StreakDay[] {
+  const counts = new Map<string, number>();
+  for (const t of reviewedAt) {
+    const key = dayKey(t, timeZone);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const today = dayKey(now, timeZone);
+  const end = addDays(today, 6 - weekday(today));
+  return Array.from({ length: weeks * 7 }, (_, i) => {
+    const day = addDays(end, i - (weeks * 7 - 1));
+    const count = counts.get(day) ?? 0;
+    return {
+      day,
+      count,
+      seeded: count === 0 && seeded.has(day),
+      today: day === today,
+      future: day > today,
+    };
+  });
+}
+
 /** Share of reviews of already-learned cards that were not "Again". First sightings don't count. */
 export function retentionByDeck(logs: Iterable<ReviewLogRow>): Map<string, Retention> {
   const out = new Map<string, Retention>();
@@ -84,8 +131,12 @@ export function retentionByDeck(logs: Iterable<ReviewLogRow>): Map<string, Reten
 const RETENTION_WINDOW_DAYS = 90;
 
 /** The longest run of consecutive days with at least one review, ever. */
-export function computeBestStreak(reviewedAt: Iterable<number>, timeZone?: string): number {
-  const days = [...new Set([...reviewedAt].map((t) => dayKey(t, timeZone)))].sort();
+export function computeBestStreak(
+  reviewedAt: Iterable<number>,
+  timeZone?: string,
+  seeded: ReadonlySet<string> = new Set(),
+): number {
+  const days = [...new Set([...[...reviewedAt].map((t) => dayKey(t, timeZone)), ...seeded])].sort();
   let best = 0;
   let run = 0;
   let previous: string | undefined;
@@ -115,12 +166,14 @@ export async function loadProfileStats(
   timeZone?: string,
 ): Promise<ProfileStats> {
   const since = startOfDay(addDays(dayKey(now, timeZone), -(RETENTION_WINDOW_DAYS - 1)), timeZone);
-  const [counts, decks, allReviewTimes, recentLogs] = await Promise.all([
+  const [counts, decks, allReviewTimes, recentLogs, seed] = await Promise.all([
     countsPerDeck(db, now),
     db.decks.toArray(),
     db.reviewLogs.orderBy('reviewedAt').keys() as Promise<number[]>,
     listReviewLogsSince(db, since),
+    loadStreakSeed(db),
   ]);
+  const seeded = seedDays(seed);
   let cards = 0;
   let unseen = 0;
   for (const deck of decks) {
@@ -135,8 +188,8 @@ export async function loadProfileStats(
     retained += r.retained;
   }
   return {
-    streak: computeStreak(allReviewTimes, now, timeZone).streak,
-    bestStreak: computeBestStreak(allReviewTimes, timeZone),
+    streak: computeStreak(allReviewTimes, now, timeZone, seeded).streak,
+    bestStreak: computeBestStreak(allReviewTimes, timeZone, seeded),
     cards,
     studied: cards - unseen,
     reviews: allReviewTimes.length,
@@ -147,14 +200,17 @@ export async function loadProfileStats(
 export async function loadHomeStats(db: AppDb, now: number, timeZone?: string): Promise<HomeStats> {
   const today = dayKey(now, timeZone);
   const since = startOfDay(addDays(today, -(RETENTION_WINDOW_DAYS - 1)), timeZone);
-  const [settings, counts, decks, allReviewTimes, recentLogs, introducedToday] = await Promise.all([
-    loadStudySettings(db),
-    countsPerDeck(db, now),
-    db.decks.toArray(),
-    db.reviewLogs.orderBy('reviewedAt').keys() as Promise<number[]>,
-    listReviewLogsSince(db, since),
-    countIntroducedSince(db, startOfDay(today, timeZone)),
-  ]);
+  const [settings, counts, decks, allReviewTimes, recentLogs, introducedToday, seed] =
+    await Promise.all([
+      loadStudySettings(db),
+      countsPerDeck(db, now),
+      db.decks.toArray(),
+      db.reviewLogs.orderBy('reviewedAt').keys() as Promise<number[]>,
+      listReviewLogsSince(db, since),
+      countIntroducedSince(db, startOfDay(today, timeZone)),
+      loadStreakSeed(db),
+    ]);
+  const seeded = seedDays(seed);
 
   let dueNow = 0;
   let unseen = 0;
@@ -164,18 +220,17 @@ export async function loadHomeStats(db: AppDb, now: number, timeZone?: string): 
     dueNow += c?.due ?? 0;
     unseen += c?.unseen ?? 0;
   }
-  const { streak, reviewedToday } = computeStreak(allReviewTimes, now, timeZone);
+  const { streak, reviewedToday } = computeStreak(allReviewTimes, now, timeZone, seeded);
+  const recentTimes = recentLogs.map((l) => l.reviewedAt);
+  const calendar = streakCalendar(recentTimes, now, seeded, 4, timeZone);
   return {
     dueNow,
     newAvailable: Math.min(unseen, Math.max(0, settings.newPerDay - introducedToday)),
     streak,
     reviewedToday,
-    heatmap: heatmapDays(
-      recentLogs.map((l) => l.reviewedAt),
-      now,
-      30,
-      timeZone,
-    ),
+    heatmap: heatmapDays(recentTimes, now, 30, timeZone),
     retentionByDeck: retentionByDeck(recentLogs),
+    calendar,
+    reviewsToday: calendar.find((d) => d.day === today)?.count ?? 0,
   };
 }

@@ -12,5 +12,24 @@
   "reviewsHeading_other": "Wiederholungen der letzten 30 Tage ({{count}} Wiederholungen)",
   "heatmapLabel": "Wiederholungen pro Tag, älteste zuerst",
   "dayReviews_one": "{{day}}: {{count}} Wiederholung",
-  "dayReviews_other": "{{day}}: {{count}} Wiederholungen"
+  "dayReviews_other": "{{day}}: {{count}} Wiederholungen",
+  "streak": {
+    "title_one": "{{count}} Tag Serie",
+    "title_other": "{{count}} Tage Serie",
+    "close": "Schließen",
+    "todayTier": "Heute: {{tier}}",
+    "noneYet": "Heute noch keine Wiederholungen",
+    "toNext_one": "Noch {{count}} Frage bis: {{tier}}",
+    "toNext_other": "Noch {{count}} Fragen bis: {{tier}}",
+    "topTier": "Höchste Stufe heute erreicht",
+    "calendarLabel": "Serienkalender",
+    "daySeeded": "{{day}}: Startserie",
+    "tiers": {
+      "flame": "Flamme",
+      "topaz": "Topas",
+      "sapphire": "Saphir",
+      "amethyst": "Amethyst",
+      "pearl": "Perle"
+    }
+  }
 }

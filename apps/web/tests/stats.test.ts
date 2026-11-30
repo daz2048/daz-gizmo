@@ -5,8 +5,18 @@ import {
   computeStreak,
   heatmapDays,
   loadHomeStats,
+  loadProfileStats,
+  streakCalendar,
   retentionByDeck,
 } from '../src/features/stats/stats.ts';
+import {
+  ensureStreakSeed,
+  loadStreakSeed,
+  resetStreakSeed,
+  seedDays,
+  STREAK_SEED_DAYS,
+} from '../src/features/stats/streakSeed.ts';
+import { dayTier, tierProgress } from '../src/features/stats/streakTiers.ts';
 import { addDays, dayKey, startOfDay } from '../src/lib/time.ts';
 import { DAY, freshDb, NOW, reviewLog, schedule } from './helpers.ts';
 
@@ -162,5 +172,92 @@ describe('loadHomeStats', () => {
     expect(stats).toMatchObject({ streak: 2, reviewedToday: true });
     expect(stats.heatmap.at(-1)?.count).toBe(1);
     expect(stats.retentionByDeck.get(deck.id)).toMatchObject({ reviews: 1, rate: 1 });
+  });
+});
+
+describe('starting streak', () => {
+  const tz = 'UTC';
+  const now = at('2026-11-30T10:00:00Z');
+
+  it('writes 64 days ending the day before today when there are no reviews, once', async () => {
+    const db = freshDb();
+    expect(await ensureStreakSeed(db, now, tz)).toBe(true);
+    expect(await loadStreakSeed(db)).toEqual({ days: STREAK_SEED_DAYS, anchor: '2026-11-30' });
+    expect(await ensureStreakSeed(db, now + DAY, tz)).toBe(false);
+    expect((await loadStreakSeed(db))?.anchor).toBe('2026-11-30');
+
+    const stats = await loadHomeStats(db, now, tz);
+    expect(stats).toMatchObject({ streak: 64, reviewedToday: false });
+    expect((await loadProfileStats(db, now, tz)).bestStreak).toBe(64);
+  });
+
+  it('ends the day before the first review in the app and continues into it', async () => {
+    const db = freshDb();
+    const first = at('2026-11-20T09:00:00Z');
+    await db.reviewLogs.bulkPut([
+      reviewLog('a', 'c', 'd', { reviewedAt: first }),
+      reviewLog('b', 'c', 'd', { reviewedAt: now }),
+    ]);
+    await ensureStreakSeed(db, now, tz);
+    expect((await loadStreakSeed(db))?.anchor).toBe('2026-11-20');
+    // 64 seeded days, review on the 20th, gap until the 30th: the current streak is only today.
+    expect((await loadHomeStats(db, now, tz)).streak).toBe(1);
+    expect((await loadProfileStats(db, now, tz)).bestStreak).toBe(65);
+  });
+
+  it('breaks like any streak when a day is missed', async () => {
+    const db = freshDb();
+    await ensureStreakSeed(db, now, tz);
+    expect((await loadHomeStats(db, now, tz)).streak).toBe(64);
+    expect((await loadHomeStats(db, now + DAY, tz)).streak).toBe(0);
+  });
+
+  it('adds real reviews on top and drops the 64 days on reset while real reviews still count', async () => {
+    const db = freshDb();
+    await ensureStreakSeed(db, now, tz);
+    await db.reviewLogs.put(reviewLog('a', 'c', 'd', { reviewedAt: now }));
+    expect(await loadHomeStats(db, now, tz)).toMatchObject({ streak: 65, reviewedToday: true });
+
+    await resetStreakSeed(db, now, tz);
+    expect(await ensureStreakSeed(db, now, tz)).toBe(false);
+    expect(await loadHomeStats(db, now, tz)).toMatchObject({ streak: 1, reviewedToday: true });
+    expect((await loadProfileStats(db, now, tz)).bestStreak).toBe(1);
+  });
+
+  it('lists the seeded days and ignores a malformed seed', async () => {
+    expect([...seedDays({ days: 3, anchor: '2026-03-01' })]).toEqual([
+      '2026-02-28',
+      '2026-02-27',
+      '2026-02-26',
+    ]);
+    const db = freshDb();
+    await db.settings.put({ key: 'streak.seed', value: { days: -1, anchor: 'x' } });
+    expect(await loadStreakSeed(db)).toBeUndefined();
+  });
+});
+
+describe('streak calendar and tiers', () => {
+  it('lays out whole Sunday-to-Saturday weeks ending with the current one', () => {
+    const now = at('2026-11-30T10:00:00Z'); // a Monday
+    const seeded = seedDays({ days: 5, anchor: '2026-11-30' });
+    const days = streakCalendar([now, now], now, seeded, 4, 'UTC');
+    expect(days).toHaveLength(28);
+    expect(days[0]?.day).toBe('2026-11-08');
+    expect(days.at(-1)?.day).toBe('2026-12-05');
+    const byDay = new Map(days.map((d) => [d.day, d]));
+    expect(byDay.get('2026-11-30')).toMatchObject({ count: 2, today: true, future: false });
+    expect(byDay.get('2026-11-29')).toMatchObject({ seeded: true, count: 0 });
+    expect(byDay.get('2026-11-20')).toMatchObject({ seeded: false });
+    expect(byDay.get('2026-12-01')).toMatchObject({ future: true, today: false });
+  });
+
+  it('derives the tier and the questions left to the next one', () => {
+    expect(dayTier(0)).toBeUndefined();
+    expect(dayTier(1)).toBe('flame');
+    expect(dayTier(100)).toBe('amethyst');
+    expect(tierProgress(0)).toMatchObject({ tier: undefined, next: { id: 'flame', remaining: 1 } });
+    expect(tierProgress(100).next).toEqual({ id: 'pearl', remaining: 65 });
+    expect(tierProgress(132.5).fraction).toBeCloseTo(0.5);
+    expect(tierProgress(500)).toEqual({ tier: 'pearl', next: undefined, fraction: 1 });
   });
 });

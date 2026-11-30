@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
-import { Dialog } from '../../components/Dialog.tsx';
+import { ConfirmDialog, Dialog } from '../../components/Dialog.tsx';
 import { CheckboxField, SelectField, TextField } from '../../components/Field.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import { tableCounts, deleteAllData } from '../../db/repositories/counts.ts';
@@ -32,6 +32,7 @@ import {
   type StudySettings,
 } from './studySettings.ts';
 import { VersionLink } from '../releases/ReleaseNotesPage.tsx';
+import { loadStreakSeed, resetStreakSeed } from '../stats/streakSeed.ts';
 import type { QuestionMode } from '@julia-studyfox/core';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -375,7 +376,46 @@ function StudySection() {
           </Button>
         </div>
       </form>
+      <StreakReset />
     </Section>
+  );
+}
+
+function StreakReset() {
+  const { t } = useTranslation('settings');
+  const db = useDb();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const seed = useLiveQuery(async () => (await loadStreakSeed(db)) ?? null, [db]);
+  if (seed === undefined) return null;
+  const days = seed?.days ?? 0;
+  return (
+    <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+      <h3 className="mb-1 font-semibold">{t('streak.title')}</h3>
+      <p className="mb-2 text-sm text-slate-600 dark:text-slate-400">
+        {days > 0 ? t('streak.help', { count: days }) : t('streak.none')}
+      </p>
+      {days > 0 && (
+        <Button onClick={() => setOpen(true)} data-testid="streak-reset">
+          {t('streak.reset')}
+        </Button>
+      )}
+      {open && (
+        <ConfirmDialog
+          title={t('streak.dialogTitle')}
+          confirmLabel={t('streak.confirm')}
+          danger
+          onClose={() => setOpen(false)}
+          onConfirm={async () => {
+            await resetStreakSeed(db, Date.now());
+            setOpen(false);
+            toast(t('streak.done'), 'success');
+          }}
+        >
+          {t('streak.dialogBody', { count: days })}
+        </ConfirmDialog>
+      )}
+    </div>
   );
 }
 

@@ -3,6 +3,15 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.25.0 — A streak calendar and a 64-day head start
+
+_2026-11-30 · PR #25_
+
+- Open the flame in the top bar to see a weekly streak calendar and progress towards today's next gem tier.
+- The streak starts with 64 days, then continues with your reviews. Settings → Study can remove those starting days;
+  your real review history still counts towards the current and best streak.
+- Streak labels and reset controls are available in all six interface languages.
+
 ## 0.24.0 — My decks shows only your top-level decks
 
 _2026-11-30 · PR #24_

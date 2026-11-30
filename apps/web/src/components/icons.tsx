@@ -229,6 +229,38 @@ export const FlameIcon = (p: IconProps) => (
   </Svg>
 );
 
+const GEM_COLOURS = {
+  flame: ['#fde047', '#ef4444'],
+  topaz: ['#fde68a', '#d97706'],
+  sapphire: ['#7dd3fc', '#1d4ed8'],
+  amethyst: ['#c4b5fd', '#6d28d9'],
+  pearl: ['#fbcfe8', '#db2777'],
+} as const;
+
+/** A day's streak tier: the plain flame for the first tier, a faceted gem holding a flame for the rest. */
+export const StreakGemIcon = ({ tier, ...p }: IconProps & { tier: keyof typeof GEM_COLOURS }) => {
+  if (tier === 'flame') return <FlameIcon {...p} />;
+  const [from, to] = GEM_COLOURS[tier];
+  return (
+    <Svg {...p}>
+      <Defs id={`ic-streak-${tier}`} from={from} to={to} />
+      <path
+        d="M10 3h12l7 7v12l-7 7H10l-7-7V10z"
+        fill={`url(#ic-streak-${tier})`}
+        stroke="#fff"
+        strokeOpacity=".55"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17 7c.7 3.5 5 5.2 5 9.6a6 6 0 0 1-12 0c0-2.2 1-3.700 2.200-4.800.2 1.500.800 2.200 1.700 2.600C14.500 12.300 15.800 9.800 17 7z"
+        fill="#fff"
+        fillOpacity=".85"
+      />
+    </Svg>
+  );
+};
+
 export const MenuIcon = (p: IconProps) => (
   <Svg {...p}>
     <path

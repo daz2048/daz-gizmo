@@ -129,6 +129,16 @@
     "typeLabel": "Type DELETE to confirm",
     "deleted": "All data deleted"
   },
+  "streak": {
+    "title": "Day streak",
+    "help": "Your streak started at {{count}} days so it carries on from Gizmo. Resetting removes the starting days from your streak and best streak; days you studied here still count.",
+    "none": "Your streak is counted from your own reviews only.",
+    "reset": "Reset streak to 0",
+    "dialogTitle": "Reset your streak to 0?",
+    "dialogBody": "The starting {{count}} days are removed from your streak and best streak. Days you studied in this app still count. This cannot be undone.",
+    "confirm": "Reset streak",
+    "done": "Starting streak days removed."
+  },
   "about": {
     "title": "About"
   }

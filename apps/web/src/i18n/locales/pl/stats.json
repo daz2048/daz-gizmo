@@ -16,5 +16,28 @@
   "dayReviews_one": "{{day}}: liczba powtórek: {{count}}",
   "dayReviews_few": "{{day}}: liczba powtórek: {{count}}",
   "dayReviews_many": "{{day}}: liczba powtórek: {{count}}",
-  "dayReviews_other": "{{day}}: liczba powtórek: {{count}}"
+  "dayReviews_other": "{{day}}: liczba powtórek: {{count}}",
+  "streak": {
+    "title_one": "Seria: {{count}} dzień",
+    "title_few": "Seria: {{count}} dni",
+    "title_many": "Seria: {{count}} dni",
+    "title_other": "Seria: {{count}} dnia",
+    "close": "Zamknij",
+    "todayTier": "Dziś: {{tier}}",
+    "noneYet": "Dziś jeszcze bez powtórek",
+    "toNext_one": "Jeszcze {{count}} pytanie do poziomu: {{tier}}",
+    "toNext_few": "Jeszcze {{count}} pytania do poziomu: {{tier}}",
+    "toNext_many": "Jeszcze {{count}} pytań do poziomu: {{tier}}",
+    "toNext_other": "Jeszcze {{count}} pytania do poziomu: {{tier}}",
+    "topTier": "Najwyższy poziom osiągnięty dziś",
+    "calendarLabel": "Kalendarz serii",
+    "daySeeded": "{{day}}: seria początkowa",
+    "tiers": {
+      "flame": "Płomień",
+      "topaz": "Topaz",
+      "sapphire": "Szafir",
+      "amethyst": "Ametyst",
+      "pearl": "Perła"
+    }
+  }
 }
