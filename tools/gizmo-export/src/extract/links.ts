@@ -32,3 +32,22 @@ export function collectDeckLinks(
   }
   return links;
 }
+
+/** Builds a discovered page beneath a canonical deck URL without changing its query or fragment. */
+export function deckPageUrl(deckUrl: string, path: string): string {
+  const url = new URL(deckUrl);
+  url.pathname = `${url.pathname.replace(/\/+$/, '')}/${path.replace(/^\/+|\/+$/g, '')}`;
+  url.search = '';
+  url.hash = '';
+  return url.toString();
+}
+
+/** Reduces a discovered Gizmo deck subpage back to its canonical `/decks/:id` URL. */
+export function canonicalDeckUrl(raw: string): string {
+  const url = new URL(raw);
+  const match = /^(\/decks\/[^/]+)(?:\/.*)?$/.exec(url.pathname);
+  if (match?.[1]) url.pathname = match[1];
+  url.search = '';
+  url.hash = '';
+  return url.toString();
+}

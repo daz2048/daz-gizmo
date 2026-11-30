@@ -3,13 +3,16 @@ import type { Page } from 'playwright';
 import { RawStore } from '../capture.ts';
 import type { GizmoConfig } from '../config.ts';
 import {
+  addDiscoveredDecks,
+  addDiscoveredMaterials,
   loadCheckpoint,
   newCheckpoint,
   pendingDecks,
+  pendingMaterials,
   saveCheckpoint,
   type Checkpoint,
 } from '../extract/checkpoint.ts';
-import { collectDeckLinks } from '../extract/links.ts';
+import { canonicalDeckUrl, collectDeckLinks, deckPageUrl } from '../extract/links.ts';
 import { scrollUntilSettled } from '../extract/scroll.ts';
 import { KillSwitchError, type Throttle } from '../guard.ts';
 import { newRunId } from '../paths.ts';
@@ -89,7 +92,45 @@ async function discoverDeckLinks(
     maxScrolls: options.maxScrolls,
     patience: PATIENCE,
   });
-  return collectDeckLinks([...hrefs], page.url(), patterns, config);
+  return collectDeckLinks([...hrefs], page.url(), patterns, config).map(canonicalDeckUrl);
+}
+
+async function inspectDeckPage(
+  session: Session,
+  config: GizmoConfig,
+  patterns: string[],
+  options: AutoOptions,
+  responseCount: () => number,
+): Promise<{
+  links: string[];
+  materialLinks: string[];
+  rounds: number;
+  settled: boolean;
+}> {
+  await settle(session.page);
+  const hrefs = new Set<string>();
+  const collect = async () => (await hrefsOnPage(session.page)).forEach((h) => hrefs.add(h));
+  await collect();
+  const scrolled = await scrollUntilSettled({
+    step: async () => {
+      const state = await scrollStep(session.page);
+      await collect();
+      return state;
+    },
+    responseCount,
+    pause: () => sleep(options.scrollPause.nextDelay()),
+    killSwitch: session.killSwitch,
+    maxScrolls: options.maxScrolls,
+    patience: PATIENCE,
+  });
+  return {
+    links: collectDeckLinks([...hrefs], session.page.url(), patterns, config).map(canonicalDeckUrl),
+    materialLinks: config.materialLinkPattern
+      ? collectDeckLinks([...hrefs], session.page.url(), [config.materialLinkPattern], config)
+      : [],
+    rounds: scrolled.rounds,
+    settled: scrolled.settled,
+  };
 }
 
 function printPlan(checkpoint: Checkpoint, pending: string[]): void {
@@ -110,12 +151,19 @@ export async function runExtractAuto(
   options: AutoOptions,
 ): Promise<void> {
   requireApiHosts(config);
-  if (!config.deckListUrl || !config.deckLinkPattern) {
+  if (
+    !config.deckListUrl ||
+    !config.deckLinkPattern ||
+    !config.deckMaterialsPath ||
+    !config.deckCardsPath
+  ) {
     throw new CliError(
       [
-        'Auto mode needs deckListUrl and deckLinkPattern in the config (discover them with recon):',
+        'Auto mode needs deck list, link and page paths in the config (discover them with recon):',
         '  npm run cli -w @daz-gizmo/gizmo-export -- config set deckListUrl <your My Decks page URL>',
         '  npm run cli -w @daz-gizmo/gizmo-export -- config set deckLinkPattern <regex matching deck links>',
+        '  npm run cli -w @daz-gizmo/gizmo-export -- config set deckMaterialsPath <materials path>',
+        '  npm run cli -w @daz-gizmo/gizmo-export -- config set deckCardsPath <all-cards path>',
         'Or use the default assisted mode, which needs neither.',
       ].join('\n'),
     );
@@ -142,9 +190,18 @@ export async function runExtractAuto(
 
   const store = options.dryRun ? undefined : await RawStore.open(dir, runId, 'auto');
   let responses = 0;
+  const directCards = new Map<string, number>();
   const session = await openSession(env, config, {
     sink: async (capture) => {
       responses += 1;
+      if (capture.body && typeof capture.body === 'object' && !Array.isArray(capture.body)) {
+        const body = capture.body as Record<string, unknown>;
+        const id = body['deck_id'];
+        const count = body['direct_num_cards'];
+        if ((typeof id === 'string' || typeof id === 'number') && typeof count === 'number') {
+          directCards.set(String(id), count);
+        }
+      }
       await store?.write(capture);
     },
     nextSeq: () => store?.allocateSeq() ?? 0,
@@ -157,44 +214,97 @@ export async function runExtractAuto(
       checkpoint = newCheckpoint(runId, links, Date.now());
       if (!options.dryRun) await saveCheckpoint(dir, checkpoint);
     }
-    const pending = pendingDecks(checkpoint, options.limit);
-    printPlan(checkpoint, pending);
+    printPlan(checkpoint, pendingDecks(checkpoint, options.limit));
     if (options.dryRun) {
       console.log('\nDry run: nothing beyond the list page was opened.');
       return;
     }
+    const activeCheckpoint = checkpoint;
 
     let consecutiveFailures = 0;
-    for (const [i, url] of pending.entries()) {
-      session.killSwitch.assertOk();
-      await options.throttle.wait();
+    let visited = 0;
+    while (true) {
+      const [url] = pendingDecks(checkpoint);
+      if (!url || (options.limit !== undefined && visited >= options.limit)) break;
+      visited++;
       const before = responses;
+      let rounds = 0;
+      let settled = true;
+      let currentPage = '';
       try {
-        await session.goto(url);
-        await settle(session.page);
-        const scrolled = await scrollUntilSettled({
-          step: () => scrollStep(session.page),
-          responseCount: () => responses,
-          pause: () => sleep(options.scrollPause.nextDelay()),
-          killSwitch: session.killSwitch,
-          maxScrolls: options.maxScrolls,
-          patience: PATIENCE,
-        });
+        const visit = async (label: string, pageUrl: string) => {
+          currentPage = label;
+          session.killSwitch.assertOk();
+          await options.throttle.wait();
+          try {
+            await session.goto(pageUrl);
+            const inspected = await inspectDeckPage(
+              session,
+              config,
+              patterns,
+              options,
+              () => responses,
+            );
+            const added = addDiscoveredDecks(activeCheckpoint, inspected.links);
+            if (added > 0) {
+              console.log(
+                `      + ${added} newly discovered deck link${added === 1 ? '' : 's'} from ${label}`,
+              );
+            }
+            const materials = addDiscoveredMaterials(activeCheckpoint, inspected.materialLinks);
+            if (materials > 0) {
+              console.log(
+                `      + ${materials} read-only material link${materials === 1 ? '' : 's'} from ${label}`,
+              );
+            }
+            rounds += inspected.rounds;
+            settled &&= inspected.settled;
+          } finally {
+            options.throttle.done();
+          }
+        };
+        await visit('materials', deckPageUrl(url, config.deckMaterialsPath));
+        const id = /\/decks\/([^/]+)(?:\/|$)/.exec(new URL(url).pathname)?.[1];
+        if (!id || (directCards.get(id) ?? 1) > 0) {
+          await visit('cards', deckPageUrl(url, config.deckCardsPath));
+        }
+        for (const materialUrl of pendingMaterials(activeCheckpoint)) {
+          currentPage = 'material';
+          session.killSwitch.assertOk();
+          await options.throttle.wait();
+          try {
+            await session.goto(materialUrl);
+            await settle(session.page);
+            const scrolled = await scrollUntilSettled({
+              step: () => scrollStep(session.page),
+              responseCount: () => responses,
+              pause: () => sleep(options.scrollPause.nextDelay()),
+              killSwitch: session.killSwitch,
+              maxScrolls: options.maxScrolls,
+              patience: PATIENCE,
+            });
+            rounds += scrolled.rounds;
+            settled &&= scrolled.settled;
+            activeCheckpoint.completedMaterials.push(materialUrl);
+          } finally {
+            options.throttle.done();
+          }
+        }
         const captured = responses - before;
         checkpoint.completed.push(url);
         checkpoint.failed = checkpoint.failed.filter((f) => f.url !== url);
         checkpoint.notes[url] = {
           responses: captured,
-          rounds: scrolled.rounds,
-          settled: scrolled.settled,
+          rounds,
+          settled,
         };
         consecutiveFailures = 0;
         console.log(
-          `  [${i + 1}/${pending.length}] ${redactUrl(url)} -> ${captured} responses, ${scrolled.rounds} scroll rounds`,
+          `  [${checkpoint.completed.length}/${checkpoint.decks.length}] ${redactUrl(url)} -> ${captured} responses, ${rounds} scroll rounds`,
         );
         if (captured === 0)
           console.log('      warning: nothing captured (cached page, or wrong apiHosts?)');
-        if (!scrolled.settled) {
+        if (!settled) {
           console.log(
             '      warning: hit the scroll limit, so this deck may be incomplete; check it in the UI',
           );
@@ -202,9 +312,12 @@ export async function runExtractAuto(
       } catch (error) {
         if (error instanceof KillSwitchError) throw error;
         const message = scrubText(error instanceof Error ? error.message : String(error));
-        checkpoint.failed.push({ url, error: message });
+        checkpoint.failed = [
+          ...checkpoint.failed.filter((failure) => failure.url !== url),
+          { url, error: message },
+        ];
         console.log(
-          `  [${i + 1}/${pending.length}] FAILED ${redactUrl(url)}: ${message.split('\n')[0]}`,
+          `  [${checkpoint.completed.length + 1}/${checkpoint.decks.length}] FAILED ${redactUrl(url)} on ${currentPage || 'deck'}: ${message.split('\n')[0]}`,
         );
         if (++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
           throw new CliError(
@@ -212,7 +325,6 @@ export async function runExtractAuto(
           );
         }
       } finally {
-        options.throttle.done();
         await saveCheckpoint(dir, checkpoint);
       }
     }

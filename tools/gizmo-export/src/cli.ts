@@ -47,7 +47,7 @@ export function buildProgram(getEnv: () => CommandEnv): Command {
   const program = new Command('gizmo-export')
     .helpOption(false)
     .showHelpAfterError('(run with -h for help)')
-    .description('Back up your own Gizmo flashcards into an ExportBundle v1');
+    .description('Back up your own Gizmo flashcards into an ExportBundle');
 
   program
     .command('login')
@@ -182,7 +182,7 @@ export function buildProgram(getEnv: () => CommandEnv): Command {
   program
     .command('normalize')
     .helpOption(false)
-    .description('Turn a raw run (or a CSV) into a validated ExportBundle v1')
+    .description('Turn a raw run (or a CSV) into a validated ExportBundle')
     .option('--run <id|latest>', 'Raw run to normalize (default latest)')
     .option('--csv <file>', 'Use a CSV with columns deck,front,back instead of a raw run')
     .option('--deck-column <name>', 'Header name of the deck column in the CSV', 'deck')
@@ -207,6 +207,88 @@ export function buildProgram(getEnv: () => CommandEnv): Command {
           ...(o.mapper ? { mapper: o.mapper } : {}),
           ...(o.out ? { out: o.out } : {}),
           ...(o.scrapedAt ? { scrapedAt: o.scrapedAt } : {}),
+        });
+      },
+    );
+
+  const snapshot = program
+    .command('snapshot')
+    .helpOption(false)
+    .description('Create or compare dated, lossless Gizmo source snapshots')
+    .action(() => {
+      process.stdout.write(renderHelp(program, 'snapshot', { full: false, color: colorEnabled() }));
+    });
+  snapshot
+    .command('create')
+    .helpOption(false)
+    .description('Archive deck-owned records from a raw run under imports_gizmo_ai')
+    .option('--run <id|latest>', 'Raw run to archive', 'latest')
+    .option('--out <dir>', 'Archive root (default imports_gizmo_ai)')
+    .option('--previous <id|latest>', 'Previous snapshot to compare; defaults to the latest')
+    .option('--root <id>', 'Owned root deck id, repeatable', collect, [] as string[])
+    .action(async (o: { run: string; out?: string; previous?: string; root: string[] }) => {
+      const { runSnapshotCreate } = await import('./commands/snapshot.ts');
+      const env = getEnv();
+      await runSnapshotCreate(
+        env,
+        {
+          run: o.run,
+          rootIds: o.root,
+          ...(o.out ? { out: o.out } : {}),
+          ...(o.previous ? { previous: o.previous } : {}),
+        },
+        await loadConfig(env.paths),
+      );
+    });
+  snapshot
+    .command('diff')
+    .helpOption(false)
+    .description('Compare two source snapshots without changing app data')
+    .argument('<previous-id>')
+    .argument('<current-id>')
+    .option('--out <file>', 'Write the JSON diff instead of printing it')
+    .option('--archive <dir>', 'Archive root (default imports_gizmo_ai)')
+    .action(async (previous: string, current: string, o: { out?: string; archive?: string }) => {
+      const { runSnapshotDiff } = await import('./commands/snapshot.ts');
+      await runSnapshotDiff(getEnv(), {
+        previous,
+        current,
+        ...(o.out ? { out: o.out } : {}),
+        ...(o.archive ? { importsDir: o.archive } : {}),
+      });
+    });
+
+  const catalog = program
+    .command('catalog')
+    .helpOption(false)
+    .description('Generate built-in public deck bundles and Vite loaders')
+    .action(() => {
+      process.stdout.write(renderHelp(program, 'catalog', { full: false, color: colorEnabled() }));
+    });
+  catalog
+    .command('build')
+    .helpOption(false)
+    .description('Split a verified bundle into the four root-deck catalog bundles')
+    .option('--bundle <file|latest>', 'Verified source bundle', 'latest')
+    .requiredOption('--snapshot <id>', 'Immutable imports_gizmo_ai snapshot id')
+    .option('--root <id>', 'Root Gizmo deck id, repeatable', collect, [] as string[])
+    .option('--out <dir>', 'Bundle output directory')
+    .option('--web-source <file>', 'Generated TypeScript catalog module')
+    .action(
+      async (o: {
+        bundle: string;
+        snapshot: string;
+        root: string[];
+        out?: string;
+        webSource?: string;
+      }) => {
+        const { runCatalogBuild } = await import('./commands/catalog.ts');
+        await runCatalogBuild(getEnv(), {
+          bundle: o.bundle,
+          snapshot: o.snapshot,
+          rootIds: o.root,
+          ...(o.out ? { out: o.out } : {}),
+          ...(o.webSource ? { webSource: o.webSource } : {}),
         });
       },
     );

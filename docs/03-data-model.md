@@ -74,6 +74,11 @@ is not a highlight.
 Validated by the same zod schema on both sides (`parseBundle`) plus `checkBundleIntegrity` (duplicate ids, orphan cards/schedules,
 missing media). The app's own backup uses the identical shape, so **scrape-import and backup-restore share one code path**.
 
+Gizmo rescue also has a separate lossless source archive in `imports_gizmo_ai`. Its manifest points to
+content-addressed deck/card/material JSON and media objects. `ExportBundle` is generated from that
+archive and remains the only app import format; the archive does not add Dexie tables or change this
+schema.
+
 `deletions` lets a review log point at a card that is no longer listed: the history of a deleted card stays valid. An item listed in both
 the bundle and its `deletions` is an integrity error. A restore (replace) takes the bundle's deletions as they are; a merge adds the ones
 not known here, except any that would contradict a deck or card still live here.

@@ -69,11 +69,15 @@ npm run export:login      # log in to Gizmo yourself in the opened browser
 npm run export:recon      # browse My Decks; records response SHAPES (no content) to learn the API
 npm run export:run        # capture raw responses (assisted: you open each deck)
 npm run export:media      # download images
+npm run export:snapshot                                   # dated exact source archive
 npm run export:normalize  # raw -> data/bundles/gizmo-export-<date>.json
 npm run export:verify     # counts, schema, integrity
 ```
 
 Also send Gizmo the data-access request in [docs/gizmo-data-request.md](docs/gizmo-data-request.md).
+Lossless source snapshots live in `imports_gizmo_ai/`, while the generated `ExportBundle` remains the
+single format imported by the app. The app's **Public decks** page ships curated snapshots of the four
+rescued deck trees and uses the normal previewed, idempotent merge/overwrite flow.
 
 ## Backups
 

@@ -236,10 +236,17 @@ describe('guard.data-valid', () => {
     expect(bundleProblems('b.json', JSON.stringify(leaky))).toContain('b.json: contains a jwt');
   });
 
-  it('checks only tracked bundles and backups, and does nothing when there are none', async () => {
+  it('checks tracked backups, app bundles and public catalog data', async () => {
     expect(await dataValid(repo({ 'README.md': 'x' }))).toEqual([]);
     expect(await dataValid(repo({ 'data/bundles/a.json': 'not json' }))).toHaveLength(1);
     expect(await dataValid(repo({ 'data/backups/a.json': valid }))).toEqual([]);
+    expect(
+      await dataValid(
+        repo({
+          'imports_gizmo_ai/catalog.json': '{"schema":"wrong"}',
+        }),
+      ),
+    ).toHaveLength(1);
   });
 });
 

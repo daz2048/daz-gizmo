@@ -16,6 +16,12 @@ export interface GizmoConfig {
   publicDeckLinkPattern?: string;
   /** The "My decks" page. Must be on app.gizmo.ai. */
   deckListUrl?: string;
+  /** Relative path for a deck's materials page, discovered during recon. */
+  deckMaterialsPath?: string;
+  /** Relative path for a deck's direct-card page, discovered during recon. */
+  deckCardsPath?: string;
+  /** Regex for read-only material links discovered beneath deck pages. */
+  materialLinkPattern?: string;
 }
 
 export const CONFIG_KEYS = [
@@ -24,6 +30,9 @@ export const CONFIG_KEYS = [
   'deckLinkPattern',
   'publicDeckLinkPattern',
   'deckListUrl',
+  'deckMaterialsPath',
+  'deckCardsPath',
+  'materialLinkPattern',
 ] as const;
 export type ConfigKey = (typeof CONFIG_KEYS)[number];
 
@@ -58,6 +67,14 @@ function normalizeDeckListUrl(input: string): string {
 
 const uniq = (items: string[]) => [...new Set(items)];
 
+function normalizeRelativePath(input: string): string {
+  const path = input.trim().replace(/^\/+|\/+$/g, '');
+  if (!path || /[?#]/.test(path) || path.split('/').includes('..')) {
+    throw new Error(`Invalid relative deck path "${input}"`);
+  }
+  return path;
+}
+
 export function setConfigValue(config: GizmoConfig, key: ConfigKey, values: string[]): GizmoConfig {
   const next: GizmoConfig = { ...config };
   switch (key) {
@@ -71,7 +88,8 @@ export function setConfigValue(config: GizmoConfig, key: ConfigKey, values: stri
       );
       break;
     case 'deckLinkPattern':
-    case 'publicDeckLinkPattern': {
+    case 'publicDeckLinkPattern':
+    case 'materialLinkPattern': {
       const [value] = values;
       if (value === undefined) delete next[key];
       else next[key] = assertRegex(value, key);
@@ -81,6 +99,13 @@ export function setConfigValue(config: GizmoConfig, key: ConfigKey, values: stri
       const [value] = values;
       if (value === undefined) delete next.deckListUrl;
       else next.deckListUrl = normalizeDeckListUrl(value);
+      break;
+    }
+    case 'deckMaterialsPath':
+    case 'deckCardsPath': {
+      const [value] = values;
+      if (value === undefined) delete next[key];
+      else next[key] = normalizeRelativePath(value);
       break;
     }
   }

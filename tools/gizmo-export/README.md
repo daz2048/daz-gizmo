@@ -1,6 +1,6 @@
 # @daz-gizmo/gizmo-export
 
-Backs up **your own** flashcards from gizmo.ai into an `ExportBundle v1` JSON (`@daz-gizmo/core`), because Gizmo
+Backs up **your own** flashcards from gizmo.ai into an `ExportBundle v4` JSON (`@daz-gizmo/core`), because Gizmo
 has no data export. You run it yourself, logged in as yourself; the tool never sees your password.
 
 > **Terms-of-service caveat.** Gizmo's terms forbid "robot, spider or other automatic device" copying of the
@@ -20,16 +20,18 @@ has no data export. You run it yourself, logged in as yourself; the tool never s
 
 All commands run from the repo root. Each has a root alias; extra flags go after `--`:
 
-| Step | Command                                                      |
-| ---- | ------------------------------------------------------------ |
-| 1    | `npm run export:login`                                       |
-| 2    | `npm run export:recon`                                       |
-| 3    | `npm run cli -w @daz-gizmo/gizmo-export -- config set ...`   |
-| 4    | `npm run export:run` (extract)                               |
-| 5    | `npm run export:media`                                       |
-| 6    | `npm run export:normalize`                                   |
-| 7    | `npm run export:verify -- --bundle latest --min-cards 2000`  |
-| 8    | review, then `git add data/bundles` and commit (you do this) |
+| Step | Command                                                     |
+| ---- | ----------------------------------------------------------- |
+| 1    | `npm run export:login`                                      |
+| 2    | `npm run export:recon`                                      |
+| 3    | `npm run cli -w @daz-gizmo/gizmo-export -- config set ...`  |
+| 4    | `npm run export:run` (extract)                              |
+| 5    | `npm run export:media`                                      |
+| 6    | `... snapshot create --run latest`                          |
+| 7    | `npm run export:normalize`                                  |
+| 8    | `npm run export:verify -- --bundle latest --min-cards 2000` |
+| 9    | `... catalog build --snapshot <run> --root <id> ...`        |
+| 10   | review, then commit after explicit approval                 |
 
 `-h` on any command shows a compact help page, `-h --full` the full guide. `-debug` writes timings, paths and a
 log tail to stderr (never card text or secrets).
@@ -59,6 +61,9 @@ log tail to stderr (never card text or secrets).
    # auto mode only:
    npm run cli -w @daz-gizmo/gizmo-export -- config set deckListUrl https://app.gizmo.ai/<your My Decks page>
    npm run cli -w @daz-gizmo/gizmo-export -- config set deckLinkPattern '<regex matching deck links>'
+   npm run cli -w @daz-gizmo/gizmo-export -- config set deckMaterialsPath materials
+   npm run cli -w @daz-gizmo/gizmo-export -- config set deckCardsPath all-cards
+   npm run cli -w @daz-gizmo/gizmo-export -- config set materialLinkPattern '<regex for lessons/imports/files>'
    ```
 
    If the API is same-origin, use `app.gizmo.ai` as the API host. Hosts are never guessed by the tool.
@@ -69,7 +74,9 @@ log tail to stderr (never card text or secrets).
      the HTTP method) to
      `data/raw/<run-id>/responses/<seq>-<slug>.json` (+ `manifest.json`), with a live counter. Enter to finish.
    - `--mode auto` (opt-in): opens the deck list, collects links matching `deckLinkPattern`, visits **one deck at
-     a time** with a 2-4 s jittered pause and scrolls until nothing new loads (bounded by `--max-scrolls`).
+     a time** with a 2-4 s jittered pause, recursively queues newly discovered subdecks, visits the
+     configured Materials and All cards pages, and scrolls until nothing new loads (bounded by
+     `--max-scrolls`).
      `--dry-run` lists what would be visited, `--limit N` caps it, `--resume <run-id>` continues from
      `checkpoint.json`. It never clicks anything. `--include-public` only adds links matching an optional
      `publicDeckLinkPattern` and otherwise changes nothing. Its scroll detection is best effort: if a deck
@@ -79,11 +86,14 @@ log tail to stderr (never card text or secrets).
    `data/media/<sha256>.<ext>` + `data/media/index.json` (URL without signature params -> sha256). Existing files
    are skipped, so re-running is safe. `--dry-run` lists what would be fetched. Hosts that are not allowlisted
    are reported but never contacted.
-6. **normalize** (`npm run export:normalize`): raw run (`--run <id|latest>`) -> validated bundle through the
+6. **snapshot**:
+   `npm run cli -w @daz-gizmo/gizmo-export -- snapshot create --run latest` writes a dated manifest
+   plus deduplicated, content-addressed JSON in `imports_gizmo_ai`. Compare two snapshots with
+   `snapshot diff <previous> <current>`. Source material the app does not model is retained here.
+7. **normalize** (`npm run export:normalize`): raw run (`--run <id|latest>`) -> validated bundle through the
    mapper registry. Writes `data/bundles/gizmo-export-<yyyymmdd>.json` and `.report.json` (counts per deck,
    type histogram, unmapped items, missing media). Ids are derived from the Gizmo ids, so reruns are idempotent;
-   image URLs become `media:<sha256>`. **Until the `gizmo-v1` mapper exists this stops with a list of the
-   endpoint patterns it saw** (see below). Manual fallback for data rescued some other way (PDF, copy/paste):
+   image URLs become `media:<sha256>`. Manual fallback for data rescued some other way (PDF, copy/paste):
 
    ```bash
    npm run export:normalize -- --csv rescued.csv [--deck-column deck]
@@ -93,13 +103,16 @@ log tail to stderr (never card text or secrets).
    quotes, embedded newlines, BOM and `;`/tab delimiters are handled. Rows without a deck go into a deck named
    after the file. Every row becomes a `qa` card.
 
-7. **verify**: `npm run export:verify -- --bundle latest --min-cards 2000 --expected counts.json` where
+8. **verify**: `npm run export:verify -- --bundle latest --min-cards 2000 --expected counts.json` where
    `counts.json` is `{ "Deck title": 42 }` copied from the Gizmo UI. Runs `parseBundle` +
    `checkBundleIntegrity`, prints per-deck counts, the card-type histogram, media coverage and the unmapped
    count, and exits 1 on errors or any mismatch (`--strict` also fails on warnings).
-8. **commit** the bundle (`data/bundles/` is tracked and text-only; `data/raw`, `data/media`,
-   `data/.browser-profile` and `data/.run` are gitignored). Also cross-check a few decks against Gizmo's own
-   Print-to-PDF.
+9. **catalog**:
+   `npm run cli -w @daz-gizmo/gizmo-export -- catalog build --snapshot <run> --root <id> ...`
+   splits the full bundle into self-contained per-root bundles under `imports_gizmo_ai/app-bundles`
+   and regenerates the app's lazy Public decks loader.
+10. **review** the archive and generated bundles (`data/raw`, `data/media`, `data/.browser-profile` and
+    `data/.run` remain gitignored). Cross-check sampled cards against Gizmo's own Print-to-PDF.
 
 ## Guardrails (enforced in `src/guard.ts` and covered by tests)
 
@@ -135,11 +148,11 @@ log tail to stderr (never card text or secrets).
 launches an installed Chrome instead of Playwright's Chromium (useful if Google login rejects it); keep it the same for
 every command because browser profiles are not portable.
 
-## The `gizmo-v1` mapper is a follow-up
+## The `gizmo-v1` mapper
 
-`src/normalize/mappers/gizmo-v1.ts` is a registered **stub**: `detect()` returns `false`. The real payload is
-unknown until recon has run, so the mapper must be written afterwards, from `docs/recon/network-shapes.md` and a
-few small synthetic/redacted fixtures in `fixtures/`. The interface:
+`src/normalize/mappers/gizmo-v1.ts` recognises the shapes documented in
+`docs/recon/network-shapes.md`. It reconstructs the hierarchy as folders/decks, maps observed card
+prompts and segments to `Rich` Markdown, and reports unmappable items. The interface is:
 
 ```ts
 interface GizmoMapper {
@@ -152,10 +165,8 @@ interface GizmoMapper {
 }
 ```
 
-Use `buildFolder`/`buildDeck`/`buildCard` (`mappers/build.ts`) for deterministic ids and `origin`, map Gizmo
-types onto the 7 core card types, send anything unmappable to `unmapped` (and emit a `qaDraft` fallback when the
-text is recoverable), and register it in `mappers/index.ts`. The pipeline handles merging, media rewriting,
-validation and the report.
+The pipeline handles merging, media rewriting, validation and the report. Unsupported non-card
+material stays in the exact snapshot instead of being forced into a misleading card type.
 
 ## Troubleshooting
 
@@ -169,7 +180,7 @@ validation and the report.
 | `STOPPED: HTTP 429/403` or challenge         | Do not retry immediately; solve the challenge manually, wait, then resume                                                                                                                                       |
 | A deck hit the scroll limit                  | Finish that deck in assisted mode                                                                                                                                                                               |
 | `media` stops with 403                       | Downloads use plain HTTP with your session cookies; a bot-protected image host stops the run (kill switch). Report it; a page-based download is a possible follow-up                                            |
-| `normalize`: "No mapper recognised this run" | Expected until `gizmo-v1` exists; use `--csv` or implement the mapper                                                                                                                                           |
+| `normalize`: "No mapper recognised this run" | Re-run recon and compare `docs/recon/network-shapes.md`; use `--csv` only as the manual fallback                                                                                                                |
 
 ## Development
 

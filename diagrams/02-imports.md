@@ -327,7 +327,7 @@ flowchart LR
     ids["ids.ts"]
     subgraph mappers["mappers/"]
       mindex["index.ts<br/>MAPPERS registry"]
-      gizmov1["gizmo-v1.ts<br/>(stub until recon)"]
+      gizmov1["gizmo-v1.ts<br/>(recursive recon-driven mapper)"]
       simplecsv["simple-csv.ts"]
       build["build.ts"]
       mtypes["types.ts"]

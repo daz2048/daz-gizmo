@@ -30,6 +30,8 @@ Private, single-user, browser-only flashcard app + Gizmo rescue tool. See `READM
 ## Privacy and safety
 
 - `data/raw/`, `data/media/`, `data/.browser-profile/` are **never committed** (the browser profile contains live Gizmo session cookies).
+- `imports_gizmo_ai/` contains dated deck-owned source snapshots and generated public `ExportBundle`
+  catalog files. It must never contain account/profile/social data, request headers, cookies or tokens.
 - Never write or print tokens, cookies, auth headers or personal data to files, logs or docs. `tools/gizmo-export/src/redact.ts` is mandatory for anything persisted.
 - Never commit or push without explicit user authorisation.
 

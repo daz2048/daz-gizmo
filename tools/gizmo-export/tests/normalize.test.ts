@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { deterministicId } from '../src/normalize/ids.ts';
 import { readCsvCards } from '../src/normalize/csv.ts';
 import { MAPPERS } from '../src/normalize/mappers/index.ts';
+import { snapshotRecordsFromResponses } from '../src/normalize/mappers/gizmo-v1.ts';
 import { rewriteMarkdownMedia } from '../src/normalize/mediaRewrite.ts';
 import {
   NoMapperError,
@@ -155,12 +156,28 @@ describe('rewriteMarkdownMedia', () => {
 });
 
 describe('mapper selection', () => {
-  it('ships the gizmo-v1 stub, which never detects anything', () => {
-    const stub = MAPPERS.find((m) => m.name === 'gizmo-v1');
-    expect(stub?.detect([])).toBe(false);
-    expect(() => stub?.map([], { scrapedAt: 0, resolveMedia: () => undefined })).toThrow(
-      /not implemented/,
-    );
+  it('recognises the observed Gizmo v1 deck and card payloads', () => {
+    const mapper = MAPPERS.find((m) => m.name === 'gizmo-v1');
+    expect(mapper?.detect([])).toBe(false);
+    expect(
+      mapper?.detect([
+        {
+          seq: 1,
+          url: 'https://proxy.gizmo.ai/api/get_deck',
+          pattern: 'proxy.gizmo.ai/api/get_deck',
+          method: 'POST',
+          status: 200,
+          capturedAt: SCRAPED_AT,
+          body: {
+            deck_id: 1,
+            name: 'Synthetic deck',
+            child_decks: [],
+            direct_num_cards: 1,
+            total_num_cards: 1,
+          },
+        },
+      ]),
+    ).toBe(true);
   });
 
   it('throws a helpful error listing observed endpoint patterns when nothing detects the run', async () => {
@@ -182,5 +199,123 @@ describe('mapper selection', () => {
 
   it('rejects an unknown --mapper name', () => {
     expect(() => selectMapper([], 'nope')).toThrow(/Unknown mapper "nope"/);
+  });
+
+  it('maps nested Gizmo details, cloze prompts and direct-card pages', () => {
+    const response = (seq: number, body: unknown) => ({
+      seq,
+      url: `https://proxy.gizmo.ai/api/get_deck?page=${seq}`,
+      pattern: 'proxy.gizmo.ai/api/get_deck',
+      method: 'POST',
+      status: 200,
+      capturedAt: SCRAPED_AT + seq,
+      body,
+    });
+    const { bundle, report } = normalizeResponses({
+      source: 'raw:test',
+      scrapedAt: SCRAPED_AT,
+      mediaIndex: {},
+      config,
+      responses: [
+        response(1, {
+          deck_id: 10,
+          name: 'Root',
+          parent_deck_id: null,
+          parent_deck_id_path: [],
+          parent_deck_path: [],
+          direct_num_cards: 0,
+          total_num_cards: 1,
+          created_on: '2026-01-01T00:00:00Z',
+          child_decks: [
+            {
+              deck_id: 11,
+              name: 'Leaf',
+              parent_deck_id: 10,
+              parent_deck_id_path: [10],
+              parent_deck_path: ['Root'],
+              direct_num_cards: 1,
+              total_num_cards: 1,
+              child_decks: [],
+            },
+          ],
+        }),
+        response(2, {
+          deck_id: 11,
+          name: 'Leaf',
+          parent_deck_id: 10,
+          parent_deck_id_path: [10],
+          parent_deck_path: ['Root'],
+          direct_num_cards: 1,
+          total_num_cards: 1,
+          child_decks: [],
+        }),
+        response(3, {
+          deck_id: 11,
+          offset: 0,
+          total_cards: 1,
+          cards: [
+            {
+              card_id: 99,
+              deck_id: 11,
+              card_source: 'ADD_CARD',
+              statement: 'Question\nAnswer',
+              created_on: '2026-01-01T00:00:00Z',
+              updated_at: '2026-01-02T00:00:00Z',
+              starred: true,
+              question_source: {
+                question: {
+                  question_format: 'CLOZE',
+                  prompt: {
+                    front: 'Question',
+                    back: 'like [answer](#segment-a)',
+                  },
+                  segments: {
+                    a: [{ type: 'correct', state: 'ACTIVE', value: 'answer' }],
+                  },
+                },
+              },
+            },
+          ],
+        }),
+      ],
+    });
+
+    expect(bundle.folders.map((folder) => folder.name)).toEqual(['Root']);
+    expect(bundle.decks.map((deck) => deck.title)).toEqual(['Leaf']);
+    expect(bundle.cards).toHaveLength(1);
+    expect(bundle.cards[0]).toMatchObject({
+      type: 'qa',
+      starred: true,
+      content: {
+        question: { md: 'Question' },
+        answer: { md: 'like ==answer==' },
+      },
+    });
+    expect(report.unmapped).toEqual([]);
+    expect(report.integrity.errors).toEqual([]);
+  });
+
+  it('archives a passively loaded deck lesson as source material', () => {
+    const records = snapshotRecordsFromResponses([
+      {
+        seq: 1,
+        url: 'https://app.gizmo.ai/chat/deck-lesson/abc',
+        pattern: 'proxy.gizmo.ai/ai-tutor/lesson-nodes',
+        method: 'GET',
+        status: 200,
+        capturedAt: SCRAPED_AT,
+        body: {
+          root_deck_id: 10,
+          nodes: [{ node_id: 'one', node_owner: 'private-id', json: { blocks: [] } }],
+        },
+      },
+    ]);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({
+      kind: 'material',
+      rootGizmoId: '10',
+      parentGizmoId: '10',
+    });
+    expect(JSON.stringify(records[0]?.value)).not.toContain('node_owner');
   });
 });

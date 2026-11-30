@@ -11,8 +11,9 @@ export default defineConfig({
     strictPort: true,
   },
   preview: { port: 4173, strictPort: true },
-  // A local app served from localhost: one 1 MB bundle loads instantly, so splitting buys little.
-  build: { chunkSizeWarningLimit: 1200 },
+  // Core app code stays near 1 MB. Public deck JSON is split by root and can produce a large,
+  // intentionally lazy chunk; warn only if a generated root grows beyond roughly 8 MB.
+  build: { chunkSizeWarningLimit: 8200 },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],

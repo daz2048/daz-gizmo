@@ -11,12 +11,15 @@ import {
   setConfigValue,
 } from '../src/config.ts';
 import {
+  addDiscoveredDecks,
+  addDiscoveredMaterials,
   loadCheckpoint,
   newCheckpoint,
   pendingDecks,
+  pendingMaterials,
   saveCheckpoint,
 } from '../src/extract/checkpoint.ts';
-import { collectDeckLinks } from '../src/extract/links.ts';
+import { canonicalDeckUrl, collectDeckLinks, deckPageUrl } from '../src/extract/links.ts';
 import { hasSettled, scrollUntilSettled } from '../src/extract/scroll.ts';
 import { KillSwitch, KillSwitchError } from '../src/guard.ts';
 import {
@@ -44,6 +47,7 @@ describe('paths', () => {
     expect(paths.profileDir).toBe('/somewhere/else/.browser-profile');
     expect(paths.configFile).toBe('/somewhere/else/.run/config.json');
     expect(paths.mediaIndexFile).toBe('/somewhere/else/media/index.json');
+    expect(paths.importsDir).toBe(join(paths.repoRoot, 'imports_gizmo_ai'));
     expect(paths.reconDocFile.endsWith('docs/recon/network-shapes.md')).toBe(true);
     expect(resolveDataPaths({}).dataDir).toBe(join(paths.repoRoot, 'data'));
   });
@@ -67,6 +71,34 @@ describe('paths', () => {
       /No raw runs/,
     );
   });
+
+  it('loads an assisted browser-cache capture containing several raw responses', async () => {
+    const dir = await tmpDir();
+    const runId = '20260101-120000';
+    const responseDir = join(dir, 'raw', runId, 'responses');
+    await mkdir(responseDir, { recursive: true });
+    await writeFile(
+      join(responseDir, '00000-browser-cache.json'),
+      JSON.stringify([
+        {
+          seq: 1,
+          url: 'gizmo-cache:deck/1',
+          pattern: 'gizmo-cache:deck/:id',
+          body: { deck_id: 1 },
+        },
+        {
+          seq: 2,
+          url: 'gizmo-cache:deck/1/cards',
+          pattern: 'gizmo-cache:deck/:id/cards',
+          body: { cards: [] },
+        },
+      ]),
+    );
+    const { loadRawRun } = await import('../src/normalize/raw.ts');
+    expect((await loadRawRun(join(dir, 'raw', runId), runId)).responses.map((r) => r.seq)).toEqual([
+      1, 2,
+    ]);
+  });
 });
 
 describe('config', () => {
@@ -82,11 +114,20 @@ describe('config', () => {
     expect(c.apiHosts).toEqual(['a.test', 'b.test']);
     c = setConfigValue(c, 'deckLinkPattern', ['/decks/[\\w-]+']);
     c = setConfigValue(c, 'deckListUrl', ['/my-decks']);
+    c = setConfigValue(c, 'deckMaterialsPath', ['/materials/']);
+    c = setConfigValue(c, 'deckCardsPath', ['all-cards']);
+    c = setConfigValue(c, 'materialLinkPattern', ['/chat/deck-lesson/']);
     expect(c.deckListUrl).toBe('https://app.gizmo.ai/my-decks');
+    expect(c.deckMaterialsPath).toBe('materials');
+    expect(c.deckCardsPath).toBe('all-cards');
+    expect(c.materialLinkPattern).toBe('/chat/deck-lesson/');
     expect(() => setConfigValue(c, 'deckListUrl', ['https://evil.example.org/x'])).toThrow(
       /app\.gizmo\.ai/,
     );
     expect(() => setConfigValue(c, 'deckLinkPattern', ['(unclosed'])).toThrow(/regular expression/);
+    expect(() => setConfigValue(c, 'deckCardsPath', ['../all-cards'])).toThrow(
+      /relative deck path/,
+    );
     c = setConfigValue(c, 'deckLinkPattern', []);
     expect(c.deckLinkPattern).toBeUndefined();
     expect(setConfigValue(c, 'apiHosts', []).apiHosts).toEqual([]);
@@ -136,6 +177,21 @@ describe('collectDeckLinks', () => {
       'https://app.gizmo.ai/a/1',
       'https://app.gizmo.ai/c/3',
     ]);
+  });
+
+  it('builds a discovered page below a canonical deck URL', () => {
+    expect(deckPageUrl('https://app.gizmo.ai/decks/123?from=list', 'materials')).toBe(
+      'https://app.gizmo.ai/decks/123/materials',
+    );
+  });
+
+  it('canonicalises Gizmo deck subpages without touching other routes', () => {
+    expect(canonicalDeckUrl('https://app.gizmo.ai/decks/123/all-cards?x=1')).toBe(
+      'https://app.gizmo.ai/decks/123',
+    );
+    expect(canonicalDeckUrl('https://app.gizmo.ai/settings?x=1')).toBe(
+      'https://app.gizmo.ai/settings',
+    );
   });
 });
 
@@ -210,5 +266,18 @@ describe('checkpoint', () => {
     expect(await loadCheckpoint(dir)).toBeUndefined();
     await saveCheckpoint(dir, cp);
     expect(await loadCheckpoint(dir)).toEqual(cp);
+  });
+
+  it('adds recursively discovered decks once and in discovery order', () => {
+    const cp = newCheckpoint('20260101-000000', ['root'], 1);
+    expect(addDiscoveredDecks(cp, ['child', 'root', 'grandchild'])).toBe(2);
+    expect(cp.decks).toEqual(['root', 'child', 'grandchild']);
+  });
+
+  it('tracks read-only material links for checkpoint/resume', () => {
+    const cp = newCheckpoint('20260101-000000', ['root'], 1);
+    expect(addDiscoveredMaterials(cp, ['/lesson/1', '/lesson/1', '/lesson/2'])).toBe(2);
+    cp.completedMaterials.push('/lesson/1');
+    expect(pendingMaterials(cp)).toEqual(['/lesson/2']);
   });
 });

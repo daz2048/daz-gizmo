@@ -50,7 +50,11 @@ export async function loadRawRun(runDir: string, runId: string): Promise<RawRun>
   for (const name of names) {
     try {
       const parsed: unknown = JSON.parse(await readFile(join(dir, name), 'utf8'));
-      if (isRawResponse(parsed)) responses.push(parsed);
+      if (Array.isArray(parsed)) {
+        const valid = parsed.filter(isRawResponse);
+        responses.push(...valid);
+        if (valid.length !== parsed.length) skipped.push(name);
+      } else if (isRawResponse(parsed)) responses.push(parsed);
       else skipped.push(name);
     } catch {
       skipped.push(name);

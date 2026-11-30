@@ -32,6 +32,9 @@ export function AppShell() {
           <NavLink to="/search" className={link}>
             Search
           </NavLink>
+          <NavLink to="/public-decks" className={link}>
+            Public decks
+          </NavLink>
           <span className="flex-1" />
           <NavLink to="/settings" className={link}>
             Settings
