@@ -128,8 +128,37 @@
       "message": "<strong>Reinicio omitido.</strong> {{reasons}} solo se aplicará tras un reinicio.",
       "restartNow": "Reiniciar ahora"
     },
+    "restarted": {
+      "label": "Servidor de desarrollo reiniciado",
+      "message": "<strong>Servidor de desarrollo reiniciado</strong> a las {{time}} ({{trigger}}, tardó {{seconds}} s). Actualiza la página si algo parece desactualizado.",
+      "plain": "<strong>Servidor de desarrollo reiniciado.</strong> Actualiza la página si algo parece desactualizado.",
+      "relaunched": "<strong>Servicio relanzado</strong> con su nuevo código a las {{time}}. Actualiza la página si algo parece desactualizado.",
+      "refresh": "Actualizar página",
+      "dismiss": "Cerrar",
+      "trigger": {
+        "commandLine": "desde la línea de comandos",
+        "webUi": "desde esta aplicación",
+        "filesChanged": "tras cambiar archivos",
+        "recovery": "tras un fallo"
+      }
+    },
+    "relaunching": {
+      "label": "Relanzando el servicio",
+      "title": "Relanzando el servicio…",
+      "body": "Esta página se recarga sola cuando vuelva."
+    },
+    "relaunchFailed": {
+      "label": "No se pudo relanzar el servicio",
+      "title": "El servicio no se relanzó.",
+      "body": "El servicio actual sigue funcionando.",
+      "retry": "Reintentar"
+    },
     "scriptChanged": {
-      "label": "Script del servicio modificado"
+      "label": "Script del servicio modificado",
+      "title": "Actualización del servicio lista.",
+      "relaunch": "Reiniciar servicio",
+      "later": "Más tarde",
+      "dismiss": "Cerrar"
     },
     "data": {
       "label": "Datos de tarjetas nuevos",

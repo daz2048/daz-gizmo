@@ -23,5 +23,19 @@
     "title": "Freunde herausfordern",
     "body": "Spiele einen Stapel gegen einen Freund. Das ist in Arbeit.",
     "play": "Spielen"
+  },
+  "version": {
+    "label": "Version {{version}}",
+    "build": "(Build {{commit}}, {{date}})",
+    "commitOnly": "(Build {{commit}})"
+  },
+  "releases": {
+    "title": "Versionshinweise",
+    "back": "Zurück zur Startseite",
+    "current": "Du verwendest Version {{version}}.",
+    "thisVersion": "Diese Version",
+    "released": "Veröffentlicht am {{date}}",
+    "pr": "Pull Request #{{number}}",
+    "englishOnly": "Die Versionshinweise sind auf Englisch."
   }
 }

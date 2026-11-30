@@ -130,5 +130,8 @@
     "warning": "Esta acción no se puede deshacer. Asegúrate de tener una copia de seguridad desde la que restaurar y luego escribe <0>DELETE</0> para confirmar.",
     "typeLabel": "Escribe DELETE para confirmar",
     "deleted": "Todos los datos se han eliminado"
+  },
+  "about": {
+    "title": "Acerca de"
   }
 }

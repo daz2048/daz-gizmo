@@ -31,6 +31,7 @@ import {
   saveStudySettings,
   type StudySettings,
 } from './studySettings.ts';
+import { VersionLink } from '../releases/ReleaseNotesPage.tsx';
 import type { QuestionMode } from '@julia-studyfox/core';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -58,6 +59,7 @@ export function SettingsPage() {
       <ImportSection />
       <StudySection />
       <DataSection />
+      <AboutSection />
       <DangerSection />
     </div>
   );
@@ -424,6 +426,17 @@ function DataSection() {
           </ul>
         </details>
       )}
+    </Section>
+  );
+}
+
+function AboutSection() {
+  const { t } = useTranslation('settings');
+  return (
+    <Section id="about-heading" title={t('about.title')}>
+      <p>
+        <VersionLink />
+      </p>
     </Section>
   );
 }

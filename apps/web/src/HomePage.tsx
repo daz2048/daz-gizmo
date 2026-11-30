@@ -5,6 +5,7 @@ import { DeckList } from './features/decks/DeckList.tsx';
 import { JumpBackIn } from './features/home/JumpBackIn.tsx';
 import { StudyPrompt } from './features/home/StudyPrompt.tsx';
 import { Mascot } from './features/mascots/Mascot.tsx';
+import { VersionLink } from './features/releases/ReleaseNotesPage.tsx';
 import { StatsPanel, useHomeStats } from './features/stats/StatsPanel.tsx';
 
 export function HomePage() {
@@ -49,6 +50,9 @@ export function HomePage() {
         <StatsPanel stats={stats} />
         <DeckList retention={stats?.retentionByDeck} />
       </div>
+      <footer className="mt-10 border-t border-slate-200 pt-4 text-center dark:border-slate-800">
+        <VersionLink />
+      </footer>
     </>
   );
 }

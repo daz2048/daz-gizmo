@@ -128,5 +128,8 @@
     "warning": "Das lässt sich nicht rückgängig machen. Stelle sicher, dass du eine Sicherung hast, aus der du wiederherstellen kannst, und gib dann zur Bestätigung <0>DELETE</0> ein.",
     "typeLabel": "Gib DELETE zur Bestätigung ein",
     "deleted": "Alle Daten gelöscht"
+  },
+  "about": {
+    "title": "Über"
   }
 }

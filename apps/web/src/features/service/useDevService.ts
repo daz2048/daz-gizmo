@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Snapshot } from '../../../../../scripts/dev-service/protocol.ts';
 
-export type { DataNotice, Snapshot } from '../../../../../scripts/dev-service/protocol.ts';
+export type {
+  DataNotice,
+  RestartRecord,
+  Snapshot,
+} from '../../../../../scripts/dev-service/protocol.ts';
 
 /**
  * Set by `./start-gizmo.sh` only (it passes the local control URL to Vite). Absent in production builds, in
@@ -17,6 +21,7 @@ export interface DevService {
   receivedAt: number;
   restartNow: () => void;
   skipRestart: () => void;
+  relaunchService: () => void;
 }
 
 async function post(path: string): Promise<void> {
@@ -46,5 +51,6 @@ export function useDevService(): DevService | null {
 
   const restartNow = useCallback(() => void post('/restart'), []);
   const skipRestart = useCallback(() => void post('/skip'), []);
-  return state ? { ...state, restartNow, skipRestart } : null;
+  const relaunchService = useCallback(() => void post('/relaunch'), []);
+  return state ? { ...state, restartNow, skipRestart, relaunchService } : null;
 }

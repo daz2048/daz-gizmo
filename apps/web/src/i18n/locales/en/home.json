@@ -23,5 +23,19 @@
     "title": "Challenge friends",
     "body": "Play a deck against a friend. This is on the way.",
     "play": "Play"
+  },
+  "version": {
+    "label": "Version {{version}}",
+    "build": "(build {{commit}}, {{date}})",
+    "commitOnly": "(build {{commit}})"
+  },
+  "releases": {
+    "title": "Release notes",
+    "back": "Back to Home",
+    "current": "You are using version {{version}}.",
+    "thisVersion": "This version",
+    "released": "Released {{date}}",
+    "pr": "Pull request #{{number}}",
+    "englishOnly": "Release notes are written in English."
   }
 }

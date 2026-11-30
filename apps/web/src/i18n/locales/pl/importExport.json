@@ -134,8 +134,37 @@
       "message": "<strong>Pominięto ponowne uruchomienie.</strong> Zmiany ({{reasons}}) zaczną działać dopiero po ponownym uruchomieniu.",
       "restartNow": "Uruchom ponownie teraz"
     },
+    "restarted": {
+      "label": "Serwer deweloperski uruchomiony ponownie",
+      "message": "<strong>Serwer deweloperski uruchomiony ponownie</strong> o {{time}} ({{trigger}}, trwało {{seconds}} s). Odśwież stronę, jeśli coś wygląda na nieaktualne.",
+      "plain": "<strong>Serwer deweloperski uruchomiony ponownie.</strong> Odśwież stronę, jeśli coś wygląda na nieaktualne.",
+      "relaunched": "<strong>Usługa uruchomiona ponownie</strong> z nowym kodem o {{time}}. Odśwież stronę, jeśli coś wygląda na nieaktualne.",
+      "refresh": "Odśwież stronę",
+      "dismiss": "Zamknij",
+      "trigger": {
+        "commandLine": "z wiersza poleceń",
+        "webUi": "z tej aplikacji",
+        "filesChanged": "po zmianie plików",
+        "recovery": "po awarii"
+      }
+    },
+    "relaunching": {
+      "label": "Ponowne uruchamianie usługi",
+      "title": "Ponowne uruchamianie usługi…",
+      "body": "Ta strona sama się przeładuje, gdy usługa wróci."
+    },
+    "relaunchFailed": {
+      "label": "Nie udało się ponownie uruchomić usługi",
+      "title": "Usługa nie została uruchomiona ponownie.",
+      "body": "Obecna usługa nadal działa.",
+      "retry": "Spróbuj ponownie"
+    },
     "scriptChanged": {
-      "label": "Zmieniono skrypt usługi"
+      "label": "Zmieniono skrypt usługi",
+      "title": "Aktualizacja usługi gotowa.",
+      "relaunch": "Uruchom usługę ponownie",
+      "later": "Później",
+      "dismiss": "Zamknij"
     },
     "data": {
       "label": "Nowe dane fiszek",

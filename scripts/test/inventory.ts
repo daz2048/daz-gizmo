@@ -282,8 +282,10 @@ export const AREAS: Record<string, Area> = {
       'apps/web/src/features/home',
       'apps/web/src/HomePage.tsx',
       'apps/web/src/lib/project.ts',
+      'apps/web/src/features/releases',
+      'CHANGELOG.md',
     ],
-    unit: web('errorBoundary', 'theme', 'comingSoon', 'recentDecks'),
+    unit: web('errorBoundary', 'theme', 'comingSoon', 'recentDecks', 'releaseNotes'),
     e2e: ['roundtrip', 'first-run', 'shell', 'mobile'],
   },
   i18n: {

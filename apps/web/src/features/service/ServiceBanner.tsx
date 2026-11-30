@@ -1,10 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button.tsx';
 import { i18n } from '../../i18n/index.ts';
+import { formatSeconds, formatTime } from '../../lib/format.ts';
 import { useTick } from '../../lib/hooks.ts';
-import { useDevService, type DataNotice, type Snapshot } from './useDevService.ts';
+import {
+  loadNoteChoice,
+  loadSeen,
+  NOTE_SNOOZE_MS,
+  noteHidden,
+  noticeVisible,
+  saveNoteChoice,
+  saveSeen,
+  trackService,
+  type RestartedNotice,
+  type SeenService,
+} from './restartNotice.ts';
+import {
+  useDevService,
+  type DataNotice,
+  type RestartRecord,
+  type Snapshot,
+} from './useDevService.ts';
 
 const DISMISSED_KEY = 'daz-gizmo.dismissedDataNotices';
 
@@ -23,7 +41,22 @@ const tones = {
     'border-amber-300 bg-amber-100 text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100',
   red: 'border-red-300 bg-red-100 text-red-950 dark:border-red-700 dark:bg-red-950 dark:text-red-100',
   blue: 'border-sky-300 bg-sky-100 text-sky-950 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-100',
+  green:
+    'border-emerald-300 bg-emerald-100 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100',
 };
+
+const TRIGGERS = {
+  'command line': 'commandLine',
+  'web UI': 'webUi',
+  countdown: 'filesChanged',
+  'no-ui': 'filesChanged',
+  recovery: 'recovery',
+} as const;
+
+function describeTrigger(trigger: string): string {
+  const key = TRIGGERS[trigger as keyof typeof TRIGGERS];
+  return key ? i18n.t(`importExport:service.restarted.trigger.${key}`) : trigger;
+}
 
 function Notice(props: {
   tone: keyof typeof tones;
@@ -70,9 +103,48 @@ export interface ServiceNoticesProps {
   /** Milliseconds left on the restart countdown right now, or null when there is none. */
   remainingMs: number | null;
   dismissed: string[];
+  /** A restart or relaunch this tab noticed, while its notice should still show. */
+  restarted: RestartedNotice | null;
+  /** The user chose Later or Dismiss for the current "service scripts changed" note. */
+  noteHidden: boolean;
   onRestartNow: () => void;
   onSkip: () => void;
   onDismiss: (id: string) => void;
+  onRefresh: () => void;
+  onDismissRestarted: () => void;
+  onRelaunch: () => void;
+  onNoteLater: () => void;
+  onNoteDismiss: () => void;
+}
+
+function RestartedMessage(p: { notice: RestartedNotice; record: RestartRecord | null }) {
+  const { t } = useTranslation('importExport');
+  const r = p.record;
+  if (p.notice.kind === 'relaunch') {
+    return (
+      <Trans
+        t={t}
+        i18nKey="service.restarted.relaunched"
+        values={{ time: formatTime(p.notice.visibleSince ?? Date.now()) }}
+        components={{ strong: <strong /> }}
+      />
+    );
+  }
+  if (!r || r.finishedAt === null) {
+    return <Trans t={t} i18nKey="service.restarted.plain" components={{ strong: <strong /> }} />;
+  }
+  return (
+    <Trans
+      t={t}
+      i18nKey="service.restarted.message"
+      values={{
+        time: formatTime(r.finishedAt),
+        trigger: describeTrigger(r.trigger),
+        seconds: formatSeconds(r.finishedAt - r.startedAt),
+      }}
+      components={{ strong: <strong /> }}
+    />
+  );
 }
 
 /** Presentational part of the dev-service notices; `ServiceBanner` feeds it live data. */
@@ -155,11 +227,70 @@ export function ServiceNotices(p: ServiceNoticesProps) {
             components={{ strong: <strong /> }}
           />
         </Notice>
+      ) : p.restarted && s.phase === 'running' ? (
+        <Notice
+          tone="green"
+          label={t('service.restarted.label')}
+          testId="service-restarted"
+          actions={
+            <>
+              <Button size="sm" variant="primary" onClick={p.onRefresh}>
+                {t('service.restarted.refresh')}
+              </Button>
+              <Button size="sm" onClick={p.onDismissRestarted}>
+                {t('service.restarted.dismiss')}
+              </Button>
+            </>
+          }
+        >
+          <RestartedMessage notice={p.restarted} record={s.lastRestart} />
+        </Notice>
       ) : null}
 
-      {s.service ? (
-        <Notice tone="blue" label={t('service.scriptChanged.label')} testId="service-note">
-          {s.service}
+      {s.relaunch && s.relaunch.step !== 'failed' ? (
+        <Notice tone="amber" label={t('service.relaunching.label')} testId="service-relaunching">
+          <strong>{t('service.relaunching.title')}</strong> {t('service.relaunching.body')}
+        </Notice>
+      ) : s.relaunch?.step === 'failed' && !p.noteHidden ? (
+        <Notice
+          tone="red"
+          label={t('service.relaunchFailed.label')}
+          testId="service-relaunch-failed"
+          role="alert"
+          actions={
+            <>
+              <Button size="sm" variant="primary" onClick={p.onRelaunch}>
+                {t('service.relaunchFailed.retry')}
+              </Button>
+              <Button size="sm" onClick={p.onNoteDismiss}>
+                {t('service.scriptChanged.dismiss')}
+              </Button>
+            </>
+          }
+        >
+          <strong>{t('service.relaunchFailed.title')}</strong> {s.relaunch.error}{' '}
+          {t('service.relaunchFailed.body')}
+        </Notice>
+      ) : s.service && !p.noteHidden ? (
+        <Notice
+          tone="blue"
+          label={t('service.scriptChanged.label')}
+          testId="service-note"
+          actions={
+            <>
+              <Button size="sm" variant="primary" onClick={p.onRelaunch}>
+                {t('service.scriptChanged.relaunch')}
+              </Button>
+              <Button size="sm" onClick={p.onNoteLater}>
+                {t('service.scriptChanged.later')}
+              </Button>
+              <Button size="sm" onClick={p.onNoteDismiss}>
+                {t('service.scriptChanged.dismiss')}
+              </Button>
+            </>
+          }
+        >
+          <strong>{t('service.scriptChanged.title')}</strong> {s.service}
         </Notice>
       ) : null}
 
@@ -194,8 +325,32 @@ export function ServiceNotices(p: ServiceNoticesProps) {
 export function ServiceBanner() {
   const service = useDevService();
   const [dismissed, setDismissed] = useState(loadDismissed);
+  const [seen, setSeen] = useState<SeenService | null>(() => loadSeen(Date.now()));
+  const [noteChoice, setNoteChoice] = useState(loadNoteChoice);
   useTick(1000);
+
+  const snapshot = service?.snapshot;
+  useEffect(() => {
+    if (!snapshot) return;
+    setSeen((prev) => {
+      const next = trackService(prev, snapshot, Date.now());
+      saveSeen(next);
+      return next;
+    });
+  }, [snapshot]);
+
   if (!service) return null;
+  const now = Date.now();
+  const restarted = noticeVisible(seen?.notice ?? null, now) ? (seen?.notice ?? null) : null;
+  const { serviceKey, relaunch } = service.snapshot;
+  const noteKey = serviceKey ?? (relaunch?.step === 'failed' ? `relaunch:${relaunch.at}` : null);
+  const chooseNote = (until: number | null) => {
+    const key = noteKey;
+    if (!key) return;
+    const choice = { key, until };
+    setNoteChoice(choice);
+    saveNoteChoice(choice);
+  };
 
   const restart = service.snapshot.restart;
   const remainingMs =
@@ -217,9 +372,23 @@ export function ServiceBanner() {
       snapshot={service.snapshot}
       remainingMs={remainingMs}
       dismissed={dismissed}
+      restarted={restarted}
+      noteHidden={noteHidden(noteKey, noteChoice, now)}
       onRestartNow={service.restartNow}
       onSkip={service.skipRestart}
       onDismiss={dismiss}
+      onRefresh={() => window.location.reload()}
+      onDismissRestarted={() =>
+        setSeen((prev) => {
+          if (!prev?.notice) return prev;
+          const next = { ...prev, notice: { ...prev.notice, dismissed: true } };
+          saveSeen(next);
+          return next;
+        })
+      }
+      onRelaunch={service.relaunchService}
+      onNoteLater={() => chooseNote(Date.now() + NOTE_SNOOZE_MS)}
+      onNoteDismiss={() => chooseNote(null)}
     />
   );
 }

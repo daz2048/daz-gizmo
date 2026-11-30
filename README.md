@@ -49,7 +49,13 @@ alias: all good, added, fixed or left alone (`--no-alias` skips it). See `./star
 The app runs as a background service, so closing the terminal does not stop it. The service watches the repository: source edits
 hot-reload, while a changed `package.json`, lockfile or Vite/TypeScript config restarts the dev server (running `npm install` first when
 needed) after a 60 second notice in the web UI with **Restart now** and **Skip**. New or changed files in `data/bundles` and
-`data/backups` are announced in the app with their deck and card counts; nothing is imported without your confirmation. Logs are in
+`data/backups` are announced in the app with their deck and card counts; nothing is imported without your confirmation.
+`./start-gizmo.sh restart` (or `gizmo restart`) shows what is running and pending, each restart step with its time, then checks the app answers
+and ends with ✓ or ✗ and the log tail; the open tab shows a short "restarted" notice with **Refresh page**. When the service scripts
+themselves change, the app offers **Restart service**, **Later** and **Dismiss**, or run `./start-gizmo.sh restart --service`.
+`status` checks the address really serves the app and lists what needs attention; `stop` reports each step and checks the port is free;
+`logs --errors` shows only problem lines. `gizmo debug` (or `-debug`) ends any command with a debug report on stderr: paths, Node, service state, port owner and the log tail. When the app does not start, the log is diagnosed: a taken port moves to the next one,
+missing packages get one `npm install`, a crash one retry; anything else stops with the reason and the log lines that matter. Logs are in
 `data/.run/service/service.log` (`./start-gizmo.sh logs -f`); add `--verbose` or `-debug` for more. Details: [B16](backlog/to-do/B16-always-on-start-service.md).
 
 For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
@@ -105,4 +111,5 @@ Backups are manual today. Automatic, verified backups to a folder, a safety copy
 
 ## Status
 
-See [docs/06-roadmap.md](docs/06-roadmap.md).
+See [docs/06-roadmap.md](docs/06-roadmap.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md); the app shows its
+version at the bottom of Home and in Settings → About, linking to the same release notes.

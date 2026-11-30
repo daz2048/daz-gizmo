@@ -37,7 +37,7 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | ---- | -------------------------------------------------------- | ----------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
 | 2    | [B17](to-do/B17-github-actions-ci.md)                    | GitHub Actions: PR CI, weekly smoke and dependency audit          | P1       | S–M  | B11 T2 for A1; B11 T7–T8 for A2    |
 | 3    | [B12](to-do/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety (S1–S8)                      | P1       | L    | none to start                      |
-| 4    | [B16](to-do/B16-always-on-start-service.md)              | Always-on start service: survives terminal, restarts with notice  | P2       | M    | none; V1–V6 built, V7–V10 open     |
+| 4    | [B16](to-do/B16-always-on-start-service.md)              | Always-on start service: survives terminal, restarts with notice  | P2       | M    | none; V1–V7 built, V8–V10 open     |
 | 5    | [B3](to-do/B03-print-pdf.md)                             | Print / save as PDF                                               | P2       | S    | none                               |
 | 6    | [B7](to-do/B07-study-polish.md)                          | Study polish: hints, hide options, study scope                    | P2       | S–M  | none                               |
 | 7    | [B18](to-do/B18-offline-awareness.md)                    | Offline awareness: connection popups, pause option                | P2       | M    | none; planned, nothing built       |

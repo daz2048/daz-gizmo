@@ -25,5 +25,19 @@
     "title": "Défier des amis",
     "body": "Jouez un paquet contre un ami. C'est en préparation.",
     "play": "Jouer"
+  },
+  "version": {
+    "label": "Version {{version}}",
+    "build": "(build {{commit}}, {{date}})",
+    "commitOnly": "(build {{commit}})"
+  },
+  "releases": {
+    "title": "Notes de version",
+    "back": "Retour à l’accueil",
+    "current": "Vous utilisez la version {{version}}.",
+    "thisVersion": "Cette version",
+    "released": "Publiée le {{date}}",
+    "pr": "Pull request n° {{number}}",
+    "englishOnly": "Les notes de version sont rédigées en anglais."
   }
 }

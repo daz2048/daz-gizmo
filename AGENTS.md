@@ -16,6 +16,9 @@ Julia Studyfox: a single-user, browser-only flashcard app (hosted on GitHub Page
 - `./start-gizmo.sh` runs the app and offers the versioned `./bootstrap` check when development tooling is missing or stale; `./bootstrap`
   installs app dependencies and every Playwright browser by default. Both scripts share `scripts/lib/setup.sh`.
 - Format with Prettier (`npm run format`); lint with ESLint (`npm run lint`).
+- Releases: every PR bumps the root `package.json` version by one minor step and adds a user-facing entry at the top of
+  [CHANGELOG.md](CHANGELOG.md) (`## 0.N.0 — Title`, then `_yyyy-mm-dd · PR #n_` and bullets). The app shows it on its Release notes
+  page; `releaseNotes.test.tsx` fails when the two disagree.
 
 ## Architecture rules
 

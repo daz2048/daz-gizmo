@@ -1,6 +1,15 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ServiceNotices } from '../src/features/service/ServiceBanner.tsx';
+import {
+  noteHidden,
+  noticeVisible,
+  RESTARTED_VISIBLE_MS,
+  trackService,
+} from '../src/features/service/restartNotice.ts';
+import {
+  ServiceNotices,
+  type ServiceNoticesProps,
+} from '../src/features/service/ServiceBanner.tsx';
 import type { Snapshot } from '../src/features/service/useDevService.ts';
 import { renderWithApp } from './render.tsx';
 
@@ -14,7 +23,11 @@ const base: Snapshot = {
   appUrl: 'http://localhost:5173',
   clients: 1,
   restart: null,
+  devServerPid: 2,
+  lastRestart: null,
   service: null,
+  serviceKey: null,
+  relaunch: null,
   data: [],
 };
 
@@ -22,13 +35,25 @@ function show(
   snapshot: Partial<Snapshot>,
   remainingMs: number | null = null,
   dismissed: string[] = [],
+  extra: Partial<Pick<ServiceNoticesProps, 'restarted' | 'noteHidden'>> = {},
 ) {
-  const handlers = { onRestartNow: vi.fn(), onSkip: vi.fn(), onDismiss: vi.fn() };
+  const handlers = {
+    onRestartNow: vi.fn(),
+    onSkip: vi.fn(),
+    onDismiss: vi.fn(),
+    onRefresh: vi.fn(),
+    onDismissRestarted: vi.fn(),
+    onRelaunch: vi.fn(),
+    onNoteLater: vi.fn(),
+    onNoteDismiss: vi.fn(),
+  };
   renderWithApp(
     <ServiceNotices
       snapshot={{ ...base, ...snapshot }}
       remainingMs={remainingMs}
       dismissed={dismissed}
+      restarted={extra.restarted ?? null}
+      noteHidden={extra.noteHidden ?? false}
       {...handlers}
     />,
   );
@@ -117,5 +142,85 @@ describe('<ServiceNotices>', () => {
   it('reports a failed dev server', () => {
     show({ phase: 'failed', lastError: 'dev server crashed 5 times' });
     expect(screen.getByRole('alert').textContent).toMatch(/not running.*crashed 5 times/);
+  });
+
+  it('says when and why the dev server restarted, with Refresh and Dismiss', () => {
+    const h = show(
+      {
+        restarts: 1,
+        lastRestart: {
+          id: 1,
+          trigger: 'command line',
+          reasons: [],
+          install: false,
+          step: 'done',
+          startedAt: 1_000,
+          finishedAt: 5_200,
+          error: null,
+        },
+      },
+      null,
+      [],
+      { restarted: { kind: 'restart', previousPid: 1, visibleSince: 0, dismissed: false } },
+    );
+    expect(screen.getByTestId('service-restarted').textContent).toMatch(
+      /Dev server restarted at .+ \(from the command line, took 4\.2 s\)\. Refresh the page/,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(h.onRefresh).toHaveBeenCalledOnce();
+    expect(h.onDismissRestarted).toHaveBeenCalledOnce();
+  });
+
+  it('lets the user relaunch, postpone or dismiss a service script change', () => {
+    const changed = { service: 'service script changed (main.ts). Relaunch…', serviceKey: 'k' };
+    const h = show(changed);
+    expect(screen.getByTestId('service-note').textContent).toMatch(/Service update ready/);
+    fireEvent.click(screen.getByRole('button', { name: 'Restart service' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(h.onRelaunch).toHaveBeenCalledOnce();
+    expect(h.onNoteLater).toHaveBeenCalledOnce();
+    expect(h.onNoteDismiss).toHaveBeenCalledOnce();
+  });
+
+  it('hides a postponed script note and reports a failed relaunch', () => {
+    show({ service: 'changed', serviceKey: 'k' }, null, [], { noteHidden: true });
+    expect(screen.queryByTestId('service-note')).toBeNull();
+    show({ relaunch: { step: 'failed', error: 'the new service code does not load', at: 1 } });
+    expect(screen.getByRole('alert').textContent).toMatch(
+      /not relaunched.*does not load.*keeps running/,
+    );
+  });
+});
+
+describe('restart tracking', () => {
+  const running = { ...base, pid: 10, restarts: 2 };
+
+  it('sets a baseline first, then notices a restart once the app runs again', () => {
+    const first = trackService(null, running, 0);
+    expect(first.notice).toBeNull();
+    const restarting = trackService(first, { ...running, restarts: 3, phase: 'starting' }, 100);
+    expect(restarting.notice).toMatchObject({ kind: 'restart', visibleSince: null });
+    expect(noticeVisible(restarting.notice, 100)).toBe(false);
+    const back = trackService(restarting, { ...running, restarts: 3 }, 2_000);
+    expect(noticeVisible(back.notice, 2_000)).toBe(true);
+    expect(noticeVisible(back.notice, 2_000 + RESTARTED_VISIBLE_MS)).toBe(false);
+  });
+
+  it('calls a new service pid a relaunch', () => {
+    const seen = trackService(
+      trackService(null, running, 0),
+      { ...running, pid: 11, restarts: 0 },
+      5,
+    );
+    expect(seen.notice).toMatchObject({ kind: 'relaunch', previousPid: 10, visibleSince: 5 });
+  });
+
+  it('hides the script note only for the same change, and a snooze runs out', () => {
+    expect(noteHidden('k', { key: 'k', until: null }, 0)).toBe(true);
+    expect(noteHidden('k2', { key: 'k', until: null }, 0)).toBe(false);
+    expect(noteHidden('k', { key: 'k', until: 100 }, 50)).toBe(true);
+    expect(noteHidden('k', { key: 'k', until: 100 }, 150)).toBe(false);
   });
 });

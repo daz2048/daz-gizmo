@@ -3,7 +3,7 @@
 # Runs the app as a background service that survives closing the terminal; see ./start-gizmo.sh -h.
 set -euo pipefail
 
-START_VERSION="2.1.0"
+START_VERSION="2.2.0"
 # DAZ_APP_PORT exists for tests; browser data lives per address, so keep the default for real use.
 APP_PORT="${DAZ_APP_PORT:-5173}"
 PORT_TRIES=10
@@ -38,12 +38,15 @@ print_help() {
   printf '%sQUICK START%s\n' "$c_bold" "$c_reset"
   printf '  ./start-gizmo.sh                   # check tools, install deps if they changed, run in the background, open %s\n' "$APP_URL"
   printf '  ./start-gizmo.sh status            # is it running, pending restarts, new card files\n'
+  printf '  ./start-gizmo.sh restart           # restart the dev server and report each step and the result\n'
+  printf '  ./start-gizmo.sh restart --service # relaunch the whole service after its scripts changed\n'
   printf '  ./start-gizmo.sh logs -f           # follow the service log\n'
   printf '  ./start-gizmo.sh stop              # stop the service\n'
   printf '  ./start-gizmo.sh --foreground      # run attached to this terminal (Ctrl+C stops it)\n'
   printf '  ./start-gizmo.sh -- --no-open      # start without opening a browser\n\n'
   printf '%sCOMMANDS%s\n' "$c_bold" "$c_reset"
-  printf '  status | stop | logs [-f] [-n N] | restart (dev server now) | skip (cancel a restart countdown)\n\n'
+  printf '  status | stop | logs [-f] [-n N] [--errors] | skip (cancel a restart countdown)\n'
+  printf '  restart [--no-wait] [--service]    dev server now, waits and reports (--no-wait returns at once)\n\n'
   printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
   printf '  --foreground    Do not detach; the service stops with this terminal command\n'
   printf '  --install       Run npm install even when dependencies look current\n'
@@ -51,7 +54,8 @@ print_help() {
   printf '  --verbose       Log every watched file decision to %s\n' "$service_log"
   printf '  -v, --version   Print the script version\n'
   printf '  -h, --help      Show this help (add --full for the full guide)\n'
-  printf '  -debug          Timings, paths, HTTP and state changes in the log; log tail on failure\n'
+  printf '  -debug, debug   Debug report on stderr at the end (paths, Node, service state, port owner, log tail);\n'
+  printf '                  a new service also logs timings, HTTP and state changes\n'
   if [[ $full_help -eq 0 ]]; then
     printf '\n%sRun ./start-gizmo.sh -h --full for details, troubleshooting, privacy and exit status.%s\n' \
       "$c_dim" "$c_reset"
@@ -72,10 +76,22 @@ print_help() {
   printf '  Vite/TypeScript config restarts the dev server (running npm install first when needed).\n'
   printf '  Before a restart the web UI shows a 60 second notice with Restart now and Skip buttons\n'
   printf '  (or use ./start-gizmo.sh restart and ./start-gizmo.sh skip). With no UI tab open it restarts right away.\n'
+  printf '  ./start-gizmo.sh restart prints what runs and what is pending, each step with its time (stopping,\n'
+  printf '  npm install, starting), then checks that the address serves the app: ✓ or ✗ with the log tail.\n'
+  printf '  After a restart the web UI shows a short "restarted" notice with a Refresh page button.\n'
+  printf '  status checks the address really serves the app and lists what needs attention. stop reports each\n'
+  printf '  step, forces a service that ignores SIGTERM for 20 s (DAZ_STOP_TIMEOUT_SECONDS) and checks the port is free.\n'
+  printf '  logs --errors shows only the lines that look like problems since the service started.\n'
+  printf '  When the app does not start, the log is diagnosed and only a fix that can work is tried: the next port\n'
+  printf '  when the port is taken, npm install once when packages are missing, one retry for a crash. Otherwise it\n'
+  printf '  stops with the reason, what to do and the log lines with errors first.\n'
   printf '  New or changed files in data/bundles and data/backups are detected, counted (decks and\n'
   printf '  cards only) and announced in the web UI; nothing is imported without your confirmation.\n'
-  printf '  Changes to ./start-gizmo.sh or scripts/dev-service need ./start-gizmo.sh stop && ./start-gizmo.sh to take effect.\n'
-  printf '  Environment: DAZ_SERVICE_COUNTDOWN_SECONDS (default 60), BROWSER=none (no browser).\n'
+  printf '  Changes to ./start-gizmo.sh, .nvmrc or scripts/dev-service need a service relaunch: the web UI notice\n'
+  printf '  offers Restart service, Later (1 hour) and Dismiss, or run ./start-gizmo.sh restart --service. The new\n'
+  printf '  code must load first, otherwise the old service keeps running; output goes to data/.run/service/relaunch.log.\n'
+  printf '  Environment: DAZ_SERVICE_COUNTDOWN_SECONDS (default 60), DAZ_RESTART_TIMEOUT_SECONDS (default 180,\n'
+  printf '  how long restart waits), BROWSER=none (no browser).\n'
   printf '  Development tooling (Playwright browsers for tests and the exporter) is not part of ./start-gizmo.sh;\n'
   printf '  when its versioned marker is missing, stale or incomplete, ./start-gizmo.sh offers to run ./bootstrap.\n'
   printf '  DAZ_BOOTSTRAP_PROMPT=never suppresses that offer; always forces it for automation tests. The\n'
@@ -105,7 +121,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h | --help) show_help=1 ;;
     --full) full_help=1 ;;
-    -debug | --debug) debug=1 ;;
+    -debug | --debug | debug) debug=1 ;;
     --verbose) verbose=1 ;;
     --foreground) foreground=1 ;;
     --prepare) prepare_only=1 ;;
@@ -128,7 +144,16 @@ while [[ $# -gt 0 ]]; do
       break
       ;;
     *)
-      if [[ -n "$subcommand" ]]; then sub_args+=("$1"); else dev_args+=("$1"); fi
+      if [[ -n "$subcommand" ]]; then
+        sub_args+=("$1")
+      elif [[ "$1" == start && ${#dev_args[@]} -eq 0 ]]; then
+        : # `gizmo start` means the default: start the app.
+      elif [[ "$1" != -* ]] && { [[ ${#dev_args[@]} -eq 0 ]] || [[ "${dev_args[$((${#dev_args[@]} - 1))]}" != -* ]]; }; then
+        # Vite would read a bare word as the folder to serve, and every page would be a 404.
+        die "unknown command: $1 (commands: status, stop, restart, skip, logs; Vite options start with - or go after --)"
+      else
+        dev_args+=("$1")
+      fi
       ;;
   esac
   shift
@@ -139,17 +164,57 @@ if [[ $show_help -eq 1 || $full_help -eq 1 ]]; then
   exit 0
 fi
 
+# With -debug, every exit (success, failure, subcommand) ends with a report on stderr: what ran, where, and the
+# service's own view. Only paths, pids, versions and log lines; never card content or secrets.
+debug_report() {
+  local code=$? state_file="data/.run/service/service.json" relaunch_log="data/.run/service/relaunch.log"
+  [[ $debug -eq 1 ]] || return 0
+  {
+    printf '\n%s>>> Debug report%s (exit %s after %ss)\n' "$e_dim" "$e_reset" "$code" "$SECONDS"
+    printf '  %-14s %s\n' "Repository" "$repo_root" "Script" "$START_VERSION, bash $BASH_VERSION, shell ${SHELL:-unknown}"
+    printf '  %-14s %s\n' "Command" "${subcommand:-start}${sub_args[*]:+ ${sub_args[*]}}${dev_args[*]:+ -- ${dev_args[*]}}"
+    printf '  %-14s %s\n' "Node" "$(command -v node || printf 'not on PATH') ($(node --version 2>/dev/null || printf '?'))"
+    printf '  %-14s %s\n' ".nvmrc" "$(cat .nvmrc 2>/dev/null || printf 'missing')"
+    printf '  %-14s %s\n' "Install stamp" "$stamp_file ($([[ -f "$stamp_file" ]] && printf 'present' || printf 'missing'))"
+    if [[ -f "$state_file" ]]; then
+      printf '  %-14s %s\n' "Service state" "$(cat "$state_file")"
+    else
+      printf '  %-14s %s\n' "Service state" "none ($state_file missing: not running)"
+    fi
+    if command -v lsof >/dev/null 2>&1; then
+      local owners
+      owners="$(lsof -nP -iTCP:"$APP_PORT" -sTCP:LISTEN -Fpc 2>/dev/null |
+        awk '/^p/ { pid = substr($0, 2) } /^c/ { printf "pid %s (%s) ", pid, substr($0, 2) }' || true)"
+      printf '  %-14s %s\n' "Port $APP_PORT" "${owners:-free}"
+    fi
+    if [[ -f "$service_log" ]]; then
+      printf '\n%s>>> Last 20 lines of %s%s\n' "$e_dim" "$service_log" "$e_reset"
+      tail -n 20 "$service_log" | sed 's/^/  /'
+    fi
+    if [[ -f "$relaunch_log" ]]; then
+      printf '\n%s>>> Last 10 lines of %s%s\n' "$e_dim" "$relaunch_log" "$e_reset"
+      tail -n 10 "$relaunch_log" | sed 's/^/  /'
+    fi
+  } >&2
+  return "$code"
+}
+trap debug_report EXIT
+
 debug_log "repo: $repo_root"
 debug_log "bash: $BASH_VERSION, shell: ${SHELL:-unknown}"
 
 read_nvmrc
 
 service_cmd() {
-  DAZ_START_VERSION="$START_VERSION" node "$service_main" "$@"
+  local started=$SECONDS code=0
+  DAZ_START_VERSION="$START_VERSION" node "$service_main" "$@" || code=$?
+  debug_log "service $1 -> exit $code ($((SECONDS - started))s)"
+  return "$code"
 }
 
 if [[ -n "$subcommand" ]]; then
   ensure_node
+  if [[ $debug -eq 1 ]]; then sub_args+=(--debug); fi
   service_cmd "$subcommand" ${sub_args[@]+"${sub_args[@]}"}
   exit $?
 fi
@@ -434,8 +499,12 @@ fi
 
 # Background: start, then check the address really serves the app before opening a browser. A failed
 # check stops that service and tries the next free port.
+# Each failure is diagnosed from the log; only a fix that can work is tried: another port when the port is taken,
+# npm install once when packages are missing, one plain retry for a crash or an unclear failure.
 attempt=1
-max_attempts=3
+max_attempts=4
+recovered_deps=0
+retried_same=0
 while :; do
   launch_args=()
   if [[ -n "$port" ]]; then launch_args+=(--port "$port"); fi
@@ -451,12 +520,40 @@ while :; do
     problem="the service did not start"
   fi
   warn "${port:+port $port: }$problem"
-  service_cmd stop >/dev/null 2>&1 || true
-  if [[ -z "$port" || $attempt -ge $max_attempts ]]; then
-    die "the app did not start; see ./start-gizmo.sh logs -n 100, or re-run with -debug"
+  service_cmd stop --quiet >/dev/null 2>&1 || true
+  kind="$(service_cmd diagnose --kind --problem "$problem" -- ${launch_args[@]+"${launch_args[@]}"} 2>/dev/null || printf 'unknown')"
+  debug_log "attempt $attempt failed; kind: $kind"
+  recovery=""
+  if [[ $attempt -lt $max_attempts ]]; then
+    case "$kind" in
+      port) if [[ -n "$port" ]]; then recovery=port; fi ;;
+      deps) if [[ $recovered_deps -eq 0 ]]; then recovery=deps; fi ;;
+      crash | unknown) if [[ $retried_same -eq 0 ]]; then recovery=same; fi ;;
+    esac
   fi
+  case "$recovery" in
+    port)
+      step "auto-recovery: the port is taken; trying the next one"
+      pick_port $((port + 1))
+      ;;
+    deps)
+      step "auto-recovery: the dev server could not find a package; reinstalling dependencies, then retrying"
+      recovered_deps=1
+      install_deps "auto-recovery"
+      ;;
+    same)
+      step "auto-recovery: retrying once${port:+ on port $port}"
+      retried_same=1
+      ;;
+    *)
+      service_cmd diagnose --problem "$problem" -- ${launch_args[@]+"${launch_args[@]}"} || true
+      if [[ $attempt -gt 1 ]]; then
+        die "the app did not start after $attempt attempts; the reason and log lines are above"
+      fi
+      die "the app did not start; the reason and log lines are above (auto-recovery cannot fix this one)"
+      ;;
+  esac
   attempt=$((attempt + 1))
-  pick_port $((port + 1))
 done
 
 ok "app is working at ${c_bold}${c_cyan}${app_url}${c_reset}"

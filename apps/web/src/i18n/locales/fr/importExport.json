@@ -128,8 +128,37 @@
       "message": "<strong>Redémarrage ignoré.</strong> {{reasons}} ne s’appliqueront qu’après un redémarrage.",
       "restartNow": "Redémarrer maintenant"
     },
+    "restarted": {
+      "label": "Serveur de développement redémarré",
+      "message": "<strong>Serveur de développement redémarré</strong> à {{time}} ({{trigger}}, en {{seconds}} s). Actualisez la page si quelque chose semble périmé.",
+      "plain": "<strong>Serveur de développement redémarré.</strong> Actualisez la page si quelque chose semble périmé.",
+      "relaunched": "<strong>Service relancé</strong> avec son nouveau code à {{time}}. Actualisez la page si quelque chose semble périmé.",
+      "refresh": "Actualiser la page",
+      "dismiss": "Fermer",
+      "trigger": {
+        "commandLine": "depuis la ligne de commande",
+        "webUi": "depuis cette application",
+        "filesChanged": "après une modification de fichiers",
+        "recovery": "après un plantage"
+      }
+    },
+    "relaunching": {
+      "label": "Relance du service",
+      "title": "Relance du service…",
+      "body": "Cette page se recharge toute seule à son retour."
+    },
+    "relaunchFailed": {
+      "label": "Échec de la relance du service",
+      "title": "Le service n’a pas été relancé.",
+      "body": "Le service actuel continue de fonctionner.",
+      "retry": "Réessayer"
+    },
     "scriptChanged": {
-      "label": "Script du service modifié"
+      "label": "Script du service modifié",
+      "title": "Mise à jour du service prête.",
+      "relaunch": "Redémarrer le service",
+      "later": "Plus tard",
+      "dismiss": "Fermer"
     },
     "data": {
       "label": "Nouvelles données de cartes",

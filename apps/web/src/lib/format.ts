@@ -22,6 +22,19 @@ export function formatDateTime(ms: number): string {
   return new Date(ms).toLocaleString(currentLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+export function formatDate(ms: number): string {
+  return new Date(ms).toLocaleDateString(currentLocale(), { dateStyle: 'medium' });
+}
+
+export function formatTime(ms: number): string {
+  return new Date(ms).toLocaleTimeString(currentLocale(), { timeStyle: 'medium' });
+}
+
+/** Seconds with one decimal, for short durations: `4.2`. */
+export function formatSeconds(ms: number): string {
+  return decimal(ms / 1000, 1);
+}
+
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 ** 2) return `${decimal(n / 1024, 1)} KB`;

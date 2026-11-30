@@ -25,5 +25,19 @@
     "title": "Desafía a tus amigos",
     "body": "Juega un mazo contra un amigo. Esto está en camino.",
     "play": "Jugar"
+  },
+  "version": {
+    "label": "Versión {{version}}",
+    "build": "(compilación {{commit}}, {{date}})",
+    "commitOnly": "(compilación {{commit}})"
+  },
+  "releases": {
+    "title": "Notas de la versión",
+    "back": "Volver al inicio",
+    "current": "Estás usando la versión {{version}}.",
+    "thisVersion": "Esta versión",
+    "released": "Publicada el {{date}}",
+    "pr": "Pull request n.º {{number}}",
+    "englishOnly": "Las notas de la versión están escritas en inglés."
   }
 }

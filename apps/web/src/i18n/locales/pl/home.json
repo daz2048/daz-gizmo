@@ -27,5 +27,19 @@
     "title": "Wyzwij znajomych",
     "body": "Zagraj talią przeciwko znajomemu. Ta funkcja jest w drodze.",
     "play": "Graj"
+  },
+  "version": {
+    "label": "Wersja {{version}}",
+    "build": "(kompilacja {{commit}}, {{date}})",
+    "commitOnly": "(kompilacja {{commit}})"
+  },
+  "releases": {
+    "title": "Informacje o wydaniach",
+    "back": "Wróć do strony głównej",
+    "current": "Używasz wersji {{version}}.",
+    "thisVersion": "Ta wersja",
+    "released": "Wydano {{date}}",
+    "pr": "Pull request nr {{number}}",
+    "englishOnly": "Informacje o wydaniach są napisane po angielsku."
   }
 }

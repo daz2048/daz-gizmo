@@ -130,5 +130,8 @@
     "warning": "Cette action est irréversible. Assurez-vous d’avoir une sauvegarde à partir de laquelle restaurer, puis saisissez <0>DELETE</0> pour confirmer.",
     "typeLabel": "Saisissez DELETE pour confirmer",
     "deleted": "Toutes les données ont été supprimées"
+  },
+  "about": {
+    "title": "À propos"
   }
 }
