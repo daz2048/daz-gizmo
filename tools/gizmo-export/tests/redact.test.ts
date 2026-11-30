@@ -78,6 +78,7 @@ describe('redactJson', () => {
   });
 
   it('blanks JWT and bearer-looking string values under harmless keys', () => {
+    // guard:allow-secret (synthetic JWT)
     const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJl';
     expect(redactJson({ note: jwt, other: 'Bearer abcdef' })).toEqual({
       note: REDACTED,

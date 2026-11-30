@@ -1,6 +1,7 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
-Status: **plan only**. Nothing below is implemented yet. Written 2026-11-29.
+Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). T1 is ready for you to add
+(workflow files are blocked for Copilot). T0 and T5–T10 are still plan only. Written 2026-11-29.
 Backlog item: [B11](07-backlog.md#b11--test-tiers-full-smoke-gate-and-github-actions-l). Model: the stage runner, profiles and result marker
 in the `daz-dariamin` repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
 
@@ -262,7 +263,9 @@ Hardening, all required:
 - After the first green runs, make `verify` and `e2e` required checks on `main` (branch protection or rulesets on a private repo may need a
   paid plan; see open questions).
 
-Skeleton for `ci.yml` (replace `<sha>` with the pinned commit when adding it):
+Skeleton for `ci.yml`, with the action SHAs pinned on 2026-11-30 (Dependabot keeps them current; re-resolve if you add it much later). This is what T1
+needs: `npm run verify` now also runs the contracts and guards, and `CI=true` already selects `retries: 1` and the HTML report in
+[playwright.config.ts](../apps/web/playwright.config.ts).
 
 ```yaml
 name: ci
@@ -280,10 +283,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@<sha> # latest major
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@<sha> # latest major
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -293,10 +296,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@<sha> # latest major
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@<sha> # latest major
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -307,7 +310,7 @@ jobs:
         env:
           CI: 'true'
           E2E_TARGET: preview
-      - uses: actions/upload-artifact@<sha> # latest major
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-report
@@ -374,9 +377,9 @@ full smoke. T6 specs can interleave with feature work, since each feature PR add
 ## Acceptance checklist
 
 - [ ] CI runs `verify` and Chromium e2e on every PR (T1)
-- [ ] Every smoke stage has a stable ID, classification and a rerun command (T2)
-- [ ] `npm run t` finishes in under 10 s on a typical change and never builds or opens a browser (T3)
-- [ ] Bundle-schema and Dexie-upgrade contracts fail when the rules in AGENTS.md are broken (T4)
+- [x] Every verify stage has a stable ID, classification and a rerun command (T2; the smoke-only stages arrive with T5–T8)
+- [x] `npm run t` finishes in under 10 s on a typical change and never builds or opens a browser (T3)
+- [x] Bundle-schema and Dexie-upgrade contracts fail when the rules in AGENTS.md are broken (T4)
 - [ ] The network guard and sanitiser checks fail when deliberately broken (T5, T6)
 - [ ] Round trip, keyboard study, search, import edge cases, XSS, persistence, migration, rescue→app and a11y run in a real browser (T6)
 - [ ] 2,200-card scale budget and Firefox/WebKit fallback are covered (T7)
@@ -386,4 +389,31 @@ full smoke. T6 specs can interleave with feature work, since each feature PR add
 
 ## Progress log
 
-_No slices started. Add one dated entry per slice: owner, start, blocker, next action, evidence._
+Add one dated entry per slice: owner, start, blocker, next action, evidence.
+
+### 2026-11-30: T1 (prepared), T2, T3, T4
+
+Branch `feat/test-tiers-b11`. Next action: you add `.github/workflows/ci.yml` from the skeleton above, then T0 (flake runs) and T5.
+
+- **T1:** the skeleton above is pinned and matches today's commands. Not added: Copilot cannot create `.github/workflows/**`.
+  [playwright.config.ts](../apps/web/playwright.config.ts) now retries once and writes the HTML report when `CI` is set (this was planned for T5).
+  `CI=true` e2e passes (6 specs, 14 s) on a spare port. Evidence still owed by you: a PR with both checks green, and one deliberately red run.
+- **T2:** [scripts/test/](../scripts/test) holds the inventory ([inventory.ts](../scripts/test/inventory.ts)), runner and `npm run verify`
+  (18 stages, about 28 s). It supports `--list`, `--only`, `--from`, `--keep-going`, `-v`, `-d`/`-debug`, `-h [--full]`. Logs go to
+  `.smoke/logs/<time>/<stage>.log` (newest 10 runs, gitignored and ignored by Prettier and ESLint). A failure prints the log tail, the log path
+  and three rerun commands. `scripts/verify-all.sh` is gone. Not yet there: `--profile`, the result marker and `smoke:check` (T8).
+- **T3:** `npm run t` (changed files: Prettier, ESLint, `tsc` per touched workspace, `vitest related`; core changes widen to every workspace),
+  `npm run t -- --area <name> [--e2e]`, `npm run t -- core|web|export|scripts`, `npm run t -- --list`. Slow tests (`start`, `scale`) are
+  excluded from the fast loop. Measured: a one-file web change about 3 s; `--area study` 2.8 s; `--area db` 4.4 s; a change that touches all four
+  workspaces about 10 s (most of it the script tests). The jsdom to Node split was not needed. Area specs that do not exist yet (T6) are not
+  listed; add them to the inventory with each spec. `--e2e` warns when something already listens on port 5173.
+- **T4:** contracts `packages/core/tests/contracts` (JSON Schema snapshot per `BUNDLE_VERSION`, fixtures for versions 1 to 3 that must
+  upgrade, parse and pass the integrity check) and `apps/web/tests/contracts` (every `DB_VERSIONS` entry opens on the previous version's database
+  with rows and indexes intact; a new table needs a sample row). Guards under [scripts/test/guards](../scripts/test/guards): `privacy-paths`,
+  `secrets` (allow a synthetic value with `guard:allow-secret` on its line or the line above), `data-valid`, `no-network-src`,
+  `no-network-dist` (explicit allowlist of inert library URLs), `bundle-size` (baseline in `scripts/test/baselines.json`, +15 %; refresh with
+  `npx tsx scripts/test/guard.ts bundle-size --update`), `docs-links` (every tracked `.md`). Each guard has a negative unit test on a temporary git
+  repository, and each was also broken by hand once on the real tree and failed as intended: schema field added without a bump; bump without
+  fixture or snapshot; a Dexie upgrade that clears `cards`; `data/raw` tracked; a JWT-shaped string; `fetch` in app source; a broken doc link; an invalid
+  bundle in `data/bundles`; a remote host in `dist`; a size baseline lowered.
+  The secrets guard flagged one synthetic JWT in `redact.test.ts`; it carries the allow marker.

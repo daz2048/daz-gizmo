@@ -1,0 +1,278 @@
+/**
+ * The single source of truth for what `npm run verify` and `npm run t` run.
+ * Stage IDs are stable: they are what `--only`, `--from` and the logs use.
+ */
+
+export type Tier = 'static' | 'unit' | 'contract' | 'guard' | 'build';
+export type CiProfile = 'pr' | 'nightly';
+
+export interface Stage {
+  id: string;
+  title: string;
+  /** argv, run without a shell; `node_modules/.bin` is on PATH. */
+  command: string[];
+  /** Relative to the repository root. */
+  cwd?: string;
+  tier: Tier;
+  estimateSec: number;
+  ci: CiProfile[];
+}
+
+const BOTH: CiProfile[] = ['pr', 'nightly'];
+const guard = (name: string) => ['tsx', 'scripts/test/guard.ts', name];
+const noContracts = ['--exclude', 'tests/contracts/**'];
+
+/** Stages of the `verify` profile, in run order. */
+export const VERIFY_STAGES: Stage[] = [
+  {
+    id: 'preflight',
+    title: 'Node matches .nvmrc and dependencies are installed',
+    command: guard('preflight'),
+    tier: 'guard',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'static.format',
+    title: 'prettier --check',
+    command: ['prettier', '--check', '.'],
+    tier: 'static',
+    estimateSec: 1.4,
+    ci: BOTH,
+  },
+  {
+    id: 'static.lint',
+    title: 'eslint',
+    command: ['eslint', '.'],
+    tier: 'static',
+    estimateSec: 1.9,
+    ci: BOTH,
+  },
+  {
+    id: 'static.typecheck',
+    title: 'tsc --noEmit in every workspace and in scripts/test',
+    command: ['npm', 'run', 'typecheck'],
+    tier: 'static',
+    estimateSec: 4,
+    ci: BOTH,
+  },
+  {
+    id: 'static.docs-links',
+    title: 'relative links in README, docs and diagrams resolve',
+    command: guard('docs-links'),
+    tier: 'static',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'unit.core',
+    title: 'packages/core unit tests',
+    command: ['vitest', 'run', ...noContracts],
+    cwd: 'packages/core',
+    tier: 'unit',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'unit.export',
+    title: 'tools/gizmo-export unit tests (fakes only)',
+    command: ['vitest', 'run', ...noContracts],
+    cwd: 'tools/gizmo-export',
+    tier: 'unit',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'unit.web',
+    title: 'apps/web unit tests, including start and scale',
+    command: ['vitest', 'run', ...noContracts],
+    cwd: 'apps/web',
+    tier: 'unit',
+    estimateSec: 12,
+    ci: BOTH,
+  },
+  {
+    id: 'unit.scripts',
+    title: 'test runner and guard tests (each guard has a negative case)',
+    command: ['vitest', 'run', '-c', 'scripts/test/vitest.config.ts'],
+    tier: 'unit',
+    estimateSec: 3,
+    ci: BOTH,
+  },
+  {
+    id: 'contract.bundle-schema',
+    title: 'ExportBundle schema equals the snapshot; every older version migrates',
+    command: ['vitest', 'run', 'tests/contracts'],
+    cwd: 'packages/core',
+    tier: 'contract',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'contract.dexie-upgrade',
+    title: 'every Dexie version upgrades from the one before it without losing data',
+    command: ['vitest', 'run', 'tests/contracts'],
+    cwd: 'apps/web',
+    tier: 'contract',
+    estimateSec: 2,
+    ci: BOTH,
+  },
+  {
+    id: 'guard.privacy-paths',
+    title: 'no private data directory is tracked by git',
+    command: guard('privacy-paths'),
+    tier: 'guard',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'guard.secrets',
+    title: 'tracked text files contain no tokens, cookies or keys',
+    command: guard('secrets'),
+    tier: 'guard',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'guard.data-valid',
+    title: 'tracked bundles and backups parse and carry no secret-looking values',
+    command: guard('data-valid'),
+    tier: 'guard',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'guard.no-network-src',
+    title: 'app and core sources make no network calls',
+    command: guard('no-network-src'),
+    tier: 'guard',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'build.app',
+    title: 'production build of the web app',
+    command: ['npm', 'run', 'build'],
+    tier: 'build',
+    estimateSec: 2.5,
+    ci: BOTH,
+  },
+  {
+    id: 'guard.no-network-dist',
+    title: 'the built app references no unexpected remote host',
+    command: guard('no-network-dist'),
+    tier: 'guard',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+  {
+    id: 'guard.bundle-size',
+    title: 'built JS and CSS stay within the size baseline plus tolerance',
+    command: guard('bundle-size'),
+    tier: 'guard',
+    estimateSec: 1,
+    ci: BOTH,
+  },
+];
+
+export interface Workspace {
+  name: string;
+  dir: string;
+  /** Has a Vitest suite that `npm run t` can run. */
+  unit: boolean;
+}
+
+export const WORKSPACES: Workspace[] = [
+  { name: 'core', dir: 'packages/core', unit: true },
+  { name: 'export', dir: 'tools/gizmo-export', unit: true },
+  { name: 'web', dir: 'apps/web', unit: true },
+  { name: 'scripts', dir: 'scripts/test', unit: true },
+];
+
+/** Slow test files (paths relative to the repository root): left out of `fast`, run by their area and by `verify`. */
+export const SLOW_TESTS = ['apps/web/tests/start.test.ts', 'apps/web/tests/scale.test.ts'];
+
+export interface Area {
+  /** Source paths (files or directories) that belong to this area. */
+  source: string[];
+  /** Unit test files, relative to the repository root. */
+  unit: string[];
+  /** Other areas whose unit tests also run, because they render or call this one. */
+  alsoRun?: string[];
+  /** Playwright specs in apps/web/e2e (without `.spec.ts`). */
+  e2e: string[];
+}
+
+const web = (...names: string[]) => names.map((n) => `apps/web/tests/${n}`);
+
+/** `unit` entries without an extension match `.test.ts` or `.test.tsx`; see `resolveAreaTests`. */
+export const AREAS: Record<string, Area> = {
+  core: {
+    source: ['packages/core/src'],
+    unit: ['packages/core/tests'],
+    alsoRun: ['*'],
+    e2e: ['*'],
+  },
+  export: {
+    source: ['tools/gizmo-export/src', 'tools/gizmo-export/fixtures'],
+    unit: ['tools/gizmo-export/tests'],
+    e2e: [],
+  },
+  db: {
+    source: ['apps/web/src/db'],
+    unit: web('db', 'persist', 'scale', 'contracts/dexie-upgrade'),
+    alsoRun: ['import-export', 'study', 'stats', 'search'],
+    e2e: ['deletion-safety'],
+  },
+  'import-export': {
+    source: ['apps/web/src/features/importExport'],
+    unit: web('importExport', 'backupBanner'),
+    e2e: ['roundtrip', 'local-images'],
+  },
+  study: {
+    source: ['apps/web/src/features/study'],
+    unit: web('study', 'studySession'),
+    e2e: ['roundtrip'],
+  },
+  cards: {
+    source: ['apps/web/src/features/cards', 'apps/web/src/features/decks'],
+    unit: web('editing', 'cardEditor', 'deckPages'),
+    alsoRun: ['search'],
+    e2e: ['roundtrip'],
+  },
+  search: {
+    source: ['apps/web/src/features/search'],
+    unit: web('search'),
+    e2e: [],
+  },
+  stats: {
+    source: ['apps/web/src/features/stats'],
+    unit: web('stats'),
+    e2e: [],
+  },
+  content: {
+    source: ['apps/web/src/lib/markdown.ts', 'apps/web/src/components/Markdown.tsx'],
+    unit: web('markdown', 'markdownComponent'),
+    alsoRun: ['cards', 'study', 'search'],
+    e2e: ['local-images'],
+  },
+  shell: {
+    source: [
+      'apps/web/src/components',
+      'apps/web/src/routes.tsx',
+      'apps/web/src/features/settings',
+    ],
+    unit: web('errorBoundary'),
+    e2e: ['roundtrip'],
+  },
+  start: {
+    source: ['start'],
+    unit: web('start'),
+    e2e: [],
+  },
+  scripts: {
+    source: ['scripts/test'],
+    unit: ['scripts/test/tests'],
+    e2e: [],
+  },
+};

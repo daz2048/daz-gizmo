@@ -3,5 +3,6 @@ dist
 coverage
 playwright-report
 test-results
+.smoke
 data/
 package-lock.json

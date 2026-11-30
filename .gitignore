@@ -6,6 +6,8 @@ coverage/
 playwright-report/
 test-results/
 .vite/
+# logs of npm run verify / npm run t
+.smoke/
 
 # secrets / local env
 .env

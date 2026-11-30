@@ -167,7 +167,7 @@ From the "Known gaps" in [06-roadmap.md](06-roadmap.md), closed before relying o
 - **Profiles (budgets):** `fast` (`npm run t`, changed files only, 10 s), `area` (30 s), `verify` (about 25 s, unchanged name and meaning,
   every PR in CI), `smoke` (`npm run smoke`, about 3 min: production build in Chromium, Firefox and WebKit, scale, a11y, guards,
   `./start`; **only before a PR, on the final tree**), weekly CI (smoke plus `npm audit`).
-- **Where:** a Node/TS runner and inventory under `scripts/test/` (replaces [verify-all.sh](../scripts/verify-all.sh)), contract tests in
+- **Where:** a Node/TS runner and inventory under `scripts/test/` (replaced `verify-all.sh`), contract tests in
   [packages/core/tests](../packages/core/tests) and [apps/web/tests](../apps/web/tests), the Playwright specs and harness in
   [apps/web/e2e](../apps/web/e2e) and [playwright.config.ts](../apps/web/playwright.config.ts), and `.github/workflows/`.
 - **Slices (details, exit evidence and order in the plan):**
