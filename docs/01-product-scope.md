@@ -7,20 +7,20 @@ cards** that cannot otherwise be exported.
 
 ## Decisions
 
-| Topic        | Decision                                                                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Architecture | Browser-only: React + IndexedDB, no server                                                                                                  |
-| AI features  | Deferred. MVP is manual cards + import + spaced repetition                                                                                  |
-| Scraper      | Playwright tool the user runs with their own login (read-only, own decks, throttled) + an official request                                  |
-| Private data | `data/bundles` and `data/backups` are committed; raw/media/profile/session data are not                                                     |
-| Gizmo import | Dated, lossless deck-owned snapshots in `imports_gizmo_ai`; `ExportBundle v5` remains the app import format                                 |
-| Scope        | PC first, and usable on a phone as an installable web app; no accounts/friends/social; an offline, bundled public-deck catalogue is allowed |
+| Topic        | Decision                                                                                                                                                                                                                                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture | Browser-only: React + IndexedDB, no server                                                                                                                                                                                                                                                           |
+| AI features  | Deferred. MVP is manual cards + import + spaced repetition                                                                                                                                                                                                                                           |
+| Scraper      | Playwright tool the user runs with their own login (read-only, own decks, throttled) + an official request                                                                                                                                                                                           |
+| Private data | `data/bundles` and `data/backups` are committed; raw/media/profile/session data are not                                                                                                                                                                                                              |
+| Gizmo import | Dated, lossless deck-owned snapshots in `imports_gizmo_ai`; `ExportBundle v5` remains the app import format                                                                                                                                                                                          |
+| Scope        | PC first, and usable on a phone as an installable web app; single-user by default. Opt-in Social (accounts, friends, groups, shared decks) is planned: [ADR 0010](adr/0010-optional-social-supabase.md), [B25](../backlog/to-do/B25-social.md). An offline, bundled public-deck catalogue is allowed |
 
 ## Non-goals
 
-Friends, leagues against other people, Monster Hunt battles, Gizmo Live (multiplayer), native mobile apps (the installable web app is in scope, see
-[09-github-pages.md](09-github-pages.md#phones-install-and-offline)), accounts/auth/multi-user, payments, public deck
-publishing/marketplace, any server-side component, cross-device sync. The bundled public-deck catalogue is local static
+Monster Hunt battles, Gizmo Live (multiplayer), native mobile apps (the installable web app is in scope, see
+[09-github-pages.md](09-github-pages.md#phones-install-and-offline)), payments, public deck
+publishing/marketplace, any server-side component of our own, cross-device sync. Friends, leagues against other people, accounts, study groups, shared decks and challenges are planned as an opt-in feature: [B25](../backlog/to-do/B25-social.md), [ADR 0010](adr/0010-optional-social-supabase.md). The bundled public-deck catalogue is local static
 content, not sharing or a network-backed service.
 
 ## Feature parity with gizmo.ai
@@ -39,5 +39,5 @@ content, not sharing or a network-backed service.
 | Notes                                                                                                  | Phase 2/3                                                     | Only if the scrape shows they are used                                                             |
 | Magic Import (PDF/YouTube/notes → cards), AI Tutor                                                     | Phase 3, optional                                             | BYOK, browser → provider                                                                           |
 | XP / levels / coins / solo leagues / collection                                                        | **Later ([B24](../backlog/to-do/B24-gizmo-gamification.md))** | Solo and local only; a streak and heatmap exist today                                              |
-| Gizmo Live, friends, social sharing                                                                    | **Skip**                                                      |                                                                                                    |
+| Gizmo Live, friends, social sharing                                                                    | **Later ([B25](../backlog/to-do/B25-social.md))**             | Opt-in, on Supabase; ADR 0010 (proposed)                                                           |
 | Built-in public-deck catalogue                                                                         | **Keep**                                                      | Curated snapshots, local lazy chunks, reviewed import only                                         |

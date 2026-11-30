@@ -23,8 +23,8 @@ every review is logged locally (`reviewLogs`), there is a day streak and a best 
 | Monster collection | Collectables unlocked by streak length: Chick 1, Dolphin 2, Octopus 5, Ninja 10, Wolf 20, Dragon 30, Lampfish 50, Unicorn 75, Monster 100, Wizard 365 days |
 | Badges             | Aura, Best streak, Cards (total cards), Crowns                                                                                                             |
 
-Gizmo's leagues rank you against other students. This app has no accounts or server, so **leagues here are solo**: weekly personal tiers
-and targets, never other people.
+Gizmo's leagues rank you against other students. This item stays **solo**: weekly personal tiers
+and targets, never other people. Leagues against other people are part of [B25](B25-social.md) (opt-in, needs accounts) and reuse this item's XP.
 
 ## Design rules
 
