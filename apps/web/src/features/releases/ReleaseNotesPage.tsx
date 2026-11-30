@@ -80,7 +80,7 @@ export function VersionLink() {
     <Link
       to="/releases"
       data-testid="version-link"
-      className="text-sm text-slate-500 underline-offset-2 hover:underline dark:text-slate-400"
+      className="inline-flex items-center text-sm text-slate-500 underline-offset-2 hover:underline pointer-coarse:min-h-11 dark:text-slate-400"
     >
       {t('version.label', { version: buildInfo.version })} <VersionDetails />
     </Link>

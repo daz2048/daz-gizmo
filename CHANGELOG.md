@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.22.0 — Phone fixes and "which version is this?"
+
+_2026-11-30 · PR #22_
+
+- The "Version … (build …)" link at the bottom of Home and in Settings is now big enough to tap on a phone.
+- The "… is not ready yet" page shows the version, commit, address and build type of the code that is running, so you can tell
+  at once whether a device is on an old copy.
+
 ## 0.21.0 — Search shows where it matched
 
 _2026-11-30 · PR #21_

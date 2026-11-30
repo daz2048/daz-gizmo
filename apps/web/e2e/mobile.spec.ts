@@ -17,6 +17,7 @@ const PAGES = [
   '/settings',
   '/public-decks',
   '/study/deck-alpha',
+  '/coming-soon/profile',
 ];
 
 /** Visible controls a thumb must hit that are shorter than 44 px, described for the failure message. */
