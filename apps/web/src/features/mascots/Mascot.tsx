@@ -1,0 +1,170 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDb } from '../../components/DbContext.tsx';
+import { Studyfox } from '../../components/Studyfox.tsx';
+import { findBuiltin } from './builtin.ts';
+import { getMascotChoice, listMascots, resolveChoice, uploadIdOf } from './store.ts';
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+export function useReducedMotion(): boolean {
+  const query = () =>
+    typeof window.matchMedia === 'function' ? window.matchMedia(REDUCED_MOTION) : undefined;
+  const [reduced, setReduced] = useState(() => query()?.matches ?? false);
+  useEffect(() => {
+    const q = query();
+    if (!q) return;
+    const onChange = () => setReduced(q.matches);
+    q.addEventListener('change', onChange);
+    return () => q.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
+
+/** An object URL for a stored image, revoked when it is no longer shown. */
+export function useMediaUrl(id: string | undefined): string | undefined | null {
+  const db = useDb();
+  const blob = useLiveQuery(
+    async () => (id ? ((await db.media.get(id))?.blob ?? null) : null),
+    [db, id],
+  );
+  const [url, setUrl] = useState<string | null>();
+  useEffect(() => {
+    if (!blob) {
+      setUrl(blob);
+      return;
+    }
+    const next = URL.createObjectURL(blob);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  return url;
+}
+
+/** The current choice, resolved to something that exists; undefined while the database loads. */
+export function useMascotChoice(): string | undefined {
+  const db = useDb();
+  return useLiveQuery(
+    async () => resolveChoice(await getMascotChoice(db), await listMascots(db)),
+    [db],
+  );
+}
+
+/** The chosen mascot, drawn decoratively in a fixed square so the layout never jumps. */
+export function Mascot({ size = 150 }: { size?: number }) {
+  const choice = useMascotChoice();
+  return (
+    <div
+      className="shrink-0"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+      data-testid="mascot"
+      data-mascot={choice ?? ''}
+    >
+      {choice && <MascotView choice={choice} size={size} />}
+    </div>
+  );
+}
+
+export function MascotView({
+  choice,
+  size,
+  float = true,
+}: {
+  choice: string;
+  size: number;
+  /** A gentle bob for still images; off for small previews. */
+  float?: boolean;
+}) {
+  const builtin = findBuiltin(choice);
+  const uploadId = uploadIdOf(choice);
+  const db = useDb();
+  const upload = useLiveQuery(
+    () => (uploadId ? db.mascots.get(uploadId) : undefined),
+    [db, uploadId],
+  );
+  const uploadUrl = useMediaUrl(uploadId);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [choice]);
+  const onError = useCallback(() => setFailed(true), []);
+
+  if (failed || (builtin && !builtin.url) || (uploadId && uploadUrl === null)) {
+    return <Studyfox size={size} className={float ? 'mascot-float' : undefined} />;
+  }
+  const url = builtin?.url ?? uploadUrl;
+  if (!url) return null;
+  return (
+    <MascotImage
+      src={url}
+      size={size}
+      animated={builtin?.animated ?? upload?.animated ?? false}
+      float={float}
+      onError={onError}
+    />
+  );
+}
+
+function MascotImage({
+  src,
+  size,
+  animated,
+  float,
+  onError,
+}: {
+  src: string;
+  size: number;
+  animated: boolean;
+  float: boolean;
+  onError: () => void;
+}) {
+  const reduced = useReducedMotion();
+  if (animated && reduced) return <StillFrame src={src} size={size} onError={onError} />;
+  return (
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      onError={onError}
+      className={`size-full object-contain ${float && !animated ? 'mascot-float' : ''}`}
+    />
+  );
+}
+
+/** The first frame of an animated image, for people who asked their device for less motion. */
+function StillFrame({ src, size, onError }: { src: string; size: number; onError: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => {
+      const target = canvas.current;
+      const context = target?.getContext('2d');
+      if (!target || !context) return;
+      const scale = Math.min(
+        target.width / image.naturalWidth,
+        target.height / image.naturalHeight,
+      );
+      const w = image.naturalWidth * scale;
+      const h = image.naturalHeight * scale;
+      context.clearRect(0, 0, target.width, target.height);
+      context.drawImage(image, (target.width - w) / 2, (target.height - h) / 2, w, h);
+    };
+    image.onerror = onError;
+    image.src = src;
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [src, onError]);
+  const ratio = typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1);
+  return (
+    <canvas
+      ref={canvas}
+      width={Math.round(size * ratio)}
+      height={Math.round(size * ratio)}
+      className="size-full"
+      data-still="true"
+    />
+  );
+}

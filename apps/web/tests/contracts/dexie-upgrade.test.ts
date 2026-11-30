@@ -50,6 +50,15 @@ const SEEDS: Record<string, Record<string, unknown>> = {
   settings: { key: 'lastBackupAt', value: T },
   importRuns: { id: 'i1', source: 'gizmo', startedAt: T, finishedAt: T, mode: 'merge' },
   deletions: { kind: 'card', id: 'c9', gizmoId: 'g-gone', deletedAt: T },
+  mascots: {
+    id: 'b'.repeat(64),
+    name: 'Blob',
+    mime: 'image/png',
+    width: 64,
+    height: 64,
+    animated: false,
+    addedAt: T,
+  },
 };
 
 type IndexInfo = { name: string; keyPath: string | string[] };

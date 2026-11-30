@@ -19,6 +19,7 @@ reviewLogs   { id, cardId, deckId, rating(1-4), state, reviewedAt, due, schedule
                                                                                               //   multi_select | order_items | match_pairs
 media        { id (= sha256), mime, size, blob, sourceUrl? }                                  // images as Blobs
 deletions    { kind: 'deck'|'card', id, gizmoId?, deletedAt }                                 // pk [kind+id]; Dexie version 2
+mascots      { id (= media sha256), name, mime, width, height, animated, addedAt }            // uploaded home-page mascots; Dexie version 3
 settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, ...
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
 notes        { id, deckId?, title, md, createdAt, updatedAt }                                 // Phase 2/3, only if the data shows usage
@@ -52,12 +53,12 @@ is not a highlight.
 > The exact mapping from Gizmo's real payload is finalised after recon (ADR 0003). The normaliser maps whatever Gizmo returns to
 > `Rich`; anything unmappable is listed in the report and kept in `data/raw/`, never silently dropped.
 
-## `ExportBundle v4` (the contract between exporter and app)
+## `ExportBundle v5` (the contract between exporter and app)
 
 ```jsonc
 {
   "schema": "daz-gizmo/bundle",
-  "version": 4,
+  "version": 5,
   "exportedAt": 1764417600000,
   "source": "gizmo", // or "app-backup"
   "folders": [],
@@ -67,7 +68,11 @@ is not a highlight.
   "schedule": [],
   "reviewLogs": [], // optional; empty when Gizmo progress is not obtainable
   "deletions": [], // { kind: "deck" | "card", id, gizmoId?, deletedAt }; empty in Gizmo exports
-  "settings": { "study": { "newPerDay": 20, "questionMode": "mixed", "desiredRetention": 0.9 } }, // optional, backups only
+  "mascots": [], // { id: sha256, name, mime, width, height, animated, addedAt }; bytes in media[]; backups only
+  "settings": {
+    "study": { "newPerDay": 20, "questionMode": "mixed", "desiredRetention": 0.9 },
+    "appearance": { "mascot": "builtin:owl" }, // or "upload:<sha256>"
+  }, // optional, backups only
 }
 ```
 
@@ -87,6 +92,11 @@ not known here, except any that would contradict a deck or card still live here.
 is left out when none were saved. A **restore** (replace) writes the keys present, coerced to valid values; a merge import leaves local
 preferences alone, and a bundle without `settings` (such as a Gizmo export) changes none.
 
+`mascots` lists the user's uploaded home-page mascots. Their image bytes are always embedded (`dataBase64`) in a backup, even when card
+images are not, since nothing else could bring them back. Any import adds mascots that are not here yet; only a restore also applies
+`settings.appearance.mascot`, and only when that mascot exists after the restore. Deleting a mascot keeps its `media` row if a card
+shows the same picture.
+
 Version history (a change to the contract needs a bump and a migration in `parseBundle`):
 
 | Version | Change                                                                                                                                                |
@@ -95,6 +105,7 @@ Version history (a change to the contract needs a bump and a migration in `parse
 | 2       | `reviewLogs[].questionKind` also allows `true_false`, `multi_select`, `order_items`, `match_pairs`. v1 bundles are upgraded on parse; no data changes |
 | 3       | Optional `settings.study` section so a restore brings back the study preferences. v1 and v2 bundles are upgraded on parse; no data changes            |
 | 4       | `deletions` section; review logs of a deleted card are valid. v1 to v3 bundles are upgraded on parse (`deletions` defaults to empty)                  |
+| 5       | `mascots` section and `settings.appearance.mascot`. Every mascot must be listed in `media`. v1 to v4 bundles are upgraded on parse (`mascots` empty)  |
 
-Files written before a bump (v1 to v3 backups and exports) stay importable. Everything written now is v4, so an older build of the app
+Files written before a bump (v1 to v4 backups and exports) stay importable. Everything written now is v5, so an older build of the app
 cannot read a new backup.

@@ -42,7 +42,7 @@ passively records what Gizmo's own UI already fetched while _you_ open your deck
 5. **snapshot** — `snapshot create` writes exact deck-owned source records and a dated manifest under
    `imports_gizmo_ai`, reusing unchanged content-addressed objects. `snapshot diff` reports
    added/changed/removed/unchanged IDs without changing local data.
-6. **normalize** — `npm run export:normalize`: raw → `ExportBundle v4` through the recon-driven mapper
+6. **normalize** — `npm run export:normalize`: raw → `ExportBundle v5` through the recon-driven mapper
    registry. A `simple-csv` mapper (`--csv file`) handles manually rescued data.
 7. **verify** — `npm run export:verify`: schema + integrity, per-deck counts vs the counts shown in the UI (`--expected`), `--min-cards 2000`,
    unmapped/missing-media report, optional PDF cross-check for 3–5 decks.

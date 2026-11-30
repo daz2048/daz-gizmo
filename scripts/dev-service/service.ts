@@ -85,6 +85,7 @@ export class Service {
   private childReady = false;
   private childStartedAt = 0;
   private portBusyLine: string | null = null;
+  private appUrl: string | null = null;
   private firstLaunch = true;
   private crashTimes: number[] = [];
   private backoffTimer: NodeJS.Timeout | null = null;
@@ -158,6 +159,7 @@ export class Service {
       startedAt: this.startedAt,
       restarts: this.restarts,
       lastError: this.lastError,
+      appUrl: this.childReady ? this.appUrl : null,
       clients: this.clients.size,
       restart:
         this.changed.size === 0
@@ -430,6 +432,8 @@ export class Service {
     this.log.info(`[${tag}] ${line}`);
     if (tag === 'vite' && /already in use|Found another Vite dev process/i.test(line))
       this.portBusyLine = line.trim();
+    const local = tag === 'vite' ? /Local:\s+(https?:\/\/\S+)/.exec(line) : null;
+    if (local?.[1]) this.appUrl = local[1].replace(/\/$/, '');
     if (tag === 'vite' && !this.childReady && /Local:|ready in/.test(line)) {
       this.childReady = true;
       this.log.info(
@@ -450,6 +454,7 @@ export class Service {
     );
     this.childReady = false;
     this.portBusyLine = null;
+    this.appUrl = null;
     this.childStartedAt = Date.now();
     this.childExpectedStop = false;
     this.setPhase('starting');

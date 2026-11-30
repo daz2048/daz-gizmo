@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Owl reading a book</title>
+  <defs>
+    <linearGradient id="owl-body" x1="40" y1="20" x2="120" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="owl-book" x1="40" y1="100" x2="120" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="80" cy="150" rx="38" ry="6" fill="#94a3b8" opacity=".25"/>
+  <path d="M44 40 38 18l22 14zM116 40l6-22-22 14z" fill="#7c3aed"/>
+  <ellipse cx="80" cy="84" rx="44" ry="56" fill="url(#owl-body)"/>
+  <ellipse cx="80" cy="98" rx="28" ry="34" fill="#ede9fe"/>
+  <circle cx="62" cy="60" r="16" fill="#fff"/>
+  <circle cx="98" cy="60" r="16" fill="#fff"/>
+  <circle cx="64" cy="62" r="7" fill="#1e1b4b"/>
+  <circle cx="96" cy="62" r="7" fill="#1e1b4b"/>
+  <circle cx="66" cy="59" r="2" fill="#fff"/>
+  <circle cx="98" cy="59" r="2" fill="#fff"/>
+  <path d="m80 70-6 8h12z" fill="#f59e0b"/>
+  <path d="M46 122c4-16 30-22 34-10 4-12 30-6 34 10l-34 8z" fill="url(#owl-book)"/>
+  <path d="M80 112v18" stroke="#881337" stroke-width="2"/>
+  <ellipse cx="44" cy="116" rx="9" ry="7" fill="#7c3aed"/>
+  <ellipse cx="116" cy="116" rx="9" ry="7" fill="#7c3aed"/>
+</svg>

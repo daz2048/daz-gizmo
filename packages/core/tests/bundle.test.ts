@@ -25,13 +25,14 @@ describe('bundle schema', () => {
     expect(parsed.ok && parsed.value).toEqual(bundle);
   });
 
-  it('upgrades version 1, 2 and 3 bundles and accepts what later versions added', () => {
-    for (const version of [1, 2, 3]) {
-      const { deletions: _d, ...older } = sampleBundle();
+  it('upgrades version 1 to 4 bundles and accepts what later versions added', () => {
+    for (const version of [1, 2, 3, 4]) {
+      const { deletions: _d, mascots: _m, ...older } = sampleBundle();
       const parsed = parseBundle({ ...older, version });
       expect(parsed.ok && parsed.value.version).toBe(BUNDLE_VERSION);
       expect(parsed.ok && parsed.value.settings).toBeUndefined();
       expect(parsed.ok && parsed.value.deletions).toEqual([]);
+      expect(parsed.ok && parsed.value.mascots).toEqual([]);
     }
 
     const log = {
@@ -62,6 +63,34 @@ describe('bundle schema', () => {
     expect(parseBundle({ ...sampleBundle(), settings: { study: { newPerDay: 'many' } } }).ok).toBe(
       false,
     );
+  });
+
+  it('carries uploaded mascots and the chosen mascot, and needs each mascot listed in media', () => {
+    const mascot = {
+      id: SHA_A,
+      name: 'Blob',
+      mime: 'image/png',
+      width: 64,
+      height: 64,
+      animated: false,
+      addedAt: 1,
+    };
+    const settings = { appearance: { mascot: `upload:${SHA_A}` } };
+    const withMedia = {
+      ...sampleBundle(),
+      mascots: [mascot],
+      media: [{ id: SHA_A, mime: 'image/png', size: 3 }],
+      settings,
+    };
+    const parsed = parseBundle(JSON.parse(JSON.stringify(withMedia)));
+    expect(parsed.ok && parsed.value.mascots).toEqual([mascot]);
+    expect(parsed.ok && parsed.value.settings).toEqual(settings);
+    if (parsed.ok) expect(checkBundleIntegrity(parsed.value).errors).toEqual([]);
+
+    const orphan = parseBundle({ ...withMedia, media: [] });
+    expect(orphan.ok && checkBundleIntegrity(orphan.value).errors).toEqual([
+      `mascot ${SHA_A}: media not listed in bundle`,
+    ]);
   });
 
   it('rejects unknown card types and a wrong schema id with readable paths', () => {

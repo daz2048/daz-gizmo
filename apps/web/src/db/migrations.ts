@@ -26,6 +26,8 @@ export const DB_VERSIONS: DbVersion[] = [
   { version: 1, stores: V1_STORES },
   // Remembers deleted decks and cards so imports do not bring them back and their history stays valid.
   { version: 2, stores: { deletions: '[kind+id]' } },
+  // Home-page mascots the user uploaded; their bytes live in `media` under the same sha-256 id.
+  { version: 3, stores: { mascots: 'id' } },
 ];
 
 export function applyVersions(db: Dexie, versions: readonly DbVersion[]): void {

@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { type Page } from '@playwright/test';
+import { BUNDLE_VERSION } from '@julia-studyfox/core';
 import { FIXTURE_PATH, fixtureBundle, openImportDialog, readCounts } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
@@ -50,7 +51,11 @@ test.describe('a file that is not a usable bundle', () => {
     {
       name: 'a card whose deck is missing',
       text: () =>
-        JSON.stringify({ ...fixtureBundle, version: 4, decks: fixtureBundle.decks.slice(1) }),
+        JSON.stringify({
+          ...fixtureBundle,
+          version: BUNDLE_VERSION,
+          decks: fixtureBundle.decks.slice(1),
+        }),
       message: /missing deck/,
     },
   ];
@@ -80,7 +85,7 @@ test.describe('a file that is not a usable bundle', () => {
 });
 
 test('a version 1 bundle is migrated and imported in full', async ({ page }) => {
-  expect(fixtureBundle.version).toBe(4); // the parsed fixture has been upgraded
+  expect(fixtureBundle.version).toBe(BUNDLE_VERSION); // the parsed fixture has been upgraded
   expect(JSON.parse(fixtureText).version).toBe(1); // the file on disk is the old version
   const dialog = await openImportDialog(page);
   await expect(dialog.getByRole('alert')).toHaveCount(0);

@@ -11,6 +11,7 @@ const base: Snapshot = {
   startedAt: 0,
   restarts: 0,
   lastError: null,
+  appUrl: 'http://localhost:5173',
   clients: 1,
   restart: null,
   service: null,

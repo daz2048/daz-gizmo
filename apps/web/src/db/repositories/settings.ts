@@ -20,4 +20,5 @@ export const SETTING_KEYS = {
   newPerDay: 'study.newPerDay',
   questionMode: 'study.questionMode',
   desiredRetention: 'study.desiredRetention',
+  mascot: 'appearance.mascot',
 } as const;

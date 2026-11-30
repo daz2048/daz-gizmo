@@ -21,6 +21,7 @@ import type {
 } from '../../db/types.ts';
 import { base64ToBytes, sha256Hex } from '../../lib/binary.ts';
 import { newId } from '../../lib/ids.ts';
+import { mascotChoiceExists, setMascotChoice } from '../mascots/store.ts';
 import { applyStudySettings } from '../settings/studySettings.ts';
 
 export type ImportMode = 'merge' | 'replace';
@@ -525,8 +526,8 @@ export async function importBundle(
 
     if (plan.wipe) {
       await Promise.all(
-        [db.folders, db.decks, db.cards, db.schedule, db.reviewLogs, db.deletions].map((t) =>
-          t.clear(),
+        [db.folders, db.decks, db.cards, db.schedule, db.reviewLogs, db.deletions, db.mascots].map(
+          (t) => t.clear(),
         ),
       );
       await db.media.where('id').noneOf(plan.keepMediaIds).delete();
@@ -539,10 +540,15 @@ export async function importBundle(
     await db.schedule.bulkPut(plan.schedule);
     await db.reviewLogs.bulkPut(plan.reviewLogs);
     await writeMedia(db, plan.media, blobs);
+    await writeMascots(db, bundle, warnings);
     // A merge leaves local preferences alone, like it leaves local edits; a restore brings them back.
     const settingsRestored = plan.wipe
       ? await applyStudySettings(db, bundle.settings?.study ?? {})
       : false;
+    const mascot = bundle.settings?.appearance?.mascot;
+    if (plan.wipe && mascot && (await mascotChoiceExists(db, mascot))) {
+      await setMascotChoice(db, mascot);
+    }
 
     const run: ImportRunRow = {
       id: newId(startedAt),
@@ -563,6 +569,20 @@ export async function importBundle(
       settingsRestored,
     };
   });
+}
+
+/** Adds the bundle's uploaded mascots whose image bytes are stored here; existing ones are kept. */
+async function writeMascots(db: AppDb, bundle: ExportBundle, warnings: string[]): Promise<void> {
+  if (bundle.mascots.length === 0) return;
+  const ids = bundle.mascots.map((m) => m.id);
+  const [media, existing] = await Promise.all([db.media.bulkGet(ids), db.mascots.bulkGet(ids)]);
+  const fresh = bundle.mascots.filter((m, i) => {
+    if (existing[i]) return false;
+    if (media[i]?.blob) return true;
+    warnings.push(`mascot "${m.name}": its image is not in the file, not restored`);
+    return false;
+  });
+  await db.mascots.bulkPut(fresh);
 }
 
 async function writeMedia(

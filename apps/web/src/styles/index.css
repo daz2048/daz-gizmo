@@ -111,3 +111,18 @@
 [data-theme='dark'] .md mark.hl {
   background: rgb(34 197 94 / 0.35);
 }
+
+/* A still home-page mascot floats gently; animated images move on their own. */
+@keyframes mascot-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.mascot-float {
+  animation: mascot-float 3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-float {
+    animation: none;
+  }
+}

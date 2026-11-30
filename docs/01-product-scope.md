@@ -13,7 +13,7 @@ cards** that cannot otherwise be exported.
 | AI features  | Deferred. MVP is manual cards + import + spaced repetition                                                  |
 | Scraper      | Playwright tool the user runs with their own login (read-only, own decks, throttled) + an official request  |
 | Private data | `data/bundles` and `data/backups` are committed; raw/media/profile/session data are not                     |
-| Gizmo import | Dated, lossless deck-owned snapshots in `imports_gizmo_ai`; `ExportBundle v4` remains the app import format |
+| Gizmo import | Dated, lossless deck-owned snapshots in `imports_gizmo_ai`; `ExportBundle v5` remains the app import format |
 | Scope        | PC web only, no accounts/friends/social; an offline, bundled public-deck catalogue is allowed               |
 
 ## Non-goals

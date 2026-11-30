@@ -17,6 +17,7 @@ import { canPickDirectory, pickDirectoryFiles } from '../../lib/fileAccess.ts';
 import { formatBytes, formatDateTime, pluralise } from '../../lib/format.ts';
 import { useLastBackup, useBackupAction } from '../importExport/BackupBanner.tsx';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
+import { MascotPicker } from '../mascots/MascotPicker.tsx';
 import { ThemePicker } from '../theme/ThemePicker.tsx';
 import { importMediaFiles } from '../importExport/mediaFolder.ts';
 import {
@@ -64,6 +65,7 @@ function AppearanceSection() {
       <p className="text-sm text-slate-600 dark:text-slate-400">
         Light is the default. “Match my device” follows your system setting and changes with it.
       </p>
+      <MascotPicker />
     </Section>
   );
 }

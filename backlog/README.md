@@ -10,7 +10,7 @@ This folder replaces the old single `07-backlog.md`; every item kept its ID and 
   their complete plan, decisions and evidence; they are never deleted.
 - **The item file owns the facts:** its header line holds status, priority, size, dependencies and related items. This index mirrors them for
   scanning and is the only place that holds **rank** (pickup order). When they disagree, the item file wins and the index is stale.
-- **IDs are permanent.** `B1`–`B19` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B20**.
+- **IDs are permanent.** `B1`–`B20` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B21**.
 - **Moving an item:** when work starts landing, `git mv` the file to the right folder, update its `Status:` line, update its row here, and fix
   inbound links (`grep -rn "B12-" backlog README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
   `done/` with its last; its progress log records each slice.
@@ -66,6 +66,7 @@ Items arrive here with their first merged slice (B12, B13 and B14 are also slice
 | ----------------------------------------------- | ----------------------------------------------------- | -------- | ---- | --------------------------- |
 | [B1](done/B01-editors-for-native-card-types.md) | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30           |
 | [B5](done/B05-data-integrity-gaps.md)           | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30 |
+| [B20](done/B20-choosable-mascots.md)            | Choosable home-page mascots, built-in and uploaded    | P3       | M    | awaiting PR, 2026-11-30     |
 
 Also built, without a backlog item: native true/false, multi-select, order and match study questions; `ExportBundle` v4 (study settings in
 backups; deleted decks and cards stay deleted and keep their review history); remote images blocked; the in-session question-style switch

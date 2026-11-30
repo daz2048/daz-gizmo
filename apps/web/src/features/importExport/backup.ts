@@ -5,27 +5,30 @@ import {
   type ExportBundle,
 } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
-import { setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
+import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { bytesToBase64, readBlob } from '../../lib/binary.ts';
 import { saveTextFile } from '../../lib/fileAccess.ts';
 import { fileStamp } from '../../lib/format.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
 
 export interface BackupOptions {
-  /** Embed image bytes as base64. Off by default: backups stay small and text-only. */
+  /**
+   * Embed card image bytes as base64. Off by default: backups stay small and text-only. Uploaded
+   * mascots are always embedded, since nothing else could bring them back.
+   */
   includeMedia?: boolean;
   now?: number;
 }
 
 export const backupFileName = (now: number) => `julia-studyfox-backup-${fileStamp(now)}.json`;
 
-/** Reads every content table (and the saved study settings) in one transaction so the backup is a consistent snapshot. */
+/** Reads every content table (and the saved settings) in one transaction so the backup is a consistent snapshot. */
 export async function buildBackupBundle(
   db: AppDb,
   opts: BackupOptions = {},
 ): Promise<ExportBundle> {
   const now = opts.now ?? Date.now();
-  const [folders, decks, cards, schedule, reviewLogs, media, deletions, study] =
+  const [folders, decks, cards, schedule, reviewLogs, media, deletions, study, mascots, mascot] =
     await db.transaction('r', [...db.contentTables, db.settings], () =>
       Promise.all([
         db.folders.toArray(),
@@ -36,6 +39,8 @@ export async function buildBackupBundle(
         db.media.toArray(),
         db.deletions.toArray(),
         loadSavedStudySettings(db),
+        db.mascots.toArray(),
+        getSetting<unknown>(db, SETTING_KEYS.mascot, undefined),
       ]),
     );
 
@@ -56,14 +61,21 @@ export async function buildBackupBundle(
   bundle.schedule = schedule.filter((s) => cardIds.has(s.cardId));
   bundle.reviewLogs = reviewLogs.filter((l) => historyIds.has(l.cardId));
   bundle.deletions = kept;
-  if (Object.keys(study).length > 0) bundle.settings = { study };
+  const settings = {
+    ...(Object.keys(study).length > 0 ? { study } : {}),
+    ...(typeof mascot === 'string' ? { appearance: { mascot } } : {}),
+  };
+  if (Object.keys(settings).length > 0) bundle.settings = settings;
+  const stored = new Set(media.filter((m) => m.blob).map((m) => m.id));
+  bundle.mascots = mascots.filter((m) => stored.has(m.id));
+  const mascotIds = new Set(bundle.mascots.map((m) => m.id));
   bundle.media = await Promise.all(
     media.map(async (m) => ({
       id: m.id,
       mime: m.mime,
       size: m.size,
       ...(m.sourceUrl ? { sourceUrl: m.sourceUrl } : {}),
-      ...(opts.includeMedia && m.blob
+      ...((opts.includeMedia || mascotIds.has(m.id)) && m.blob
         ? { dataBase64: bytesToBase64(new Uint8Array(await readBlob(m.blob))) }
         : {}),
     })),

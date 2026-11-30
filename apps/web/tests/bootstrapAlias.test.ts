@@ -48,7 +48,7 @@ describe('bootstrap gizmo alias', () => {
     const { rc } = fixture();
     writeFileSync(rc, 'export FOO=1\n');
     expect(ensureAlias('/work/daz gizmo', rc)).toContain('added');
-    expect(ensureAlias('/work/daz gizmo', rc)).toContain('alias gizmo');
+    expect(ensureAlias('/work/daz gizmo', rc)).toContain('all good');
     const text = readFileSync(rc, 'utf8');
     expect(text).toContain('export FOO=1\n');
     expect(text.match(/alias gizmo=/g)).toHaveLength(1);
@@ -58,7 +58,9 @@ describe('bootstrap gizmo alias', () => {
   it('repoints the block in place when the checkout moves', () => {
     const { rc } = fixture();
     ensureAlias('/old/checkout', rc);
-    expect(ensureAlias('/new/checkout', rc)).toContain('updated');
+    const out = ensureAlias('/new/checkout', rc);
+    expect(out).toContain('fixed');
+    expect(out).toContain('alias gizmo=/old/checkout/start-gizmo.sh');
     const text = readFileSync(rc, 'utf8');
     expect(text).toContain('alias gizmo=/new/checkout/start-gizmo.sh');
     expect(text).not.toContain('/old/checkout');
