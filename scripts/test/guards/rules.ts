@@ -69,6 +69,8 @@ const NETWORK_ROOTS = ['apps/web/src/', 'apps/web/sw/', 'packages/core/src/'];
 /** The only files allowed a network call, each with the comment that marks the permitted line (or the line after it). */
 const NETWORK_EXCEPTIONS: Record<string, string> = {
   'apps/web/src/features/service/useDevService.ts': 'guard:allow-dev-service',
+  // The opt-in weather client (ADR 0008): the one place that talks to Open-Meteo and ipwho.is.
+  'apps/web/src/features/weather/http.ts': 'guard:allow-weather',
   // Same-origin GETs for the offline cache; the worker checks the origin before it calls this.
   'apps/web/sw/sw.js': 'guard:allow-sw-fetch',
 };

@@ -555,3 +555,19 @@ Branch `test/b11-t6-search`, PR #21. Remaining T6 specs: `persistence`, `rescue-
   `search.test.ts` cover the marking, the snippet window, and prefix and fuzzy terms.
 - **Evidence:** both tests passed ten times in a row with `E2E_TARGET=preview` (about 2 s each). Shown red once by hand: with highlighting disabled the
   first test fails on the missing `<mark>`. The `search` area now runs the spec (`cards` and `content` reach it through `alsoRun`).
+
+### 2026-11-30: palettes, scenery, live weather and the Home chip
+
+Branch `feat/appearance-palettes-scenery-weather`. Backlog [B15](../backlog/partially-done/B15-themes-and-weather-scenery.md) T2 and T3, with palettes and the chip.
+
+- Unit: `appearance` (stored settings and corrupt data, every palette has a CSS block, palette and background reach `<html>`, `theme-color` follows the palette),
+  `scenery` (`computeSky` stages, polar fallback, fixed times, the device clock, `applySky`, reduced motion, calm while studying, the controls) and `weather`
+  (every weather code, place rounding, forecast validation and staleness, the store, `fetch` mocked: no request while off, only the weather host, a late answer cannot
+  replace a newer place, refresh every 30 minutes and not on reload, switching off and forgetting, the approximate lookup and its failure, the scenery following the
+  weather, the chip, backups never containing a place). They sit in the `shell` area.
+- e2e: [shell.spec.ts](../apps/web/e2e/shell.spec.ts) picks palettes and the Scenery background and checks they survive a reload;
+  [weather.spec.ts](../apps/web/e2e/weather.spec.ts) answers the three weather hosts with `page.route` (any fourth host still fails the harness guard) and checks no
+  outside request while off, a typed city, the chip and its link, a reload that does not ask again, forgetting the place, the approximate lookup, and the
+  fallback to the picked scene when the provider fails.
+- Guards: `guard.no-network-src` allows the one marked call in `features/weather/http.ts`; `guard.no-network-dist` lists the weather hosts and attribution links.
+- Not covered yet (B15 T5): a contrast audit over every palette and scene, and a performance profile of the animation.

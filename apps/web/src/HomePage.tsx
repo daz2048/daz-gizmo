@@ -5,6 +5,7 @@ import { DeckList } from './features/decks/DeckList.tsx';
 import { JumpBackIn } from './features/home/JumpBackIn.tsx';
 import { StudyPrompt } from './features/home/StudyPrompt.tsx';
 import { Mascot } from './features/mascots/Mascot.tsx';
+import { WeatherChip } from './features/weather/WeatherChip.tsx';
 import { VersionLink } from './features/releases/ReleaseNotesPage.tsx';
 import { StatsPanel, useHomeStats } from './features/stats/StatsPanel.tsx';
 
@@ -13,7 +14,10 @@ export function HomePage() {
   const stats = useHomeStats();
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">{t('title')}</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <WeatherChip />
+      </div>
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center justify-center gap-4 text-left">
           <Mascot size={150} />

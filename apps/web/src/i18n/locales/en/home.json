@@ -37,5 +37,25 @@
     "released": "Released {{date}}",
     "pr": "Pull request #{{number}}",
     "englishOnly": "Release notes are written in English."
+  },
+  "weather": {
+    "loading": "Loading weather…",
+    "locating": "Finding your place…",
+    "unavailable": "Weather unavailable",
+    "needs-place": "Choose a city",
+    "off": "",
+    "ready": "",
+    "rain": "Rain this hour: {{percent}}%",
+    "label": "Weather in {{place}}: {{condition}}, {{details}}. Open weather settings.",
+    "labelUnknown": "{{status}}. Open weather settings.",
+    "conditions": {
+      "clear": "Clear",
+      "partly-cloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "rain": "Rain",
+      "snow": "Snow",
+      "storm": "Storm"
+    }
   }
 }

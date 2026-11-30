@@ -1,0 +1,156 @@
+/* Palette overrides. Each block re-tints Tailwind's slate (neutrals) and indigo (accent) scales: same lightness as the default,
+   so contrast is unchanged, with a new hue. Studyfox and Slate (the defaults) need no block. Selected with <html data-palette>;
+   keep in step with features/appearance/palettes.ts. */
+
+html[data-palette='cream'] {
+  --color-slate-50: oklch(98.4% 0.007 75);
+  --color-slate-100: oklch(96.8% 0.015 75);
+  --color-slate-200: oklch(92.9% 0.029 75);
+  --color-slate-300: oklch(86.9% 0.048 75);
+  --color-slate-400: oklch(70.4% 0.055 75);
+  --color-slate-500: oklch(55.4% 0.055 75);
+  --color-slate-600: oklch(44.6% 0.055 75);
+  --color-slate-700: oklch(37.2% 0.055 75);
+  --color-slate-800: oklch(27.9% 0.055 75);
+  --color-slate-900: oklch(20.8% 0.055 75);
+  --color-slate-950: oklch(12.9% 0.055 75);
+  --color-indigo-50: oklch(96.2% 0.013 55);
+  --color-indigo-100: oklch(93% 0.026 55);
+  --color-indigo-200: oklch(87% 0.049 55);
+  --color-indigo-300: oklch(78.5% 0.086 55);
+  --color-indigo-400: oklch(67.3% 0.137 55);
+  --color-indigo-500: oklch(58.5% 0.175 55);
+  --color-indigo-600: oklch(51.1% 0.197 55);
+  --color-indigo-700: oklch(45.7% 0.18 55);
+  --color-indigo-800: oklch(39.8% 0.146 55);
+  --color-indigo-900: oklch(35.9% 0.108 55);
+  --color-indigo-950: oklch(25.7% 0.068 55);
+  --color-white: oklch(99.2% 0.012 85);
+}
+
+html[data-palette='mint'] {
+  --color-slate-50: oklch(98.4% 0.007 165);
+  --color-slate-100: oklch(96.8% 0.017 165);
+  --color-slate-200: oklch(92.9% 0.03 165);
+  --color-slate-300: oklch(86.9% 0.053 165);
+  --color-slate-400: oklch(70.4% 0.055 165);
+  --color-slate-500: oklch(55.4% 0.055 165);
+  --color-slate-600: oklch(44.6% 0.055 165);
+  --color-slate-700: oklch(37.2% 0.055 165);
+  --color-slate-800: oklch(27.9% 0.055 165);
+  --color-slate-900: oklch(20.8% 0.055 165);
+  --color-slate-950: oklch(12.9% 0.055 165);
+  --color-indigo-50: oklch(96.2% 0.013 165);
+  --color-indigo-100: oklch(93% 0.024 165);
+  --color-indigo-200: oklch(87% 0.045 165);
+  --color-indigo-300: oklch(78.5% 0.081 165);
+  --color-indigo-400: oklch(67.3% 0.127 165);
+  --color-indigo-500: oklch(58.5% 0.163 165);
+  --color-indigo-600: oklch(51.1% 0.183 165);
+  --color-indigo-700: oklch(45.7% 0.168 165);
+  --color-indigo-800: oklch(39.8% 0.136 165);
+  --color-indigo-900: oklch(35.9% 0.101 165);
+  --color-indigo-950: oklch(25.7% 0.063 165);
+  --color-white: oklch(99.2% 0.01 165);
+}
+
+html[data-palette='sky'] {
+  --color-slate-50: oklch(98.4% 0.008 225);
+  --color-slate-100: oklch(96.8% 0.018 225);
+  --color-slate-200: oklch(92.9% 0.03 225);
+  --color-slate-300: oklch(86.9% 0.055 225);
+  --color-slate-400: oklch(70.4% 0.055 225);
+  --color-slate-500: oklch(55.4% 0.055 225);
+  --color-slate-600: oklch(44.6% 0.055 225);
+  --color-slate-700: oklch(37.2% 0.055 225);
+  --color-slate-800: oklch(27.9% 0.055 225);
+  --color-slate-900: oklch(20.8% 0.055 225);
+  --color-slate-950: oklch(12.9% 0.055 225);
+  --color-indigo-50: oklch(96.2% 0.014 235);
+  --color-indigo-100: oklch(93% 0.027 235);
+  --color-indigo-200: oklch(87% 0.052 235);
+  --color-indigo-300: oklch(78.5% 0.092 235);
+  --color-indigo-400: oklch(67.3% 0.146 235);
+  --color-indigo-500: oklch(58.5% 0.186 235);
+  --color-indigo-600: oklch(51.1% 0.21 235);
+  --color-indigo-700: oklch(45.7% 0.192 235);
+  --color-indigo-800: oklch(39.8% 0.156 235);
+  --color-indigo-900: oklch(35.9% 0.115 235);
+  --color-indigo-950: oklch(25.7% 0.072 235);
+  --color-white: oklch(99.2% 0.01 235);
+}
+
+html[data-palette='midnight'] {
+  --color-slate-50: oklch(98.4% 0.008 285);
+  --color-slate-100: oklch(96.8% 0.02 285);
+  --color-slate-200: oklch(92.9% 0.03 285);
+  --color-slate-300: oklch(86.9% 0.055 285);
+  --color-slate-400: oklch(70.4% 0.055 285);
+  --color-slate-500: oklch(55.4% 0.055 285);
+  --color-slate-600: oklch(44.6% 0.055 285);
+  --color-slate-700: oklch(37.2% 0.055 285);
+  --color-slate-800: oklch(27.9% 0.055 285);
+  --color-slate-900: oklch(20.8% 0.055 285);
+  --color-slate-950: oklch(12.9% 0.055 285);
+  --color-indigo-50: oklch(96.2% 0.013 225);
+  --color-indigo-100: oklch(93% 0.026 225);
+  --color-indigo-200: oklch(87% 0.049 225);
+  --color-indigo-300: oklch(78.5% 0.086 225);
+  --color-indigo-400: oklch(67.3% 0.137 225);
+  --color-indigo-500: oklch(58.5% 0.175 225);
+  --color-indigo-600: oklch(51.1% 0.197 225);
+  --color-indigo-700: oklch(45.7% 0.18 225);
+  --color-indigo-800: oklch(39.8% 0.146 225);
+  --color-indigo-900: oklch(35.9% 0.108 225);
+  --color-indigo-950: oklch(25.7% 0.068 225);
+}
+
+html[data-palette='forest'] {
+  --color-slate-50: oklch(98.4% 0.008 160);
+  --color-slate-100: oklch(96.8% 0.018 160);
+  --color-slate-200: oklch(92.9% 0.03 160);
+  --color-slate-300: oklch(86.9% 0.055 160);
+  --color-slate-400: oklch(70.4% 0.055 160);
+  --color-slate-500: oklch(55.4% 0.055 160);
+  --color-slate-600: oklch(44.6% 0.055 160);
+  --color-slate-700: oklch(37.2% 0.055 160);
+  --color-slate-800: oklch(27.9% 0.055 160);
+  --color-slate-900: oklch(20.8% 0.055 160);
+  --color-slate-950: oklch(12.9% 0.055 160);
+  --color-indigo-50: oklch(96.2% 0.013 150);
+  --color-indigo-100: oklch(93% 0.024 150);
+  --color-indigo-200: oklch(87% 0.045 150);
+  --color-indigo-300: oklch(78.5% 0.081 150);
+  --color-indigo-400: oklch(67.3% 0.127 150);
+  --color-indigo-500: oklch(58.5% 0.163 150);
+  --color-indigo-600: oklch(51.1% 0.183 150);
+  --color-indigo-700: oklch(45.7% 0.168 150);
+  --color-indigo-800: oklch(39.8% 0.136 150);
+  --color-indigo-900: oklch(35.9% 0.101 150);
+  --color-indigo-950: oklch(25.7% 0.063 150);
+}
+
+html[data-palette='plum'] {
+  --color-slate-50: oklch(98.4% 0.008 330);
+  --color-slate-100: oklch(96.8% 0.02 330);
+  --color-slate-200: oklch(92.9% 0.03 330);
+  --color-slate-300: oklch(86.9% 0.055 330);
+  --color-slate-400: oklch(70.4% 0.055 330);
+  --color-slate-500: oklch(55.4% 0.055 330);
+  --color-slate-600: oklch(44.6% 0.055 330);
+  --color-slate-700: oklch(37.2% 0.055 330);
+  --color-slate-800: oklch(27.9% 0.055 330);
+  --color-slate-900: oklch(20.8% 0.055 330);
+  --color-slate-950: oklch(12.9% 0.055 330);
+  --color-indigo-50: oklch(96.2% 0.013 330);
+  --color-indigo-100: oklch(93% 0.026 330);
+  --color-indigo-200: oklch(87% 0.049 330);
+  --color-indigo-300: oklch(78.5% 0.086 330);
+  --color-indigo-400: oklch(67.3% 0.137 330);
+  --color-indigo-500: oklch(58.5% 0.175 330);
+  --color-indigo-600: oklch(51.1% 0.197 330);
+  --color-indigo-700: oklch(45.7% 0.18 330);
+  --color-indigo-800: oklch(39.8% 0.146 330);
+  --color-indigo-900: oklch(35.9% 0.108 330);
+  --color-indigo-950: oklch(25.7% 0.068 330);
+}

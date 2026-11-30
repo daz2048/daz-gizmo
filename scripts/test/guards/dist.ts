@@ -28,6 +28,12 @@ export const ALLOWED_HOSTS = [
   'bit.ly',
   'json-schema.org',
   'localhost',
+  // The opt-in weather client and its attribution links (ADR 0008). Nothing else may reach these hosts.
+  'api.open-meteo.com',
+  'geocoding-api.open-meteo.com',
+  'ipwho.is',
+  'open-meteo.com',
+  'creativecommons.org',
 ];
 
 export function remoteHosts(text: string): string[] {

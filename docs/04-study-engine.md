@@ -62,6 +62,9 @@ The **Style** button in the session header switches the question style (the same
 session without saving it; the question on screen, or the next one while feedback is showing, is rebuilt in the new style.
 Escape closes the Style panel and returns focus to the button, so the switch works from the keyboard alone.
 
+With the Scenery background, **Hold still while I study** (on by default) pauses the moving scenery on `/study` pages, so rain and visitors never compete with a
+question ([B15](../backlog/partially-done/B15-themes-and-weather-scenery.md)).
+
 ## Stats
 
 Due today, new available, streak, last-30-days heatmap, retention per deck (all derived from `reviewLogs`).

@@ -8,6 +8,9 @@
   and grammar (Polish and Ukrainian cases, German capitalisation, French spacing before `?` `!` `:`) need a human eye. Anything that could not be
   translated safely is listed in [untranslated.json](../../apps/web/src/i18n/untranslated.json) and falls back to English until done.
 - **Slices:**
+  - **Appearance follow-up ([B15](../partially-done/B15-themes-and-weather-scenery.md)):** translate the English-only palette, background, scenery and live-weather
+    settings plus the Home weather chip into French, Polish, Spanish, German and Ukrainian. These keys currently fall back to English and are listed in
+    `untranslated.json`; include their controls and weather messages in the layout pass.
   1. **Complete the gaps.** Read `apps/web/src/i18n/untranslated.json` (`{ "<lang>": { "<namespace>": ["<key>", …] } }`). For each key, add the translation to
      `apps/web/src/i18n/locales/<lang>/<namespace>.json` (copy the English key path and plural forms), then run
      `UPDATE_UNTRANSLATED=1 npx vitest run tests/contracts/i18n.test.ts` in `apps/web` to refresh the list.

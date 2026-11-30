@@ -22,6 +22,12 @@ import { ImportDialog } from '../importExport/ImportDialog.tsx';
 import { MascotPicker } from '../mascots/MascotPicker.tsx';
 import { LanguagePicker } from '../language/LanguagePicker.tsx';
 import { APP_NAME } from '../../lib/project.ts';
+import {
+  BackgroundPicker,
+  PalettePicker,
+  SceneryControls,
+} from '../appearance/AppearancePickers.tsx';
+import { WeatherSettings } from '../weather/WeatherSettings.tsx';
 import { ThemePicker } from '../theme/ThemePicker.tsx';
 import { importMediaFiles } from '../importExport/mediaFolder.ts';
 import {
@@ -72,6 +78,11 @@ function AppearanceSection() {
     <Section id="appearance-heading" title={t('appearance.title')}>
       <ThemePicker />
       <p className="text-sm text-slate-600 dark:text-slate-400">{t('appearance.themeHelp')}</p>
+      <PalettePicker />
+      <BackgroundPicker />
+      <SceneryControls />
+      <WeatherSettings />
+      <p className="text-sm text-slate-600 dark:text-slate-400">{t('appearance.deviceOnly')}</p>
       <LanguagePicker />
       <MascotPicker />
     </Section>

@@ -10,7 +10,11 @@ endorsed by, Gizmo**; "Gizmo" is the name of that third-party product. Its look 
 artwork (the fox, the icons) is original.
 
 - Browser-only: React + IndexedDB, **no server, no accounts, no sync, no friends**.
-- Light by default, with dark and "match my device" themes (Settings, or the button in the top bar).
+- Light by default, with dark and "match my device" themes (Settings, or the button in the top bar), four colour palettes for each, and a
+  soft-gradient or animated **scenery** background (sun, stars, rain with a hopping frog, snow, fog, storm) that can be switched off or held still.
+- Optional **live weather**: off by default; when you turn it on, the scenery follows the weather at a rough place (found from your IP address only if you
+  choose that, or a city you type) and Home shows a small weather icon. This is the only feature that uses the internet; see
+  [ADR 0008](docs/adr/0008-optional-weather-requests.md).
 - Screens that are not built yet (Social, Public decks, Study groups and so on) lead to an "in progress" page that links to
   GitHub issues, so you can say what you would like to see.
 - Your cards live in your browser profile, so **backups are a first-class feature** (see [Backups](#backups)).

@@ -36,6 +36,57 @@ test('a device that prefers dark still starts light until "Match my device" is c
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('a palette and background are chosen per look and survive a reload @core', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-palette', 'studyfox');
+  await page.getByRole('radio', { name: 'Mint' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Soft gradient' }).check({ force: true });
+  await expect(html).toHaveAttribute('data-palette', 'mint');
+  await expect(html).toHaveAttribute('data-background', 'gradient');
+
+  await page.reload();
+  await expect(html).toHaveAttribute('data-palette', 'mint');
+  await expect(page.getByRole('radio', { name: 'Mint' })).toBeChecked();
+
+  // dark has its own palette; the light choice is kept for later
+  await page.getByRole('radio', { name: 'Dark', exact: true }).check({ force: true });
+  await expect(html).toHaveAttribute('data-palette', 'slate');
+  await page.getByRole('radio', { name: 'Plum' }).check({ force: true });
+  await expect(html).toHaveAttribute('data-palette', 'plum');
+  await page.getByRole('radio', { name: 'Light', exact: true }).check({ force: true });
+  await expect(html).toHaveAttribute('data-palette', 'mint');
+});
+
+test('the Scenery background draws the chosen scene, can be held still, and is gone when switched off @core', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  const html = page.locator('html');
+  await expect(page.getByTestId('scenery')).toHaveCount(0);
+  await expect(page.getByTestId('scenery-controls')).toHaveCount(0);
+
+  await page.getByRole('radio', { name: 'Scenery' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Rain (with a frog)' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Night', exact: true }).check({ force: true });
+  await expect(page.getByTestId('scenery')).toBeAttached();
+  await expect(html).toHaveAttribute('data-scene', 'rain');
+  await expect(html).toHaveAttribute('data-sky-stage', 'night');
+
+  await page.getByRole('checkbox', { name: 'Animate the scenery' }).uncheck();
+  await expect(html).toHaveAttribute('data-motion', 'off');
+
+  await page.reload();
+  await expect(html).toHaveAttribute('data-scene', 'rain');
+  await expect(html).toHaveAttribute('data-motion', 'off');
+
+  await page.getByRole('radio', { name: 'Plain' }).check({ force: true });
+  await expect(page.getByTestId('scenery')).toHaveCount(0);
+  await expect(html).not.toHaveAttribute('data-scene', /.*/);
+});
+
 const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; title: string }[] = [
   ...['Social', 'Study groups'].map((label) => ({
     name: `sidebar: ${label}`,

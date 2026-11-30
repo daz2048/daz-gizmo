@@ -1,0 +1,570 @@
+/*
+ * Animated sky behind the app, ported from the games homepage (weather.css). It follows the app's resolved theme:
+ * the dark theme keeps the games' night-toned palette, the light theme gets a brighter one. Everything is keyed on
+ * <html data-scene / data-sky-stage / data-motion / data-paused> and the --sky-* variables set by useSky.
+ */
+html[data-background='scenery'] {
+  --sky-night: linear-gradient(#070d21, #172440 65%, #111729);
+  --sky-day: linear-gradient(#1b4964, #17304a 60%, #121a31);
+  --sky-day-clear: linear-gradient(#276d92, #214561 60%, #16213e);
+  --sky-storm: linear-gradient(#161d31, #283044 60%, #111729);
+  --sky-storm-day: linear-gradient(#252d3f, #30394a 60%, #171e30);
+  --sky-dusk: linear-gradient(#343450, #80504b 70%, #593b3f);
+  --sky-rain-a: #c4e8ff;
+  --sky-rain-b: #8ab9d6;
+  --sky-snow-a: #ffffff;
+  --sky-snow-b: #cbe8ff;
+  --sky-crystal: #e5faff;
+  --sky-bird: #dbefff;
+}
+html[data-background='scenery'][data-theme='light'] {
+  --sky-night: linear-gradient(#4b5a9c, #7684c0 65%, #9aa5d4);
+  --sky-day: linear-gradient(#8fb4cc, #a8c4d6 60%, #c3d3df);
+  --sky-day-clear: linear-gradient(#5db4ea, #8ccdf2 60%, #cbe8f8);
+  --sky-storm: linear-gradient(#4a5568, #6b7688 60%, #8b95a5);
+  --sky-storm-day: linear-gradient(#6f7a8b, #8791a0 60%, #a3acb9);
+  --sky-dusk: linear-gradient(#7b7ba8, #e39a82 70%, #c98a8c);
+  --sky-rain-a: #5f95bd;
+  --sky-rain-b: #4a7ea6;
+  --sky-snow-a: #8fb4de;
+  --sky-snow-b: #a9c6e6;
+  --sky-crystal: #6f9bc9;
+  --sky-bird: #3b5b7a;
+}
+.scenery-back,
+.scenery-front {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scenery-back {
+  z-index: -1;
+  background: var(--sky-night);
+}
+/* Rain, snow and the visitors pass in front of the page so they stay visible over the content; the surfaces behind stay readable. */
+.scenery-front {
+  z-index: 10;
+}
+html[data-scene='storm'] .scenery-back {
+  background: var(--sky-storm);
+}
+.scenery-daylight,
+.scenery-twilight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.scenery-daylight {
+  background: var(--sky-day);
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-daylight {
+  background: var(--sky-day-clear);
+}
+html[data-scene] .scenery-daylight {
+  opacity: var(--sky-light, 0);
+}
+.scenery-twilight {
+  background: var(--sky-dusk);
+}
+html[data-scene] .scenery-twilight {
+  opacity: var(--sky-twilight, 0);
+}
+.scenery-sun {
+  position: absolute;
+  left: var(--sky-sun-x, 82%);
+  top: var(--sky-sun-y, 15%);
+  width: 320px;
+  height: 320px;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  background: radial-gradient(circle, #fff3ad 0 25px, #ffd66999 28px, transparent 160px);
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-sun {
+  opacity: var(--sky-sun, 0);
+}
+html[data-scene='partly-cloudy'] .scenery-sun {
+  opacity: calc(var(--sky-sun, 0) * 0.65);
+}
+.scenery-stars,
+.scenery-moon {
+  position: absolute;
+  opacity: 0;
+}
+.scenery-daylight,
+.scenery-twilight,
+.scenery-sun,
+.scenery-stars,
+.scenery-moon {
+  transition: opacity 60s linear;
+}
+.scenery-sun {
+  transition:
+    opacity 60s linear,
+    left 60s linear,
+    top 60s linear;
+}
+.scenery-stars {
+  inset: 0;
+  background:
+    radial-gradient(circle, #e4edff 1px, transparent 2px) 13px 19px / 239px 197px,
+    radial-gradient(circle, #b9d8f4 1.5px, transparent 2.5px) 87px 62px / 421px 337px;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-stars {
+  opacity: calc(var(--sky-darkness, 1) * 0.45);
+}
+html[data-scene='clear'] .scenery-stars {
+  opacity: calc(var(--sky-darkness, 1) * 0.85);
+  background:
+    radial-gradient(circle, #e4edff 1px, transparent 2px) 13px 19px / 239px 197px,
+    radial-gradient(circle, #b9d8f4 1.5px, transparent 2.5px) 87px 62px / 421px 337px,
+    radial-gradient(circle, #dceaff 1px, transparent 2px) 67px 33px / 167px 251px,
+    radial-gradient(circle, #fff4d2 2px, transparent 3px) 29px 94px / 383px 271px;
+}
+.scenery-stars::before,
+.scenery-stars::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  background: radial-gradient(circle, #fff 1px, transparent 3px) 73px 41px / 311px 263px;
+}
+.scenery-stars::after {
+  background: radial-gradient(circle, #dceaff 1px, transparent 3px) 151px 108px / 397px 307px;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-stars::before {
+  animation: scenery-twinkle 2.4s ease-in-out -1s infinite;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-stars::after {
+  animation: scenery-twinkle 3.7s ease-in-out -2.8s infinite reverse;
+}
+.scenery-shooting-star::before,
+.scenery-shooting-star::after {
+  content: '';
+  position: absolute;
+  width: clamp(100px, 16vw, 220px);
+  height: 3px;
+  opacity: 0;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #fff 0 3px, #d6e8ffcc 12%, transparent);
+  filter: drop-shadow(0 0 4px #d6e8ff);
+  transform: rotate(-25deg);
+}
+.scenery-shooting-star {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-shooting-star {
+  opacity: 1;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-shooting-star::before {
+  top: 18%;
+  left: 92%;
+  animation: scenery-shooting-star 6s linear -1s infinite;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-shooting-star::after {
+  top: 42%;
+  left: 68%;
+  animation: scenery-shooting-star 8s linear -4s infinite;
+}
+.scenery-ufo {
+  position: absolute;
+  top: 20%;
+  left: -110px;
+  width: 84px;
+  height: 22px;
+  opacity: 0;
+  border-radius: 50%;
+  background: linear-gradient(#edf6ff, #8496af 45%, #34435e 65%, #a8c2d6);
+  box-shadow:
+    0 5px 12px #78ffcf66,
+    inset 0 -3px 4px #101b36;
+}
+.scenery-ufo::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: -17px;
+  width: 36px;
+  height: 23px;
+  border-radius: 50% 50% 20% 20%;
+  background: radial-gradient(ellipse at 35% 25%, #e3fffa, #65c9bd 45%, #244d69 80%);
+  border: 1px solid #a5e9e8aa;
+}
+.scenery-ufo::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 4px;
+  background: radial-gradient(circle, #baffdf 0 2px, transparent 3px) 0 0 / 14px 4px;
+  filter: drop-shadow(0 0 3px #78ffcf);
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy'])[data-sky-stage='night'] .scenery-ufo {
+  animation: scenery-ufo-flight 40s linear 4s infinite;
+}
+.scenery-moon {
+  top: 18px;
+  right: clamp(16px, 4vw, 64px);
+  width: clamp(96px, 12vw, 160px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 30% 32%, #6d788955 0 12%, transparent 23%),
+    radial-gradient(ellipse at 59% 24%, #77808f66 0 9%, transparent 19%),
+    radial-gradient(ellipse at 43% 58%, #727b8855 0 15%, transparent 26%),
+    radial-gradient(ellipse at 72% 61%, #87909b44 0 10%, transparent 20%),
+    radial-gradient(circle at 35% 28%, #f7f3e5, #cbd0d2 62%, #8a95a6 85%, #56647a);
+  box-shadow:
+    inset -10px -8px 18px #33415b55,
+    0 0 40px 10px #d3e6ff22;
+}
+.scenery-moon::before,
+.scenery-moon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.scenery-moon::before {
+  background:
+    radial-gradient(circle at 26% 26%, #59647455 0 3%, #e7e6de99 3.5% 4%, transparent 5%),
+    radial-gradient(circle at 62% 38%, #626c7955 0 5%, #f0eee466 5.5% 6%, transparent 7%),
+    radial-gradient(circle at 38% 72%, #53607466 0 4%, #f6f1dfaa 4.5% 5%, transparent 6%),
+    radial-gradient(circle at 75% 70%, #65708066 0 3%, #e9e7dd88 3.5% 4%, transparent 5%),
+    radial-gradient(circle at 53% 85%, #59647455 0 2%, #e7e6de88 2.5% 3%, transparent 4%),
+    radial-gradient(circle at 18% 51%, #59647444 0 2%, #e7e6de88 2.5% 3%, transparent 4%);
+}
+.scenery-moon::after {
+  background:
+    radial-gradient(circle, #fff2 0.5px, transparent 1px) 0 0 / 3px 5px,
+    radial-gradient(circle, #33415b18 0.5px, transparent 1.5px) 1px 2px / 7px 4px;
+  box-shadow:
+    inset 4px 3px 8px #fff5,
+    inset -7px -5px 12px #202e4655;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy']) .scenery-moon {
+  opacity: calc(var(--sky-darkness, 1) * 0.85);
+}
+.scenery-clouds {
+  position: absolute;
+  inset: 0 -8%;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 18% 18%, #d7e5ef55, transparent 35%),
+    radial-gradient(ellipse at 76% 32%, #c5d5e855, transparent 40%),
+    radial-gradient(ellipse at 40% 75%, #a8c0d933, transparent 35%);
+}
+html:is(
+    [data-scene='partly-cloudy'],
+    [data-scene='cloudy'],
+    [data-scene='fog'],
+    [data-scene='rain'],
+    [data-scene='snow'],
+    [data-scene='storm']
+  )
+  .scenery-clouds {
+  opacity: 1;
+  animation: scenery-cloud-drift 22s ease-in-out infinite alternate;
+}
+html[data-scene='fog'] .scenery-clouds {
+  background: repeating-linear-gradient(175deg, #c5d5e844, transparent 160px, #c5d5e833 320px);
+}
+html[data-scene='storm'] .scenery-daylight {
+  background: var(--sky-storm-day);
+}
+html[data-scene='storm'] .scenery-twilight {
+  opacity: calc(var(--sky-twilight, 0) * 0.2);
+}
+.scenery-particles {
+  position: absolute;
+  inset: -100px 0 0;
+  opacity: 0.4;
+}
+html:is([data-scene='rain'], [data-scene='storm']) .scenery-particles {
+  background:
+    repeating-linear-gradient(175deg, var(--sky-rain-a) 0 10px, transparent 11px 70px) 0 0 / 71px
+      90px,
+    repeating-linear-gradient(175deg, var(--sky-rain-b) 0 7px, transparent 8px 90px) 29px 0 / 113px
+      110px;
+  background-repeat: repeat;
+  /* Narrow masks keep the rain as streaks rather than full-width stripes. */
+  mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 33px);
+  animation: scenery-rain 1.1s linear infinite;
+}
+html[data-scene='snow'] .scenery-particles {
+  background:
+    radial-gradient(circle, var(--sky-snow-a) 0 2px, transparent 3px) 0 0 / 67px 79px,
+    radial-gradient(circle, var(--sky-snow-b) 0 1px, transparent 2px) 21px 19px / 113px 127px;
+  animation: scenery-snow 10s linear infinite;
+}
+.scenery-visitor {
+  position: absolute;
+  left: -120px;
+  top: 18%;
+  width: 90px;
+  height: 54px;
+  opacity: 0;
+  --visitor-rise: -5vh;
+  --visitor-tilt: 8deg;
+}
+.scenery-visitor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.scenery-wings {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.scenery-butterfly {
+  top: 66%;
+  width: 52px;
+  height: 48px;
+  --visitor-rise: -12vh;
+}
+.scenery-frog {
+  top: auto;
+  bottom: 16px;
+  width: 76px;
+  height: 60px;
+}
+.scenery-snow-crystal {
+  top: -80px;
+  left: 88%;
+  width: 48px;
+  height: 48px;
+}
+.scenery-leaf {
+  top: 35%;
+  width: 62px;
+  height: 48px;
+  --visitor-rise: 16vh;
+  --visitor-tilt: 160deg;
+}
+.scenery-fireflies {
+  top: 65%;
+  width: 64px;
+  height: 44px;
+  --visitor-rise: -8vh;
+  background:
+    radial-gradient(circle at 12% 55%, #efffaf 0 2px, #caff7544 3px, transparent 8px),
+    radial-gradient(circle at 55% 15%, #efffaf 0 2px, #caff7544 3px, transparent 8px),
+    radial-gradient(circle at 88% 85%, #efffaf 0 2px, #caff7544 3px, transparent 8px);
+  filter: drop-shadow(0 0 5px #d4ff7d);
+}
+html:is(
+    [data-scene='clear'],
+    [data-scene='partly-cloudy'],
+    [data-scene='cloudy']
+  )[data-sky-stage='day']
+  .scenery-birds {
+  animation: scenery-visitor-crossing 26s linear -3s infinite;
+}
+html:is(
+    [data-scene='clear'],
+    [data-scene='partly-cloudy'],
+    [data-scene='cloudy']
+  )[data-sky-stage='day']
+  .scenery-birds
+  .scenery-wings {
+  animation: scenery-wingbeat 1s ease-in-out infinite alternate;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy'])[data-sky-stage='day']
+  .scenery-butterfly {
+  animation: scenery-visitor-crossing 30s linear 3s infinite;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy'])[data-sky-stage='day']
+  .scenery-butterfly
+  .scenery-wings {
+  animation: scenery-wingbeat 0.35s ease-in-out infinite alternate;
+}
+html[data-scene='rain'] .scenery-frog {
+  animation: scenery-frog-hops 24s linear -2s infinite;
+}
+html[data-scene='snow'] .scenery-snow-crystal {
+  animation: scenery-crystal-fall 22s linear -2s infinite;
+}
+html[data-scene='fog'] .scenery-fireflies {
+  animation: scenery-visitor-crossing 28s linear -4s infinite;
+}
+html:is([data-scene='cloudy'], [data-scene='storm']) .scenery-leaf {
+  animation: scenery-visitor-crossing 24s linear -2s infinite;
+}
+html[data-scene='storm'] .scenery-leaf {
+  animation-duration: 14s;
+}
+@keyframes scenery-visitor-crossing {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  3%,
+  42% {
+    opacity: 1;
+  }
+  24% {
+    transform: translate(calc(50vw + 120px), var(--visitor-rise)) rotate(var(--visitor-tilt));
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(100vw + 240px), 0) rotate(0);
+  }
+}
+@keyframes scenery-wingbeat {
+  to {
+    transform: scaleY(0.3);
+  }
+}
+@keyframes scenery-frog-hops {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  3%,
+  48% {
+    opacity: 1;
+  }
+  8% {
+    transform: translate(calc(16vw + 40px), -70px) rotate(-12deg);
+  }
+  16% {
+    transform: translate(calc(32vw + 80px), 0);
+  }
+  24% {
+    transform: translate(calc(48vw + 120px), -70px) rotate(-12deg);
+  }
+  32% {
+    transform: translate(calc(64vw + 160px), 0);
+  }
+  40% {
+    transform: translate(calc(80vw + 200px), -70px) rotate(-12deg);
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(100vw + 240px), 0);
+  }
+}
+@keyframes scenery-crystal-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  4%,
+  65% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(-20vw, 50vh) rotate(180deg);
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: translate(-10vw, calc(100vh + 160px)) rotate(360deg);
+  }
+}
+@keyframes scenery-cloud-drift {
+  to {
+    transform: translateX(5%);
+  }
+}
+@keyframes scenery-rain {
+  to {
+    transform: translateY(90px);
+  }
+}
+@keyframes scenery-snow {
+  to {
+    transform: translate(12px, 79px);
+  }
+}
+@keyframes scenery-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  35% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.4;
+  }
+  75% {
+    opacity: 0.9;
+  }
+}
+@keyframes scenery-shooting-star {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-25deg);
+  }
+  3%,
+  17% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translate(-44vw, 20.5vw) rotate(-25deg);
+  }
+}
+@keyframes scenery-ufo-flight {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-6deg);
+  }
+  2% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 1;
+    transform: translate(calc(50vw + 110px), -5vh) rotate(6deg);
+  }
+  23% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(100vw + 220px), 3vh) rotate(-6deg);
+  }
+}
+.scenery-birds svg {
+  stroke: var(--sky-bird);
+}
+.scenery-snow-crystal svg {
+  stroke: var(--sky-crystal);
+}
+/* Animations off: the sky stays as a still picture and the visitors, which are only visible while they move, are gone. */
+html[data-motion='off'] .scenery-back *,
+html[data-motion='off'] .scenery-back *::before,
+html[data-motion='off'] .scenery-back *::after,
+html[data-motion='off'] .scenery-front *,
+html[data-motion='off'] .scenery-front *::before,
+html[data-motion='off'] .scenery-front *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion='off'] .scenery-shooting-star {
+  opacity: 0;
+}
+/* Hidden tab, or studying with "calm while studying" on: everything holds still. */
+html[data-paused] .scenery-back *,
+html[data-paused] .scenery-back *::before,
+html[data-paused] .scenery-back *::after,
+html[data-paused] .scenery-front *,
+html[data-paused] .scenery-front *::before,
+html[data-paused] .scenery-front *::after {
+  animation-play-state: paused !important;
+}
+/* A scene or time picked by hand changes at once; only the real clock fades over a minute. */
+html[data-sky-fixed]
+  :is(.scenery-daylight, .scenery-twilight, .scenery-sun, .scenery-stars, .scenery-moon) {
+  transition-duration: 1.2s;
+}

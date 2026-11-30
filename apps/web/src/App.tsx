@@ -4,8 +4,10 @@ import { db } from './db/dexie.ts';
 import { ensurePersistenceRequested } from './db/persist.ts';
 import { DbProvider } from './components/DbContext.tsx';
 import { ToastProvider } from './components/Toast.tsx';
+import { AppearanceProvider } from './features/appearance/AppearanceContext.tsx';
 import { LanguageProvider } from './features/language/LanguageContext.tsx';
 import { ThemeProvider } from './features/theme/ThemeContext.tsx';
+import { WeatherProvider } from './features/weather/WeatherContext.tsx';
 import { AppRoutes } from './routes.tsx';
 
 /** The address the app is served under: "/" normally, "/daz-gizmo/" on GitHub Pages. */
@@ -18,15 +20,19 @@ export function App() {
 
   return (
     <ThemeProvider>
-      <DbProvider db={db}>
-        <ToastProvider>
-          <LanguageProvider>
-            <BrowserRouter basename={routerBasename()}>
-              <AppRoutes />
-            </BrowserRouter>
-          </LanguageProvider>
-        </ToastProvider>
-      </DbProvider>
+      <AppearanceProvider>
+        <WeatherProvider>
+          <DbProvider db={db}>
+            <ToastProvider>
+              <LanguageProvider>
+                <BrowserRouter basename={routerBasename()}>
+                  <AppRoutes />
+                </BrowserRouter>
+              </LanguageProvider>
+            </ToastProvider>
+          </DbProvider>
+        </WeatherProvider>
+      </AppearanceProvider>
     </ThemeProvider>
   );
 }

@@ -24,6 +24,25 @@ const spaFallback = (): Plugin => {
   };
 };
 
+/**
+ * Production CSP adds `connect-src`: the app's own origin plus the hosts of the opt-in weather feature (ADR 0008) and nothing
+ * else. Added at build time because the development server needs Vite's hot reload and the local dev service to connect.
+ */
+const WEATHER_HOSTS = [
+  'https://api.open-meteo.com',
+  'https://geocoding-api.open-meteo.com',
+  'https://ipwho.is',
+];
+const connectSrc = (): Plugin => ({
+  name: 'csp-connect-src',
+  apply: 'build',
+  transformIndexHtml: (html) =>
+    html.replace(
+      "object-src 'none'",
+      `object-src 'none'; connect-src 'self' ${WEATHER_HOSTS.join(' ')}`,
+    ),
+});
+
 const listFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? listFiles(join(dir, entry.name)) : [join(dir, entry.name)],
@@ -108,7 +127,7 @@ const base = process.env['VITE_BASE'] ?? '/';
 export default defineConfig({
   base,
   define: buildInfo,
-  plugins: [react(), tailwindcss(), offlineWorker(), spaFallback()],
+  plugins: [react(), tailwindcss(), connectSrc(), offlineWorker(), spaFallback()],
   server: {
     // IndexedDB is scoped to the origin, so a different port would silently open an empty
     // database. Fail loudly instead of falling back silently; ./start-gizmo.sh picks another port

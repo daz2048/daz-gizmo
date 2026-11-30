@@ -105,6 +105,10 @@ images are not, since nothing else could bring them back. Any import adds mascot
 `settings.appearance.mascot`, and only when that mascot exists after the restore. Deleting a mascot keeps its `media` row if a card
 shows the same picture.
 
+Appearance is **not** in the bundle. Light/dark (`julia-studyfox.theme`), palettes, background, scenery and the live-weather switch
+(`julia-studyfox.appearance`), and the chosen place with the last weather answer (`julia-studyfox.weather`) are device preferences in `localStorage`: they are
+needed before the first paint, a restore must not change how this device looks, and a place must never be written into backups that are committed to git.
+
 Version history (a change to the contract needs a bump and a migration in `parseBundle`):
 
 | Version | Change                                                                                                                                                |

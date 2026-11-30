@@ -1,7 +1,8 @@
 import type { ParseKeys } from 'i18next';
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useAppearance } from '../features/appearance/AppearanceContext.tsx';
 import { comingSoonPath, type ComingSoonSlug } from '../features/comingSoon/features.ts';
 import { BackupBanner } from '../features/importExport/BackupBanner.tsx';
 import { LanguageMenu } from '../features/language/LanguageMenu.tsx';
@@ -12,8 +13,8 @@ import { StreakDialog } from '../features/stats/StreakDialog.tsx';
 import { ensureStreakSeed } from '../features/stats/streakSeed.ts';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
 import { APP_NAME } from '../lib/project.ts';
-import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { useDb } from './DbContext.tsx';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
 import {
   BellIcon,
   CloseIcon,
@@ -217,11 +218,15 @@ function TopBar({
   );
 }
 
+// The sky and its stylesheet are a separate chunk, fetched only once "Scenery" is chosen.
+const Scenery = lazy(() => import('../features/scenery/Scenery.tsx'));
+
 export function AppShell() {
   const { t } = useTranslation(['shell', 'common']);
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const studying = pathname === '/study' || pathname.startsWith('/study/');
+  const { appearance } = useAppearance();
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
     if (!menuOpen) return;
@@ -232,6 +237,11 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh">
+      {appearance.background === 'scenery' && (
+        <Suspense fallback={null}>
+          <Scenery studying={studying} />
+        </Suspense>
+      )}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900"
@@ -247,7 +257,7 @@ export function AppShell() {
       )}
       <aside
         id="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0 dark:border-slate-800 dark:bg-slate-950 ${
+        className={`scenery-surface fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0 dark:border-slate-800 dark:bg-slate-950 ${
           menuOpen ? 'translate-x-0' : 'invisible -translate-x-full md:visible'
         }`}
       >
@@ -262,7 +272,7 @@ export function AppShell() {
         </div>
         <main
           id="main"
-          className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] md:px-8"
+          className="scenery-surface mx-auto w-full max-w-5xl flex-1 px-4 py-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] md:px-8"
         >
           <ErrorBoundary key={pathname}>
             <Outlet />
