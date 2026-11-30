@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { type Page } from '@playwright/test';
-import { BUNDLE_VERSION } from '@daz-gizmo/core';
+import { BUNDLE_VERSION } from '@julia-studyfox/core';
 import { importBundleThroughUi } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 

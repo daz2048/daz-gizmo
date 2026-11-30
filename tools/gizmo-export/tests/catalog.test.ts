@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { emptyBundle } from '@daz-gizmo/core';
+import { emptyBundle } from '@julia-studyfox/core';
 import { describe, expect, it } from 'vitest';
 import { embedMedia, splitBundleByRoot } from '../src/catalog/build.ts';
 import { serializeCatalogBundle } from '../src/commands/catalog.ts';

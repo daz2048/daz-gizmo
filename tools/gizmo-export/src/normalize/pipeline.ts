@@ -4,7 +4,7 @@ import {
   parseBundle,
   type Card,
   type ExportBundle,
-} from '@daz-gizmo/core';
+} from '@julia-studyfox/core';
 import type { RawResponse } from '../capture.ts';
 import type { HostConfig } from '../guard.ts';
 import { mediaKey } from '../media/collect.ts';

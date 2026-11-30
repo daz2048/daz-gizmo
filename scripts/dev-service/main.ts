@@ -1,5 +1,5 @@
 /**
- * Command line for the daz-gizmo dev service. `./start-gizmo.sh` calls this; it is not meant to be run directly.
+ * Command line for the julia-studyfox dev service. `./start-gizmo.sh` calls this; it is not meant to be run directly.
  *
  *   run      supervise the Vite dev server in this process (what the background service executes)
  *   launch   start `run` detached from the terminal and wait until the app answers
@@ -73,7 +73,7 @@ async function run(own: string[], devArgs: string[]): Promise<void> {
   mkdirSync(stateDir, { recursive: true });
   const existing = readState();
   if (existing) {
-    console.error(`daz-gizmo service already running (pid ${existing.pid}, ${existing.url})`);
+    console.error(`julia-studyfox service already running (pid ${existing.pid}, ${existing.url})`);
     process.exit(1);
   }
   rotateLog(logFile);
@@ -110,7 +110,7 @@ async function run(own: string[], devArgs: string[]): Promise<void> {
       const args = first
         ? devArgs
         : devArgs.filter((a) => a !== '--open' && !a.startsWith('--open='));
-      return { cmd: 'npm', args: ['run', 'dev', '-w', '@daz-gizmo/web', '--', ...args] };
+      return { cmd: 'npm', args: ['run', 'dev', '-w', '@julia-studyfox/web', '--', ...args] };
     },
     prepareCommand: existsSync(join(root, 'start-gizmo.sh'))
       ? { cmd: 'bash', args: [join(root, 'start-gizmo.sh'), '--prepare'] }

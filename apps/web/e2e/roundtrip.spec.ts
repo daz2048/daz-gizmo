@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { highlightsOf, type Card } from '@daz-gizmo/core';
+import { highlightsOf, type Card } from '@julia-studyfox/core';
 import { FIXTURE_PATH, fixtureBundle, readBundle, readCounts } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
@@ -230,7 +230,7 @@ test('import → study → backup → wipe → restore keeps everything identica
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export backup' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^daz-gizmo-backup-\d{8}-\d{4}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^julia-studyfox-backup-\d{8}-\d{4}\.json$/);
   const backupPath = test.info().outputPath('backup.json');
   await download.saveAs(backupPath);
   const backup = readBundle(backupPath);

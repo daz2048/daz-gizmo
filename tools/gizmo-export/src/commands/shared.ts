@@ -10,7 +10,7 @@ export interface CommandEnv {
 }
 
 export const SET_API_HOSTS_HINT =
-  'npm run cli -w @daz-gizmo/gizmo-export -- config set apiHosts <host> [<host>...]';
+  'npm run cli -w @julia-studyfox/gizmo-export -- config set apiHosts <host> [<host>...]';
 
 export interface CountedRequest {
   method: string;

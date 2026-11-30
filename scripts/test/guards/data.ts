@@ -1,4 +1,4 @@
-import { parseBundle, checkBundleIntegrity } from '@daz-gizmo/core';
+import { parseBundle, checkBundleIntegrity } from '@julia-studyfox/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {

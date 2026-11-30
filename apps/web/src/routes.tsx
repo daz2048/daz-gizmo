@@ -1,6 +1,8 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell.tsx';
+import { ComingSoonPage } from './features/comingSoon/ComingSoonPage.tsx';
 import { DeckPage } from './features/decks/DeckPage.tsx';
+import { DecksPage } from './features/decks/DecksPage.tsx';
 import { SearchPage } from './features/search/SearchPage.tsx';
 import { SettingsPage } from './features/settings/SettingsPage.tsx';
 import { StudyPage } from './features/study/StudyPage.tsx';
@@ -12,7 +14,9 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
+        <Route path="decks" element={<DecksPage />} />
         <Route path="decks/:deckId" element={<DeckPage />} />
+        <Route path="coming-soon/:feature" element={<ComingSoonPage />} />
         <Route path="study" element={<StudyPage />} />
         <Route path="study/:deckId" element={<StudyPage />} />
         <Route path="search" element={<SearchPage />} />
@@ -24,7 +28,7 @@ export function AppRoutes() {
             <p>
               Page not found.{' '}
               <Link className="underline" to="/">
-                Back to decks
+                Back to Home
               </Link>
             </p>
           }

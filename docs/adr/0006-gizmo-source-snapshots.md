@@ -5,7 +5,7 @@
 ## Context
 
 Gizmo exposes nested decks plus cards and other material whose exact source shapes cannot all be
-represented by the current `ExportBundle v4` contract. At the same time, daz-gizmo needs a strict,
+represented by the current `ExportBundle v4` contract. At the same time, julia-studyfox needs a strict,
 versioned input format and an offline way to offer the four rescued deck trees by default.
 
 Putting arbitrary Gizmo responses into `ExportBundle` would either require a schema migration for

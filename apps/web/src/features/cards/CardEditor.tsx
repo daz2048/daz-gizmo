@@ -1,4 +1,4 @@
-import { cardFace, highlightsOf } from '@daz-gizmo/core';
+import { cardFace, highlightsOf } from '@julia-studyfox/core';
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';

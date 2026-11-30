@@ -4,7 +4,7 @@ import {
   parseBundle,
   type ExportBundle,
   type Origin,
-} from '@daz-gizmo/core';
+} from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import { withContentHash } from '../../db/repositories/cards.ts';
 import type {

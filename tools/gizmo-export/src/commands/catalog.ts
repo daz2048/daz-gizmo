@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
-import { checkBundleIntegrity, parseBundle, type ExportBundle } from '@daz-gizmo/core';
+import { checkBundleIntegrity, parseBundle, type ExportBundle } from '@julia-studyfox/core';
 import {
   embedMedia,
   rootTitle,

@@ -1,4 +1,4 @@
-import type { Card, Deck } from '@daz-gizmo/core';
+import type { Card, Deck } from '@julia-studyfox/core';
 import type { RawResponse } from '../../capture.ts';
 import { buildCard, buildDeck, qaDraft } from './build.ts';
 import type { GizmoMapper, MapContext, MapResult, UnmappedItem } from './types.ts';

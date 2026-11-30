@@ -1,4 +1,4 @@
-import type { Card, Deck, Folder } from '@daz-gizmo/core';
+import type { Card, Deck, Folder } from '@julia-studyfox/core';
 import { deterministicId } from '../ids.ts';
 import type { MapContext } from './types.ts';
 

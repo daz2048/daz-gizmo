@@ -10,7 +10,7 @@ This folder replaces the old single `07-backlog.md`; every item kept its ID and 
   their complete plan, decisions and evidence; they are never deleted.
 - **The item file owns the facts:** its header line holds status, priority, size, dependencies and related items. This index mirrors them for
   scanning and is the only place that holds **rank** (pickup order). When they disagree, the item file wins and the index is stale.
-- **IDs are permanent.** `B1`–`B18` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B19**.
+- **IDs are permanent.** `B1`–`B19` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B20**.
 - **Moving an item:** when work starts landing, `git mv` the file to the right folder, update its `Status:` line, update its row here, and fix
   inbound links (`grep -rn "B12-" backlog README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
   `done/` with its last; its progress log records each slice.
@@ -49,15 +49,16 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | 13   | [B8](to-do/B08-notes.md)                                 | Notes                                                            | P3       | M    | real export contains notes         |
 | 14   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)     |
 | 15   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first |
-| 16   | [B15](to-do/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme              | P3       | L    | none; T3 needs ADR 0006            |
+| 16   | [B19](to-do/B19-coming-soon-triage.md)                   | Turn "coming soon" requests into decisions                       | P3       | S    | none; fed by GitHub issues         |
 
 ### Partially done
 
-| Rank | ID                                                          | Item                           | Priority | Size | Delivered here                                                                                                                  | Remaining                 |
-| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11) | T6 (5 specs), T7, T8, T10 |
+| Rank | ID                                                          | Item                                                | Priority | Size | Delivered here                                                                                                                  | Remaining                 |
+| ---- | ----------------------------------------------------------- | --------------------------------------------------- | -------- | ---- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate                      | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11) | T6 (5 specs), T7, T8, T10 |
+| 17   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR)                                                                                           | T2–T5                     |
 
-Items arrive here with their first merged slice (B12, B13, B14 and B15 are also sliced but have not landed yet).
+Items arrive here with their first merged slice (B12, B13 and B14 are also sliced but have not landed yet).
 
 ### Done
 

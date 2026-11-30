@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Developer setup for daz-gizmo (macOS and Linux, Bash 3.2+): Node, dependencies and Playwright.
+# Developer setup for julia-studyfox (macOS and Linux, Bash 3.2+): Node, dependencies and Playwright.
 # ./start-gizmo.sh reads the versioned completion marker and offers this script; it never downloads browsers itself.
 set -euo pipefail
 
@@ -21,7 +21,7 @@ source scripts/lib/setup.sh
 
 print_help() {
   printf 'Usage: ./bootstrap [options]\n\n'
-  printf '%sdaz-gizmo bootstrap %s: set up Node, dependencies and every Playwright browser%s\n\n' \
+  printf '%sjulia-studyfox bootstrap %s: set up Node, dependencies and every Playwright browser%s\n\n' \
     "$c_cyan" "$BOOTSTRAP_VERSION" "$c_reset"
   printf '%sQUICK START%s\n' "$c_bold" "$c_reset"
   printf '  ./bootstrap               # install or repair Node, npm dependencies, Chromium, Firefox and WebKit\n'
@@ -90,7 +90,7 @@ while [[ $# -gt 0 ]]; do
     --install) force_install=1 ;;
     --no-alias) skip_alias=1 ;;
     -v | --version)
-      printf 'daz-gizmo bootstrap %s\n' "$BOOTSTRAP_VERSION"
+      printf 'julia-studyfox bootstrap %s\n' "$BOOTSTRAP_VERSION"
       exit 0
       ;;
     *) die "unknown option: $1 (see ./bootstrap -h)" ;;
@@ -130,7 +130,7 @@ state_reason="${marker_state#*|}"
 
 mode="install or repair"
 if [[ $check_only -eq 1 ]]; then mode="check only, no changes"; fi
-printf '%s%s daz-gizmo bootstrap %s%s %s(%s)%s\n' \
+printf '%s%s julia-studyfox bootstrap %s%s %s(%s)%s\n' \
   "$c_bold" "$c_cyan" "$BOOTSTRAP_VERSION" "$c_reset" "$c_dim" "$mode" "$c_reset"
 heading "Plan"
 case "$state_kind" in
@@ -245,7 +245,7 @@ browser_title() {
 verify_linux_browsers() {
   local log tmp_dir
   tmp_dir="${TMPDIR:-/tmp}"
-  log="$(mktemp "${tmp_dir%/}/daz-gizmo-browser-smoke.XXXXXX")"
+  log="$(mktemp "${tmp_dir%/}/julia-studyfox-browser-smoke.XXXXXX")"
   if node scripts/bootstrap/verify-browsers.mjs >"$log" 2>&1; then
     rm -f "$log"
     ok "Linux libraries and all browser launches verified"
@@ -406,4 +406,4 @@ if [[ $missing -eq 1 || ($check_only -eq 1 && $state_kind != "ready") ]]; then
   die "setup is incomplete; see the warnings above"
 fi
 
-ok "daz-gizmo bootstrap $BOOTSTRAP_VERSION is ready"
+ok "julia-studyfox bootstrap $BOOTSTRAP_VERSION is ready"

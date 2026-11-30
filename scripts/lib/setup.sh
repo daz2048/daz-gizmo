@@ -4,8 +4,8 @@
 # shellcheck disable=SC2034,SC2154 # Colours are used and the settings are set by the sourcing scripts.
 
 BOOTSTRAP_VERSION="1.0.0"
-stamp_file="node_modules/.daz-gizmo-start-bootstrap"
-bootstrap_marker="node_modules/.daz-gizmo-bootstrap.json"
+stamp_file="node_modules/.julia-studyfox-start-bootstrap"
+bootstrap_marker="node_modules/.julia-studyfox-bootstrap.json"
 
 if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
   c_reset=$'\033[0m' c_bold=$'\033[1m' c_dim=$'\033[2m'
@@ -133,7 +133,7 @@ install_deps() {
   local tmp_dir install_log install_started
   step "npm install ($1)"
   tmp_dir="${TMPDIR:-/tmp}"
-  install_log="$(mktemp "${tmp_dir%/}/daz-gizmo-setup.XXXXXX")"
+  install_log="$(mktemp "${tmp_dir%/}/julia-studyfox-setup.XXXXXX")"
   debug_log "npm install log: $install_log"
   install_started=$SECONDS
   if ! npm install 2>&1 | tee "$install_log"; then
@@ -295,8 +295,8 @@ NODE
 # The `gizmo` shell alias. It lives in one marked block of the login shell's startup file, so it can be
 # updated in place (for example when the checkout moves) and removed by deleting the block.
 alias_name="gizmo"
-alias_begin="# >>> daz-gizmo alias (managed by ./bootstrap) >>>"
-alias_end="# <<< daz-gizmo alias <<<"
+alias_begin="# >>> julia-studyfox alias (managed by ./bootstrap) >>>"
+alias_end="# <<< julia-studyfox alias <<<"
 
 # Prints the startup file for the user's login shell, or nothing for shells this script does not edit.
 alias_rc_file() {

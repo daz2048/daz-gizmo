@@ -1,5 +1,5 @@
 {
-  "name": "daz-gizmo",
+  "name": "julia-studyfox",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,24 +13,24 @@
     "tools/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @daz-gizmo/web",
-    "build": "npm run build -w @daz-gizmo/web",
-    "preview": "npm run preview -w @daz-gizmo/web",
+    "dev": "npm run dev -w @julia-studyfox/web",
+    "build": "npm run build -w @julia-studyfox/web",
+    "preview": "npm run preview -w @julia-studyfox/web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p scripts/test/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json",
     "test": "npm run test --workspaces --if-present && vitest run -c scripts/test/vitest.config.ts",
     "t": "tsx scripts/test/t.ts",
-    "test:e2e": "npm run test:e2e -w @daz-gizmo/web",
+    "test:e2e": "npm run test:e2e -w @julia-studyfox/web",
     "verify": "tsx scripts/test/run.ts",
-    "export:login": "npm run cli -w @daz-gizmo/gizmo-export -- login",
-    "export:recon": "npm run cli -w @daz-gizmo/gizmo-export -- recon",
-    "export:run": "npm run cli -w @daz-gizmo/gizmo-export -- extract",
-    "export:media": "npm run cli -w @daz-gizmo/gizmo-export -- media",
-    "export:snapshot": "npm run cli -w @daz-gizmo/gizmo-export -- snapshot create",
-    "export:normalize": "npm run cli -w @daz-gizmo/gizmo-export -- normalize",
-    "export:verify": "npm run cli -w @daz-gizmo/gizmo-export -- verify"
+    "export:login": "npm run cli -w @julia-studyfox/gizmo-export -- login",
+    "export:recon": "npm run cli -w @julia-studyfox/gizmo-export -- recon",
+    "export:run": "npm run cli -w @julia-studyfox/gizmo-export -- extract",
+    "export:media": "npm run cli -w @julia-studyfox/gizmo-export -- media",
+    "export:snapshot": "npm run cli -w @julia-studyfox/gizmo-export -- snapshot create",
+    "export:normalize": "npm run cli -w @julia-studyfox/gizmo-export -- normalize",
+    "export:verify": "npm run cli -w @julia-studyfox/gizmo-export -- verify"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

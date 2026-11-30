@@ -40,7 +40,7 @@ export function selectStages(all: Stage[], only: string[], from: string | undefi
 
 function printHelp(full: boolean): void {
   say('Usage: npm run verify -- [options]\n');
-  say(out.cyan('daz-gizmo verify: every quality gate, from one inventory') + '\n');
+  say(out.cyan('julia-studyfox verify: every quality gate, from one inventory') + '\n');
   say(out.bold('QUICK START'));
   say('  npm run verify                       # all stages, fail-fast, one line per stage');
   say('  npm run verify -- --list             # stage IDs, tiers and estimates; runs nothing');

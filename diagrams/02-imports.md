@@ -11,9 +11,9 @@ browser and in Node.
 ```mermaid
 flowchart LR
   subgraph workspaces["npm workspaces"]
-    web["apps/web<br/>@daz-gizmo/web"]
-    core["packages/core<br/>@daz-gizmo/core"]
-    exp["tools/gizmo-export<br/>@daz-gizmo/gizmo-export"]
+    web["apps/web<br/>@julia-studyfox/web"]
+    core["packages/core<br/>@julia-studyfox/core"]
+    exp["tools/gizmo-export<br/>@julia-studyfox/gizmo-export"]
   end
 
   web --> core
@@ -104,7 +104,7 @@ flowchart TB
     types["types.ts"]
   end
 
-  core["@daz-gizmo/core"]
+  core["@julia-studyfox/core"]
 
   main --> app --> routes
   app --> dexie
@@ -310,7 +310,7 @@ flowchart TB
 ## `tools/gizmo-export`: normalise, media and verify internals
 
 `normalize/pipeline.ts` is the only place that turns captured responses into an `ExportBundle`. The exporter uses
-`@daz-gizmo/core` here (pipeline, `bundleStats`, `mediaRewrite`, the mappers) and in `verify/`.
+`@julia-studyfox/core` here (pipeline, `bundleStats`, `mediaRewrite`, the mappers) and in `verify/`.
 
 ```mermaid
 flowchart LR
@@ -342,7 +342,7 @@ flowchart LR
   verifymod["verify/verify.ts"]
   guard["guard.ts"]
   redact["redact.ts"]
-  core["@daz-gizmo/core"]
+  core["@julia-studyfox/core"]
 
   normcmd --> raw
   normcmd --> csv

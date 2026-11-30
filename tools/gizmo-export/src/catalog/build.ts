@@ -8,7 +8,7 @@ import {
   parseBundle,
   type Card,
   type ExportBundle,
-} from '@daz-gizmo/core';
+} from '@julia-studyfox/core';
 import { CliError } from '../errors.ts';
 
 export interface CatalogBundle {

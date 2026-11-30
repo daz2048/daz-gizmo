@@ -22,7 +22,7 @@ function runStart(
   attached = true,
   input = '',
 ) {
-  const dir = mkdtempSync(join(tmpdir(), 'daz-gizmo-start-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'julia-studyfox-start-test-'));
   fixtures.push(dir);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
@@ -105,7 +105,7 @@ describe('startup browser opening', () => {
     const { dir, result } = runStart();
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(join(dir, 'npm-args'), 'utf8')).toBe(
-      'run\ndev\n-w\n@daz-gizmo/web\n--\n--open\n',
+      'run\ndev\n-w\n@julia-studyfox/web\n--\n--open\n',
     );
     expect(readFileSync(join(dir, 'browser'), 'utf8')).toBe('open');
   });
@@ -117,7 +117,7 @@ describe('startup browser opening', () => {
     const { dir, result } = runStart(args);
     expect(result.status).toBe(0);
     expect(readFileSync(join(dir, 'npm-args'), 'utf8')).toBe(
-      `run\ndev\n-w\n@daz-gizmo/web\n--\n${expected}`,
+      `run\ndev\n-w\n@julia-studyfox/web\n--\n${expected}`,
     );
   });
 
@@ -125,7 +125,7 @@ describe('startup browser opening', () => {
     const { dir, result } = runStart(['--', '--port', '5180'], { BROWSER: 'none' });
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(join(dir, 'npm-args'), 'utf8')).toBe(
-      'run\ndev\n-w\n@daz-gizmo/web\n--\n--open\n--port\n5180\n',
+      'run\ndev\n-w\n@julia-studyfox/web\n--\n--open\n--port\n5180\n',
     );
     expect(readFileSync(join(dir, 'browser'), 'utf8')).toBe('none');
   });
@@ -137,7 +137,7 @@ describe('startup browser opening', () => {
     const { dir, result } = runStart([], { MOCK_BUSY: '1', MOCK_OS: os });
     expect(result.status).toBe(1);
     expect(readFileSync(join(dir, 'open-args'), 'utf8')).toBe(`${opener}\nhttp://localhost:5173\n`);
-    expect(result.stderr).toContain('its owner may not be daz-gizmo');
+    expect(result.stderr).toContain('its owner may not be julia-studyfox');
   });
 
   it('reports an opener failure without hiding the port conflict', () => {
@@ -223,7 +223,7 @@ describe('startup browser opening', () => {
 });
 
 function bootstrapFixture() {
-  const dir = mkdtempSync(join(tmpdir(), 'daz-gizmo-bootstrap-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'julia-studyfox-bootstrap-test-'));
   fixtures.push(dir);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
@@ -312,7 +312,7 @@ done`,
       return '';
     }
   };
-  const markerPath = () => join(dir, 'node_modules/.daz-gizmo-bootstrap.json');
+  const markerPath = () => join(dir, 'node_modules/.julia-studyfox-bootstrap.json');
   const rcPath = join(dir, '.zshrc');
   return { run, calls, markerPath, rcPath };
 }

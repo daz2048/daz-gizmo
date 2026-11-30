@@ -1,4 +1,4 @@
-import { cardFace, stripHighlights } from '@daz-gizmo/core';
+import { cardFace, stripHighlights } from '@julia-studyfox/core';
 import { memo } from 'react';
 import { Badge } from '../../components/Field.tsx';
 import { Button } from '../../components/Button.tsx';

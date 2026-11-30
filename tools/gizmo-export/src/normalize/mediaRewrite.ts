@@ -1,4 +1,4 @@
-import { mediaRef, type Card } from '@daz-gizmo/core';
+import { mediaRef, type Card } from '@julia-studyfox/core';
 import { MD_IMAGE, URL_IN_TEXT, isImageUrl, mediaKey } from '../media/collect.ts';
 import type { MediaEntry } from '../media/download.ts';
 import type { HostConfig } from '../guard.ts';
