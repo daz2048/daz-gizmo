@@ -21,5 +21,20 @@
   "body": "We are still building this part. Please come back later, or leave a comment on GitHub issues to tell us what you would like it to do.",
   "suggest": "Suggest this on GitHub",
   "seeAll": "See all issues",
-  "back": "Back to Home"
+  "back": "Back to Home",
+  "diagnostics": {
+    "title": "Which code is running?",
+    "hint": "If this page should exist, check that the version below matches the one on Home in your browser. A phone can keep an older copy until you reload.",
+    "version": "Version",
+    "commit": "Commit",
+    "commitUnknown": "unknown",
+    "committed": "Committed",
+    "page": "Page",
+    "mode": "Build",
+    "modeProduction": "production",
+    "modeDevelopment": "development",
+    "offline": "Offline copy",
+    "offlineActive": "in use",
+    "offlineInactive": "not in use"
+  }
 }

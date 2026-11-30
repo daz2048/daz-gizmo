@@ -21,5 +21,20 @@
   "body": "Wciąż pracujemy nad tą częścią. Zajrzyj tu później albo zostaw komentarz w zgłoszeniach na GitHubie i napisz, jak ma działać.",
   "suggest": "Zaproponuj to na GitHubie",
   "seeAll": "Zobacz wszystkie zgłoszenia",
-  "back": "Wróć na stronę główną"
+  "back": "Wróć na stronę główną",
+  "diagnostics": {
+    "title": "Jaki kod jest uruchomiony?",
+    "hint": "Jeśli ta strona powinna istnieć, sprawdź, czy wersja poniżej zgadza się z tą na stronie głównej w przeglądarce. Telefon może trzymać starszą kopię, dopóki nie odświeżysz.",
+    "version": "Wersja",
+    "commit": "Commit",
+    "commitUnknown": "nieznany",
+    "committed": "Data commitu",
+    "page": "Strona",
+    "mode": "Kompilacja",
+    "modeProduction": "produkcyjna",
+    "modeDevelopment": "deweloperska",
+    "offline": "Kopia offline",
+    "offlineActive": "używana",
+    "offlineInactive": "nieużywana"
+  }
 }

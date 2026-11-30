@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Studyfox } from '../../components/Studyfox.tsx';
 import { buttonClass } from '../../components/Button.tsx';
 import { ISSUES_URL, newIssueUrl } from '../../lib/project.ts';
+import { BuildDiagnostics } from './BuildDiagnostics.tsx';
 import { comingSoonTitle } from './features.ts';
 
 /** The page every unbuilt item leads to. */
@@ -45,6 +46,7 @@ export function ComingSoonPage() {
           {t('back')}
         </Link>
       </div>
+      <BuildDiagnostics />
     </section>
   );
 }

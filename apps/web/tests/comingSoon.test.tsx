@@ -8,6 +8,7 @@ import {
   comingSoonTitle,
   isComingSoonSlug,
 } from '../src/features/comingSoon/features.ts';
+import { buildInfo } from '../src/features/releases/buildInfo.ts';
 import { ISSUES_URL, REPO_URL, newIssueUrl } from '../src/lib/project.ts';
 
 function renderAt(path: string) {
@@ -51,6 +52,14 @@ describe('<ComingSoonPage>', () => {
       ISSUES_URL,
     );
     expect(screen.getByRole('link', { name: 'Back to Home' }).getAttribute('href')).toBe('/');
+  });
+
+  it('shows the running version and commit so a stale build can be spotted', () => {
+    renderAt('/coming-soon/profile');
+    const diagnostics = screen.getByTestId('build-diagnostics');
+    expect(diagnostics.textContent).toContain(buildInfo.version);
+    expect(diagnostics.textContent).toContain(buildInfo.commit || 'unknown');
+    expect(diagnostics.textContent).toContain('/coming-soon/profile');
   });
 
   it('prefills a new issue that names the feature', () => {

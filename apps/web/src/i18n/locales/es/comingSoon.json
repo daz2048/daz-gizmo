@@ -21,5 +21,20 @@
   "body": "Todavía estamos construyendo esta parte. Vuelve más tarde, o deja un comentario en las incidencias de GitHub para contarnos qué te gustaría que hiciera.",
   "suggest": "Sugerirlo en GitHub",
   "seeAll": "Ver todas las incidencias",
-  "back": "Volver al inicio"
+  "back": "Volver al inicio",
+  "diagnostics": {
+    "title": "¿Qué código se está ejecutando?",
+    "hint": "Si esta página debería existir, comprueba que la versión de abajo coincide con la de Inicio en tu navegador. Un móvil puede conservar una copia antigua hasta que recargues.",
+    "version": "Versión",
+    "commit": "Commit",
+    "commitUnknown": "desconocido",
+    "committed": "Fecha del commit",
+    "page": "Página",
+    "mode": "Compilación",
+    "modeProduction": "producción",
+    "modeDevelopment": "desarrollo",
+    "offline": "Copia sin conexión",
+    "offlineActive": "en uso",
+    "offlineInactive": "sin usar"
+  }
 }
