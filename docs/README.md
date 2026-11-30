@@ -12,6 +12,7 @@
 | [08-test-plan.md](08-test-plan.md)             | Test tiers, quick dev loop, full pre-PR smoke gate and GitHub Actions                                   |
 | [09-github-pages.md](09-github-pages.md)       | Publishing the app on GitHub Pages: base path, 404 fallback, one-time setup, what is published          |
 | [10-i18n.md](10-i18n.md)                       | Interface languages: how to switch, the ways back, writing strings, adding a language                   |
+| [11-search.md](11-search.md)                   | Search: decks, subdecks and cards, matching rules, scope, freshness, adding a kind of result            |
 | [gizmo-data-request.md](gizmo-data-request.md) | Ready-to-send data-access request to Gizmo                                                              |
 | [adr/](adr)                                    | Architecture decision records                                                                           |
 | [../diagrams/](../diagrams/README.md)          | Mermaid diagrams: flows, design, imports, data model                                                    |

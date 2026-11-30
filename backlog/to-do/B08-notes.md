@@ -6,4 +6,4 @@
   turned into cards or a quiz. Generating, recording and "Create cards" are AI features.
 - **Build only if** the real export contains notes (check the recon output first). A manual-only version is a Markdown note per deck:
   the `notes` table sketched in [03-data-model.md](../../docs/03-data-model.md), a new Dexie `version(n)` with a migration test, a bundle bump to
-  carry it, and search coverage.
+  carry it, and search coverage (one more kind of result: steps in [11-search.md](../../docs/11-search.md)).
