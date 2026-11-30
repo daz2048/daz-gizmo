@@ -70,23 +70,45 @@ describe('repositories', () => {
     expect(await listDecks(db, { archived: true })).toEqual([]);
   });
 
-  it('cascades deletes to schedule and review history', async () => {
+  it('deletes cards and decks with their schedules, but keeps review history and remembers them', async () => {
     const db = freshDb();
     const deck = await createDeck(db, { title: 'D' });
     const card = await createCard(db, deck.id, { type: 'qa', content: { question: { md: 'Q' } } });
+    await db.cards.update(card.id, { origin: { source: 'gizmo', gizmoId: 'g-card' } });
     await db.schedule.put(schedule(card.id));
     await db.reviewLogs.put(reviewLog('r1', card.id, deck.id));
 
-    await deleteCard(db, card.id);
-    expect(await tableCounts(db)).toMatchObject({ cards: 0, schedule: 0, reviewLogs: 0, decks: 1 });
+    await deleteCard(db, card.id, NOW);
+    expect(await tableCounts(db)).toMatchObject({
+      cards: 0,
+      schedule: 0,
+      reviewLogs: 1,
+      decks: 1,
+      deletions: 1,
+    });
+    expect(await db.deletions.get(['card', card.id])).toEqual({
+      kind: 'card',
+      id: card.id,
+      gizmoId: 'g-card',
+      deletedAt: NOW,
+    });
 
     const other = await createCard(db, deck.id, {
       type: 'qa',
       content: { question: { md: 'Q2' } },
     });
     await db.schedule.put(schedule(other.id));
-    await deleteDeck(db, deck.id);
-    expect(await tableCounts(db)).toMatchObject({ decks: 0, cards: 0, schedule: 0 });
+    await db.reviewLogs.put(reviewLog('r2', other.id, deck.id));
+    await deleteDeck(db, deck.id, NOW);
+    expect(await tableCounts(db)).toMatchObject({
+      decks: 0,
+      cards: 0,
+      schedule: 0,
+      reviewLogs: 2,
+      deletions: 3,
+    });
+    expect(await db.deletions.get(['deck', deck.id])).toMatchObject({ kind: 'deck', id: deck.id });
+    expect((await db.deletions.get(['deck', deck.id]))?.gizmoId).toBeUndefined();
   });
 
   it('moves a card with its history to another deck, appended at the end', async () => {
@@ -185,30 +207,35 @@ describe('schema versions', () => {
       expect((await db.schedule.get('c1'))?.state).toBe(2);
       expect(await getSetting(db, 'lastBackupAt', 0)).toBe(NOW);
       expect(db.verno).toBe(DB_VERSIONS.at(-1)?.version);
+      // v2 added the deletions table: it starts empty and is usable on an upgraded database.
+      expect(await db.deletions.count()).toBe(0);
+      await db.deletions.put({ kind: 'card', id: 'c0', gizmoId: 'g0', deletedAt: NOW });
+      expect(await db.deletions.get(['card', 'c0'])).toMatchObject({ gizmoId: 'g0' });
     } finally {
       await db.delete();
     }
   });
 
-  it('upgrades a v1 database through a later version and runs its upgrade function', async () => {
+  it('upgrades through a later version and runs its upgrade function', async () => {
     const name = `fixture-upgrade-${Date.now()}`;
-    const v1 = new AppDb(name);
-    await v1.cards.add({ ...qaCard('c1', 'd1', 'Q'), contentHash: 'h' });
-    v1.close();
+    const current = new AppDb(name);
+    await current.cards.add({ ...qaCard('c1', 'd1', 'Q'), contentHash: 'h' });
+    current.close();
 
-    const v2 = new AppDb(name, [
+    const next = (DB_VERSIONS.at(-1)?.version ?? 1) + 1;
+    const later = new AppDb(name, [
       ...DB_VERSIONS,
       {
-        version: 2,
+        version: next,
         stores: { cards: 'id, deckId, [deckId+position], origin.gizmoId, contentHash' },
         upgrade: (tx) => tx.table('cards').toCollection().modify({ contentHash: 'rehashed' }),
       },
     ]);
     try {
-      expect(await v2.cards.where('contentHash').equals('rehashed').count()).toBe(1);
-      expect(await v2.cards.count()).toBe(1);
+      expect(await later.cards.where('contentHash').equals('rehashed').count()).toBe(1);
+      expect(await later.cards.count()).toBe(1);
     } finally {
-      await v2.delete();
+      await later.delete();
     }
   });
 });

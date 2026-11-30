@@ -20,10 +20,8 @@ export async function buildBackupBundle(
   opts: BackupOptions = {},
 ): Promise<ExportBundle> {
   const now = opts.now ?? Date.now();
-  const [folders, decks, cards, schedule, reviewLogs, media, study] = await db.transaction(
-    'r',
-    [...db.contentTables, db.settings],
-    () =>
+  const [folders, decks, cards, schedule, reviewLogs, media, deletions, study] =
+    await db.transaction('r', [...db.contentTables, db.settings], () =>
       Promise.all([
         db.folders.toArray(),
         db.decks.toArray(),
@@ -31,18 +29,28 @@ export async function buildBackupBundle(
         db.schedule.toArray(),
         db.reviewLogs.toArray(),
         db.media.toArray(),
+        db.deletions.toArray(),
         loadSavedStudySettings(db),
       ]),
-  );
+    );
 
   const cardIds = new Set(cards.map((c) => c.id));
+  const liveIds = { card: cardIds, deck: new Set(decks.map((d) => d.id)) };
+  // A deletion contradicted by a live item (which no normal path creates) would fail the integrity check.
+  const kept = deletions.filter((d) => !liveIds[d.kind].has(d.id));
+  const historyIds = new Set([
+    ...cardIds,
+    ...kept.filter((d) => d.kind === 'card').map((d) => d.id),
+  ]);
   const bundle = emptyBundle('app-backup', now);
   bundle.folders = folders;
   bundle.decks = decks;
   bundle.cards = cards.map(({ contentHash: _hash, ...card }) => card);
-  // Rows pointing at a missing card would make the file fail its own integrity check.
+  // Rows pointing at a missing card would make the file fail its own integrity check; review history
+  // of a deleted card is kept, since its deletion record travels with it.
   bundle.schedule = schedule.filter((s) => cardIds.has(s.cardId));
-  bundle.reviewLogs = reviewLogs.filter((l) => cardIds.has(l.cardId));
+  bundle.reviewLogs = reviewLogs.filter((l) => historyIds.has(l.cardId));
+  bundle.deletions = kept;
   if (Object.keys(study).length > 0) bundle.settings = { study };
   bundle.media = await Promise.all(
     media.map(async (m) => ({

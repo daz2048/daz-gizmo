@@ -25,7 +25,7 @@ MiniSearch. Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e
 
 | Package              | Responsibility                                                                                           |
 | -------------------- | -------------------------------------------------------------------------------------------------------- |
-| `packages/core`      | Schemas (`ExportBundle v3`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
+| `packages/core`      | Schemas (`ExportBundle v4`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
 | `apps/web`           | UI, Dexie persistence, import/backup/restore, study session                                              |
 | `tools/gizmo-export` | Playwright CLI: login, recon, extract, media, normalize, verify                                          |
 

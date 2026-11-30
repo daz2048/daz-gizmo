@@ -29,13 +29,11 @@ Memorise session (flashcards-only, typing, MCQ) with FSRS; due queue; search; ba
 Known gaps (accepted for now):
 
 - Image questions import and list but remain read-only and study as flashcards.
-- Deleting a card or deck also deletes its review history (the streak loses those days).
-- A card deleted locally comes back on the next _merge_ import of the same bundle (import is idempotent by `origin.gizmoId`).
 
 ## Phase 2 — Parity
 
-Status: true/false, multi-select, order and match have native study questions and editors, alongside `ExportBundle` v3 (study settings
-in backups) and an
+Status: true/false, multi-select, order and match have native study questions and editors, alongside `ExportBundle` v4 (study settings
+in backups; deleted decks and cards stay deleted and keep their review history) and an
 in-session question-style switch. Each remaining item is written up with its Gizmo reference, code
 pointers and acceptance criteria in [07-backlog.md](07-backlog.md).
 

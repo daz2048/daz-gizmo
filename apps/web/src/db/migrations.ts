@@ -22,7 +22,11 @@ export const V1_STORES = {
 } as const;
 
 /** Append new versions here; never edit an existing entry once data has shipped. */
-export const DB_VERSIONS: DbVersion[] = [{ version: 1, stores: V1_STORES }];
+export const DB_VERSIONS: DbVersion[] = [
+  { version: 1, stores: V1_STORES },
+  // Remembers deleted decks and cards so imports do not bring them back and their history stays valid.
+  { version: 2, stores: { deletions: '[kind+id]' } },
+];
 
 export function applyVersions(db: Dexie, versions: readonly DbVersion[]): void {
   for (const v of [...versions].sort((a, b) => a.version - b.version)) {

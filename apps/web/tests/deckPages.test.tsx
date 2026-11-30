@@ -28,7 +28,7 @@ describe('<DeckList>', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Delete/ }));
     const dialog = screen.getByRole('dialog', { name: 'Delete deck?' });
-    expect(dialog.textContent).toMatch(/permanently deleted/);
+    expect(dialog.textContent).toMatch(/will be deleted.*review history stays/);
     expect(await db.decks.count()).toBe(1);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete deck' }));
     await waitFor(async () => expect(await db.decks.count()).toBe(0));

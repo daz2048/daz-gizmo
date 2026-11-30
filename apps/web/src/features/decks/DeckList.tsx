@@ -185,8 +185,10 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
         >
           <p>
             <strong>{dialog.deck.title}</strong> and its{' '}
-            {pluralise(counts?.get(dialog.deck.id)?.total ?? 0, 'card')}, including their study
-            history, will be permanently deleted. Archive it instead if you might want it back.
+            {pluralise(counts?.get(dialog.deck.id)?.total ?? 0, 'card')} will be deleted. Your
+            review history stays, so your streak and stats keep those days, and importing a file
+            that still has this deck will not bring it back unless you choose to. Archive it instead
+            if you might want it back soon.
           </p>
         </ConfirmDialog>
       )}

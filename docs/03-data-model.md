@@ -18,12 +18,18 @@ reviewLogs   { id, cardId, deckId, rating(1-4), state, reviewedAt, due, schedule
                                                                                               // questionKind: flashcard | typing | multiple_choice | true_false |
                                                                                               //   multi_select | order_items | match_pairs
 media        { id (= sha256), mime, size, blob, sourceUrl? }                                  // images as Blobs
+deletions    { kind: 'deck'|'card', id, gizmoId?, deletedAt }                                 // pk [kind+id]; Dexie version 2
 settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, ...
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
 notes        { id, deckId?, title, md, createdAt, updatedAt }                                 // Phase 2/3, only if the data shows usage
 ```
 
 `schedule` is the flat, JSON-friendly state of the FSRS scheduler (see [04-study-engine.md](04-study-engine.md)).
+
+Deleting a deck or card removes it and its `schedule` rows but **keeps its `reviewLogs`**, so the streak, heatmap and retention keep those
+days, and records a `deletions` row. A merge import then leaves out anything matching a deletion (by Gizmo id, or by id for local items),
+including every card of a deleted deck; the import dialog says how many and offers "Bring back what I deleted", which restores them under
+their old ids so the kept history lines up again and removes the deletion rows. Their schedule comes from the file.
 
 ## Card content (zod discriminated union in `packages/core/src/schema/card.ts`)
 
@@ -46,12 +52,12 @@ is not a highlight.
 > The exact mapping from Gizmo's real payload is finalised after recon (ADR 0003). The normaliser maps whatever Gizmo returns to
 > `Rich`; anything unmappable is listed in the report and kept in `data/raw/`, never silently dropped.
 
-## `ExportBundle v3` (the contract between exporter and app)
+## `ExportBundle v4` (the contract between exporter and app)
 
 ```jsonc
 {
   "schema": "daz-gizmo/bundle",
-  "version": 3,
+  "version": 4,
   "exportedAt": 1764417600000,
   "source": "gizmo", // or "app-backup"
   "folders": [],
@@ -60,12 +66,17 @@ is not a highlight.
   "media": [], // { id: sha256, mime, size, sourceUrl?, dataBase64? }  (blobs optional)
   "schedule": [],
   "reviewLogs": [], // optional; empty when Gizmo progress is not obtainable
+  "deletions": [], // { kind: "deck" | "card", id, gizmoId?, deletedAt }; empty in Gizmo exports
   "settings": { "study": { "newPerDay": 20, "questionMode": "mixed", "desiredRetention": 0.9 } }, // optional, backups only
 }
 ```
 
 Validated by the same zod schema on both sides (`parseBundle`) plus `checkBundleIntegrity` (duplicate ids, orphan cards/schedules,
 missing media). The app's own backup uses the identical shape, so **scrape-import and backup-restore share one code path**.
+
+`deletions` lets a review log point at a card that is no longer listed: the history of a deleted card stays valid. An item listed in both
+the bundle and its `deletions` is an integrity error. A restore (replace) takes the bundle's deletions as they are; a merge adds the ones
+not known here, except any that would contradict a deck or card still live here.
 
 `settings.study` holds only the study preferences the user has explicitly saved (never install-local rows such as `lastBackupAt`), and
 is left out when none were saved. A **restore** (replace) writes the keys present, coerced to valid values; a merge import leaves local
@@ -78,6 +89,7 @@ Version history (a change to the contract needs a bump and a migration in `parse
 | 1       | First release                                                                                                                                         |
 | 2       | `reviewLogs[].questionKind` also allows `true_false`, `multi_select`, `order_items`, `match_pairs`. v1 bundles are upgraded on parse; no data changes |
 | 3       | Optional `settings.study` section so a restore brings back the study preferences. v1 and v2 bundles are upgraded on parse; no data changes            |
+| 4       | `deletions` section; review logs of a deleted card are valid. v1 to v3 bundles are upgraded on parse (`deletions` defaults to empty)                  |
 
-Files written before a bump (v1 and v2 backups and exports) stay importable. Everything written now is v3, so an older build of the app
+Files written before a bump (v1 to v3 backups and exports) stay importable. Everything written now is v4, so an older build of the app
 cannot read a new backup.

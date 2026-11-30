@@ -79,13 +79,25 @@ export async function moveCard(
   });
 }
 
-export async function deleteCardsByIds(db: AppDb, ids: string[]): Promise<void> {
+/**
+ * Deletes cards and their schedules. Review logs stay so the streak and stats keep those days, and a
+ * deletion record keeps later imports from bringing the cards back.
+ */
+export async function deleteCardsByIds(db: AppDb, ids: string[], now = Date.now()): Promise<void> {
   if (ids.length === 0) return;
-  await db.transaction('rw', [db.cards, db.schedule, db.reviewLogs], async () => {
+  await db.transaction('rw', [db.cards, db.schedule, db.deletions], async () => {
+    const cards = (await db.cards.bulkGet(ids)).filter((c) => c !== undefined);
+    await db.deletions.bulkPut(
+      cards.map((c) => ({
+        kind: 'card' as const,
+        id: c.id,
+        ...(c.origin ? { gizmoId: c.origin.gizmoId } : {}),
+        deletedAt: now,
+      })),
+    );
     await db.cards.bulkDelete(ids);
     await db.schedule.bulkDelete(ids);
-    await db.reviewLogs.where('cardId').anyOf(ids).delete();
   });
 }
 
-export const deleteCard = (db: AppDb, id: string) => deleteCardsByIds(db, [id]);
+export const deleteCard = (db: AppDb, id: string, now?: number) => deleteCardsByIds(db, [id], now);

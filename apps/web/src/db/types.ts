@@ -1,4 +1,4 @@
-import type { Card, Deck, Folder, ReviewLog, Schedule } from '@daz-gizmo/core';
+import type { Card, Deck, Deletion, Folder, ReviewLog, Schedule } from '@daz-gizmo/core';
 
 export type FolderRow = Folder;
 export type DeckRow = Deck;
@@ -6,6 +6,7 @@ export type DeckRow = Deck;
 export type CardRow = Card & { contentHash: string };
 export type ScheduleRow = Schedule;
 export type ReviewLogRow = ReviewLog;
+export type DeletionRow = Deletion;
 
 /** `blob` is absent when a bundle listed the image but its bytes have not been loaded yet. */
 export interface MediaRow {

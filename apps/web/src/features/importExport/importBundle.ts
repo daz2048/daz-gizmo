@@ -10,6 +10,7 @@ import { withContentHash } from '../../db/repositories/cards.ts';
 import type {
   CardRow,
   DeckRow,
+  DeletionRow,
   EntityCounts,
   FolderRow,
   ImportCounts,
@@ -29,14 +30,28 @@ export interface ImportOptions {
   mode?: ImportMode;
   /** In merge mode, replace local items that match a bundle item instead of leaving them alone. */
   overwrite?: boolean;
+  /** In merge mode, bring back decks and cards deleted here instead of leaving them out. */
+  restoreDeleted?: boolean;
   now?: number;
   /** Provenance hash of the source file; derived from the bundle when omitted. */
   bundleHash?: string;
 }
 
+/** Bundle items left out because they were deleted here (cards include those of a deleted deck). */
+export interface NotRestored {
+  decks: number;
+  cards: number;
+}
+
+export interface ImportPreview {
+  counts: ImportCounts;
+  notRestored: NotRestored;
+}
+
 export interface ImportResult {
   runId: string;
   counts: ImportCounts;
+  notRestored: NotRestored;
   warnings: string[];
   /** True when a replace also restored the study settings carried by the bundle. */
   settingsRestored: boolean;
@@ -100,25 +115,46 @@ interface Resolution<T extends Keyed> {
   item: T;
   localId: string;
   existing: T | undefined;
+  /** The local deletion this unmatched item corresponds to; it keeps the deleted item's id. */
+  deleted: DeletionRow | undefined;
   /** A second bundle item pointing at an origin already handled in this run. */
   repeat: boolean;
 }
 
+type DeletedLookup = (item: Keyed) => DeletionRow | undefined;
+
+/** Finds the local deletion a bundle item stands for: by Gizmo id, else by id unless the Gizmo ids disagree. */
+function deletedLookup(rows: readonly DeletionRow[], kind: DeletionRow['kind']): DeletedLookup {
+  const ofKind = rows.filter((d) => d.kind === kind);
+  const byGizmo = new Map(ofKind.flatMap((d) => (d.gizmoId ? [[d.gizmoId, d] as const] : [])));
+  const byId = new Map(ofKind.map((d) => [d.id, d]));
+  return (item) => {
+    const gizmoId = item.origin?.gizmoId;
+    const match = gizmoId ? byGizmo.get(gizmoId) : undefined;
+    if (match) return match;
+    const sameId = byId.get(item.id);
+    return sameId?.gizmoId && gizmoId && sameId.gizmoId !== gizmoId ? undefined : sameId;
+  };
+}
+
 /**
  * Matches bundle items to local ones: first by `origin.gizmoId`, then by id. Unmatched items keep
- * their bundle id unless it is taken by a different item, in which case they get a fresh one.
+ * their bundle id unless it is taken by a different item, in which case they get a fresh one; an
+ * item that was deleted here takes the deleted id back, so its kept review history lines up.
  */
 function resolveAll<T extends Keyed>(
   items: readonly T[],
   byId: ReadonlyMap<string, T>,
   byOrigin: ReadonlyMap<string, T>,
+  findDeleted: DeletedLookup = () => undefined,
 ): Resolution<T>[] {
   const assignedByOrigin = new Map<string, string>();
   const usedIds = new Set<string>();
   return items.map((item) => {
     const gizmoId = item.origin?.gizmoId;
     const claimed = gizmoId ? assignedByOrigin.get(gizmoId) : undefined;
-    if (claimed) return { item, localId: claimed, existing: undefined, repeat: true };
+    if (claimed)
+      return { item, localId: claimed, existing: undefined, deleted: undefined, repeat: true };
 
     let existing = gizmoId ? byOrigin.get(gizmoId) : undefined;
     if (!existing) {
@@ -126,22 +162,30 @@ function resolveAll<T extends Keyed>(
       const clash = sameId?.origin && item.origin && sameId.origin.gizmoId !== item.origin.gizmoId;
       if (sameId && !clash) existing = sameId;
     }
-    let localId = existing?.id ?? item.id;
+    const deleted = existing ? undefined : findDeleted(item);
+    let localId = existing?.id ?? deleted?.id ?? item.id;
     if (!existing && (byId.has(localId) || usedIds.has(localId))) localId = newId();
     usedIds.add(localId);
     if (gizmoId) assignedByOrigin.set(gizmoId, localId);
-    return { item, localId, existing, repeat: false };
+    return { item, localId, existing, deleted, repeat: false };
   });
 }
 
+/**
+ * Splits resolutions into those to write and counts the rest. `leftOut` decides which new items stay
+ * out because they were deleted here; those are counted in `notRestored`, not as unchanged.
+ */
 function tally<T extends Keyed>(
   resolutions: Resolution<T>[],
   counts: EntityCounts,
   overwrite: boolean,
+  leftOut: (r: Resolution<T>) => boolean = () => false,
+  onLeftOut: () => void = () => undefined,
 ): Resolution<T>[] {
   const write: Resolution<T>[] = [];
   for (const r of resolutions) {
     if (r.repeat) counts.skipped++;
+    else if (!r.existing && leftOut(r)) onLeftOut();
     else if (!r.existing) {
       counts.added++;
       write.push(r);
@@ -167,6 +211,7 @@ function indexById<T extends Keyed>(rows: readonly (T | undefined)[]): Map<strin
 
 export interface ImportPlan {
   counts: ImportCounts;
+  notRestored: NotRestored;
   wipe: boolean;
   folders: FolderRow[];
   decks: DeckRow[];
@@ -174,6 +219,10 @@ export interface ImportPlan {
   schedule: ScheduleRow[];
   reviewLogs: ReviewLogRow[];
   media: MediaRow[];
+  /** Deletions to record: the bundle's own, minus any that contradict a live local item. */
+  deletions: DeletionRow[];
+  /** Local deletions of items this run brings back. */
+  forgetDeletions: [DeletionRow['kind'], string][];
   /** Media ids that stay when a replace wipes the media table (their bytes are kept). */
   keepMediaIds: string[];
 }
@@ -187,11 +236,13 @@ export async function planImport(
 ): Promise<ImportPlan> {
   const replace = opts.mode === 'replace';
   const overwrite = !replace && (opts.overwrite ?? false);
+  const restore = !replace && (opts.restoreDeleted ?? false);
   const counts = emptyCounts();
+  const notRestored: NotRestored = { decks: 0, cards: 0 };
 
-  const [localFolders, localDecks] = replace
-    ? [[], []]
-    : await Promise.all([db.folders.toArray(), db.decks.toArray()]);
+  const [localFolders, localDecks, localDeletions] = replace
+    ? [[], [], []]
+    : await Promise.all([db.folders.toArray(), db.decks.toArray(), db.deletions.toArray()]);
   const gizmoCardIds = bundle.cards.flatMap((c) => (c.origin ? [c.origin.gizmoId] : []));
   const [cardsById, cardsByOrigin] = replace
     ? [[], []]
@@ -205,12 +256,25 @@ export async function planImport(
     indexById(localFolders),
     indexByOrigin(localFolders),
   );
-  const deckRes = resolveAll(bundle.decks, indexById(localDecks), indexByOrigin(localDecks));
-  const cardRes = resolveAll(bundle.cards, indexById(cardsById), indexByOrigin(cardsByOrigin));
+  const deckRes = resolveAll(
+    bundle.decks,
+    indexById(localDecks),
+    indexByOrigin(localDecks),
+    deletedLookup(localDeletions, 'deck'),
+  );
+  const cardRes = resolveAll(
+    bundle.cards,
+    indexById(cardsById),
+    indexByOrigin(cardsByOrigin),
+    deletedLookup(localDeletions, 'card'),
+  );
 
   const folderMap = new Map(folderRes.map((r) => [r.item.id, r.localId]));
   const deckMap = new Map(deckRes.map((r) => [r.item.id, r.localId]));
   const cardMap = new Map(cardRes.map((r) => [r.item.id, r.localId]));
+  const deletedDecks = new Set(
+    restore ? [] : deckRes.filter((r) => r.deleted && !r.existing).map((r) => r.item.id),
+  );
 
   const folders: FolderRow[] = tally(folderRes, counts.folders, overwrite).map(
     ({ item, localId }) => {
@@ -219,14 +283,42 @@ export async function planImport(
       return { ...rest, id: localId, ...(mapped ? { parentId: mapped } : {}) };
     },
   );
-  const decks: DeckRow[] = tally(deckRes, counts.decks, overwrite).map(({ item, localId }) => {
+  const decks: DeckRow[] = tally(
+    deckRes,
+    counts.decks,
+    overwrite,
+    (r) => deletedDecks.has(r.item.id),
+    () => notRestored.decks++,
+  ).map(({ item, localId }) => {
     const { folderId, ...rest } = item;
     const mapped = folderId ? folderMap.get(folderId) : undefined;
     return { ...rest, id: localId, ...(mapped ? { folderId: mapped } : {}) };
   });
-  const writtenCards = tally(cardRes, counts.cards, overwrite);
-  const cards: CardRow[] = writtenCards.map(({ item, localId }) =>
-    withContentHash({ ...item, id: localId, deckId: deckMap.get(item.deckId) ?? item.deckId }),
+
+  // Cards stay out when they or their deck were deleted here. Their bundle history is kept only when
+  // it can attach to a deleted card's id; anything else would point at a card that does not exist.
+  const leftOutCard = (r: Resolution<(typeof bundle.cards)[number]>) =>
+    !restore && (r.deleted !== undefined || deletedDecks.has(r.item.deckId));
+  const writtenCards = tally(
+    cardRes,
+    counts.cards,
+    overwrite,
+    leftOutCard,
+    () => notRestored.cards++,
+  );
+  const orphanCards = new Set(
+    cardRes.filter((r) => !r.existing && leftOutCard(r) && !r.deleted).map((r) => r.item.id),
+  );
+  const cards: CardRow[] = writtenCards.map(({ item, localId, existing }) =>
+    withContentHash({
+      ...item,
+      id: localId,
+      // An overwrite must not move a card that lives on locally into a deck that was deleted here.
+      deckId:
+        existing && deletedDecks.has(item.deckId)
+          ? existing.deckId
+          : (deckMap.get(item.deckId) ?? item.deckId),
+    }),
   );
 
   // Schedules follow their card: only cards this run writes bring their schedule along.
@@ -242,11 +334,27 @@ export async function planImport(
     schedule.push({ ...s, cardId: cardMap.get(s.cardId) ?? s.cardId });
   }
 
-  const reviewLogs = await planReviewLogs(db, bundle, deckMap, cardMap, replace, overwrite, counts);
+  const reviewLogs = await planReviewLogs(
+    db,
+    bundle,
+    deckMap,
+    cardMap,
+    orphanCards,
+    replace,
+    overwrite,
+    counts,
+  );
   const media = await planMedia(db, bundle, mediaWithData, replace, overwrite, counts);
+
+  const forgetDeletions: [DeletionRow['kind'], string][] = restore
+    ? [...deckRes, ...cardRes].flatMap((r) =>
+        r.deleted && !r.existing && !r.repeat ? [[r.deleted.kind, r.deleted.id] as const] : [],
+      )
+    : [];
 
   return {
     counts,
+    notRestored,
     wipe: replace,
     folders,
     decks,
@@ -254,8 +362,31 @@ export async function planImport(
     schedule,
     reviewLogs,
     media,
+    deletions: await planDeletions(db, bundle, replace, localDeletions),
+    forgetDeletions,
     keepMediaIds: replace ? bundle.media.map((m) => m.id) : [],
   };
+}
+
+/** A replace takes the bundle's deletions as they are; a merge adds those not known here and not live here. */
+async function planDeletions(
+  db: AppDb,
+  bundle: ExportBundle,
+  replace: boolean,
+  local: readonly DeletionRow[],
+): Promise<DeletionRow[]> {
+  if (replace) return bundle.deletions;
+  const known = new Set(local.map((d) => `${d.kind}:${d.id}`));
+  const fresh = bundle.deletions.filter((d) => !known.has(`${d.kind}:${d.id}`));
+  const [liveDecks, liveCards] = await Promise.all([
+    db.decks.bulkGet(fresh.filter((d) => d.kind === 'deck').map((d) => d.id)),
+    db.cards.bulkGet(fresh.filter((d) => d.kind === 'card').map((d) => d.id)),
+  ]);
+  const live = new Set([
+    ...liveDecks.flatMap((d) => (d ? [`deck:${d.id}`] : [])),
+    ...liveCards.flatMap((c) => (c ? [`card:${c.id}`] : [])),
+  ]);
+  return fresh.filter((d) => !live.has(`${d.kind}:${d.id}`));
 }
 
 async function planReviewLogs(
@@ -263,6 +394,7 @@ async function planReviewLogs(
   bundle: ExportBundle,
   deckMap: ReadonlyMap<string, string>,
   cardMap: ReadonlyMap<string, string>,
+  orphanCards: ReadonlySet<string>,
   replace: boolean,
   overwrite: boolean,
   counts: ImportCounts,
@@ -283,6 +415,10 @@ async function planReviewLogs(
 
   const out: ReviewLogRow[] = [];
   for (const log of bundle.reviewLogs) {
+    if (orphanCards.has(log.cardId)) {
+      counts.reviewLogs.skipped++;
+      continue;
+    }
     const cardId = cardMap.get(log.cardId) ?? log.cardId;
     const row: ReviewLogRow = { ...log, cardId, deckId: deckMap.get(log.deckId) ?? log.deckId };
     const key = `${cardId}|${log.reviewedAt}`;
@@ -362,13 +498,12 @@ export async function previewImport(
   db: AppDb,
   bundle: ExportBundle,
   opts: ImportOptions = {},
-): Promise<ImportCounts> {
+): Promise<ImportPreview> {
   const withData = new Set(bundle.media.filter((m) => m.dataBase64).map((m) => m.id));
-  return db.transaction(
-    'r',
-    db.allTables,
-    async () => (await planImport(db, bundle, withData, opts)).counts,
-  );
+  return db.transaction('r', db.allTables, async () => {
+    const { counts, notRestored } = await planImport(db, bundle, withData, opts);
+    return { counts, notRestored };
+  });
 }
 
 /**
@@ -390,10 +525,14 @@ export async function importBundle(
 
     if (plan.wipe) {
       await Promise.all(
-        [db.folders, db.decks, db.cards, db.schedule, db.reviewLogs].map((t) => t.clear()),
+        [db.folders, db.decks, db.cards, db.schedule, db.reviewLogs, db.deletions].map((t) =>
+          t.clear(),
+        ),
       );
       await db.media.where('id').noneOf(plan.keepMediaIds).delete();
     }
+    await db.deletions.bulkDelete(plan.forgetDeletions);
+    await db.deletions.bulkPut(plan.deletions);
     await db.folders.bulkPut(plan.folders);
     await db.decks.bulkPut(plan.decks);
     await db.cards.bulkPut(plan.cards);
@@ -416,7 +555,13 @@ export async function importBundle(
       counts: plan.counts,
     };
     await db.importRuns.add(run);
-    return { runId: run.id, counts: plan.counts, warnings, settingsRestored };
+    return {
+      runId: run.id,
+      counts: plan.counts,
+      notRestored: plan.notRestored,
+      warnings,
+      settingsRestored,
+    };
   });
 }
 

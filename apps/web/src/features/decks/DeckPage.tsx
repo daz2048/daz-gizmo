@@ -238,7 +238,11 @@ export function DeckPage() {
             toast('Card deleted', 'success');
           }}
         >
-          <p>This card and its study history will be permanently deleted.</p>
+          <p>
+            This card will be deleted. Your review history stays, so your streak and stats keep
+            those days, and importing a file that still has the card will not bring it back unless
+            you choose to.
+          </p>
         </ConfirmDialog>
       )}
     </div>
