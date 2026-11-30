@@ -6,6 +6,7 @@ import { CheckboxField } from '../../components/Field.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import type { ImportCounts } from '../../db/types.ts';
 import {
+  hasStudySettings,
   importBundle,
   previewImport,
   readBundleFile,
@@ -101,9 +102,10 @@ export function ImportDialog({
       });
       const c = result.counts;
       const extra = result.warnings.length ? ` (${result.warnings.length} warnings)` : '';
+      const settings = result.settingsRestored ? ' and your study settings' : '';
       toast(
         mode === 'replace'
-          ? `Restored ${c.decks.added} decks and ${c.cards.added} cards${extra}`
+          ? `Restored ${c.decks.added} decks and ${c.cards.added} cards${settings}${extra}`
           : `Imported: ${c.cards.added} new, ${c.cards.updated} updated, ${c.cards.skipped} unchanged cards${extra}`,
         'success',
       );
@@ -219,6 +221,11 @@ export function ImportDialog({
             <CountsTable counts={preview} />
           ) : (
             <p aria-busy="true">Working out changes…</p>
+          )}
+          {mode === 'replace' && hasStudySettings(prepared.bundle) && (
+            <p className="text-sm" data-testid="restores-settings">
+              The study settings saved in this file are restored too.
+            </p>
           )}
           {prepared.warnings.length > 0 && (
             <details className="text-sm">

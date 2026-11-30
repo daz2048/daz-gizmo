@@ -9,7 +9,7 @@ Mermaid diagrams of how daz-gizmo is put together. They reflect the source as it
 | [02-imports.md](02-imports.md)                             | Real import graphs: workspace packages, `apps/web`, `packages/core`, `tools/gizmo-export` |
 | [03-app-flows.md](03-app-flows.md)                         | Startup, routes, bundle import, backup and restore, Markdown rendering                    |
 | [04-study-flow.md](04-study-flow.md)                       | Queue building, answering and undo, question modes and grading, FSRS states               |
-| [05-data-model.md](05-data-model.md)                       | IndexedDB tables, `ExportBundle v2`, card types, migrations                               |
+| [05-data-model.md](05-data-model.md)                       | IndexedDB tables, `ExportBundle v3`, card types, migrations                               |
 | [06-gizmo-export-flow.md](06-gizmo-export-flow.md)         | The rescue workflow, request guard, capture and normalise pipelines                       |
 
 ## Viewing

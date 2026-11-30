@@ -20,6 +20,7 @@ import type {
 } from '../../db/types.ts';
 import { base64ToBytes, sha256Hex } from '../../lib/binary.ts';
 import { newId } from '../../lib/ids.ts';
+import { applyStudySettings } from '../settings/studySettings.ts';
 
 export type ImportMode = 'merge' | 'replace';
 
@@ -37,7 +38,13 @@ export interface ImportResult {
   runId: string;
   counts: ImportCounts;
   warnings: string[];
+  /** True when a replace also restored the study settings carried by the bundle. */
+  settingsRestored: boolean;
 }
+
+/** Whether the bundle carries study settings (only a replace, i.e. a restore, applies them). */
+export const hasStudySettings = (bundle: ExportBundle): boolean =>
+  Object.values(bundle.settings?.study ?? {}).some((v) => v !== undefined);
 
 export type PreparedBundle =
   | { ok: true; bundle: ExportBundle; warnings: string[]; bundleHash: string }
@@ -393,6 +400,10 @@ export async function importBundle(
     await db.schedule.bulkPut(plan.schedule);
     await db.reviewLogs.bulkPut(plan.reviewLogs);
     await writeMedia(db, plan.media, blobs);
+    // A merge leaves local preferences alone, like it leaves local edits; a restore brings them back.
+    const settingsRestored = plan.wipe
+      ? await applyStudySettings(db, bundle.settings?.study ?? {})
+      : false;
 
     const run: ImportRunRow = {
       id: newId(startedAt),
@@ -405,7 +416,7 @@ export async function importBundle(
       counts: plan.counts,
     };
     await db.importRuns.add(run);
-    return { runId: run.id, counts: plan.counts, warnings };
+    return { runId: run.id, counts: plan.counts, warnings, settingsRestored };
   });
 }
 

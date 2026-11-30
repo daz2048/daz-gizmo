@@ -25,7 +25,7 @@ flowchart TB
   cfgset["config set apiHosts / mediaHosts / deckListUrl"]
   extract["3. export:run  (extract)<br/>assisted by default, auto is opt-in<br/>auto: --dry-run, --limit, --resume"]
   media["4. export:media<br/>download referenced images, sha-256 named"]
-  normalize["5. export:normalize<br/>raw run or --csv to ExportBundle v2"]
+  normalize["5. export:normalize<br/>raw run or --csv to ExportBundle v3"]
   verify["6. export:verify<br/>schema, integrity, counts, media"]
   ok{"ok?"}
   commit["7. commit bundle<br/>(needs your explicit approval)"]

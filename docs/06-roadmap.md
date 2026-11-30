@@ -31,12 +31,11 @@ Known gaps (accepted for now):
 - Image questions import and list but remain read-only and study as flashcards.
 - Deleting a card or deck also deletes its review history (the streak loses those days).
 - A card deleted locally comes back on the next _merge_ import of the same bundle (import is idempotent by `origin.gizmoId`).
-- Remote `https` images inside card content still load; the exporter rewrites Gizmo images to local `media:` references.
-- Backups do not yet carry study settings (needs an optional `settings` section in the bundle).
 
 ## Phase 2 — Parity
 
-Status: true/false, multi-select, order and match have native study questions and editors, alongside `ExportBundle` v2 and an
+Status: true/false, multi-select, order and match have native study questions and editors, alongside `ExportBundle` v3 (study settings
+in backups) and an
 in-session question-style switch. Each remaining item is written up with its Gizmo reference, code
 pointers and acceptance criteria in [07-backlog.md](07-backlog.md).
 

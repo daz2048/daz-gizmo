@@ -4,6 +4,7 @@ import { setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { bytesToBase64, readBlob } from '../../lib/binary.ts';
 import { saveTextFile } from '../../lib/fileAccess.ts';
 import { fileStamp } from '../../lib/format.ts';
+import { loadSavedStudySettings } from '../settings/studySettings.ts';
 
 export interface BackupOptions {
   /** Embed image bytes as base64. Off by default: backups stay small and text-only. */
@@ -13,15 +14,15 @@ export interface BackupOptions {
 
 export const backupFileName = (now: number) => `daz-gizmo-backup-${fileStamp(now)}.json`;
 
-/** Reads every content table in one transaction so the backup is a consistent snapshot. */
+/** Reads every content table (and the saved study settings) in one transaction so the backup is a consistent snapshot. */
 export async function buildBackupBundle(
   db: AppDb,
   opts: BackupOptions = {},
 ): Promise<ExportBundle> {
   const now = opts.now ?? Date.now();
-  const [folders, decks, cards, schedule, reviewLogs, media] = await db.transaction(
+  const [folders, decks, cards, schedule, reviewLogs, media, study] = await db.transaction(
     'r',
-    db.contentTables,
+    [...db.contentTables, db.settings],
     () =>
       Promise.all([
         db.folders.toArray(),
@@ -30,6 +31,7 @@ export async function buildBackupBundle(
         db.schedule.toArray(),
         db.reviewLogs.toArray(),
         db.media.toArray(),
+        loadSavedStudySettings(db),
       ]),
   );
 
@@ -41,6 +43,7 @@ export async function buildBackupBundle(
   // Rows pointing at a missing card would make the file fail its own integrity check.
   bundle.schedule = schedule.filter((s) => cardIds.has(s.cardId));
   bundle.reviewLogs = reviewLogs.filter((l) => cardIds.has(l.cardId));
+  if (Object.keys(study).length > 0) bundle.settings = { study };
   bundle.media = await Promise.all(
     media.map(async (m) => ({
       id: m.id,

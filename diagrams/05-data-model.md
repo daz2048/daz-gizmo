@@ -1,6 +1,6 @@
 # 05 — Data model
 
-IndexedDB tables, the `ExportBundle v2` contract and the card types. Sources: [db/migrations.ts](../apps/web/src/db/migrations.ts),
+IndexedDB tables, the `ExportBundle v3` contract and the card types. Sources: [db/migrations.ts](../apps/web/src/db/migrations.ts),
 [db/types.ts](../apps/web/src/db/types.ts) and [packages/core/src/schema](../packages/core/src/schema). Prose version:
 [docs/03-data-model.md](../docs/03-data-model.md).
 
@@ -112,8 +112,10 @@ Notes:
 
 ## What a backup contains
 
-`AppDb.contentTables` is exactly what a backup or bundle carries; `settings` and `importRuns` stay on this install.
-Study settings are therefore not restored from a backup (a known gap in the roadmap).
+`AppDb.contentTables` is what a backup or bundle carries, plus the study preferences from `settings`: only the three keys the user has
+explicitly saved (`study.newPerDay`, `study.questionMode`, `study.desiredRetention`), as an optional `settings.study` section.
+Install-local rows (`lastBackupAt`, `persistAskedAt`) and `importRuns` stay on this install. A restore (replace) writes the saved
+preferences back; a merge import leaves local ones alone.
 
 ```mermaid
 flowchart LR
@@ -132,11 +134,13 @@ flowchart LR
     end
   end
 
-  bundle["ExportBundle v2 JSON<br/>(backup, or Gizmo export)"]
+  bundle["ExportBundle v3 JSON<br/>(backup, or Gizmo export)"]
   content -- "buildBackupBundle" --> bundle
   bundle -- "importBundle" --> content
   media -. "bytes only if 'include images'<br/>otherwise metadata only" .-> bundle
-  local -. "never in a backup" .-x bundle
+  settings -- "saved study prefs only<br/>(settings.study)" --> bundle
+  bundle -. "restore (replace) only" .-> settings
+  runs -. "never in a backup" .-x bundle
 
   wipe1["Settings: delete all data<br/>clears allTables"]
   wipe2["Replace import<br/>clears contentTables, keeps media listed in the bundle"]
@@ -149,19 +153,25 @@ flowchart LR
   class settings,runs loc
 ```
 
-## `ExportBundle v2`
+## `ExportBundle v3`
 
 The single contract between the exporter and the app, and also the app's backup format. It is a zod schema in
 `packages/core`, so both sides validate with the same code (`parseBundle`, then `checkBundleIntegrity`). Changing it needs a
-version bump and a migration. v2 widened `ReviewLog.questionKind`; `parseBundle` upgrades a v1 bundle by changing only its version.
+version bump and a migration. v2 widened `ReviewLog.questionKind` and v3 added the optional `settings` section; `parseBundle`
+upgrades a v1 or v2 bundle by changing only its version.
 
 ```mermaid
 classDiagram
   class ExportBundle {
     schema : daz-gizmo/bundle
-    version : 2
+    version : 3
     exportedAt : Timestamp
     source : gizmo or app-backup
+  }
+  class BundleSettings {
+    study.newPerDay?
+    study.questionMode?
+    study.desiredRetention?
   }
   class Folder {
     id
@@ -223,6 +233,7 @@ classDiagram
   ExportBundle *-- Media : media
   ExportBundle *-- Schedule : schedule
   ExportBundle *-- ReviewLog : reviewLogs
+  ExportBundle o-- BundleSettings : settings (optional)
   Folder o-- Origin
   Deck o-- Origin
   Card o-- Origin

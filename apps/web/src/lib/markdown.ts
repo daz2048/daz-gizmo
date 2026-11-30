@@ -97,7 +97,25 @@ function ensureHooks(): void {
       node.setAttribute('target', '_blank');
       node.setAttribute('rel', 'noopener noreferrer');
     }
+    blockRemoteResources(node);
   });
+}
+
+/**
+ * The app makes no network requests, so the only images that render are `media:` ones: they carry no
+ * `src` here and the component points them at a stored blob. Any other source is removed, leaving a
+ * placeholder with the alt text, so opening a card can never contact a third-party server.
+ */
+function blockRemoteResources(node: Element): void {
+  node.removeAttribute('srcset');
+  node.removeAttribute('poster');
+  node.removeAttribute('background');
+  if (node.nodeName !== 'IMG' || !node.hasAttribute('src')) return;
+  node.removeAttribute('src');
+  if (node.hasAttribute('data-media-id')) return;
+  const alt = node.getAttribute('alt')?.trim();
+  node.setAttribute('alt', alt ? `Remote image not shown: ${alt}` : 'Remote image not shown');
+  node.setAttribute('class', `${node.getAttribute('class') ?? ''} md-blocked`.trim());
 }
 
 export function sanitizeHtml(html: string): string {
@@ -106,7 +124,24 @@ export function sanitizeHtml(html: string): string {
     USE_PROFILES: { html: true, svg: true, mathMl: true },
     ADD_TAGS: ['semantics', 'annotation'],
     ADD_ATTR: ['encoding'],
-    FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
+    FORBID_TAGS: [
+      'style',
+      'form',
+      'input',
+      'button',
+      'textarea',
+      'select',
+      // Media and SVG elements that fetch a URL; cards only ever need stored images.
+      'audio',
+      'video',
+      'source',
+      'track',
+      'picture',
+      'image',
+      'use',
+      'feimage',
+      'mglyph',
+    ],
   });
 }
 

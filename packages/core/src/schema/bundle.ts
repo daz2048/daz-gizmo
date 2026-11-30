@@ -9,9 +9,19 @@ import { ReviewLogSchema, ScheduleSchema } from './schedule.ts';
 export const BUNDLE_SCHEMA_ID = 'daz-gizmo/bundle';
 /**
  * 2: `ReviewLog.questionKind` gained true_false, multi_select, order_items and match_pairs.
- * Version 1 bundles are upgraded on parse; the data itself is unchanged.
+ * 3: optional `settings` section, so a restore can bring back the study preferences.
+ * Older bundles are upgraded on parse; their data is unchanged.
  */
-export const BUNDLE_VERSION = 2;
+export const BUNDLE_VERSION = 3;
+
+/** Only preferences the user explicitly saved. Values are validated by the app when applied. */
+export const StudyPrefsSchema = z.object({
+  newPerDay: z.number().optional(),
+  questionMode: z.string().optional(),
+  desiredRetention: z.number().optional(),
+});
+export const BundleSettingsSchema = z.object({ study: StudyPrefsSchema.optional() });
+export type BundleSettings = z.infer<typeof BundleSettingsSchema>;
 
 /**
  * The contract between the Gizmo exporter and the app, and also the app's own backup format,
@@ -28,6 +38,7 @@ export const ExportBundleSchema = z.object({
   media: z.array(MediaSchema).default([]),
   schedule: z.array(ScheduleSchema).default([]),
   reviewLogs: z.array(ReviewLogSchema).default([]),
+  settings: BundleSettingsSchema.optional(),
 });
 export type ExportBundle = z.infer<typeof ExportBundleSchema>;
 
@@ -35,10 +46,12 @@ export type ParseResult<T> = { ok: true; value: T } | { ok: false; errors: strin
 
 /** Upgrades older bundle versions to the current one; anything else is left for the schema to reject. */
 function migrateBundle(input: unknown): unknown {
-  if (typeof input === 'object' && input !== null && 'version' in input && input.version === 1) {
-    return { ...input, version: BUNDLE_VERSION };
-  }
-  return input;
+  if (typeof input !== 'object' || input === null || !('version' in input)) return input;
+  let bundle: { version: unknown } = input;
+  // Each step so far only added something the schema accepts, so upgrading changes nothing else.
+  if (bundle.version === 1) bundle = { ...bundle, version: 2 };
+  if (bundle.version === 2) bundle = { ...bundle, version: 3 };
+  return bundle;
 }
 
 export function parseBundle(input: unknown): ParseResult<ExportBundle> {

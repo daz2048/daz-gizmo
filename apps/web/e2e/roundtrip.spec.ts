@@ -253,6 +253,11 @@ test('import → study → backup → wipe → restore keeps everything identica
   expect(before.schedule).toBeGreaterThanOrEqual(20);
   expect(before.reviewLogs).toBeGreaterThanOrEqual(20);
 
+  // ---- a study setting saved by the user travels with the backup
+  await page.getByLabel('New cards per day').fill('7');
+  await page.getByRole('button', { name: 'Save study settings' }).click();
+  await expect(page.getByLabel('New cards per day')).toHaveValue('7');
+
   // ---- backup: the downloaded JSON is a valid bundle
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export backup' }).click();
@@ -262,6 +267,7 @@ test('import → study → backup → wipe → restore keeps everything identica
   await download.saveAs(backupPath);
   const backup = parseBundleFile(backupPath);
   expect(backup.source).toBe('app-backup');
+  expect(backup.settings?.study?.newPerDay).toBe(7);
   expect(backup.cards).toHaveLength(before.cards);
   expect(backup.decks).toHaveLength(before.decks);
   expect(backup.schedule).toHaveLength(before.schedule);
@@ -285,11 +291,16 @@ test('import → study → backup → wipe → restore keeps everything identica
   await page.getByTestId('restore-input').setInputFiles(backupPath);
   const restoreDialog = page.getByRole('dialog', { name: 'Restore from backup' });
   await expect(restoreDialog.getByTestId('import-counts')).toContainText('Cards');
+  await expect(restoreDialog.getByTestId('restores-settings')).toBeVisible();
   await restoreDialog.getByRole('button', { name: 'Replace all data' }).click();
   await expect(restoreDialog).toBeHidden();
 
+  // the form that was open during the restore shows the restored value without a reload
+  await expect(page.getByLabel('New cards per day')).toHaveValue('7');
+
   const after = await readCounts(page);
   expect(after).toEqual(before);
+  await expect(page.getByLabel('New cards per day')).toHaveValue('7');
 
   // restored data is usable: a deck opens and shows its cards
   await page.goto('/');
