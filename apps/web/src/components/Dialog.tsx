@@ -54,20 +54,24 @@ export function Dialog({ title, onClose, children, footer, wide }: DialogProps) 
   }, []);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-16">
+    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/50 md:p-4 md:pt-16">
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-xl bg-white p-5 shadow-xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-700`}
+        className={`flex min-h-dvh w-full flex-col bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] shadow-xl md:block md:min-h-0 md:rounded-xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-700 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
       >
         <h2 id={titleId} className="mb-3 text-lg font-semibold">
           {title}
         </h2>
-        <div className="space-y-3">{children}</div>
-        {footer && <div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div>}
+        <div className="flex-1 space-y-3">{children}</div>
+        {footer && (
+          <div className="sticky bottom-0 -mx-5 mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 dark:border-slate-700 dark:bg-slate-900">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

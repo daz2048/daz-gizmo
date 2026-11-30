@@ -40,13 +40,30 @@ As an alternative, [deploy/pages.yml](deploy/pages.yml) is a ready-to-copy Actio
 policy blocks Copilot from writing workflow files. Once a maintainer adds it there and switches Pages to **GitHub Actions**, pushes to `main` will publish
 automatically.
 
+## Phones: install and offline
+
+- **Install.** [manifest.webmanifest](../apps/web/public/manifest.webmanifest) uses relative `start_url`, `scope` and icon paths, so it is valid
+  under `/` and `/daz-gizmo/` alike. On iPhone use Share, then Add to Home Screen; on Android use the browser menu, then Install app. An installed app
+  is far less likely to have its data cleared by the phone; installing also asks for persistent storage. Icons in `public/icons/` were rendered
+  from [favicon.svg](../apps/web/public/favicon.svg) (the maskable one has extra padding so the fox survives round masks).
+- **Offline.** The `offlineWorker` plugin in [vite.config.ts](../apps/web/vite.config.ts) emits `sw.js` from [sw/sw.js](../apps/web/sw/sw.js) with a
+  precache list: every emitted file except the lazily loaded public-deck JSON and the legacy KaTeX font formats, plus `public/`. Those catalogue files
+  are cached the first time they are opened. The cache name carries a hash of the build, so each deploy installs a new worker.
+- **Updates.** A new worker waits; the app shows "A new version is ready" with a Reload button, which asks the worker to take over and reloads.
+  Cards are in IndexedDB and are never touched by it.
+- **Only production builds register it** (`import.meta.env.PROD`), so `./start-gizmo.sh` and the dev e2e keep seeing fresh code. To remove a bad
+  worker, publish a build whose `sw.js` unregisters itself, then revert.
+- **Data is per origin**, so a phone starts empty: use Home import, Public decks, or Restore a backup made on the PC. There is no sync.
+- [e2e/pages.spec.ts](../apps/web/e2e/pages.spec.ts) proves the worker under the sub-address: after one visit the app opens, reloads and navigates
+  with the network off. [e2e/mobile.spec.ts](../apps/web/e2e/mobile.spec.ts) covers the phone layout and the manifest.
+
 ## What a public site must not contain
 
 No `data/` content, no personal backups or exports, no `.env`, no browser profile. They are ignored or never committed, and `guard.privacy-paths`,
 `guard.secrets` and `guard.no-network-dist` in `npm run verify` check the repository and the build. For a public repository, also keep
 `data/bundles` and `data/backups` untracked (they hold your cards and study history). Review `imports_gizmo_ai/` whenever a new public snapshot is added.
 
-The site makes no network request of its own: the "Suggest this on GitHub" buttons are ordinary links that open GitHub in a new tab.
+The site makes no network request of its own (its service worker only serves same-origin files from the cache): the "Suggest this on GitHub" buttons are ordinary links that open GitHub in a new tab.
 
 ## Audit before this was written (2026-11-30)
 

@@ -302,7 +302,7 @@ export function ImportDialog({
           )}
           {prepared.warnings.length > 0 && (
             <details className="text-sm">
-              <summary className="cursor-pointer">
+              <summary className="cursor-pointer pointer-coarse:py-3">
                 {t('counts.warnings', { count: prepared.warnings.length })}
               </summary>
               <ul className="mt-1 max-h-32 list-disc overflow-y-auto pl-5">

@@ -146,6 +146,14 @@ describe('guard.no-network-src', () => {
     expect(networkFindings('apps/web/src/features/service/useDevService.ts', source)).toEqual([]);
     expect(networkFindings('apps/web/src/other.ts', source)).toHaveLength(1);
   });
+
+  it('watches the service worker and allows only its marked, same-origin call', async () => {
+    const marked = '// guard:allow-sw-fetch\nconst network = (r) => fetch(r);';
+    expect(networkFindings('apps/web/sw/sw.js', marked)).toEqual([]);
+    expect(networkFindings('apps/web/sw/sw.js', 'fetch(r);')).toHaveLength(1);
+    expect(networkFindings('apps/web/src/other.ts', marked)).toHaveLength(1);
+    expect(await noNetworkSrc(repo({ 'apps/web/sw/sw.js': 'fetch(u);' }))).toHaveLength(1);
+  });
 });
 
 describe('guard.no-network-dist and guard.bundle-size', () => {

@@ -50,7 +50,7 @@ const NEXT: Record<ThemePreference, ThemePreference> = {
 };
 
 /** Top bar control: one button that steps through the three choices. */
-export function ThemeToggle() {
+export function ThemeToggle({ className = '' }: { className?: string }) {
   const { t } = useTranslation('settings');
   const { preference, setPreference } = useTheme();
   const Icon = ICONS[preference];
@@ -63,7 +63,7 @@ export function ThemeToggle() {
       aria-label={t('theme.toggleLabel', { label, next })}
       title={t('theme.toggleTitle', { label })}
       data-testid="theme-toggle"
-      className="grid size-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+      className={`grid size-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 pointer-coarse:size-11 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 ${className}`}
     >
       <Icon size={18} />
     </button>

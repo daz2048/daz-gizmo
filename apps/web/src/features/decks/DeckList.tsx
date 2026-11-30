@@ -278,7 +278,10 @@ function DeckRowItem({
       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="min-w-0 flex-1">
-        <Link to={`/decks/${deck.id}`} className="font-medium hover:underline">
+        <Link
+          to={`/decks/${deck.id}`}
+          className="inline-flex items-center font-medium hover:underline pointer-coarse:min-h-11"
+        >
           {deck.title}
         </Link>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">

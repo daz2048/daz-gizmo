@@ -1,6 +1,6 @@
 # B18 — Offline awareness: connection popups, a pause option, and network-only features degrading cleanly
 
-**Status:** To do (planned, nothing built) · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B16](B16-always-on-start-service.md) (the dev service banner is the closest existing pattern), [B9](B09-optional-ai-byok.md) and [B15](../partially-done/B15-themes-and-weather-scenery.md) (the only features that will ever need the internet), [B12](B12-automatic-backups-and-restore-safety.md) (writes to a linked folder)
+**Status:** To do (planned, nothing built) · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B23](B23-mobile-follow-ups.md) (the offline service worker that caches the app shell already shipped there; this item is the indicator and popups on top), [B16](B16-always-on-start-service.md) (the dev service banner is the closest existing pattern), [B9](B09-optional-ai-byok.md) and [B15](../partially-done/B15-themes-and-weather-scenery.md) (the only features that will ever need the internet), [B12](B12-automatic-backups-and-restore-safety.md) (writes to a linked folder)
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md). No `ExportBundle` change and no Dexie change (the preference lives in `localStorage`, see
 O3). `npm run verify` stays green. Never commit or push without explicit approval.

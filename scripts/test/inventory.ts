@@ -243,7 +243,7 @@ export const AREAS: Record<string, Area> = {
   study: {
     source: ['apps/web/src/features/study'],
     unit: web('study', 'studySession'),
-    e2e: ['roundtrip', 'study-keyboard'],
+    e2e: ['roundtrip', 'study-keyboard', 'mobile'],
   },
   cards: {
     source: ['apps/web/src/features/cards', 'apps/web/src/features/decks'],
@@ -284,7 +284,7 @@ export const AREAS: Record<string, Area> = {
       'apps/web/src/lib/project.ts',
     ],
     unit: web('errorBoundary', 'theme', 'comingSoon', 'recentDecks'),
-    e2e: ['roundtrip', 'first-run', 'shell'],
+    e2e: ['roundtrip', 'first-run', 'shell', 'mobile'],
   },
   i18n: {
     source: ['apps/web/src/i18n', 'apps/web/src/features/language'],
@@ -293,9 +293,16 @@ export const AREAS: Record<string, Area> = {
     e2e: ['i18n'],
   },
   pages: {
-    source: ['apps/web/vite.config.ts', 'apps/web/index.html', 'apps/web/public', 'docs/deploy'],
-    unit: [],
-    e2e: ['pages'],
+    source: [
+      'apps/web/vite.config.ts',
+      'apps/web/index.html',
+      'apps/web/public',
+      'apps/web/sw',
+      'apps/web/src/features/pwa',
+      'docs/deploy',
+    ],
+    unit: web('serviceWorker'),
+    e2e: ['pages', 'mobile'],
   },
   start: {
     source: [
@@ -332,6 +339,7 @@ export const AREAS: Record<string, Area> = {
       'migration',
       'shell',
       'pages',
+      'mobile',
       'deletion-safety',
       'local-images',
     ],

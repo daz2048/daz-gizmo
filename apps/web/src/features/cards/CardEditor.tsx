@@ -109,6 +109,8 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
   };
 
   const answerHasHighlight = highlightsOf(fields.qa.answer).length > 0;
+  const help = t(editing ? 'editor.helpEdit' : 'editor.helpNew');
+  const keyboardHint = help.search(/(?:Ctrl|Strg)\/Cmd/);
 
   return (
     <form onSubmit={onSubmit} onKeyDown={onKeyDown} className="space-y-4" noValidate>
@@ -158,7 +160,14 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
         />
       )}
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        {t(editing ? 'editor.helpEdit' : 'editor.helpNew')}
+        {keyboardHint < 0 ? (
+          help
+        ) : (
+          <>
+            {help.slice(0, keyboardHint)}
+            <span className="pointer-coarse:hidden">{help.slice(keyboardHint)}</span>
+          </>
+        )}
       </p>
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

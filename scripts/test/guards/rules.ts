@@ -65,19 +65,23 @@ const NETWORK_PATTERNS: [string, RegExp][] = [
   ['sendBeacon', /\bsendBeacon\b/],
   ['remote import', /\bimport\s*\(\s*['"`]https?:/],
 ];
-const NETWORK_ROOTS = ['apps/web/src/', 'packages/core/src/'];
-const DEV_SERVICE_NETWORK_FILE = 'apps/web/src/features/service/useDevService.ts';
-const DEV_SERVICE_NETWORK_MARKER = 'guard:allow-dev-service';
+const NETWORK_ROOTS = ['apps/web/src/', 'apps/web/sw/', 'packages/core/src/'];
+/** The only files allowed a network call, each with the comment that marks the permitted line (or the line after it). */
+const NETWORK_EXCEPTIONS: Record<string, string> = {
+  'apps/web/src/features/service/useDevService.ts': 'guard:allow-dev-service',
+  // Same-origin GETs for the offline cache; the worker checks the origin before it calls this.
+  'apps/web/sw/sw.js': 'guard:allow-sw-fetch',
+};
 
 export function networkFindings(file: string, source: string): string[] {
   const original = source.split('\n');
   const code = stripComments(source).split('\n');
   return code.flatMap((line, index) => {
-    const markedForDevService =
-      file === DEV_SERVICE_NETWORK_FILE &&
-      (original[index]?.includes(DEV_SERVICE_NETWORK_MARKER) ||
-        original[index - 1]?.includes(DEV_SERVICE_NETWORK_MARKER));
-    return markedForDevService
+    const marker = NETWORK_EXCEPTIONS[file];
+    const allowed =
+      marker !== undefined &&
+      (original[index]?.includes(marker) || original[index - 1]?.includes(marker));
+    return allowed
       ? []
       : NETWORK_PATTERNS.filter(([, pattern]) => pattern.test(line)).map(
           ([kind]) => `${file}:${index + 1}: ${kind} (the app makes no network calls)`,

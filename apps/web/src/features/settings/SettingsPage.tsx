@@ -21,6 +21,7 @@ import { useLastBackup, useBackupAction } from '../importExport/BackupBanner.tsx
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
 import { MascotPicker } from '../mascots/MascotPicker.tsx';
 import { LanguagePicker } from '../language/LanguagePicker.tsx';
+import { APP_NAME } from '../../lib/project.ts';
 import { ThemePicker } from '../theme/ThemePicker.tsx';
 import { importMediaFiles } from '../importExport/mediaFolder.ts';
 import {
@@ -119,6 +120,12 @@ function StorageSection() {
           {t('storage.request')}
         </Button>
       )}
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        On a phone, add {APP_NAME} to your home screen (iPhone: Share, then Add to Home Screen;
+        Android: browser menu, then Install app). It then opens like an app, works without a
+        connection, and phones are far less likely to clear its data. Your cards stay on this
+        device: use Backup and restore to move them between devices.
+      </p>
     </Section>
   );
 }
@@ -398,7 +405,9 @@ function DataSection() {
       </dl>
       {runs && runs.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer">{t('data.recentImports')}</summary>
+          <summary className="cursor-pointer pointer-coarse:py-3">
+            {t('data.recentImports')}
+          </summary>
           <ul className="mt-1 space-y-1">
             {runs.map((r) => (
               <li key={r.id}>

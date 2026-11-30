@@ -127,7 +127,7 @@ export function DeckPage() {
   return (
     <div>
       <p className="mb-2 text-sm">
-        <Link className="underline" to="/">
+        <Link className="inline-flex items-center underline pointer-coarse:min-h-11" to="/">
           {t('deck.backToAll')}
         </Link>
       </p>

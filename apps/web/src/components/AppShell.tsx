@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { comingSoonPath, type ComingSoonSlug } from '../features/comingSoon/features.ts';
 import { BackupBanner } from '../features/importExport/BackupBanner.tsx';
 import { LanguageMenu } from '../features/language/LanguageMenu.tsx';
+import { UpdateBanner } from '../features/pwa/UpdateBanner.tsx';
 import { ServiceBanner } from '../features/service/ServiceBanner.tsx';
 import { useHomeStats } from '../features/stats/StatsPanel.tsx';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
@@ -31,7 +32,7 @@ import {
 import { SidebarDecks } from './SidebarDecks.tsx';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 rounded-xl px-3 py-2 text-[0.95rem] font-semibold ${
+  `flex items-center gap-3 rounded-xl px-3 py-2 text-[0.95rem] font-semibold pointer-coarse:py-3 ${
     isActive
       ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
       : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -88,7 +89,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         <Link
           to="/study"
           onClick={onNavigate}
-          className="flex items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+          className="flex items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 pointer-coarse:py-3.5 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
         >
           <StudyIcon size={22} />
           {t('nav.study')}
@@ -96,7 +97,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         <Link
           to="/decks?add=deck"
           onClick={onNavigate}
-          className="flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 pointer-coarse:py-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
         >
           <PlusIcon size={16} />
           {t('nav.add')}
@@ -111,7 +112,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
             to="/decks?add=deck"
             onClick={onNavigate}
             aria-label={t('sidebar.addDeck')}
-            className="grid size-7 place-items-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="grid size-7 place-items-center rounded-full text-slate-500 pointer-coarse:size-11 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <PlusIcon size={16} />
           </Link>
@@ -123,15 +124,25 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
 }
 
 const chip =
-  'flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+  'flex h-9 items-center gap-2 pointer-coarse:h-11 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 const roundButton =
-  'grid size-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+  'grid size-9 place-items-center pointer-coarse:size-11 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
-function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void }) {
+function TopBar({
+  menuOpen,
+  onMenu,
+  studying,
+}: {
+  menuOpen: boolean;
+  onMenu: () => void;
+  studying: boolean;
+}) {
   const { t } = useTranslation('shell');
   const stats = useHomeStats();
+  // Below md a study session keeps only the menu and the streak, so the card gets the screen.
+  const extra = studying ? 'max-md:hidden' : '';
   return (
-    <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-slate-200 bg-white/90 px-4 py-2 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+    <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-slate-200 bg-white/90 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
       <button
         type="button"
         onClick={onMenu}
@@ -143,7 +154,11 @@ function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void })
         {menuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
       </button>
       <span className="flex-1" />
-      <Link to={soon('history')} aria-label={t('topBar.studyHistory')} className={roundButton}>
+      <Link
+        to={soon('history')}
+        aria-label={t('topBar.studyHistory')}
+        className={`${roundButton} ${extra}`}
+      >
         <HistoryIcon size={18} />
       </Link>
       <Link
@@ -169,16 +184,18 @@ function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void })
       <Link
         to={soon('notifications')}
         aria-label={t('topBar.notifications')}
-        className={roundButton}
+        className={`${roundButton} ${extra}`}
       >
         <BellIcon size={18} />
       </Link>
-      <LanguageMenu />
-      <ThemeToggle />
+      <div className={extra}>
+        <LanguageMenu />
+      </div>
+      <ThemeToggle className={extra} />
       <Link
         to="/settings"
         aria-label={t('nav.settings')}
-        className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-orange-300 to-rose-400 text-sm font-bold text-white"
+        className={`${extra} grid size-9 pointer-coarse:size-11 place-items-center rounded-full bg-gradient-to-br from-orange-300 to-rose-400 text-sm font-bold text-white`}
       >
         J
       </Link>
@@ -190,6 +207,7 @@ export function AppShell() {
   const { t } = useTranslation(['shell', 'common']);
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const studying = pathname === '/study' || pathname.startsWith('/study/');
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
     if (!menuOpen) return;
@@ -199,7 +217,7 @@ export function AppShell() {
   }, [menuOpen]);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-dvh">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900"
@@ -215,17 +233,23 @@ export function AppShell() {
       )}
       <aside
         id="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-slate-200 bg-white transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 dark:border-slate-800 dark:bg-slate-950 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0 dark:border-slate-800 dark:bg-slate-950 ${
           menuOpen ? 'translate-x-0' : 'invisible -translate-x-full md:visible'
         }`}
       >
         <Sidebar onNavigate={() => setMenuOpen(false)} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} />
-        <ServiceBanner />
-        <BackupBanner />
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8">
+        <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} studying={studying} />
+        <div className={studying ? 'max-md:hidden' : undefined}>
+          <UpdateBanner />
+          <ServiceBanner />
+          <BackupBanner />
+        </div>
+        <main
+          id="main"
+          className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] md:px-8"
+        >
           <ErrorBoundary key={pathname}>
             <Outlet />
           </ErrorBoundary>

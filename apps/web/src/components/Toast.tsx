@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div
-        className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-80 flex-col gap-2"
+        className="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"
         role="status"
         aria-live="polite"
       >
@@ -70,7 +70,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               aria-label={translate('dismissNotification')}
-              className="opacity-80 hover:opacity-100"
+              className="px-2 opacity-80 hover:opacity-100 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
               onClick={() => dismiss(t.id)}
             >
               ×

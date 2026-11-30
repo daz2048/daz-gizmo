@@ -79,7 +79,7 @@ export function BackupBanner() {
           <Button size="sm" variant="primary" disabled={busy} onClick={() => void run()}>
             {t('backup.banner.backUpNow')}
           </Button>
-          <Link to="/settings" className="self-center underline">
+          <Link to="/settings" className="self-center py-1 underline pointer-coarse:py-3">
             {t('backup.banner.options')}
           </Link>
         </div>

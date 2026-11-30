@@ -17,6 +17,7 @@ import { Button } from '../../components/Button.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
 import { formatInterval } from '../../lib/format.ts';
 import { isTextEntry, useWindowKeydown } from '../../lib/hooks.ts';
+import { actionBar, keyHint } from './actionBar.ts';
 import type { QueueItem } from './queue.ts';
 import { previewIntervals } from './answer.ts';
 
@@ -176,17 +177,19 @@ function TypingPanel({
               autoFocus={i === 0}
               autoComplete="off"
               autoCapitalize="off"
+              autoCorrect="off"
+              enterKeyHint={i === question.answers.length - 1 ? 'go' : 'next'}
               spellCheck={false}
               value={typed[i] ?? ''}
               onChange={(e) => setTyped((t) => t.map((v, j) => (j === i ? e.target.value : v)))}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-600 dark:bg-slate-800"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 pointer-coarse:py-3 dark:border-slate-600 dark:bg-slate-800"
             />
           </div>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className={`flex gap-2 ${actionBar}`}>
         <Button type="submit" variant="primary" disabled={disabled}>
-          {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
+          {t('question.check')} <span className={keyHint}>(Enter)</span>
         </Button>
         <Button disabled={disabled} onClick={() => submit(question.answers.map(() => ''))}>
           {t('question.dontKnow')}
@@ -228,7 +231,7 @@ function ChoicePanel({
               onClick={() => choose(i)}
               className="flex w-full items-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-3 text-left hover:border-indigo-500 hover:bg-indigo-50 dark:border-slate-600 dark:bg-slate-900 dark:hover:bg-slate-800"
             >
-              <kbd className="rounded border border-slate-300 px-1.5 text-xs dark:border-slate-600">
+              <kbd className="rounded border border-slate-300 px-1.5 text-xs pointer-coarse:hidden dark:border-slate-600">
                 {i + 1}
               </kbd>
               <span>{option}</span>
@@ -283,7 +286,9 @@ function TrueFalsePanel({ question, disabled, onAnswer }: PanelProps<'true_false
       <div className="grid grid-cols-2 gap-2" role="group" aria-label={t('question.yourAnswer')}>
         {[true, false].map((value) => (
           <Button key={String(value)} disabled={disabled} onClick={() => answer(value)}>
-            <kbd className="rounded border border-slate-400 px-1 text-xs">{value ? 'T' : 'F'}</kbd>
+            <kbd className="rounded border border-slate-400 px-1 text-xs pointer-coarse:hidden">
+              {value ? 'T' : 'F'}
+            </kbd>
             {value ? t('question.true') : t('question.false')}
           </Button>
         ))}
@@ -330,7 +335,7 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
                 disabled={disabled}
                 onChange={() => toggle(i)}
               />
-              <kbd className="rounded border border-slate-300 px-1.5 text-xs dark:border-slate-600">
+              <kbd className="rounded border border-slate-300 px-1.5 text-xs pointer-coarse:hidden dark:border-slate-600">
                 {i + 1}
               </kbd>
               <Markdown md={option} />
@@ -338,9 +343,9 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
           </li>
         ))}
       </ul>
-      <div className="flex gap-2">
+      <div className={`flex gap-2 ${actionBar}`}>
         <Button type="submit" variant="primary" disabled={disabled || chosen.length === 0}>
-          {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
+          {t('question.check')} <span className={keyHint}>(Enter)</span>
         </Button>
         <Button disabled={disabled} onClick={() => submit([])}>
           {t('question.dontKnow')}
@@ -406,9 +411,11 @@ function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>)
           </li>
         ))}
       </ol>
-      <Button type="submit" variant="primary" disabled={disabled}>
-        {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
-      </Button>
+      <div className={actionBar}>
+        <Button type="submit" variant="primary" disabled={disabled}>
+          {t('question.check')} <span className={keyHint}>(Enter)</span>
+        </Button>
+      </div>
     </form>
   );
 }
@@ -449,7 +456,7 @@ function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>)
                   ),
                 )
               }
-              className="max-w-[50%] rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-600 dark:bg-slate-800"
+              className="max-w-[50%] rounded-md border border-slate-300 bg-white px-2 py-1.5 pointer-coarse:py-3 dark:border-slate-600 dark:bg-slate-800"
             >
               <option value="">{t('question.choose')}</option>
               {question.rights.map((right, r) => (
@@ -461,9 +468,11 @@ function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>)
           </li>
         ))}
       </ul>
-      <Button type="submit" variant="primary" disabled={disabled}>
-        {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
-      </Button>
+      <div className={actionBar}>
+        <Button type="submit" variant="primary" disabled={disabled}>
+          {t('question.check')} <span className={keyHint}>(Enter)</span>
+        </Button>
+      </div>
     </form>
   );
 }
@@ -523,7 +532,7 @@ function FlashcardPanel({
             )}
           </div>
           <div
-            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+            className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${actionBar}`}
             role="group"
             aria-label={t('question.howWell')}
           >
@@ -535,7 +544,9 @@ function FlashcardPanel({
                 className="flex-col !py-2"
               >
                 <span>
-                  <kbd className="mr-1 rounded border border-slate-400 px-1 text-xs">{value}</kbd>
+                  <kbd className="mr-1 rounded border border-slate-400 px-1 text-xs pointer-coarse:hidden">
+                    {value}
+                  </kbd>
                   {t(label)}
                 </span>
                 <span className="text-xs opacity-70">{previews[value]}</span>
@@ -544,9 +555,11 @@ function FlashcardPanel({
           </div>
         </>
       ) : (
-        <Button variant="primary" onClick={flip}>
-          {t('question.showAnswer')} <span className="text-xs opacity-80">(Space)</span>
-        </Button>
+        <div className={actionBar}>
+          <Button variant="primary" onClick={flip} className="max-md:w-full">
+            {t('question.showAnswer')} <span className={keyHint}>(Space)</span>
+          </Button>
+        </div>
       )}
     </div>
   );

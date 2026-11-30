@@ -54,7 +54,7 @@ export function LanguageMenu() {
         aria-expanded={open}
         data-testid="language-menu"
         onClick={() => setOpen(!open)}
-        className="flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 uppercase hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        className="flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 uppercase hover:bg-slate-100 pointer-coarse:h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
       >
         <GlobeIcon size={18} />
         {language}

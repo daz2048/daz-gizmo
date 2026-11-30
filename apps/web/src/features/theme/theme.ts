@@ -61,6 +61,9 @@ const DARK_QUERY = '(prefers-color-scheme: dark)';
 export const deviceIsDark = (): boolean =>
   typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches;
 
+/** The browser's address bar and the installed app's status bar follow the chosen theme (slate-950 and white). */
+const THEME_COLORS: Record<ResolvedTheme, string> = { light: '#ffffff', dark: '#020617' };
+
 /** Puts the resolved theme on `<html data-theme>`, which the CSS and Tailwind's `dark:` variant read. */
 export function applyTheme(
   preference: ThemePreference,
@@ -69,6 +72,9 @@ export function applyTheme(
   const resolved = resolveTheme(preference, deviceIsDark());
   root.dataset['theme'] = resolved;
   root.style.colorScheme = resolved;
+  root.ownerDocument
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', THEME_COLORS[resolved]);
   return resolved;
 }
 
