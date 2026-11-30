@@ -165,6 +165,15 @@ describe('startup browser opening', { timeout: 30_000 }, () => {
     expect(() => readFileSync(join(dir, 'npm-args'))).toThrow();
   });
 
+  it('treats `start` as the default command and refuses other bare words', () => {
+    const { dir, result, port, again } = runStart(['start']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(npmArgs(dir)).toBe(viteArgs('--port', String(port), '--open'));
+    const stray = again(['strat']);
+    expect(stray.status).toBe(1);
+    expect(stray.stderr).toContain('unknown command: strat');
+  });
+
   it('keeps help side-effect free', () => {
     const { dir, result } = runStart(['-h']);
     expect(result.status).toBe(0);
@@ -238,8 +247,9 @@ describe('background service', { timeout: 60_000 }, () => {
 
     const status = again(['status']);
     expect(status.status).toBe(0);
-    expect(status.stdout).toMatch(/running\s+pid \d+/);
-    expect(status.stdout).toContain(`app       http://localhost:${port}`);
+    expect(status.stdout).toContain('>>> Service');
+    expect(status.stdout).toMatch(/Service\s+pid \d+, up/);
+    expect(status.stdout).toContain(`http://localhost:${port} serves the app`);
     expect(readFileSync(join(dir, 'data/.run/service/service.log'), 'utf8')).toContain(
       'dev server ready',
     );
@@ -248,7 +258,11 @@ describe('background service', { timeout: 60_000 }, () => {
     expect(second.status, second.stderr).toBe(0);
     expect(second.stdout).toContain('already running and answering');
 
-    expect(again(['stop']).stdout).toContain('stopped');
+    const stopped = again(['stop']).stdout;
+    expect(stopped).toContain('>>> Stopping the service');
+    expect(stopped).toMatch(/service pid \d+ stopped in/);
+    expect(stopped).toMatch(/dev server pid \d+ is gone/);
+    expect(stopped).toContain(`http://localhost:${port} is free`);
     expect(again(['status']).status).toBe(3);
   });
 
@@ -268,7 +282,7 @@ describe('background service', { timeout: 60_000 }, () => {
     expect(second.stdout).toContain(`app is working at http://localhost:${port}`);
   });
 
-  it('does not open a browser on an address that is not the app, and tries other ports', () => {
+  it('does not open a browser on an address that is not the app, and explains instead of trying ports', () => {
     const { dir, result, port } = runStart(
       [],
       { MOCK_SERVE: '1', MOCK_PAGE: 'something else', DAZ_HEALTH_WAIT: '1' },
@@ -276,8 +290,11 @@ describe('background service', { timeout: 60_000 }, () => {
     );
     expect(result.status).toBe(1);
     expect(result.stdout).toContain(`port ${port}: http://localhost:${port} answers, but not with`);
-    expect(result.stdout).toContain(`port ${port + 2}:`);
-    expect(result.stderr).toContain('re-run with -debug');
+    expect(result.stdout).not.toContain(`port ${port + 1}:`);
+    expect(result.stdout).toContain('>>> Why it did not start');
+    expect(result.stdout).toContain('Vite runs but does not serve the app');
+    expect(result.stdout).toContain('>>> Log lines from the last start');
+    expect(result.stderr).toContain('auto-recovery cannot fix this one');
     expect(() => readFileSync(join(dir, 'open-args'))).toThrow();
     expect(existsSync(join(dir, 'data/.run/service/service.json'))).toBe(false);
   });

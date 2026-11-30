@@ -4,6 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { scanDataFile } from '../../../scripts/dev-service/dataScan.ts';
+import {
+  diagnose,
+  interestingLines,
+  lastRun,
+  strayArgs,
+} from '../../../scripts/dev-service/diagnose.ts';
 import { Logger, rotateLog } from '../../../scripts/dev-service/logger.ts';
 import { classifyPath } from '../../../scripts/dev-service/rules.ts';
 import { Service, type ServiceOptions } from '../../../scripts/dev-service/service.ts';
@@ -74,6 +80,42 @@ describe('scanDataFile', () => {
     expect(scanDataFile(join(dir, 'other.json'), 'other.json').problem).toMatch(
       /not a julia-studyfox/,
     );
+  });
+});
+
+describe('diagnose', () => {
+  const log = (...lines: string[]) =>
+    [
+      '2026-11-30T20:00:00.000Z INFO    service 2.1.0 starting: pid 1, node v26, root /r',
+      '2026-11-30T20:00:00.100Z ERROR   an older run',
+      '2026-11-30T20:56:55.021Z INFO    service 2.1.0 starting: pid 2, node v26, root /r',
+      ...lines,
+    ].join('\n');
+
+  it('names a stray Vite argument as the cause of a 404 (gizmo start)', () => {
+    const d = diagnose('http://localhost:5174 answered HTTP 404', log('[vite] ready'), [
+      '--port',
+      '5174',
+      'start',
+    ]);
+    expect(d.kind).toBe('not-app');
+    expect(d.summary).toContain('"start"');
+    expect(strayArgs(['--open', '/study', '--port', '5180'])).toEqual([]);
+  });
+
+  it('tells a taken port and missing packages apart, from the last run only', () => {
+    expect(diagnose('x', log('[vite] Error: Port 5173 is already in use'), []).kind).toBe('port');
+    expect(
+      diagnose('x', log("[vite] Error: Cannot find module 'vite'"), ['--port', '5173']).kind,
+    ).toBe('deps');
+    expect(diagnose('the service did not start', log('[vite] ready'), []).kind).toBe('unknown');
+  });
+
+  it('picks the lines that look like problems, else the last ones', () => {
+    const run = lastRun(log('INFO a', 'ERROR boom', 'INFO b'));
+    expect(run).toHaveLength(4);
+    expect(interestingLines(run)).toEqual(['ERROR boom']);
+    expect(interestingLines(['a', 'b'])).toEqual(['a', 'b']);
   });
 });
 

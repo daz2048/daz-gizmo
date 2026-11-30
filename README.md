@@ -52,7 +52,10 @@ needed) after a 60 second notice in the web UI with **Restart now** and **Skip**
 `data/backups` are announced in the app with their deck and card counts; nothing is imported without your confirmation.
 `./start-gizmo.sh restart` (or `gizmo restart`) shows what is running and pending, each restart step with its time, then checks the app answers
 and ends with ✓ or ✗ and the log tail; the open tab shows a short "restarted" notice with **Refresh page**. When the service scripts
-themselves change, the app offers **Restart service**, **Later** and **Dismiss**, or run `./start-gizmo.sh restart --service`. Logs are in
+themselves change, the app offers **Restart service**, **Later** and **Dismiss**, or run `./start-gizmo.sh restart --service`.
+`status` checks the address really serves the app and lists what needs attention; `stop` reports each step and checks the port is free;
+`logs --errors` shows only problem lines. When the app does not start, the log is diagnosed: a taken port moves to the next one,
+missing packages get one `npm install`, a crash one retry; anything else stops with the reason and the log lines that matter. Logs are in
 `data/.run/service/service.log` (`./start-gizmo.sh logs -f`); add `--verbose` or `-debug` for more. Details: [B16](backlog/to-do/B16-always-on-start-service.md).
 
 For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
