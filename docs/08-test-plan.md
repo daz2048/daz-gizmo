@@ -509,7 +509,7 @@ Branch `test/b11-t6-migration` (own worktree off `origin/main`), PR #11. Remaini
 
 ### 2026-11-30: Studyfox shell, themes, Pages and rename
 
-Branch `feat/studyfox-shell-themes-pages`. Not a T6 slice, but it adds browser coverage the new screens need.
+Branch `feat/studyfox-shell-themes-pages`, PR #13. Not a T6 slice, but it adds browser coverage the new screens need.
 
 - [shell.spec.ts](../apps/web/e2e/shell.spec.ts): 20 tests: theme default and persistence (also a device that prefers dark still starts light), one test per
   unbuilt item proving it reaches the in-progress page with a GitHub "Suggest" link, the Add buttons, Home (file import, Jump back in, search prompt,
