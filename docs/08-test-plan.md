@@ -1,7 +1,7 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
 Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
-T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run` and `import-edge` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
+T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run`, `import-edge` and `security` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
 Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
 [B17](../backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
 repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
@@ -176,7 +176,7 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `study-keyboard.spec.ts`        | A whole session by keyboard only (Space, 1–4, Enter, Escape), switching question style mid-session, summary, stats and streak update                                                                               |
 | `search.spec.ts`                | Search across decks finds cards, shows highlighted snippets, opens the card                                                                                                                                        |
 | `import-edge.spec.ts` (done)    | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                              |
-| `security.spec.ts`              | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes |
+| `security.spec.ts` (done)       | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes |
 | `persistence.spec.ts`           | Settings shows the persistence status; with `page.clock` the backup banner appears after 7 days and clears after a backup; the app is served on the fixed origin                                                   |
 | `migration.spec.ts`             | A pre-existing v1 IndexedDB database, seeded with the raw IndexedDB API before the app loads, opens with its data intact (stays valid as versions are added)                                                       |
 | `rescue-to-app.spec.ts`         | The exporter CLI normalises and verifies `tools/gizmo-export/fixtures/raw-run` into a temp directory (never `data/`), the app imports that bundle, counts match                                                    |
@@ -393,7 +393,7 @@ delivers the full smoke. B11 T6 specs can interleave with feature work, since ea
 - [x] `npm run t` finishes in under 10 s on a typical change and never builds or opens a browser (T3)
 - [x] Bundle-schema and Dexie-upgrade contracts fail when the rules in AGENTS.md are broken (T4)
 - [x] The network and console guards fail a test when deliberately broken (T5; shown red once by hand and kept as `harness.spec.ts`)
-- [ ] The sanitiser check fails when deliberately broken (T6 `security.spec.ts`)
+- [x] The sanitiser check fails when deliberately broken (T6 `security.spec.ts`)
 - [ ] Round trip, keyboard study, search, import edge cases, XSS, persistence, migration, rescue→app and a11y run in a real browser (T6)
 - [ ] 2,200-card scale budget and Firefox/WebKit fallback are covered (T7)
 - [ ] `npm run smoke` passes on a clean tree and `smoke:check` ties the result to that exact tree (T8)
@@ -473,3 +473,18 @@ Branch `test/b11-t6-browser-specs` (own worktree off `origin/main`), PR #9. Rema
   `import-export`.
 - **Gotcha:** the default dev-server run reuses whatever already listens on port 5173, so with `./start` running in another checkout it silently tests
   that checkout's code (the network guard caught the other app's dev-service call). Use `E2E_TARGET=preview` from a worktree.
+
+### 2026-11-30: T6 second slice, `security`
+
+Branch `test/b11-t6-security` (own worktree off `origin/main`). Remaining T6 specs: `study-keyboard`, `search`, `persistence`, `migration`,
+`rescue-to-app`, `a11y`.
+
+- [security.spec.ts](../apps/web/e2e/security.spec.ts) imports a synthetic bundle in which a deck title and description and every text field of one
+  card per type (Q&A, fill-the-blanks, true/false, multi-select, order, match) carry eleven payloads: `<img onerror>`, `<script>`, `javascript:` links
+  in Markdown and raw HTML, an SVG with `onload` and a script, a KaTeX `\href`, a mutation-XSS `<math>` chain, an `<iframe srcdoc>`, a `<form>` with an
+  autofocus input, a fixed-position overlay with `onclick`, and `<details ontoggle>`. Three tests look at the home page, deck list, editor preview
+  and search; every card studied as a flashcard, front and back; and every question kind in mixed style, before and after answering.
+- "Inert" means no script-capable element, event-handler attribute, `javascript:` URL or positioned or `url()` style inside any rendered `.md`
+  element, no `window.__pwned` canary and no dialog. The page's CSP does not restrict scripts, so the sanitiser is the only defence these tests exercise.
+- **Evidence:** 3 tests passed three times in a row with `E2E_TARGET=preview` (about 9 s). Shown red once by hand: with `sanitizeHtml` returning its
+  input unchanged, all three failed with the live `<script>`, `onerror`, `onload` and `javascript:` findings. The `content` area runs it.

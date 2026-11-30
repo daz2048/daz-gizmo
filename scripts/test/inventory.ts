@@ -254,7 +254,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/lib/markdown.ts', 'apps/web/src/components/Markdown.tsx'],
     unit: web('markdown', 'markdownComponent'),
     alsoRun: ['cards', 'study', 'search'],
-    e2e: ['local-images'],
+    e2e: ['local-images', 'security'],
   },
   shell: {
     source: [
@@ -290,6 +290,14 @@ export const AREAS: Record<string, Area> = {
       'apps/web/playwright.preflight.ts',
     ],
     unit: web('playwrightPreflight'),
-    e2e: ['harness', 'roundtrip', 'first-run', 'import-edge', 'deletion-safety', 'local-images'],
+    e2e: [
+      'harness',
+      'roundtrip',
+      'first-run',
+      'import-edge',
+      'security',
+      'deletion-safety',
+      'local-images',
+    ],
   },
 };
