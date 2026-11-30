@@ -38,4 +38,6 @@ Gizmo's terms forbid automated copying; this tool exists only to back up the use
 ## Testing notes
 
 - Tests must not hit the network or launch a real browser, except Playwright e2e against the local app.
+- Playwright specs import `test` and `expect` from `apps/web/e2e/support/test.ts`, never from `@playwright/test`: it fails any test that makes a
+  non-same-origin request or logs a console error. `E2E_TARGET=preview` runs them against the production build.
 - Fixtures contain synthetic data only.

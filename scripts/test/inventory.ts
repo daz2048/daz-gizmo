@@ -275,4 +275,9 @@ export const AREAS: Record<string, Area> = {
     unit: ['scripts/test/tests'],
     e2e: [],
   },
+  'e2e-harness': {
+    source: ['apps/web/e2e/support', 'apps/web/playwright.config.ts'],
+    unit: [],
+    e2e: ['harness', 'roundtrip', 'deletion-safety', 'local-images'],
+  },
 };

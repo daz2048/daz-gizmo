@@ -44,6 +44,7 @@ npm run dev
 npm run t          # quick loop: changed files only (npm run t -- --area study for one area)
 npm run verify     # every gate: format, lint, typecheck, tests, contracts, guards, build
 npm run test:e2e   # Playwright (run `npx playwright install chromium` once)
+# E2E_TARGET=preview npm run test:e2e   # the same specs against the production build
 ```
 
 ## Rescuing your Gizmo cards

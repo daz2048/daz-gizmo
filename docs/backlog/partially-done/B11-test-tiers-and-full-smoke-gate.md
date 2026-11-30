@@ -1,6 +1,6 @@
 # B11 — Test tiers and full smoke gate
 
-**Status:** Partially done (T2–T4 implemented in PR #6; T0 and T5–T8/T10 remain) · **Priority:** P1 · **Size:** L · **Depends on:** none · **Related:** [B17](../to-do/B17-github-actions-ci.md), [B10](../to-do/B10-native-windows-support.md), [B12](../to-do/B12-automatic-backups-and-restore-safety.md)
+**Status:** Partially done (T2–T4 merged in PR #6; T0 and T5 done on `feat/browser-harness-b11-t5`; T6–T8 and T10 remain) · **Priority:** P1 · **Size:** L · **Depends on:** none · **Related:** [B17](../to-do/B17-github-actions-ci.md), [B10](../to-do/B10-native-windows-support.md), [B12](../to-do/B12-automatic-backups-and-restore-safety.md)
 
 - **Goal:** a quick test loop while developing and a full smoke gate run once before a PR (the `daz-dariamin` `smoke` pattern: named
   stages, profiles and a result marker tied to the exact worktree). GitHub Actions consume the same inventory in
@@ -16,8 +16,8 @@
   [packages/core/tests](../../../packages/core/tests) and [apps/web/tests](../../../apps/web/tests), the Playwright specs and harness in
   [apps/web/e2e](../../../apps/web/e2e) and [playwright.config.ts](../../../apps/web/playwright.config.ts). Workflow YAML belongs to B17.
 - **Slices (details, exit evidence and order in the plan):**
-  - **T0** baseline flake check (S) · **T2** runner, inventory, logs (M; PR #6) · **T3** fast and area loops (M; PR #6) · **T4**
-    contracts and guards (M; PR #6) · **T5** browser harness (M) · **T6** nine browser specs, one PR each (L) · **T7** scale and
+  - **T0** baseline flake check (S; done, no flake in 10 runs) · **T2** runner, inventory, logs (M; PR #6, merged) · **T3** fast and area loops (M; PR #6, merged) · **T4**
+    contracts and guards (M; PR #6, merged) · **T5** browser harness (M; done) · **T6** nine browser specs, one PR each (L) · **T7** scale and
     Firefox/WebKit (M) · **T8** `smoke`, `smoke:check`, `./smoke` (M) · **T10** optional coverage (S).
   - T1 and T9 are now [B17](../to-do/B17-github-actions-ci.md). Their old IDs remain in the test plan so plans and links stay stable.
 - **Accept:** the plan's acceptance checklist; in short, `npm run t` under 10 s, a clean-tree `npm run smoke` passes and `smoke:check` ties it

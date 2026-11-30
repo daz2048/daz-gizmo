@@ -1,7 +1,7 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
 Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
-T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5–T8/T10 are still plan only. Written 2026-11-29.
+T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6–T8 and T10 are still plan only. Written 2026-11-29.
 Backlog items: [B11](backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
 [B17](backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
 repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
@@ -120,6 +120,9 @@ npm run smoke -- --profile pr|nightly    # what CI runs
 npm run smoke -- -v | -d                 # stream stage output | timings, paths and log tails on stderr
 npm run smoke:check               # is the last full run valid for exactly this worktree?
 npm run test:e2e -- e2e/<spec>    # unchanged: one spec against the dev server (reused if running)
+E2E_TARGET=preview npm run test:e2e   # the production build on port 4173 (always rebuilt, never a reused server)
+E2E_BROWSERS=cross npm run test:e2e   # also Firefox and WebKit, `@core` specs only (npx playwright install firefox webkit)
+npm run test:e2e -- --grep @harness   # the harness self-tests: prove the console and network guards fail a test
 ```
 
 Help follows the repo convention already used by [`start`](../start): `-h` is one compact page (Usage, coloured title, QUICK START,
@@ -180,8 +183,10 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `a11y.spec.ts`                  | axe-core finds no serious or critical issue on every route in empty and populated states; dialogs trap focus and close on Escape                                                                                   |
 | `scale.spec.ts` (Chromium only) | 2,200 synthetic cards import, list, search, back up and restore within budgets set at about 3× the measured baseline so they catch regressions without flaking                                                     |
 
-Known gap pinned, not hidden: remote `https` images still load ([B5d](backlog/done/B05-data-integrity-gaps.md)). The network
-guard lets the synthetic fixture stay offline; a dedicated `test.fail` case documents the remote-image behaviour until B5d removes it.
+Remote `https` images are blocked ([B5d](backlog/done/B05-data-integrity-gaps.md), done): only `media:` images render and the page policy
+(`img-src 'self' blob:`) backs it up. [local-images.spec.ts](../apps/web/e2e/local-images.spec.ts) already asserts that a remote image is
+replaced by a placeholder and never requested, and that the policy blocks one injected into the DOM. The network guard stays strict (any
+non-same-origin request fails the test), so this spec and the guard agree.
 
 When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog item adds its own e2e to the matching spec.
 
@@ -321,8 +326,8 @@ jobs:
 ```
 
 `nightly.yml` is the same setup with `npx playwright install --with-deps`, `npm run smoke -- --profile nightly`, and a second job running
-`npm audit --omit=dev --audit-level=high`. Until T5 exists, `ci.yml` simply runs what exists today (`npm run verify`, `npm run test:e2e`);
-`E2E_TARGET` is ignored until T5 adds it, so the e2e job uses the dev server until then.
+`npm audit --omit=dev --audit-level=high`. `ci.yml` runs `npm run verify` and `npm run test:e2e`. T5 has landed, so the e2e job may also set `E2E_TARGET=preview` to test the production
+build; it rebuilds and never reuses a server, so it needs no extra setup.
 
 ## Delivery slices
 
@@ -382,7 +387,8 @@ delivers the full smoke. B11 T6 specs can interleave with feature work, since ea
 - [x] Every verify stage has a stable ID, classification and a rerun command (T2; the smoke-only stages arrive with T5–T8)
 - [x] `npm run t` finishes in under 10 s on a typical change and never builds or opens a browser (T3)
 - [x] Bundle-schema and Dexie-upgrade contracts fail when the rules in AGENTS.md are broken (T4)
-- [ ] The network guard and sanitiser checks fail when deliberately broken (T5, T6)
+- [x] The network and console guards fail a test when deliberately broken (T5; shown red once by hand and kept as `harness.spec.ts`)
+- [ ] The sanitiser check fails when deliberately broken (T6 `security.spec.ts`)
 - [ ] Round trip, keyboard study, search, import edge cases, XSS, persistence, migration, rescue→app and a11y run in a real browser (T6)
 - [ ] 2,200-card scale budget and Firefox/WebKit fallback are covered (T7)
 - [ ] `npm run smoke` passes on a clean tree and `smoke:check` ties the result to that exact tree (T8)
@@ -420,3 +426,24 @@ Branch `feat/test-tiers-b11`. Next action: you add `.github/workflows/ci.yml` fr
   fixture or snapshot; a Dexie upgrade that clears `cards`; `data/raw` tracked; a JWT-shaped string; `fetch` in app source; a broken doc link; an invalid
   bundle in `data/bundles`; a remote host in `dist`; a size baseline lowered.
   The secrets guard flagged one synthetic JWT in `redact.test.ts`; it carries the allow marker.
+
+### 2026-11-30: T0 baseline and T5 browser harness
+
+Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Next action: T6 specs, one PR each (start with `first-run` and
+`import-edge`), then B17 A1 (you add the workflow file) and T7.
+
+- **T0 flake check (Node 26.12.1, this Mac, clean `origin/main` copy):** `npm run verify` 10 of 10 green, 29 to 39 s each (the first was cold).
+  `CI=true npm run test:e2e` 10 of 10 green, 15 s each, none passed only on retry. No flake found. Firefox 1572 downloads as a 108 MB zip and WebKit
+  2388 as an 82 MB zip (Chromium plus headless shell are 583 MB on disk here), so the cross-browser install is cheap enough to leave opt-in.
+- **T5:** [e2e/support/test.ts](../apps/web/e2e/support/test.ts) is the one `test` every spec imports. Two auto guards run on every test: a console
+  guard (uncaught page error or `console.error`) and a network guard (a request to any origin but the app's own is aborted and fails the test;
+  `allowedProblems` lets a spec declare an expected console message, `fsAccess` keeps the real pickers). Each test has a fresh context. Helpers in
+  [e2e/support/app.ts](../apps/web/e2e/support/app.ts): fixture path and parsed bundle, `readCounts`, `openImportDialog`, `importBundleThroughUi`.
+  [playwright.config.ts](../apps/web/playwright.config.ts): `E2E_TARGET=preview` serves the production build on port 4173 (rebuilt, never a reused
+  server), `E2E_BROWSERS=cross` adds Firefox and WebKit for `@core` specs only. All three existing specs moved onto the harness; `roundtrip` is
+  tagged `@core`; the CSP spec declares its expected console message.
+  [harness.spec.ts](../apps/web/e2e/harness.spec.ts) proves each guard fails a test (`test.fail`) and stays quiet otherwise. Shown red once by hand:
+  with `test.fail()` removed, all four guard cases failed with the intended message. Evidence: 12 passed on the dev server (20 s) and 12 passed on
+  `E2E_TARGET=preview` (13 s). Not yet run: Firefox and WebKit (not installed; the T7 slice proves them).
+- **Also:** the stale "remote images still load" paragraph in this plan is fixed (B5d is done; `local-images.spec.ts` covers it), and the B12
+  backup plan now records what the Minecraft game (`gry-darka`, `tools-daz`) does for backup and restore.

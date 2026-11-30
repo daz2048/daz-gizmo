@@ -1,5 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/**
+ * `E2E_TARGET=preview` serves the production build with `vite preview` on port 4173, the artifact that ships.
+ * The default is the dev server on port 5173, the fixed origin the app uses day to day.
+ * `E2E_BROWSERS=cross` adds Firefox and WebKit, which run only specs tagged `@core` (install them first with
+ * `npx playwright install firefox webkit`); they exercise the download fallback, since neither has the
+ * File System Access API.
+ */
+const preview = process.env['E2E_TARGET'] === 'preview';
+const cross = process.env['E2E_BROWSERS'] === 'cross';
+const port = preview ? 4173 : 5173;
+const origin = `http://localhost:${port}`;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 90_000,
@@ -9,15 +21,26 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: origin,
     acceptDownloads: true,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    ...(cross
+      ? [
+          { name: 'firefox', grep: /@core/, use: { ...devices['Desktop Firefox'] } },
+          { name: 'webkit', grep: /@core/, use: { ...devices['Desktop Safari'] } },
+        ]
+      : []),
+  ],
   webServer: {
-    command: 'npx vite --port 5173 --strictPort',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env['CI'],
-    timeout: 60_000,
+    command: preview
+      ? `npm run build && npx vite preview --port ${port} --strictPort`
+      : `npx vite --port ${port} --strictPort`,
+    url: origin,
+    // A server left over from another checkout would silently test old code; a preview is always rebuilt.
+    reuseExistingServer: !preview && !process.env['CI'],
+    timeout: 120_000,
   },
 });

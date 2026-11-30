@@ -1,8 +1,7 @@
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { openImportDialog } from './support/app.ts';
+import { expect, test } from './support/test.ts';
 
-const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'synthetic-bundle.json');
 // Synthetic fixture: Alpha facts (12 cards), Beta blanks (8), Zeta mixed types (10).
 const TOTAL_CARDS = 30;
 
@@ -19,29 +18,11 @@ async function expectCounts(page: Page, expected: Record<string, number>) {
   }
 }
 
-/** Opens the import dialog for the fixture; the caller confirms it. */
-async function openImport(page: Page) {
-  await page.goto('/settings');
-  await page.getByTestId('import-input').setInputFiles(FIXTURE);
-  const dialog = page.getByRole('dialog', { name: 'Import bundle' });
-  await expect(dialog.getByTestId('import-counts')).toBeVisible();
-  return dialog;
-}
-
 test('deleted decks and cards stay deleted, keep their history, and can be brought back', async ({
   page,
-  context,
 }) => {
-  const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
-  await context.addInitScript(() => {
-    Reflect.deleteProperty(window, 'showSaveFilePicker');
-    Reflect.deleteProperty(window, 'showDirectoryPicker');
-  });
-
   // ---- import, then study one card of Alpha as a flashcard so there is review history
-  let dialog = await openImport(page);
+  let dialog = await openImportDialog(page);
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(dialog).toBeHidden();
   await page.getByLabel('Question style').selectOption('flashcard');
@@ -90,7 +71,7 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
   await expectCounts(page, { decks: 2, cards: remaining, reviewLogs: 1, deletions: 14 });
 
   // ---- importing the same file again leaves the deleted items out
-  dialog = await openImport(page);
+  dialog = await openImportDialog(page);
   await expect(dialog.getByTestId('deleted-in-file')).toContainText('1 deck and 13 cards');
   await expect(dialog.getByTestId('deleted-in-file')).toContainText('They stay deleted.');
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
@@ -119,14 +100,14 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
   await expectCounts(page, { decks: 2, cards: remaining, reviewLogs: 1, deletions: 14 });
 
   // a Gizmo import after the restore still does not bring them back
-  dialog = await openImport(page);
+  dialog = await openImportDialog(page);
   await expect(dialog.getByTestId('deleted-in-file')).toContainText('1 deck and 13 cards');
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(dialog).toBeHidden();
   expect(await count(page, 'cards')).toBe(remaining);
 
   // ---- on request, an import brings everything back with its history
-  dialog = await openImport(page);
+  dialog = await openImportDialog(page);
   await dialog.getByLabel('Bring back what I deleted').check();
   await expect(dialog.getByTestId('deleted-in-file')).toContainText('They will be brought back.');
   await expect(
@@ -144,6 +125,4 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
     '12 new',
   );
   await expect(page.getByTestId('stat-streak')).toContainText('1');
-
-  expect(problems).toEqual([]);
 });
