@@ -37,6 +37,8 @@ export interface ImportOptions {
   now?: number;
   /** Provenance hash of the source file; derived from the bundle when omitted. */
   bundleHash?: string;
+  /** What to record as the run's source (`csv`, `anki-apkg`, ...); the bundle's own source when omitted. */
+  runSource?: string;
 }
 
 /** Bundle items left out because they were deleted here (cards include those of a deleted deck). */
@@ -566,7 +568,7 @@ export async function importBundle(
 
     const run: ImportRunRow = {
       id: newId(startedAt),
-      source: bundle.source,
+      source: opts.runSource ?? bundle.source,
       startedAt,
       finishedAt: opts.now ?? Date.now(),
       bundleHash,

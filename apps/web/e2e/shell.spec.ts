@@ -110,7 +110,6 @@ const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; ti
   },
   ...[
     ['Add material to study', 'Adding material to study'],
-    ['Paste', 'Paste text to study'],
     ['YouTube', 'Study from a YouTube video'],
     ['More', 'More ways to add material'],
     ['Play', 'Challenge friends'],

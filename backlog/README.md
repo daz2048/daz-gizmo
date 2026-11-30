@@ -42,17 +42,15 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | 6    | [B7](to-do/B07-study-polish.md)                          | Study polish: hints, hide options, study scope                    | P2       | S–M  | none                               |
 | 7    | [B18](to-do/B18-offline-awareness.md)                    | Offline awareness: connection popups, pause option                | P2       | M    | none; planned, nothing built       |
 | 8    | [B13](to-do/B13-import-automation.md)                    | Import automation: new exports, images, folder pick               | P2       | M    | B12 S3                             |
-| 9    | [B4](to-do/B04-csv-tsv-import-and-export.md)             | CSV/TSV import (Quizlet/Anki text) and export                     | P2       | M    | none                               |
-| 10   | [B22](to-do/B22-translation-review-and-completion.md)    | Translation review and completion (AI hand-off prompt)            | P2       | M    | none; B21 is built                 |
-| 11   | [B24](to-do/B24-gizmo-gamification.md)                   | Motivation: XP and levels, coins and shop, solo leagues, monsters | P2       | L    | none to start                      |
-| 12   | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                      | P3       | L    | rescued data decides               |
-| 13   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                          | P3       | M    | none                               |
-| 14   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                         | P3       | L    | B4                                 |
-| 15   | [B8](to-do/B08-notes.md)                                 | Notes                                                             | P3       | M    | real export contains notes         |
-| 16   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                   | P3       | L    | provider and key ADR (blocked)     |
-| 17   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                            | P3       | M    | none; independent, do B11 T2 first |
-| 18   | [B19](to-do/B19-coming-soon-triage.md)                   | Turn "coming soon" requests into decisions                        | P3       | S    | none; fed by GitHub issues         |
-| 19   | [B23](to-do/B23-mobile-follow-ups.md)                    | Mobile follow-ups: moving cards to a phone, gestures, nav         | P3       | M    | real phone use decides             |
+| 9    | [B22](to-do/B22-translation-review-and-completion.md)    | Translation review and completion (AI hand-off prompt)            | P2       | M    | none; B21 is built                 |
+| 10   | [B24](to-do/B24-gizmo-gamification.md)                   | Motivation: XP and levels, coins and shop, solo leagues, monsters | P2       | L    | none to start                      |
+| 11   | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                      | P3       | L    | rescued data decides               |
+| 12   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                          | P3       | M    | none                               |
+| 13   | [B8](to-do/B08-notes.md)                                 | Notes                                                             | P3       | M    | real export contains notes         |
+| 14   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                   | P3       | L    | provider and key ADR (blocked)     |
+| 15   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                            | P3       | M    | none; independent, do B11 T2 first |
+| 16   | [B19](to-do/B19-coming-soon-triage.md)                   | Turn "coming soon" requests into decisions                        | P3       | S    | none; fed by GitHub issues         |
+| 17   | [B23](to-do/B23-mobile-follow-ups.md)                    | Mobile follow-ups: moving cards to a phone, gestures, nav         | P3       | M    | real phone use decides             |
 
 ### Partially done
 
@@ -60,8 +58,10 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | ---- | ----------------------------------------------------------- | --------------------------------------------------- | -------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate                      | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11), `study-keyboard` (PR #15), `search` (PR #21) | T6 (3 specs), T7, T8, T10 |
 | 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR); palettes, scenery, live weather and the Home chip built (T2, T3); T4, T5 open                                                          | T2–T5                     |
+| 9    | [B4](partially-done/B04-csv-tsv-import-and-export.md)       | CSV/TSV/Anki text import and export                 | P2       | M    | File, paste and Anki-text/CSV import with preview, and Anki-text/CSV export (awaiting PR)                                                                                     | Native Anki check         |
+| 14   | [B14](partially-done/B14-anki-package-apkg.md)              | Anki package (.apkg) export and import              | P3       | L    | A1 export and A2 import, legacy format, content only (awaiting PR)                                                                                                            | Native Anki check         |
 
-Items arrive here with their first merged slice (B12, B13 and B14 are also sliced but have not landed yet).
+Items arrive here with their first merged slice (B12 and B13 are also sliced but have not landed yet; B4 and B14 are built, awaiting their PR).
 
 ### Done
 
@@ -88,7 +88,8 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 5. **B7** hints and study scope: small study-quality wins that need no AI.
 6. **B18** offline awareness: popups for lost and restored connection with a continue-or-pause choice. Editing offline is safe (all data is local,
    nothing to sync), so it adds awareness, not a limited mode; it also gives B9 and B15 their shared online signal.
-7. **B13**, then **B4**, **B2**, **B6**, then **B14**, **B8**, **B9** as the rescued data and your needs dictate.
+7. **B13**, then **B2**, **B6**, **B8**, **B9** as the rescued data and your needs dictate. B4 and B14 are built: check an export in a real Anki and record the version
+   in their files.
 
 Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in
 [bundleStats.ts](../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or
@@ -105,8 +106,8 @@ Native `ExportBundle` JSON is the backup and restore format; Anki is interchange
 | Need                     | Format                                          | Item                                                     |
 | ------------------------ | ----------------------------------------------- | -------------------------------------------------------- |
 | Backup, restore, migrate | `ExportBundle` JSON + manifest + `media/` files | [B12](to-do/B12-automatic-backups-and-restore-safety.md) |
-| Move cards in or out     | Anki plain text, Quizlet CSV/TSV                | [B4](to-do/B04-csv-tsv-import-and-export.md)             |
-| Exit ramp to Anki        | `.apkg`                                         | [B14](to-do/B14-anki-package-apkg.md)                    |
+| Move cards in or out     | Anki plain text, Quizlet CSV/TSV                | [B4](partially-done/B04-csv-tsv-import-and-export.md)    |
+| Exit ramp to Anki        | `.apkg`                                         | [B14](partially-done/B14-anki-package-apkg.md)           |
 | Read without software    | Print/PDF, Markdown mirror                      | [B3](to-do/B03-print-pdf.md), B12 S8                     |
 
 ## Not code: your actions

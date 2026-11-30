@@ -9,7 +9,9 @@ import {
   VideoIcon,
 } from '../../components/icons.tsx';
 import { comingSoonPath } from '../comingSoon/features.ts';
-import { ImportDialog } from '../importExport/ImportDialog.tsx';
+import { ImportFlow } from '../importExport/ImportFlow.tsx';
+import { IMPORT_ACCEPT } from '../importExport/sniffImportFile.ts';
+import { PasteImportDialog } from '../importExport/PasteImportDialog.tsx';
 
 const pill =
   'flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
@@ -20,6 +22,7 @@ export function StudyPrompt() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [pasting, setPasting] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
 
   const submit = (e: FormEvent) => {
@@ -59,17 +62,17 @@ export function StudyPrompt() {
           ref={picker}
           type="file"
           hidden
-          accept=".json,application/json"
+          accept={IMPORT_ACCEPT}
           data-testid="home-import-input"
           onChange={(e) => {
             setFile(e.target.files?.[0] ?? null);
             e.target.value = '';
           }}
         />
-        <Link to={comingSoonPath('paste')} className={pill}>
+        <button type="button" className={pill} onClick={() => setPasting(true)}>
           <PasteIcon size={20} />
           {t('studyPrompt.paste')}
-        </Link>
+        </button>
         <Link to={comingSoonPath('youtube')} className={pill}>
           <VideoIcon size={20} />
           {t('studyPrompt.youtube')}
@@ -79,7 +82,8 @@ export function StudyPrompt() {
           {t('studyPrompt.more')}
         </Link>
       </div>
-      {file && <ImportDialog file={file} purpose="import" onClose={() => setFile(null)} />}
+      {file && <ImportFlow file={file} onClose={() => setFile(null)} />}
+      {pasting && <PasteImportDialog onClose={() => setPasting(false)} />}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
@@ -23,8 +23,9 @@ import {
 export type ImportPurpose = 'import' | 'restore';
 
 type ImportSource =
-  | { file: File; bundle?: never; sourceName?: never }
-  | { file?: never; bundle: unknown; sourceName: string };
+  | { file: File; bundle?: never; prepared?: never; sourceName?: never }
+  | { file?: never; bundle: unknown; prepared?: never; sourceName: string }
+  | { file?: never; bundle?: never; prepared: PreparedBundle | null; sourceName: string };
 
 const ROWS = [
   'folders',
@@ -68,11 +69,20 @@ export function ImportDialog({
   purpose,
   onClose,
   catalog = false,
+  title: titleOverride,
+  runSource,
+  options,
   ...source
 }: {
   purpose: ImportPurpose;
   onClose: () => void;
   catalog?: boolean;
+  /** Replaces the default heading, for formats other than a bundle. */
+  title?: string;
+  /** Recorded as the import run's source instead of the bundle's own. */
+  runSource?: string;
+  /** Format-specific controls shown above the import choices. */
+  options?: ReactNode;
 } & ImportSource) {
   const { t } = useTranslation('importExport');
   const db = useDb();
@@ -89,6 +99,10 @@ export function ImportDialog({
 
   useEffect(() => {
     let cancelled = false;
+    if (source.prepared !== undefined) {
+      setPrepared(source.prepared);
+      return;
+    }
     if (source.bundle !== undefined) {
       setPrepared(validateBundle(source.bundle));
       return () => {
@@ -104,7 +118,7 @@ export function ImportDialog({
     return () => {
       cancelled = true;
     };
-  }, [source.bundle, source.file]);
+  }, [source.bundle, source.file, source.prepared]);
 
   useEffect(() => {
     if (!prepared?.ok) return;
@@ -129,6 +143,7 @@ export function ImportDialog({
         overwrite,
         restoreDeleted: mode === 'merge' && restoreDeleted,
         bundleHash: prepared.bundleHash,
+        ...(runSource ? { runSource } : {}),
       });
       const c = result.counts;
       const leftOut = result.notRestored.cards + result.notRestored.decks;
@@ -161,11 +176,12 @@ export function ImportDialog({
   };
 
   const title =
-    purpose === 'restore'
+    titleOverride ??
+    (purpose === 'restore'
       ? t('dialog.title.restore')
       : catalog
         ? t('dialog.title.catalog')
-        : t('dialog.title.bundle');
+        : t('dialog.title.bundle'));
   const ok = prepared?.ok === true;
   const sourceName = source.sourceName ?? source.file?.name ?? t('dialog.defaultSourceName');
 
@@ -201,6 +217,7 @@ export function ImportDialog({
           components={{ strong: <strong /> }}
         />
       </p>
+      {options}
       {prepared === null && <p aria-busy="true">{t('dialog.checking')}</p>}
       {prepared && !prepared.ok && (
         <div

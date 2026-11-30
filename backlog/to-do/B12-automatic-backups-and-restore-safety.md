@@ -1,6 +1,6 @@
 # B12 — Automatic backups and restore safety
 
-**Status:** To do · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](B13-import-automation.md), [B4](B04-csv-tsv-import-and-export.md), [B3](B03-print-pdf.md), [B14](B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+**Status:** To do · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
@@ -102,15 +102,15 @@ negative tests: tampered bytes, tampered metadata, wrong checksum, oversized fil
 
 **Native `ExportBundle` JSON is the backup format. Anki is an interchange format, not the backup.** Keep several formats, each with one job.
 
-| Format                                                           | Job                                                      | Lossless?                                                                     | Item                                   |
-| ---------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------- |
-| `ExportBundle` JSON (v4 today) plus `manifest.json` sidecar      | **Backup, restore, migration** (the contract)            | Yes: schedules, review logs, deletions, settings, every card type, origin ids | this item                              |
-| Content-addressed images `media/<sha256>.<ext>`                  | Image half of a backup set                               | Yes (hash-verified)                                                           | this item (S4)                         |
-| Anki plain text (tab-separated with `#` headers) and Quizlet CSV | **Interchange**, in and out                              | No: Q&A and cloze only, no schedule                                           | [B4](B04-csv-tsv-import-and-export.md) |
-| Anki `.apkg`                                                     | **Exit ramp** (and later import)                         | No: lossy mapping, see below                                                  | [B14](B14-anki-package-apkg.md)        |
-| Print / PDF                                                      | Human-readable copy                                      | No (read-only)                                                                | [B3](B03-print-pdf.md)                 |
-| Markdown mirror `readable/<deck>.md`                             | Cold-storage copy that needs no software                 | No (read-only)                                                                | this item (S8, optional)               |
-| Anki `.colpkg`                                                   | Not planned: importing one _replaces_ an Anki collection | n/a                                                                           | none                                   |
+| Format                                                           | Job                                                      | Lossless?                                                                     | Item                                                     |
+| ---------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `ExportBundle` JSON (v4 today) plus `manifest.json` sidecar      | **Backup, restore, migration** (the contract)            | Yes: schedules, review logs, deletions, settings, every card type, origin ids | this item                                                |
+| Content-addressed images `media/<sha256>.<ext>`                  | Image half of a backup set                               | Yes (hash-verified)                                                           | this item (S4)                                           |
+| Anki plain text (tab-separated with `#` headers) and Quizlet CSV | **Interchange**, in and out                              | No: Q&A and cloze only, no schedule                                           | [B4](../partially-done/B04-csv-tsv-import-and-export.md) |
+| Anki `.apkg`                                                     | **Exit ramp** (and later import)                         | No: lossy mapping, see below                                                  | [B14](../partially-done/B14-anki-package-apkg.md)        |
+| Print / PDF                                                      | Human-readable copy                                      | No (read-only)                                                                | [B3](B03-print-pdf.md)                                   |
+| Markdown mirror `readable/<deck>.md`                             | Cold-storage copy that needs no software                 | No (read-only)                                                                | this item (S8, optional)                                 |
+| Anki `.colpkg`                                                   | Not planned: importing one _replaces_ an Anki collection | n/a                                                                           | none                                                     |
 
 **Why Anki cannot be the backup format**
 

@@ -1,10 +1,10 @@
 # B14 — Anki package (.apkg) export, and later import
 
-**Status:** To do · **Priority:** P3 · **Size:** L · **Depends on:** [B4](B04-csv-tsv-import-and-export.md) (shared HTML↔Markdown and cloze mapping, the preview UI) · **Related:** [B12](B12-automatic-backups-and-restore-safety.md#decision-which-formats), [B2](B02-image-questions.md)
+**Status:** Partially done (A1 export and A2 import built; real-Anki acceptance is yours) · **Priority:** P3 · **Size:** L · **Depends on:** [B4](B04-csv-tsv-import-and-export.md) (shared HTML↔Markdown and cloze mapping, the preview UI) · **Related:** [B12](../to-do/B12-automatic-backups-and-restore-safety.md#decision-which-formats), [B2](../to-do/B02-image-questions.md)
 
 **This is an exit ramp and interchange format, not a backup.** Your cards survive an app change only if they can leave in a form another tool reads;
 `.apkg` is that form. The only complete backup stays the native `ExportBundle` (reasons in
-[B12](B12-automatic-backups-and-restore-safety.md#decision-which-formats)). Build [B4](B04-csv-tsv-import-and-export.md)'s Anki plain text first; this
+[B12](../to-do/B12-automatic-backups-and-restore-safety.md#decision-which-formats)). Build [B4](B04-csv-tsv-import-and-export.md)'s Anki plain text first; this
 item only earns its cost if you want images and Anki's own deck structure, or scheduling carried over.
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md), [03-data-model.md](../../docs/03-data-model.md) and
@@ -29,7 +29,7 @@ them in an ADR (size, licence, why) before adding them.
 | `qa`                                                       | Basic note: front = question, back = answer                                                                                                                                                                                |
 | `fill_blanks` (`==x==` highlights)                         | Cloze note. **Decision:** all blanks `c1` (one Anki card, matches "the card is our unit") or `c1`, `c2`, … (one card per blank). Recommended: all `c1`                                                                     |
 | `true_false`, `multi_select`, `order_items`, `match_pairs` | Basic note with the question plus options on the front and the solution on the back; flagged "degraded" in the preview. A custom note type is an option later, but Anki could not grade it                                 |
-| `image_question`                                           | Basic note with the image; Anki's Image Occlusion note type is a possible later mapping ([B2](B02-image-questions.md))                                                                                                     |
+| `image_question`                                           | Basic note with the image; Anki's Image Occlusion note type is a possible later mapping ([B2](../to-do/B02-image-questions.md))                                                                                            |
 | `media:<sha256>` images                                    | `<img src="<sha256>.<ext>">` plus the media map entries                                                                                                                                                                    |
 | Folders and decks                                          | Deck names joined with `::`                                                                                                                                                                                                |
 | `starred`                                                  | Anki tag `starred`                                                                                                                                                                                                         |
@@ -66,9 +66,24 @@ HTML: our Markdown renders to HTML for Anki fields (sanitised, no remote images,
 
 `.colpkg`; AnkiConnect or any network sync; AnkiWeb; custom Anki note types and templates; round-tripping Anki scheduling back into this app.
 
+## What was built
+
+Dependencies are recorded in [ADR 0009](../../docs/adr/0009-anki-packages-fflate-sqljs.md): `fflate` and `sql.js`, both lazy-loaded.
+
+- **A1 export:** `anki/writeApkg.ts` writes the legacy package (schema 11 `collection.anki2`, numbered media, a `media` map) with two fixed note types
+  (`Basic (Julia Studyfox)`, `Cloze (Julia Studyfox)`), deck names joined with `::`, `starred` as the `marked` tag and the card id (or Gizmo id) as the
+  note GUID, so exporting again updates notes. Highlights become `{{c1::…}}` on one number (the decision recorded above). Images are included.
+- **A2 import:** `anki/readApkg.ts` reads `collection.anki21` (preferred) or `collection.anki2`; basic notes with two fields and cloze notes map to `qa` and
+  `fill_blanks`; other note types are listed by name and skipped; the modern `.anki21b` is refused with the "Support older Anki versions" hint; the
+  zip is checked against size and entry limits before inflating. Scheduling is not imported: every card starts as new.
+- **Tests:** a hand-built Anki-style package (`apps/web/tests/ankiFixture.ts`, independent of the writer), a writer-then-reader round trip, and
+  `e2e/import-formats.spec.ts`.
+
+**Not done:** opening an exported package in a real Anki (yours; record the Anki version here), and the optional import of Anki scheduling.
+
 ## Progress log
 
-| Slice | Status | Date | PR / note |
-| ----- | ------ | ---- | --------- |
-| A1    | open   |      |           |
-| A2    | open   |      | optional  |
+| Slice | Status | Date       | PR / note                                  |
+| ----- | ------ | ---------- | ------------------------------------------ |
+| A1    | built  | 2026-11-30 | awaiting PR; native Anki acceptance open   |
+| A2    | built  | 2026-11-30 | awaiting PR; content only, cards start new |

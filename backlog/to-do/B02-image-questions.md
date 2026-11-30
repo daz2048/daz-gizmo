@@ -1,6 +1,6 @@
 # B2 — Image questions: label editor and study kind
 
-**Status:** To do · **Priority:** P3 · **Size:** L · **Depends on:** none · **Related:** [B1](../done/B01-editors-for-native-card-types.md), [B14](B14-anki-package-apkg.md)
+**Status:** To do · **Priority:** P3 · **Size:** L · **Depends on:** none · **Related:** [B1](../done/B01-editors-for-native-card-types.md), [B14](../partially-done/B14-anki-package-apkg.md)
 
 Gated on the rescued data: re-rank after `typeHistogram()` shows how many image questions you really have (see the
 [index](../README.md#suggested-order)).

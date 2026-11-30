@@ -8,6 +8,7 @@ import { listFolders } from '../../db/repositories/folders.ts';
 import { useTick } from '../../lib/hooks.ts';
 import { FolderActions } from './DeckActions.tsx';
 import { DeckTrail, StudyDeckButton, SubdeckRow } from './DeckNavigation.tsx';
+import { ExportButton } from '../importExport/ExportDialog.tsx';
 import { buildDeckTree, countsUnder, folderTrail, studyPath } from './tree.ts';
 
 /** A deck that has subdecks: its subdecks in Gizmo's order, then its own cards. */
@@ -71,7 +72,10 @@ export function FolderPage() {
             />
           </div>
         </div>
-        <StudyDeckButton to={studyPath(node)} cards={total.total} />
+        <div className="flex gap-2">
+          <ExportButton scope={{ kind: 'folder', id: node.folder.id }} />
+          <StudyDeckButton to={studyPath(node)} cards={total.total} />
+        </div>
       </header>
 
       {node.children.length > 0 && (

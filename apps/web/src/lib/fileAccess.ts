@@ -40,14 +40,22 @@ export function downloadBlob(blob: Blob, name: string): void {
 
 /** Saves through the File System Access API when possible, otherwise as a normal download. */
 export async function saveTextFile(name: string, text: string): Promise<SaveKind> {
-  const blob = new Blob([text], { type: 'application/json' });
+  return saveFile(name, new Blob([text], { type: 'application/json' }), {
+    description: 'JSON backup',
+    accept: { 'application/json': ['.json'] },
+  });
+}
+
+/** Saves any file the same way: a save dialog where the browser has one, otherwise a download. */
+export async function saveFile(
+  name: string,
+  blob: Blob,
+  type: { description: string; accept: Record<string, string[]> },
+): Promise<SaveKind> {
   const picker = fsa().showSaveFilePicker;
   if (picker) {
     try {
-      const handle = await picker.call(window, {
-        suggestedName: name,
-        types: [{ description: 'JSON backup', accept: { 'application/json': ['.json'] } }],
-      });
+      const handle = await picker.call(window, { suggestedName: name, types: [type] });
       const writable = await handle.createWritable();
       await writable.write(blob);
       await writable.close();

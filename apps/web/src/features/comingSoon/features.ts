@@ -15,7 +15,6 @@ export const COMING_SOON = {
   streak: 'titles.streak',
   notifications: 'titles.notifications',
   'add-material': 'titles.addMaterial',
-  paste: 'titles.paste',
   youtube: 'titles.youtube',
   more: 'titles.more',
   'challenge-friends': 'titles.challengeFriends',

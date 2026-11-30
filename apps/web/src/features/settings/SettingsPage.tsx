@@ -18,7 +18,10 @@ import { canPickDirectory, pickDirectoryFiles } from '../../lib/fileAccess.ts';
 import { formatBytes, formatDateTime } from '../../lib/format.ts';
 import { currentLocale } from '../../i18n/index.ts';
 import { useLastBackup, useBackupAction } from '../importExport/BackupBanner.tsx';
+import { ExportDialog } from '../importExport/ExportDialog.tsx';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
+import { ImportFlow } from '../importExport/ImportFlow.tsx';
+import { IMPORT_ACCEPT } from '../importExport/sniffImportFile.ts';
 import { MascotPicker } from '../mascots/MascotPicker.tsx';
 import { LanguagePicker } from '../language/LanguagePicker.tsx';
 import { APP_NAME } from '../../lib/project.ts';
@@ -64,6 +67,7 @@ export function SettingsPage() {
       <StorageSection />
       <BackupSection />
       <ImportSection />
+      <ExportSection />
       <StudySection />
       <DataSection />
       <AboutSection />
@@ -269,7 +273,7 @@ function ImportSection() {
         <FileButton
           label={t('import.bundle')}
           variant="primary"
-          accept=".json,application/json"
+          accept={IMPORT_ACCEPT}
           testId="import-input"
           onFiles={(f) => setFile(f[0] ?? null)}
         />
@@ -305,7 +309,23 @@ function ImportSection() {
           {t('import.missing', { count: missing })}
         </p>
       )}
-      {file && <ImportDialog file={file} purpose="import" onClose={() => setFile(null)} />}
+      {file && <ImportFlow file={file} onClose={() => setFile(null)} />}
+    </Section>
+  );
+}
+
+function ExportSection() {
+  const { t } = useTranslation('settings');
+  const [open, setOpen] = useState(false);
+  return (
+    <Section id="export-heading" title={t('export.title')}>
+      <p className="text-sm text-slate-600 dark:text-slate-400">{t('export.intro')}</p>
+      <div>
+        <Button onClick={() => setOpen(true)} data-testid="export-open">
+          {t('export.open')}
+        </Button>
+      </div>
+      {open && <ExportDialog onClose={() => setOpen(false)} />}
     </Section>
   );
 }

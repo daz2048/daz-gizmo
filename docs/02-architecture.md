@@ -47,7 +47,10 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
 4. Backups are committed to the private repo (text only). Working images stay in ignored
    `data/media/<sha256>.<ext>`. Reviewed public deck content is stored content-addressed under
    `imports_gizmo_ai/` and generated as lazy app chunks.
-5. Import is **idempotent** (upsert by `origin.gizmoId`) so re-importing a newer scrape never duplicates.
+5. Import is **idempotent** (upsert by `origin.gizmoId`) so re-importing a newer scrape never duplicates. Files from other apps (CSV/TSV, Anki
+   "Notes in Plain Text", Anki `.apkg`, pasted lines) are converted in the browser to a content-only bundle and go through the same preview and merge;
+   their ids derive from the Anki GUID or the deck path and question text, so they are idempotent too
+   ([03-data-model.md](03-data-model.md#importing-from-other-formats), [ADR 0009](adr/0009-anki-packages-fflate-sqljs.md)).
 6. Dexie versioned migrations with a migration test that opens a fixture of each old version.
 7. Future AI (Phase 3): key stored locally, calls go browser → provider (BYOK); no proxy.
 

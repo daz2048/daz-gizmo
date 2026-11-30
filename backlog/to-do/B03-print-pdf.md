@@ -1,6 +1,6 @@
 # B3 — Print / save as PDF
 
-**Status:** To do · **Priority:** P2 · **Size:** S · **Depends on:** none · **Related:** [B12](B12-automatic-backups-and-restore-safety.md), [B4](B04-csv-tsv-import-and-export.md)
+**Status:** To do · **Priority:** P2 · **Size:** S · **Depends on:** none · **Related:** [B12](B12-automatic-backups-and-restore-safety.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md)
 
 Small, and it doubles as a human-readable copy of your cards that needs no software to open.
 
