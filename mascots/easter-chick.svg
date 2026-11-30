@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Easter chick in a decorated egg</title>
+  <style>
+    .peek { animation: peek 2.4s ease-in-out infinite; }
+    .crown { animation: wobble 2.4s ease-in-out infinite; transform-origin: 80px 50px; }
+    .wing-l { animation: flap-l .8s ease-in-out infinite; transform-origin: 50px 86px; }
+    .wing-r { animation: flap-r .8s ease-in-out infinite; transform-origin: 110px 86px; }
+    .blink { animation: blink 4s infinite; transform-origin: 80px 74px; }
+    @keyframes peek { 50% { transform: translateY(-9px); } }
+    @keyframes wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes flap-l { 50% { transform: rotate(-26deg); } }
+    @keyframes flap-r { 50% { transform: rotate(26deg); } }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="ec-chick" x1="46" y1="44" x2="114" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fef08a"/>
+      <stop offset="1" stop-color="#facc15"/>
+    </linearGradient>
+    <linearGradient id="ec-egg" x1="40" y1="94" x2="120" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fbcfe8"/>
+      <stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="80" cy="152" rx="40" ry="5" fill="#94a3b8" opacity=".25"/>
+  <g class="peek">
+    <path class="wing-l" d="M48 76c-14 2-18 16-12 26 10-2 18-12 16-24z" fill="#facc15"/>
+    <path class="wing-r" d="M112 76c14 2 18 16 12 26-10-2-18-12-16-24z" fill="#facc15"/>
+    <circle cx="80" cy="76" r="34" fill="url(#ec-chick)"/>
+    <path d="M74 42c-2-8 2-12 6-12M82 42c2-8 8-10 12-8" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+    <g class="blink">
+      <circle cx="66" cy="72" r="5" fill="#1e1b4b"/>
+      <circle cx="94" cy="72" r="5" fill="#1e1b4b"/>
+      <circle cx="67.6" cy="70.2" r="1.7" fill="#fff"/>
+      <circle cx="95.6" cy="70.2" r="1.7" fill="#fff"/>
+    </g>
+    <path d="m80 78-8 5c3 5 13 5 16 0z" fill="#fb923c"/>
+    <ellipse cx="56" cy="84" rx="6" ry="4" fill="#fda4af" opacity=".7"/>
+    <ellipse cx="104" cy="84" rx="6" ry="4" fill="#fda4af" opacity=".7"/>
+    <path class="crown" d="M56 52c0-14 10-22 24-22s24 8 24 22l-8-6-8 8-8-8-8 8-8-8z" fill="#fbcfe8"/>
+    <path d="M40 106l10-10 10 12 10-12 10 12 10-12 10 12 10-12 10 10c0 28-18 40-40 40s-40-12-40-40z" fill="url(#ec-egg)"/>
+    <path d="M44 120q9-8 18 0t18 0 18 0 18 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="62" cy="136" r="3" fill="#fde047"/>
+    <circle cx="80" cy="140" r="3" fill="#38bdf8"/>
+    <circle cx="98" cy="136" r="3" fill="#fb7185"/>
+  </g>
+</svg>

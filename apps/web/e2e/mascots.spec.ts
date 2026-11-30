@@ -90,7 +90,7 @@ test('an uploaded mascot is used, an oversize animation is refused, and a backup
 
   await input.setInputFiles(small);
   await expect(page.getByText('Mascot added.')).toBeVisible();
-  const uploaded = page.getByRole('radio', { name: 'cat' });
+  const uploaded = page.getByRole('radio', { name: 'cat', exact: true });
   await expect(uploaded).toBeChecked();
 
   const download = page.waitForEvent('download');
@@ -107,12 +107,12 @@ test('an uploaded mascot is used, an oversize animation is refused, and a backup
       }),
   );
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'cat' })).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'cat', exact: true })).toHaveCount(0);
   await page.getByTestId('restore-input').setInputFiles(backupPath);
   const restore = page.getByRole('dialog', { name: 'Restore from backup' });
   await restore.getByRole('button', { name: 'Replace all data' }).click();
   await expect(restore).toBeHidden();
-  await expect(page.getByRole('radio', { name: 'cat' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'cat', exact: true })).toBeChecked();
 
   await page.goto('/');
   await expect(mascot(page)).toHaveAttribute('data-mascot', /^upload:[a-f0-9]{64}$/);

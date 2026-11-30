@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.23.0 — Nine new animated mascots
+
+_2026-11-30 · PR #23_
+
+- Settings → Appearance → Mascot now offers nine more characters that move on their own: Rocket bunny, Sleepy cat, Little robot,
+  Happy book, Sparkle cloud and Dancing cactus, plus a Christmas penguin, an Easter chick and a Halloween ghost.
+- They hold still when your device asks for reduced motion, like the other mascots.
+
 ## 0.22.0 — Phone fixes and "which version is this?"
 
 _2026-11-30 · PR #22_

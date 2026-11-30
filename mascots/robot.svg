@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <title>Little scanning robot</title>
+  <style>
+    .hover { animation: hover 2.8s ease-in-out infinite; }
+    .shadow { animation: shadow 2.8s ease-in-out infinite; transform-origin: 80px 152px; }
+    .bulb { animation: pulse 1.6s ease-in-out infinite; transform-origin: 80px 20px; }
+    .scan { animation: scan 3.6s ease-in-out infinite; }
+    .light { animation: light 1.2s steps(2, end) infinite; }
+    .arm-l { animation: wave 2.8s ease-in-out infinite; transform-origin: 48px 118px; }
+    @keyframes hover { 50% { transform: translateY(-6px); } }
+    @keyframes shadow { 50% { transform: scaleX(.78); opacity: .14; } }
+    @keyframes pulse { 50% { transform: scale(1.5); opacity: .55; } }
+    @keyframes scan { 0%, 100% { transform: translateX(-11px); } 50% { transform: translateX(11px); } }
+    @keyframes light { 50% { opacity: .25; } }
+    @keyframes wave { 50% { transform: rotate(-14deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="rbt-metal" x1="40" y1="40" x2="120" y2="146" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e2e8f0"/>
+      <stop offset="1" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <ellipse class="shadow" cx="80" cy="152" rx="34" ry="5" fill="#94a3b8" opacity=".25"/>
+  <g class="hover">
+    <path d="M80 44V28" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+    <circle class="bulb" cx="80" cy="20" r="7" fill="#f43f5e"/>
+    <rect x="30" y="58" width="10" height="26" rx="5" fill="#475569"/>
+    <rect x="120" y="58" width="10" height="26" rx="5" fill="#475569"/>
+    <rect class="arm-l" x="34" y="112" width="14" height="26" rx="7" fill="#64748b"/>
+    <rect x="112" y="112" width="14" height="26" rx="7" fill="#64748b"/>
+    <rect x="50" y="102" width="60" height="42" rx="12" fill="url(#rbt-metal)"/>
+    <circle class="light" cx="80" cy="123" r="7" fill="#22d3ee"/>
+    <rect x="38" y="44" width="84" height="60" rx="18" fill="url(#rbt-metal)"/>
+    <rect x="50" y="56" width="60" height="34" rx="12" fill="#0f172a"/>
+    <g class="scan">
+      <circle cx="68" cy="73" r="7" fill="#22d3ee"/>
+      <circle cx="92" cy="73" r="7" fill="#22d3ee"/>
+      <circle cx="68" cy="73" r="3" fill="#ecfeff"/>
+      <circle cx="92" cy="73" r="3" fill="#ecfeff"/>
+    </g>
+  </g>
+</svg>
