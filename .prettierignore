@@ -5,4 +5,7 @@ playwright-report
 test-results
 .smoke
 data/
+imports_gizmo_ai/objects/
+imports_gizmo_ai/media/
+imports_gizmo_ai/app-bundles/
 package-lock.json

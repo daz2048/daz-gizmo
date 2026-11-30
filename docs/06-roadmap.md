@@ -8,13 +8,14 @@ Status legend: ✅ done · 🟡 built, needs your input/verification · ⏳ not 
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | Repo scaffold, tooling, docs, verify script                                          | ✅ (CI workflow skipped: blocked by org content policy; pickup item: [B17](../backlog/to-do/B17-github-actions-ci.md)) |
 | `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                                                                                     |
-| `gizmo-export` login/recon/extract/media/normalize/verify (135 offline tests)        | 🟡 built; never run against real Gizmo yet                                                                             |
+| `gizmo-export` recursive capture, lossless snapshots, mapper, media and verification | 🟡 exercised against real Gizmo; final PR verification pending                                                         |
 | Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                                                                                 |
-| Run login → recon, then implement the real `gizmo-v1` mapper from redacted fixtures  | ⏳ you + Copilot                                                                                                       |
-| Run the export, verify, commit `data/bundles/gizmo-export-<date>.json`               | ⏳ you (commit needs your approval)                                                                                    |
+| `imports_gizmo_ai` dated archive and four generated public-deck bundles              | 🟡 first snapshot created; no unsupported cards or missing media                                                       |
+| Commit and open the reviewed rescue/public-catalog PR                                | ⏳ after `npm run verify` and Playwright pass                                                                          |
 
-**Accept:** every deck you own is in the bundle; card counts match the UI per deck; zod-valid; 0 silently dropped fields; PDF cross-check
-passes; `npm run verify` green.
+**Accept:** every owned deck/card endpoint is recursively captured; every direct card and image is
+reconciled; the exact source snapshot records other material; bundles are zod-valid with 0 unmapped
+card records; `npm run verify` is green.
 
 ## Phase 1 — MVP app
 
@@ -23,6 +24,7 @@ Still to do: import your **real** bundle once the rescue has produced it.
 
 Dexie DB + persistence + backup/restore; idempotent bundle import; deck/folder/card CRUD for Q&A + Fill-the-blanks with a highlight editor;
 Memorise session (flashcards-only, typing, MCQ) with FSRS; due queue; search; basic stats.
+Public decks is now an offline, generated catalogue using the same previewed merge/overwrite pipeline.
 
 **Accept:** import a real bundle → study a full session → backup → wipe DB → restore → identical state (Playwright e2e); `npm run verify` green.
 
@@ -51,8 +53,8 @@ Magic Import (paste/PDF → cards), AI distractors, AI tutor. Only after a decis
 | ----------------------------------- | --------------------------------------------------------------------------------- |
 | Gizmo ToS vs automation             | Track A first; read-only, throttled, own content, assisted mode; your call to run |
 | Gizmo changes UI/API mid-extraction | Raw capture is lossless; normaliser re-runnable                                   |
-| IndexedDB data loss                 | persist(), fixed origin, JSON backups outside git, backup nag, restore e2e test   |
-| Unknown payload format              | Recon before the content mapper (ADR 0003)                                        |
+| IndexedDB data loss                 | persist(), fixed origin, committed JSON backups, backup nag, restore e2e test     |
+| Unknown payload format              | Recon before the content mapper (ADR 0003, ADR 0006)                              |
 | Review history not obtainable       | Accept a fresh FSRS schedule; the content is what matters                         |
-| Images are large                    | Not in git: hashed files + IndexedDB Blobs                                        |
+| Images are large                    | Lazy per-root catalogue chunks; content-addressed archive and IndexedDB Blobs     |
 | Session expiry during export        | Resumable extract with checkpoint                                                 |

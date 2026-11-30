@@ -24,7 +24,7 @@ packages/core/         framework-free domain logic shared by app and tools (sche
 tools/gizmo-export/    Node + Playwright CLI that backs up YOUR cards from gizmo.ai into an ExportBundle JSON
 docs/                  plan, architecture, data model, ADRs, recon notes
 diagrams/              Mermaid diagrams: architecture, imports, app and study flows, data model, export workflow
-data/                  your private content (all ignored by git; the repository is public)
+data/                  your private content (bundles + backups tracked as text; raw/media/profile ignored)
 scripts/test/          verify and quick-loop runner, contract and privacy guards
 ```
 
@@ -77,17 +77,21 @@ npm run export:login      # log in to Gizmo yourself in the opened browser
 npm run export:recon      # browse My Decks; records response SHAPES (no content) to learn the API
 npm run export:run        # capture raw responses (assisted: you open each deck)
 npm run export:media      # download images
+npm run export:snapshot                                   # dated exact source archive
 npm run export:normalize  # raw -> data/bundles/gizmo-export-<date>.json
 npm run export:verify     # counts, schema, integrity
 ```
 
 Also send Gizmo the data-access request in [docs/gizmo-data-request.md](docs/gizmo-data-request.md).
+Lossless source snapshots live in `imports_gizmo_ai/`, while the generated `ExportBundle` remains the
+single format imported by the app. The app's **Public decks** page ships curated snapshots of the four
+rescued deck trees and uses the normal previewed, idempotent merge/overwrite flow.
 
 ## Backups
 
 IndexedDB can be wiped by "clear site data", a profile reset or a different origin. The app therefore has
 **Settings → Export backup / Restore** (schema-versioned JSON, same format as the Gizmo bundle) and warns when
-the last backup is older than 7 days. Keep backups in `data/backups/` (ignored by git, because the repository is public: keep your own copy somewhere safe).
+the last backup is older than 7 days. Keep backups in `data/backups/` (committed to this private repo, text only).
 Images are not in git: they live in IndexedDB and in `data/media/` (gitignored), so include that folder in your
 normal machine backup.
 

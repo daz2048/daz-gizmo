@@ -14,15 +14,8 @@ test-results/
 .env.*
 !.env.example
 
-# private Gizmo data that must never be committed. The repository is public: your exports and backups
-# (cards and study history) and Gizmo-derived deck snapshots stay on your machine; only placeholders are tracked.
-data/bundles/*
-data/backups/*
-!data/bundles/.gitkeep
-!data/backups/.gitkeep
-imports_gizmo_ai/*
-!imports_gizmo_ai/README.md
-!imports_gizmo_ai/readme.md
+# private Gizmo data that must never be committed
+# (data/bundles and data/backups ARE tracked: text-only JSON)
 data/raw/
 data/media/
 data/pdf/

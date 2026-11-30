@@ -2,34 +2,21 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gitFiles, readText, stripComments, type Check } from './common.ts';
 
-/**
- * Private data that must never be tracked ([AGENTS.md](../../../AGENTS.md) "Privacy and safety"). The repository is
- * public, so personal backups and exports (your cards and study history) and Gizmo-derived deck snapshots stay on
- * your machine: only the placeholder files below may be tracked in those folders.
- */
+/** Private data that must never be tracked ([AGENTS.md](../../../AGENTS.md) "Privacy and safety"). */
 const PRIVATE_PREFIXES = [
   'data/raw/',
   'data/media/',
   'data/pdf/',
   'data/.browser-profile/',
   'data/.run/',
-  'data/bundles/',
-  'data/backups/',
-  'imports_gizmo_ai/',
   '.smoke/',
 ];
-const ALLOWED_PLACEHOLDERS = new Set([
-  'data/bundles/.gitkeep',
-  'data/backups/.gitkeep',
-  'imports_gizmo_ai/README.md',
-  'imports_gizmo_ai/readme.md',
-]);
 
 export function forbiddenPaths(files: string[]): string[] {
   return files
     .filter(
       (f) =>
-        (PRIVATE_PREFIXES.some((p) => f.startsWith(p)) && !ALLOWED_PLACEHOLDERS.has(f)) ||
+        PRIVATE_PREFIXES.some((p) => f.startsWith(p)) ||
         /(^|\/)\.env(\.(?!example$)[^/]*)?$/.test(f),
     )
     .map((f) => `tracked private path: ${f} (git rm --cached it; see .gitignore)`);

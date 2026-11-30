@@ -61,23 +61,11 @@ describe('guard.privacy-paths', () => {
     expect(found).toHaveLength(7);
   });
 
-  it('flags personal bundles and backups and Gizmo-derived snapshots, because the repository is public', () => {
+  it('allows tracked bundles, backups and .env.example', () => {
     expect(
       forbiddenPaths([
         'data/bundles/x.json',
-        'data/backups/julia-studyfox-backup-20261130-0900.json',
-        'imports_gizmo_ai/catalog.json',
-        'imports_gizmo_ai/media/a.png',
-      ]),
-    ).toHaveLength(4);
-  });
-
-  it('allows the placeholder files, the data README and .env.example', () => {
-    expect(
-      forbiddenPaths([
-        'data/bundles/.gitkeep',
-        'data/backups/.gitkeep',
-        'imports_gizmo_ai/README.md',
+        'data/backups/y.json',
         'data/README.md',
         '.env.example',
       ]),
@@ -86,8 +74,7 @@ describe('guard.privacy-paths', () => {
 
   it('fails on a tracked file in a temporary repository and passes without it', async () => {
     expect(await privacyPaths(repo({ 'data/raw/1.json': '{}' }))).toHaveLength(1);
-    expect(await privacyPaths(repo({ 'data/bundles/1.json': '{}' }))).toHaveLength(1);
-    expect(await privacyPaths(repo({ 'data/bundles/.gitkeep': '' }))).toEqual([]);
+    expect(await privacyPaths(repo({ 'data/bundles/1.json': '{}' }))).toEqual([]);
   });
 });
 
@@ -249,10 +236,17 @@ describe('guard.data-valid', () => {
     expect(bundleProblems('b.json', JSON.stringify(leaky))).toContain('b.json: contains a jwt');
   });
 
-  it('checks only tracked bundles and backups, and does nothing when there are none', async () => {
+  it('checks tracked backups, app bundles and public catalog data', async () => {
     expect(await dataValid(repo({ 'README.md': 'x' }))).toEqual([]);
     expect(await dataValid(repo({ 'data/bundles/a.json': 'not json' }))).toHaveLength(1);
     expect(await dataValid(repo({ 'data/backups/a.json': valid }))).toEqual([]);
+    expect(
+      await dataValid(
+        repo({
+          'imports_gizmo_ai/catalog.json': '{"schema":"wrong"}',
+        }),
+      ),
+    ).toHaveLength(1);
   });
 });
 

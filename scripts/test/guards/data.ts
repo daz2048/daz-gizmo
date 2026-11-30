@@ -1,4 +1,11 @@
 import { parseBundle, checkBundleIntegrity } from '@julia-studyfox/core';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  parseSnapshotManifest,
+  verifySnapshot,
+} from '../../../tools/gizmo-export/src/imports/snapshot.ts';
+import { parseCatalogManifest } from '../../../tools/gizmo-export/src/catalog/build.ts';
 import { scanForLeaks } from '../../../tools/gizmo-export/src/redact.ts';
 import { gitFiles, readText, type Check } from './common.ts';
 
@@ -21,7 +28,35 @@ export function bundleProblems(file: string, text: string): string[] {
   return problems;
 }
 
-export const dataValid: Check = (root) =>
-  gitFiles(root, true)
-    .filter((f) => /^data\/(bundles|backups)\/[^/]+\.json$/.test(f))
-    .flatMap((file) => bundleProblems(file, readText(root, file) ?? ''));
+export const dataValid: Check = async (root) => {
+  const files = gitFiles(root, true);
+  const readBundleText = (file: string) =>
+    file.startsWith('imports_gizmo_ai/app-bundles/')
+      ? readFileSync(join(root, file), 'utf8')
+      : (readText(root, file) ?? '');
+  const problems = files
+    .filter(
+      (file) =>
+        /^data\/(bundles|backups)\/[^/]+\.json$/.test(file) ||
+        /^imports_gizmo_ai\/app-bundles\/[^/]+\/[^/]+\.bundle\.json$/.test(file),
+    )
+    .flatMap((file) => bundleProblems(file, readBundleText(file)));
+  for (const file of files.filter((name) =>
+    /^imports_gizmo_ai\/snapshots\/[^/]+\/manifest\.json$/.test(name),
+  )) {
+    try {
+      const manifest = parseSnapshotManifest(JSON.parse(readText(root, file) ?? ''));
+      await verifySnapshot(`${root}/imports_gizmo_ai`, manifest);
+    } catch (error) {
+      problems.push(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  for (const file of files.filter((name) => name === 'imports_gizmo_ai/catalog.json')) {
+    try {
+      parseCatalogManifest(JSON.parse(readText(root, file) ?? ''));
+    } catch (error) {
+      problems.push(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return problems;
+};

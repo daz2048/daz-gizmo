@@ -3,7 +3,7 @@
 ```
 ┌────────────────────────── Browser (Chromium, localhost:5173 fixed) ───────────────────────────┐
 │ React 19 + TS + Vite                                                                           │
-│   features/ (decks, cards, study, importExport, search, stats, settings)                       │
+│   features/ (decks, cards, study, importExport, publicDecks, search, stats, settings)          │
 │        │                                                                                       │
 │        ▼                                                                                       │
 │   packages/core  (pure TS: zod schemas, content parser, question generators, FSRS wrapper)     │
@@ -11,9 +11,12 @@
 │        ▼                                                                                       │
 │   Dexie (IndexedDB)  ──  navigator.storage.persist()  ──  File System Access API backups       │
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
-        ▲ import bundle (file picker)                                │ export backup JSON
+        ▲ import bundle (file picker) or lazy catalogue chunk         │ export backup JSON
         │                                                            ▼
- tools/gizmo-export (Node + Playwright, run locally)          data/backups/*.json (not committed)
+ tools/gizmo-export (Node + Playwright, run locally)          data/backups/*.json (committed)
+        │ snapshot + normalize
+        ▼
+ imports_gizmo_ai/ (dated exact source + generated catalogue)
 ```
 
 ## Stack
@@ -27,7 +30,7 @@ MiniSearch. Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e
 | -------------------- | -------------------------------------------------------------------------------------------------------- |
 | `packages/core`      | Schemas (`ExportBundle v4`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
 | `apps/web`           | UI, Dexie persistence, import/backup/restore, study session                                              |
-| `tools/gizmo-export` | Playwright CLI: login, recon, extract, media, normalize, verify                                          |
+| `tools/gizmo-export` | Playwright CLI: recursive extract, exact snapshots/diffs, media, normalize, verify, catalogue build      |
 
 ## Browser-only risks and mitigations
 
@@ -37,8 +40,9 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
 2. `navigator.storage.persist()` is requested on first run; Settings shows the status.
 3. **Backups are first-class**: Settings → Export backup / Restore (schema-versioned JSON). The File System Access API writes into
    `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when the last backup is > 7 days old.
-4. Backups are **not** committed (the repository is public; keep your own copy). Images are **not** in git either: they are Blobs in IndexedDB and files in
-   `data/media/<sha256>.<ext>` (gitignored; covered by your normal machine backup).
+4. Backups are committed to the private repo (text only). Working images stay in ignored
+   `data/media/<sha256>.<ext>`. Reviewed public deck content is stored content-addressed under
+   `imports_gizmo_ai/` and generated as lazy app chunks.
 5. Import is **idempotent** (upsert by `origin.gizmoId`) so re-importing a newer scrape never duplicates.
 6. Dexie versioned migrations with a migration test that opens a fixture of each old version.
 7. Future AI (Phase 3): key stored locally, calls go browser → provider (BYOK); no proxy.
@@ -49,4 +53,6 @@ Card content originates from a third party and is rendered as HTML: output is al
 The app makes no network requests, so no card can load anything remote: only `media:` images render (from stored blobs), and every
 other image source, `srcset`, media element and SVG image is stripped and shown as a placeholder. A Content-Security-Policy in
 `apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
+The public-deck catalogue is shipped as static Vite chunks and imported into IndexedDB only after the
+user confirms the preview; it does not contact Gizmo at runtime.
 No secrets are stored in the app; the Gizmo browser profile used by the exporter is gitignored and must be deleted after use.

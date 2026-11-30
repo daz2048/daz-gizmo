@@ -1,0 +1,54 @@
+{
+  "snapshotId": "20261130-162456",
+  "status": "ok",
+  "source": {
+    "decks": 535,
+    "cards": 2705,
+    "materialResponses": 515,
+    "notesResponses": 514,
+    "lessonResponses": 1,
+    "media": 66
+  },
+  "exportBundle": {
+    "version": 4,
+    "folders": 168,
+    "decks": 387,
+    "cards": 2705,
+    "media": 66,
+    "unmapped": 0,
+    "missingMedia": 0,
+    "integrityErrors": 0
+  },
+  "roots": [
+    {
+      "gizmoId": "99834199",
+      "title": "🤍❤️A-level Polish 🥟",
+      "directCards": 279,
+      "gizmoUiDescendantCount": 286
+    },
+    {
+      "gizmoId": "97636594",
+      "title": "💙A-level Psychology🧠",
+      "directCards": 813,
+      "gizmoUiDescendantCount": 839
+    },
+    {
+      "gizmoId": "97636555",
+      "title": "🧡A- level Chemistry🧪",
+      "directCards": 398,
+      "gizmoUiDescendantCount": 505
+    },
+    {
+      "gizmoId": "97634365",
+      "title": "💚A- level Biology🧬",
+      "directCards": 1215,
+      "gizmoUiDescendantCount": 1297
+    }
+  ],
+  "notes": [
+    "Every discovered active child deck was visited; missing children and incomplete pagination both reached zero.",
+    "All 2705 direct card records and all 66 referenced images reconciled with their paginated card endpoints.",
+    "The Gizmo My Decks UI displayed 2927 as descendant aggregates. Those 222 extra aggregate items are not returned by the direct flashcard card endpoints; no lesson progression was clicked to manufacture data.",
+    "The one passively loaded lesson node is preserved in the source snapshot and remains archived-only in daz-gizmo."
+  ]
+}

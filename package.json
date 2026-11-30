@@ -28,6 +28,7 @@
     "export:recon": "npm run cli -w @julia-studyfox/gizmo-export -- recon",
     "export:run": "npm run cli -w @julia-studyfox/gizmo-export -- extract",
     "export:media": "npm run cli -w @julia-studyfox/gizmo-export -- media",
+    "export:snapshot": "npm run cli -w @julia-studyfox/gizmo-export -- snapshot create",
     "export:normalize": "npm run cli -w @julia-studyfox/gizmo-export -- normalize",
     "export:verify": "npm run cli -w @julia-studyfox/gizmo-export -- verify"
   },

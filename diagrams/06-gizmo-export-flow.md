@@ -6,8 +6,8 @@ How the cards get out of gizmo.ai and into the app. Code: [tools/gizmo-export](.
 The tool is read-only, single-threaded and throttled; it records what Gizmo's own UI already fetched while **you** open your
 decks. It never sees or stores your credentials.
 
-> Status: built and tested offline against synthetic fixtures; not yet run against real Gizmo. The real `gizmo-v1` mapper is a
-> stub that is written after `recon`, from redacted shapes. Until then `normalize --csv` is the working path.
+> Status: exercised against the real four-deck rescue. The `gizmo-v1` mapper is driven by the recon
+> shapes and covered by synthetic fixtures; `normalize --csv` remains the manual fallback.
 
 ## Workflow and artifacts
 
@@ -25,11 +25,13 @@ flowchart TB
   cfgset["config set apiHosts / mediaHosts / deckListUrl"]
   extract["3. export:run  (extract)<br/>assisted by default, auto is opt-in<br/>auto: --dry-run, --limit, --resume"]
   media["4. export:media<br/>download referenced images, sha-256 named"]
-  normalize["5. export:normalize<br/>raw run or --csv to ExportBundle v4"]
-  verify["6. export:verify<br/>schema, integrity, counts, media"]
+  snapshot["5. snapshot create<br/>dated exact source objects and diff"]
+  normalize["6. export:normalize<br/>raw run or --csv to ExportBundle v4"]
+  verify["7. export:verify<br/>schema, integrity, counts, media"]
+  catalog["8. catalog build<br/>four lazy, self-contained root bundles"]
   ok{"ok?"}
-  commit["7. commit bundle<br/>(needs your explicit approval)"]
-  app["Import in the app<br/>Settings, Import bundle"]
+  commit["9. review and commit<br/>(needs your explicit approval)"]
+  app["Import in the app<br/>Public decks or Settings"]
   cleanup["Delete data/.browser-profile/<br/>(live session cookies)"]
 
   profile[/"data/.browser-profile/"/]
@@ -38,7 +40,8 @@ flowchart TB
   config[/"data/.run/config.json"/]
   raw[/"data/raw/run/responses/*.json<br/>manifest.json, checkpoint.json (auto)"/]
   mediaf[/"data/media/sha256.ext + index.json"/]
-  bundle[/"data/bundles/gizmo-export-date.json<br/>+ .report.json"/]
+  bundle[/"imports_gizmo_ai/app-bundles/snapshot/*.json<br/>+ reports"/]
+  archive[/"imports_gizmo_ai/snapshots/snapshot/<br/>+ content-addressed objects"/]
 
   you --> login --> profile
   login --> recon
@@ -49,9 +52,10 @@ flowchart TB
   profile -. "reused session" .-> extract
   extract --> raw
   raw --> media --> mediaf
+  raw --> snapshot --> archive
   raw --> normalize
   mediaf --> normalize
-  normalize --> bundle --> verify --> ok
+  normalize --> bundle --> verify --> catalog --> ok
   ok -- "yes" --> commit --> app --> cleanup
   ok -- "no" --> extract
 
@@ -223,9 +227,7 @@ flowchart TB
   errs -- "no" --> write
 
   classDef bad fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
-  classDef stub fill:#fef9c3,stroke:#ca8a04,color:#713f12,stroke-dasharray: 5 3
   class nomapper,invalid,refuse bad
-  class gizmov1 stub
 ```
 
 ### Media download

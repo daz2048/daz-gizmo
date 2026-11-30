@@ -37,7 +37,7 @@ test('a device that prefers dark still starts light until "Match my device" is c
 });
 
 const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; title: string }[] = [
-  ...['Social', 'Public decks', 'Study groups', 'Profile'].map((label) => ({
+  ...['Social', 'Study groups', 'Profile'].map((label) => ({
     name: `sidebar: ${label}`,
     title: label,
     open: async (page: Page) =>
@@ -95,6 +95,14 @@ for (const item of COMING_SOON_ITEMS) {
     await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
   });
 }
+
+test('Public decks is a real page, not a placeholder', async ({ page }) => {
+  await page.goto('/');
+  await mainNav(page).getByRole('link', { name: 'Public decks', exact: true }).click();
+  await expect(page).toHaveURL(/\/public-decks$/);
+  await expect(page.getByRole('heading', { name: 'Public decks', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('coming-soon')).toHaveCount(0);
+});
 
 test('an unknown in-progress address still gets the page, not a blank screen', async ({ page }) => {
   await page.goto('/coming-soon/something-new');

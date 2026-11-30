@@ -1,0 +1,1958 @@
+{
+  "source": "raw:20261130-162456",
+  "mapper": "gizmo-v1",
+  "scrapedAt": 1796055896000,
+  "counts": {
+    "folders": 168,
+    "decks": 387,
+    "cards": 2705,
+    "media": 66
+  },
+  "perDeck": [
+    {
+      "id": "6VEHJTGH9PS2BWR3FTRYTC7SSV",
+      "title": "Module 2 – Foundations in chemistry",
+      "cards": 1
+    },
+    {
+      "id": "63V4SC3Q38A4CSMEHKBF3H67X6",
+      "title": "polish thingys - how to say them ",
+      "cards": 10
+    },
+    {
+      "id": "3S31V3E0NE8CZD0H9SXFNXXHJB",
+      "title": "useful words for tango ",
+      "cards": 10
+    },
+    {
+      "id": "4Y0NYHJ376MNEV1FEMR8BBW3X2",
+      "title": "Cytaty Tango ",
+      "cards": 7
+    },
+    {
+      "id": "5Q5Z7DZ1QQA30WG0QM62T5R8FM",
+      "title": " Symbolika i znaczenie tanga",
+      "cards": 8
+    },
+    {
+      "id": "672F6S893J4Z5JWYKW0H9BWRCX",
+      "title": "the symbolism of tango ",
+      "cards": 4
+    },
+    {
+      "id": "4CV1YVMHJCRP5MM9XXAECV6SK4",
+      "title": "tango in general ",
+      "cards": 5
+    },
+    {
+      "id": "4D4VYWAB6TQ51JASX5693NN2E8",
+      "title": "history of tango the dance",
+      "cards": 4
+    },
+    {
+      "id": "2MK1PSFXQ88G97VS58Q9GX8A80",
+      "title": "origins of communist rule in Poland",
+      "cards": 9
+    },
+    {
+      "id": "15ACV6DH67TS30W1NZFJ006DPZ",
+      "title": "comunism in general",
+      "cards": 9
+    },
+    {
+      "id": "2M6V7FK7KA730KPDPNFV63T284",
+      "title": "Przydatne zwroty do eseju",
+      "cards": 5
+    },
+    {
+      "id": "7D5M4FBHVCNBHW44QMCCD6TPRK",
+      "title": "The Solidarity movement",
+      "cards": 2
+    },
+    {
+      "id": "3QV0Z7S5HHWCA7ZBPQEFBYX2A9",
+      "title": "resistance to social influence ",
+      "cards": 5
+    },
+    {
+      "id": "1QWQM59GB0QW8EAW509T7KT1E1",
+      "title": "evaluating studies ",
+      "cards": 14
+    },
+    {
+      "id": "42D0XJ5FTKCDFWMY88KHWG4BMR",
+      "title": "key definitions  research methods",
+      "cards": 36
+    },
+    {
+      "id": "60C209W9QC3W98BSVQ9JCDV269",
+      "title": "measures of central tendency and dispersion",
+      "cards": 5
+    },
+    {
+      "id": "1EQWS9NT5G9EMKYQFYEDEXPBQR",
+      "title": "case studies",
+      "cards": 9
+    },
+    {
+      "id": "5231CCENSQY76P9WJ8AS1GZ1G8",
+      "title": "pilot studies & more",
+      "cards": 8
+    },
+    {
+      "id": "05BD4MXAPAXS8EM6QQE59BRDKP",
+      "title": "Monomers and polymers",
+      "cards": 17
+    },
+    {
+      "id": "0YVGR3D9JY7C0QZN7NVJEYKNV2",
+      "title": "Transport across cell membranes",
+      "cards": 1
+    },
+    {
+      "id": "52A1CS8BQMNQ3X64DSFD0K5DJ5",
+      "title": "Zasady moralne i społeczne ",
+      "cards": 21
+    },
+    {
+      "id": "1CWNTC68JV7TV6VMC1D6S61MWV",
+      "title": " Władza i dominacja",
+      "cards": 19
+    },
+    {
+      "id": "4BCV54CVS51APVFEPG8BA3VDJ0",
+      "title": "Edek",
+      "cards": 8
+    },
+    {
+      "id": "02760GRNCHKPT0NQAQ7T756Z52",
+      "title": "Eugeniusz ",
+      "cards": 10
+    },
+    {
+      "id": "756ZVEHRJZESF669GRXJZB42Q1",
+      "title": "Eugenia ",
+      "cards": 6
+    },
+    {
+      "id": "0R6RDRHN3ZMM4NWQ49XVE8D12B",
+      "title": "Ala",
+      "cards": 6
+    },
+    {
+      "id": "2EDA09QSKSVS1CMTWT0WFH0YEM",
+      "title": "Stomil",
+      "cards": 6
+    },
+    {
+      "id": "2264K16ZBRYDSYD3R5EKA537XR",
+      "title": "Eleonora ",
+      "cards": 6
+    },
+    {
+      "id": "0Y2W7YNRE9S03CETAJYX092WZN",
+      "title": "Artur ",
+      "cards": 4
+    },
+    {
+      "id": "1JSRDQ2E6B2RNM8F2PGM9CXNCH",
+      "title": "kluczowe daty - solidarnosc ",
+      "cards": 4
+    },
+    {
+      "id": "5J1QDJ4JR9E8CECD722Z0CEBWW",
+      "title": "Skutki i znaczenie Solidarności",
+      "cards": 9
+    },
+    {
+      "id": "45RGPZZE0KAZDE5A7PYVDNE131",
+      "title": "Stan wojenny i opór",
+      "cards": 9
+    },
+    {
+      "id": "1TEGXMJB9W12MNBKYJ7TDT6Z83",
+      "title": "Powstanie i rozwój Solidarności",
+      "cards": 10
+    },
+    {
+      "id": "753J0GS5YQ5ZTB2NS6AW9DB53T",
+      "title": "Przyczyny powstania Solidarności",
+      "cards": 8
+    },
+    {
+      "id": "67Q8EP9XJS4FEBMQP9PJ37K5JZ",
+      "title": "Ksiądz Jerzy Popiełuszko",
+      "cards": 4
+    },
+    {
+      "id": "5W72HG0XS6WSKZE7XEMP739JYP",
+      "title": "Rola Kościoła w życiu Polaków",
+      "cards": 5
+    },
+    {
+      "id": "5XC04NE2F1E3GBG1BGHDN8FDSH",
+      "title": "Pierwsza pielgrzymka Jana Pawła II do Polski",
+      "cards": 6
+    },
+    {
+      "id": "52RTJ17X09019JJX5D1XMF2GB6",
+      "title": "Jan Paweł II",
+      "cards": 4
+    },
+    {
+      "id": "002GS97G18WR27D1DK3N1091TB",
+      "title": "Prześladowanie Kościoła przez komunistów",
+      "cards": 5
+    },
+    {
+      "id": "7VAG5864TW48MWW2R3M8FXX1Y5",
+      "title": "edukacja ",
+      "cards": 7
+    },
+    {
+      "id": "226VPNG952NMAE9VNFGAX6SE8N",
+      "title": "Ocena wpływu komunizmu na życie codzienne",
+      "cards": 6
+    },
+    {
+      "id": "5HNHJCHBQ6F52QCBPSF4M1JWQS",
+      "title": " Protesty społeczne i opór",
+      "cards": 12
+    },
+    {
+      "id": "3DNM5H46CQ0P94YEC20G6D201Y",
+      "title": " Cenzura, propaganda i kontrola państwa",
+      "cards": 14
+    },
+    {
+      "id": "1VRC3HFF9HVK1AAY09RJ7MJPVR",
+      "title": "Kartki, kolejki i zaopatrzenie",
+      "cards": 12
+    },
+    {
+      "id": "5AGBV1BH7CMGWYTAZPFDATN07J",
+      "title": "Gospodarka socjalistyczna i braki towarów",
+      "cards": 5
+    },
+    {
+      "id": "1HVWZ7CGTT7GHXB1HV8XZ0YHFY",
+      "title": "Locus of control (LOC)",
+      "cards": 9
+    },
+    {
+      "id": "4H6F41F7KSYH932CXCT8TKV95D",
+      "title": "social support",
+      "cards": 1
+    },
+    {
+      "id": "38HQZ327Y7H7YKMZ0TYC250QWB",
+      "title": "explanations for obedience",
+      "cards": 4
+    },
+    {
+      "id": "7W5Z0N6A5764R7STEFDVSC2555",
+      "title": "obedience vs conformity ",
+      "cards": 5
+    },
+    {
+      "id": "3EV95D7720JYDZRZDJ1ZR9Q3NS",
+      "title": "historical consequences of obedience ( supporting milgrim )",
+      "cards": 1
+    },
+    {
+      "id": "6YYC3KFVB44C2FVEHFFPDWST2A",
+      "title": "obedience in general ",
+      "cards": 2
+    },
+    {
+      "id": "1VZNC7PPPVZ2YKZNYGEBY079WK",
+      "title": "key definitions - conformity",
+      "cards": 6
+    },
+    {
+      "id": "5626MF1M9SHQ9RCMNRVE5A4CNK",
+      "title": "types of conformity ",
+      "cards": 20
+    },
+    {
+      "id": "3CE075WFY3BV405XB9VR94BS1V",
+      "title": "asch's conformity research",
+      "cards": 1
+    },
+    {
+      "id": "1T8DA6NS9T6VQ3NFATNZPY2T0M",
+      "title": "PROS AND CONS OF THE STUDIES ",
+      "cards": 13
+    },
+    {
+      "id": "603791TCCH3TWRXPFX6FNNPVHV",
+      "title": "Coding",
+      "cards": 9
+    },
+    {
+      "id": "56BXZ6JJ7V5560PPZN13BQ37G3",
+      "title": "Long-term memory (LTM)",
+      "cards": 3
+    },
+    {
+      "id": "26D3NFBSQ3BPFX5G4KG5TV5FTA",
+      "title": "Short-term memory (STM)",
+      "cards": 4
+    },
+    {
+      "id": "15KMJV92TXZGVAZRC0YFRRK335",
+      "title": "Sensory register",
+      "cards": 18
+    },
+    {
+      "id": "7KS032SX9QQTBRGSH5YJZJ29VR",
+      "title": "measures of dispersion",
+      "cards": 1
+    },
+    {
+      "id": "7XNXPESHH9TKC8P8GTEE4NEECM",
+      "title": "measures of central tendency ",
+      "cards": 2
+    },
+    {
+      "id": "797QXC8E0SXBJC0JM1QWN0SRHM",
+      "title": "ethical issues",
+      "cards": 6
+    },
+    {
+      "id": "7P3WA8D7DXS6DFS9DDQCEA04F6",
+      "title": "research issues",
+      "cards": 6
+    },
+    {
+      "id": "72PKXQ2CCTE5NX65EHV6MVZMKB",
+      "title": "correlations",
+      "cards": 5
+    },
+    {
+      "id": "5BQQ16DYSJFBPHCXZHVACXG7AM",
+      "title": "sampling",
+      "cards": 1
+    },
+    {
+      "id": "72ECHYD17CPZDRYZ4XNTAJ4962",
+      "title": "observational techniques",
+      "cards": 1
+    },
+    {
+      "id": "6BXHBGZGE91VP2ND8G5CXHDY4Q",
+      "title": "observational design",
+      "cards": 1
+    },
+    {
+      "id": "5QFA714YWHVNASE8M1BDDB979V",
+      "title": "experimental method",
+      "cards": 4
+    },
+    {
+      "id": "0E3MKDXGTF3JBX6WEHTASY2D17",
+      "title": "self-report techniques",
+      "cards": 1
+    },
+    {
+      "id": "3BS7TJZMGZKCFW5KCMWWQ2S89T",
+      "title": "presentation of quantitative data",
+      "cards": 9
+    },
+    {
+      "id": "3N1NVXJR57210HBEDMD5ZS6ZKE",
+      "title": "types of data",
+      "cards": 1
+    },
+    {
+      "id": "2M9R4XPCVR2Q481HZ192TG3N5J",
+      "title": "psychological research and economy",
+      "cards": 12
+    },
+    {
+      "id": "5XKCWHK79YYRB4KNW25QHKR2FS",
+      "title": "issues and controls methods ",
+      "cards": 6
+    },
+    {
+      "id": "6QWCFY9H6TZ3JYWC1DKAZYKS6Z",
+      "title": "atoms and reactions solving questions",
+      "cards": 5
+    },
+    {
+      "id": "0HJPBDZX6XA1EDTW8EY7A9DD3W",
+      "title": "2.1.3 Amount of substance",
+      "cards": 1
+    },
+    {
+      "id": "6AVEBQR5DZ0F813RNG797NKT0W",
+      "title": "2.1.1 Atomic structure and isotopes",
+      "cards": 1
+    },
+    {
+      "id": "4VYP5K5QXQ208TD282FSM96SJW",
+      "title": "definitions ",
+      "cards": 6
+    },
+    {
+      "id": "4N3YR7XDZXW22DXQ3Y5QJ75Z5R",
+      "title": "shapes of molecules ",
+      "cards": 1
+    },
+    {
+      "id": "1R9S6D45FJ1PXJKW971ZH1YB9A",
+      "title": "Electron shell  structure",
+      "cards": 28
+    },
+    {
+      "id": "35VQFZBQ3M6F8EG2H97PNXNVCE",
+      "title": "Functional groups and homologous series",
+      "cards": 4
+    },
+    {
+      "id": "246K30ZAY688JJTRF6QK5CQRFX",
+      "title": "Naming and representing the formulae of organic compounds",
+      "cards": 21
+    },
+    {
+      "id": "5APGSKPMW9YP915MHVSGZVK8JC",
+      "title": "life based on carbon ",
+      "cards": 4
+    },
+    {
+      "id": "594D0JP2Q0HX4WKQY3SPHPFEY7",
+      "title": "mole stuff and atomic definitions ",
+      "cards": 6
+    },
+    {
+      "id": "1CXT52S2XK8EQ8GVGVD5K46WT1",
+      "title": "bonding ",
+      "cards": 13
+    },
+    {
+      "id": "31KPRETS788RRAX08ZAC40NX2W",
+      "title": "extra carbohydrate stuff ",
+      "cards": 3
+    },
+    {
+      "id": "364R7Z094W72S81K6RHKTCT4CC",
+      "title": "mnemonics for carbohydrates",
+      "cards": 7
+    },
+    {
+      "id": "413AXPSZST3JTWEX8K30H3S935",
+      "title": "disaccharides ",
+      "cards": 1
+    },
+    {
+      "id": "1XB1NY829RAEPK4SDG2S6HPFTG",
+      "title": "monosaccharides ",
+      "cards": 9
+    },
+    {
+      "id": "49SSB25CGC214P8NM4XNNHKKAJ",
+      "title": "polysaccharides ",
+      "cards": 1
+    },
+    {
+      "id": "7B5G58ZMDHFTX0C43VK7AB3M1T",
+      "title": "lipids in general ",
+      "cards": 6
+    },
+    {
+      "id": "5HE9BGP1849BCMZGY32J87MCGY",
+      "title": "Emulsion Test for Lipids",
+      "cards": 5
+    },
+    {
+      "id": "30BZSXYMVFK4JR3FJGSCEN9Y6X",
+      "title": "saturated or unsaturated ? ",
+      "cards": 5
+    },
+    {
+      "id": "6AY23T5X201P2TB572MVM91253",
+      "title": "phospholipids ",
+      "cards": 8
+    },
+    {
+      "id": "7MY9SQGP32EJBZ9X19H0823BP7",
+      "title": "triglycerides ",
+      "cards": 15
+    },
+    {
+      "id": "2BZCBG9TEKPCY7DSEGEKAVGCPB",
+      "title": "structure of water",
+      "cards": 10
+    },
+    {
+      "id": "5VB5NXP80DMETBN532AY09KJQC",
+      "title": "definitions useful for water  ",
+      "cards": 9
+    },
+    {
+      "id": "7EV3JKVRZJYGRRHDP8KJPE6ATH",
+      "title": "properties of water",
+      "cards": 1
+    },
+    {
+      "id": "49QB4NFP689BZ0PGT4RTGCT839",
+      "title": "general stuff about water ",
+      "cards": 3
+    },
+    {
+      "id": "0JNA3B1MFEDERY7XX5VXTVM5AK",
+      "title": "osmosis  required practical",
+      "cards": 1
+    },
+    {
+      "id": "1EW975SKZXHGK17056RX2TAQ49",
+      "title": "mnemonic for cell cycle stuff ",
+      "cards": 2
+    },
+    {
+      "id": "4XS1B8FA91P1P5410WTZX55W3K",
+      "title": "meiosis and mitosis ",
+      "cards": 2
+    },
+    {
+      "id": "2CG011R5PZ4FPCAAWAFA76GBG8",
+      "title": "cell cycle ",
+      "cards": 18
+    },
+    {
+      "id": "77BN6V14BDX3KVX2BSCKM4RTA2",
+      "title": "cell fractionation",
+      "cards": 17
+    },
+    {
+      "id": "2VHNTB6RABJX1FQ977GBW0TSNY",
+      "title": "microscopy",
+      "cards": 2
+    },
+    {
+      "id": "6Y224HVXJJQMSDAPHH19HPZTA2",
+      "title": "plant cells structures",
+      "cards": 1
+    },
+    {
+      "id": "5YFZDW0P9ERYHHXV85YEG7NKD4",
+      "title": "studies supporting locus of control ",
+      "cards": 1
+    },
+    {
+      "id": "7TQ2GE0GM31WN98WCS0WEY250F",
+      "title": "studies supporting social support ",
+      "cards": 1
+    },
+    {
+      "id": "4VWJR71A87S0PNCM32BMTNN8NT",
+      "title": "minority influence in general ",
+      "cards": 8
+    },
+    {
+      "id": "7BSM69E2WHARV59JS80D0QG6VD",
+      "title": "research support for deeper processing - martin et al ",
+      "cards": 8
+    },
+    {
+      "id": "7XDM5BJEEEZR7N0RXKK10GCQC0",
+      "title": "research support for consistency- moscovici",
+      "cards": 14
+    },
+    {
+      "id": "7K8V2B9NR34WXMXTNEKAD6K1W6",
+      "title": "1 situational variables affecting obedience",
+      "cards": 18
+    },
+    {
+      "id": "299CEZ6YQEZWQP1QJJKSF35Y2K",
+      "title": "supporting to base line study 1963 milgrim",
+      "cards": 1
+    },
+    {
+      "id": "72E29G5633VZ1WRNF2ZZCR0RQQ",
+      "title": "milgrims base line obedience study-",
+      "cards": 28
+    },
+    {
+      "id": "5ZQX3155NSDQZCF8T13J6KWS33",
+      "title": "Nuremberg trials ",
+      "cards": 8
+    },
+    {
+      "id": "68TY3JSQ6W2NMGH2J3TQA7W1CQ",
+      "title": " My Lai massacre ",
+      "cards": 9
+    },
+    {
+      "id": "271GF7AGT6A1BMZS2MEZSQNFT7",
+      "title": "asch's conformity research 1955 ",
+      "cards": 13
+    },
+    {
+      "id": "6V879S1J7X21V97P9SJ9X0B9TW",
+      "title": "asch's 1951 conformity research",
+      "cards": 18
+    },
+    {
+      "id": "6WVTQXZ6GMP98CKH0MB5ECYRR1",
+      "title": "baddley",
+      "cards": 8
+    },
+    {
+      "id": "15VZHH81RVX9B0R7XVAP1PZJKV",
+      "title": "who did what LTM ",
+      "cards": 1
+    },
+    {
+      "id": "3AXQH3QEC6TB0FYS76AC7WJ40M",
+      "title": "peterson & peterson ",
+      "cards": 9
+    },
+    {
+      "id": "0SA5CBN4S26ZD446S22J51ZZAK",
+      "title": "who did what STM ",
+      "cards": 3
+    },
+    {
+      "id": "6GQMAHDB0TP42XWK3ZN5HV0QJZ",
+      "title": "Jacobs (1887) ",
+      "cards": 4
+    },
+    {
+      "id": "6BZ3W3R530PHSN8BEQHYJM1ZP7",
+      "title": "miller ( 1956)",
+      "cards": 4
+    },
+    {
+      "id": "732KX8QTGCJ975K45BJ5WCQR2V",
+      "title": "Range ",
+      "cards": 4
+    },
+    {
+      "id": "3WKH404661V173V05PQ1XSAD68",
+      "title": "mode",
+      "cards": 4
+    },
+    {
+      "id": "1ZBVX4S2ZJV5JA6KAPM77B950Y",
+      "title": "median",
+      "cards": 4
+    },
+    {
+      "id": "5R64HV1MZ2DNWFBKV0VN2VEMV8",
+      "title": "mean",
+      "cards": 4
+    },
+    {
+      "id": "0SR2NAQJH97TK1ZSVRB1GZDP29",
+      "title": "ethical issues key terms",
+      "cards": 1
+    },
+    {
+      "id": "45EPA0VX47QF9V9HPYBGGS4ZB2",
+      "title": "correlations key terms ",
+      "cards": 6
+    },
+    {
+      "id": "72XSWHYE2FW9VHBRH8P08WTSYE",
+      "title": "stratified sampling ",
+      "cards": 4
+    },
+    {
+      "id": "5EM94DBCVBBVJAETZYE9QGZNJV",
+      "title": "systematic sampling ",
+      "cards": 3
+    },
+    {
+      "id": "6AB3WKG76VJ7GSR2T46KK6H5N3",
+      "title": "random sampling ",
+      "cards": 4
+    },
+    {
+      "id": "47CR4D14PC61N6SH8RNMNKK96A",
+      "title": "opportunity sampling",
+      "cards": 3
+    },
+    {
+      "id": "45SF784PW4CMTRKNZ91NWZ1CPG",
+      "title": "volunteer sampling",
+      "cards": 3
+    },
+    {
+      "id": "7H36NDWZWJXKVB20SC7941F147",
+      "title": "sampling key terms ",
+      "cards": 4
+    },
+    {
+      "id": "6182TK1HEQWTGYP1GRWPM1X1HF",
+      "title": "naturalistic + controlled",
+      "cards": 6
+    },
+    {
+      "id": "019XV5QGVQ3STXGKM4YB3W7NGA",
+      "title": "participant + non participant ",
+      "cards": 6
+    },
+    {
+      "id": "488XAK4SGK562PT9FSM5W0NP23",
+      "title": "overt + covert ",
+      "cards": 6
+    },
+    {
+      "id": "3VSWC2GKRHSGPY25QVB8SNXCDG",
+      "title": "inter-observer reliability ",
+      "cards": 5
+    },
+    {
+      "id": "261KQJHJSVJXHPBX0Q3T9NW2T9",
+      "title": "sampling methods in observational studies",
+      "cards": 1
+    },
+    {
+      "id": "40CZA7R79WEEH6BH4DZJZ1Z6QZ",
+      "title": "behavioural categories ",
+      "cards": 2
+    },
+    {
+      "id": "5WY2JAFHX86YFM9XDDA6GQPJXY",
+      "title": "unstructured & structured observations ",
+      "cards": 6
+    },
+    {
+      "id": "43AA51FM26X80KHJYANABQHK8M",
+      "title": "dealing with issues of experimental design",
+      "cards": 5
+    },
+    {
+      "id": "7C0S6S489E829AMJVF6WCKREG9",
+      "title": "repeated measures design",
+      "cards": 4
+    },
+    {
+      "id": "2KZCQ4H8ZRFWGG00HZHF8WB74T",
+      "title": "matched pairs design",
+      "cards": 4
+    },
+    {
+      "id": "1K7PQEV51MPHDZ5YXDWSWM4DXM",
+      "title": "independent groups design",
+      "cards": 3
+    },
+    {
+      "id": "21H9E6KGVTW03D6FMSB3GARJEY",
+      "title": "experimental design key terms ",
+      "cards": 4
+    },
+    {
+      "id": "4K91HXKQS6X8QF5MAWGTT69ZFH",
+      "title": "types of experiments key words ",
+      "cards": 9
+    },
+    {
+      "id": "7SAFG12V1GNWXA32YD4JJET0YR",
+      "title": "natural experiment ",
+      "cards": 5
+    },
+    {
+      "id": "6YSJHVGB35V3TEASG4SPH4946J",
+      "title": "quasi experiment ",
+      "cards": 5
+    },
+    {
+      "id": "1PZJY0N8T4AMM8AAQ28X2AG1DE",
+      "title": "field experiment ",
+      "cards": 5
+    },
+    {
+      "id": "47A09DS5YH5F4Z49HYEMMYZRBC",
+      "title": "lab experiment ",
+      "cards": 5
+    },
+    {
+      "id": "4Y3EBEACD1G8VJ85CXMX4FCRDF",
+      "title": "experimental method key terms ",
+      "cards": 8
+    },
+    {
+      "id": "56XJZ6Y31MVD262571BA529R6E",
+      "title": "interviews - self report techniques ",
+      "cards": 2
+    },
+    {
+      "id": "3RAXQ6AQ99947NT70Y1W9JP5MD",
+      "title": "questionnaires - self report techniques   ",
+      "cards": 11
+    },
+    {
+      "id": "7N5TZMB29KYKRWRPR2X2RSAPDJ",
+      "title": "writing good questions",
+      "cards": 6
+    },
+    {
+      "id": "2DTYMAF7EQAA8J5WJENVSHZY83",
+      "title": "designing interviews",
+      "cards": 7
+    },
+    {
+      "id": "318P04JT5GQB3CSKCWKQH80R56",
+      "title": "designing questionnaires",
+      "cards": 7
+    },
+    {
+      "id": "4D8NKYVB2PHEX8FVMB9S72HZ46",
+      "title": "primary + secondary data ",
+      "cards": 7
+    },
+    {
+      "id": "7AF7YN57NRJZSP4PF5YFR1S592",
+      "title": "qualitative + quantitative   ",
+      "cards": 6
+    },
+    {
+      "id": "2GK28BTCGH724PER4SDVR3VNQB",
+      "title": "peer review in general ",
+      "cards": 8
+    },
+    {
+      "id": "00HP3CBWDJ5GYE3X550QNJ5D86",
+      "title": "issues with peer review process ",
+      "cards": 7
+    },
+    {
+      "id": "3QCXGBC222BYHCZ1QWYCKS7DM9",
+      "title": "how to solve amount of substance questions ",
+      "cards": 5
+    },
+    {
+      "id": "7V2XDC3FAP1Z67CD84E01V8RMB",
+      "title": "amount of substance all equations",
+      "cards": 8
+    },
+    {
+      "id": "7457YNQ36D6547E790V2T9Y902",
+      "title": "concentrations ",
+      "cards": 2
+    },
+    {
+      "id": "3A9B6PY7GYSG16EJF14ZK7E0P5",
+      "title": "percentage yields and atom economy",
+      "cards": 7
+    },
+    {
+      "id": "73F4DZ4A2SRE1WTPXTJCSYY3YH",
+      "title": "the mole",
+      "cards": 5
+    },
+    {
+      "id": "2W9FQWF0WYRJ24TNS8TCCB7G00",
+      "title": "polyatomic ions ",
+      "cards": 7
+    },
+    {
+      "id": "0QHRCZ33CGV1SAWDQZGHS139Z3",
+      "title": "acids you should know ",
+      "cards": 3
+    },
+    {
+      "id": "3HKDXFG1110X7YTANVTW1K16RT",
+      "title": "atomic models ",
+      "cards": 21
+    },
+    {
+      "id": "3R444WSBZP6PR7PVFHNDWH6EEK",
+      "title": "drawing 3D shapes ",
+      "cards": 5
+    },
+    {
+      "id": "1H7QMTCQ24KXKA4A9TBAAWHKE3",
+      "title": "how we represent 3D molecules ",
+      "cards": 3
+    },
+    {
+      "id": "18Q4FZQ6PVQPFMHAR7NJ8NK3TA",
+      "title": "electron pair repulsion theory ",
+      "cards": 9
+    },
+    {
+      "id": "7GE9EJK7BPWDF6DNN9PGF9NR2A",
+      "title": "bond angles",
+      "cards": 10
+    },
+    {
+      "id": "5G4EGVKD3956AD0R1362EX7GDF",
+      "title": "electron structures ",
+      "cards": 8
+    },
+    {
+      "id": "2DBGE4C0SCTRTBM4RQCZ3WJ9JN",
+      "title": "hydrogen bonding ",
+      "cards": 9
+    },
+    {
+      "id": "06K2FNVTWAXFF0140HK4BW2WW4",
+      "title": "Intermolecular forces",
+      "cards": 2
+    },
+    {
+      "id": "552VGZ1KAESCCYZFYH0XTYRQKB",
+      "title": "Types of organic reaction mechanisms",
+      "cards": 4
+    },
+    {
+      "id": "4SS6VT10SHS13ZWFRHK93WKHS3",
+      "title": "Organic reaction mechanisms",
+      "cards": 3
+    },
+    {
+      "id": "72XW8TPK2S712WS9V7XDF2ZSBX",
+      "title": " Bond fission",
+      "cards": 7
+    },
+    {
+      "id": "01SC77AZD62N64Q1HMMFXT37X8",
+      "title": "lactose ",
+      "cards": 5
+    },
+    {
+      "id": "169059XBSNXAA7SNQVJCYRN2M5",
+      "title": "sucrose ",
+      "cards": 6
+    },
+    {
+      "id": "39BEPTJYFYF3HJASVCZD4N9VRF",
+      "title": "maltose",
+      "cards": 4
+    },
+    {
+      "id": "2FMW2TSQH9350N5WY2EPD34NHA",
+      "title": "glucose ",
+      "cards": 7
+    },
+    {
+      "id": "23HG9G7YCQFGC1P1VAA9QGY6ZP",
+      "title": "galactose ",
+      "cards": 2
+    },
+    {
+      "id": "104TSSA4WNHBCE632E22Y6GA5V",
+      "title": "fructose ",
+      "cards": 3
+    },
+    {
+      "id": "6V25BTD94CHVCDFJZ51AKGW6TJ",
+      "title": "memorise tricks to remember ",
+      "cards": 3
+    },
+    {
+      "id": "4WZYV5HCF46X97DPNY9B92E8B9",
+      "title": "what makes a good storage molecule",
+      "cards": 5
+    },
+    {
+      "id": "5ZXZS2TJ1RWGBV63DWRPRHRD7Z",
+      "title": "cellulose ",
+      "cards": 10
+    },
+    {
+      "id": "0RATXP8ZQYTP4HETEZDWN84QZ5",
+      "title": "glycogen ",
+      "cards": 17
+    },
+    {
+      "id": "3NH98GS54DXN3JXD7PCQNCB82Y",
+      "title": "starch",
+      "cards": 18
+    },
+    {
+      "id": "1HNQQ4KCVNCPCCYSCDW88DVT3W",
+      "title": "test for starch ",
+      "cards": 2
+    },
+    {
+      "id": "4TNXRKF2S2FPY8BY70XX8ZC93W",
+      "title": "non reducing sugars ",
+      "cards": 4
+    },
+    {
+      "id": "428NPVKGW5Y896PJ6G187D8EW7",
+      "title": "reducing sugars ",
+      "cards": 7
+    },
+    {
+      "id": "0J0RBE206949GQ0VB61YJBQJAN",
+      "title": "Enzyme Models of Action",
+      "cards": 1
+    },
+    {
+      "id": "35WRSC7Z7VV9T00RKN6MD8Q8VP",
+      "title": "Enzyme Structure and Function",
+      "cards": 8
+    },
+    {
+      "id": "6XPAT7E7N1B3JYVMRQHQXASG11",
+      "title": "types of proteins ",
+      "cards": 1
+    },
+    {
+      "id": "7C8XG5E2VQVHCJVYATBKZH96T2",
+      "title": "types of bonds  in proteins ",
+      "cards": 1
+    },
+    {
+      "id": "334T8JEXRVWKWRHN1C4C80W4GT",
+      "title": " structure of an amino acid",
+      "cards": 9
+    },
+    {
+      "id": "0H2ACCH3Y8BYDBAC82S6TEDQXF",
+      "title": "DNA replication in general ",
+      "cards": 22
+    },
+    {
+      "id": "033G1BT0F08MZERRMM6X8XHREA",
+      "title": "How was the role of DNA discovered?",
+      "cards": 20
+    },
+    {
+      "id": "5CCQD38CTMD0YC7VAHRE3WEM07",
+      "title": "labelling dna stuff ",
+      "cards": 6
+    },
+    {
+      "id": "5TGD4KHP1VAHP9JET65G2P6B3Y",
+      "title": "nitrogenous bases ",
+      "cards": 12
+    },
+    {
+      "id": "4XF4CRE3D272RAE5B1NCSWXSX6",
+      "title": "DNA ",
+      "cards": 21
+    },
+    {
+      "id": "3NT3HW5EBSDPFN95XC779A2P95",
+      "title": "nucleotides ",
+      "cards": 13
+    },
+    {
+      "id": "1482KTSE2NY2PTQ3HA2AGFPPZ1",
+      "title": "nucleic acid",
+      "cards": 4
+    },
+    {
+      "id": "776ND2MYSXCBTT3KTAYKRBAFP9",
+      "title": "liquid",
+      "cards": 7
+    },
+    {
+      "id": "45BWN0JPXPKDG1BSTY52J0JTK9",
+      "title": "ATP ",
+      "cards": 31
+    },
+    {
+      "id": "30QRCSEH3XMF8SA5NG5NK2M3E6",
+      "title": "energy AND metabolism",
+      "cards": 9
+    },
+    {
+      "id": "6GXEBA6TWQHDXK244QW6SWDCN3",
+      "title": "osmosis practical questions ",
+      "cards": 4
+    },
+    {
+      "id": "1V1V4JJNHES85CEHGEZM2ZVXCR",
+      "title": "Interpreting results",
+      "cards": 4
+    },
+    {
+      "id": "370H43FVWYAYSM6X60WKCE5B3V",
+      "title": "Method",
+      "cards": 10
+    },
+    {
+      "id": "2C6MT88SAHV6E8149JX5NCEYV2",
+      "title": "Variables",
+      "cards": 3
+    },
+    {
+      "id": "15KC3RJQMMFWCGC9GJ3A0FRF23",
+      "title": "how to do the beetroot practical ",
+      "cards": 36
+    },
+    {
+      "id": "3HK47C6ES7KPFGTK43FBMFSSTF",
+      "title": "beetroot practical questions ",
+      "cards": 19
+    },
+    {
+      "id": "2K46YFHFVAK1N3EPXR36XZBYT8",
+      "title": "definitions relative mass",
+      "cards": 5
+    },
+    {
+      "id": "4MNQKB16GK04EZ838W41A4JYNJ",
+      "title": "mass spectroscopy ",
+      "cards": 9
+    },
+    {
+      "id": "5AYFNZNBK8Q9EP7090QS12Y050",
+      "title": "structural isomerism",
+      "cards": 4
+    },
+    {
+      "id": "1SA0KWCTEQF1D0BFEKJK29P9D6",
+      "title": "active transport",
+      "cards": 9
+    },
+    {
+      "id": "33CX52VPH378SBXT9P8KKXRFNF",
+      "title": "The Fluid Mosaic Model",
+      "cards": 2
+    },
+    {
+      "id": "7E0CW0QS6Q192AXA2VGC428MRP",
+      "title": "glycoproteins CSM",
+      "cards": 5
+    },
+    {
+      "id": "3XNVGR9FYCMZXE2YTM95PBTJBX",
+      "title": "labelling structure of cell membranes ",
+      "cards": 10
+    },
+    {
+      "id": "1A19B5TJB7PZPFX17Q4CFPZ169",
+      "title": "glycolipids - in cell membranes",
+      "cards": 5
+    },
+    {
+      "id": "1ENTZ13F1NPJMDM243YN55HDP1",
+      "title": "cholesterol - in cell membranes ",
+      "cards": 5
+    },
+    {
+      "id": "1MSJ8VRP209285TBRNTDWHH7R3",
+      "title": "structure of cell membranes in general ",
+      "cards": 4
+    },
+    {
+      "id": "3QB8CRPECZE5ETZ332BQWKTKHD",
+      "title": "differentiation ",
+      "cards": 3
+    },
+    {
+      "id": "3FP89G51T1KKA771Q1NVTA5PE6",
+      "title": "organs ",
+      "cards": 2
+    },
+    {
+      "id": "2NWS84K2MNY02654VMZHQVFE04",
+      "title": "tissues ",
+      "cards": 4
+    },
+    {
+      "id": "057VYJFB75TT2CVGGCZF52SAS6",
+      "title": "meiosis ",
+      "cards": 3
+    },
+    {
+      "id": "0ZM28KN5ZPC2K56ABAD5MFEJ0N",
+      "title": "cancer stuff in general ",
+      "cards": 9
+    },
+    {
+      "id": "2HDB1RNKYR1WA8CDF3RKQR1F1Z",
+      "title": "cancer treatment",
+      "cards": 9
+    },
+    {
+      "id": "66KQX617BWPFZX519W2S4CZ6FC",
+      "title": "microscope general stuff ",
+      "cards": 22
+    },
+    {
+      "id": "0PBS57A3S3W3ZW8DRKZJBDDSQB",
+      "title": "graticule ",
+      "cards": 7
+    },
+    {
+      "id": "52EBM8JDN94HXA4QFVY7GGQEWC",
+      "title": "Light microscope",
+      "cards": 26
+    },
+    {
+      "id": "5F8GPRS144EX6C1AD218EC9E83",
+      "title": "TEM microscope",
+      "cards": 7
+    },
+    {
+      "id": "6916JBJWB81K8DD8RG31VS9EKG",
+      "title": "SEM microscope",
+      "cards": 4
+    },
+    {
+      "id": "1N39C3VMWA47Q44QMR4019RGHY",
+      "title": "prokaryotic cell division ",
+      "cards": 3
+    },
+    {
+      "id": "6B4Y5GWDKH742A285A0SMZP8DC",
+      "title": "label structures of prokaryotic cells ",
+      "cards": 8
+    },
+    {
+      "id": "471CS2X306BYQ6F3XD0AYTZ8VB",
+      "title": "viruses in general ",
+      "cards": 10
+    },
+    {
+      "id": "73AEKW706W0CX8JT6Y4QTV3TB6",
+      "title": "viral replication ",
+      "cards": 5
+    },
+    {
+      "id": "3Z5GSD6CS5HPFQGESF17XSS7QJ",
+      "title": "virus label structures ",
+      "cards": 6
+    },
+    {
+      "id": "4PYDXV474VTMGR0GA0N5F7SBT5",
+      "title": "lysosomes ",
+      "cards": 5
+    },
+    {
+      "id": "19M9575ME5JY719MT5M2F30TWJ",
+      "title": "mitochondria ",
+      "cards": 20
+    },
+    {
+      "id": "28TTQGDN4TXFG9WS7WZJB7Z39N",
+      "title": "label the structures ",
+      "cards": 6
+    },
+    {
+      "id": "0YWZK5XCEYPF4CHTJ7BFXGZRFT",
+      "title": "ribosomes ",
+      "cards": 5
+    },
+    {
+      "id": "2H7YMWR18MX376NMMPMEEG9966",
+      "title": "Golgi apparatus ",
+      "cards": 10
+    },
+    {
+      "id": "7F4V2NNJ0JCH4WK3QC6G0TJTTH",
+      "title": "endoplasmic reticulum ",
+      "cards": 14
+    },
+    {
+      "id": "2GT9NZCRCWT12FY74XS59N3CE5",
+      "title": "nucleus ",
+      "cards": 16
+    },
+    {
+      "id": "41YG0C72SXHBZ000CWB87YSVKK",
+      "title": "Structure and function of plant cell walls:",
+      "cards": 17
+    },
+    {
+      "id": "0Q9VGBQDHKZCAQ10F8GQSXB2FT",
+      "title": "vacuole ",
+      "cards": 10
+    },
+    {
+      "id": "2FQQSG97NGCR1G5WV957T462GQ",
+      "title": "cell wall ",
+      "cards": 15
+    },
+    {
+      "id": "2D01QBB6YMQV3YGWG1HD8NP1BN",
+      "title": "chloroplasts",
+      "cards": 16
+    },
+    {
+      "id": "345R0YPF892A222X8XK1P0ERWG",
+      "title": "twenge et al - locus of control",
+      "cards": 4
+    },
+    {
+      "id": "2P3VNWTHCSNWCNMHCG78JK7T1C",
+      "title": "holland - locus of control ",
+      "cards": 6
+    },
+    {
+      "id": "5FM5X4ZD7H1QTS00NRTAG2WBFF",
+      "title": "albrecht et al",
+      "cards": 6
+    },
+    {
+      "id": "14Y1NQ59KAHJWJKY29HK75AMD8",
+      "title": "allen and levine",
+      "cards": 8
+    },
+    {
+      "id": "7ZYQ1B9X2FAWXP861JHHVB0SV3",
+      "title": "limitations and pros of moscovici ",
+      "cards": 3
+    },
+    {
+      "id": "7HTTM4A581GBA6T5EG61SEF4R0",
+      "title": " Authoritarian Personality",
+      "cards": 10
+    },
+    {
+      "id": "0EZM34V3VKPBKB9B129N2AQTG4",
+      "title": "Binding factors",
+      "cards": 6
+    },
+    {
+      "id": "42J0KT6TMXAFAWZNZJ71EHMJ46",
+      "title": " Agentic state ",
+      "cards": 3
+    },
+    {
+      "id": "4VQK6F6VDZY2CXCMAEBE7WXPED",
+      "title": " Legitimacy of authority",
+      "cards": 8
+    },
+    {
+      "id": "2RXGY4YCYHTANH0E9GYJ0Q41RY",
+      "title": "Evaluating situational variables of obedience ",
+      "cards": 4
+    },
+    {
+      "id": "00WJ1QRD6QX8C91H2GMBSQWC7C",
+      "title": "hofling et al ",
+      "cards": 13
+    },
+    {
+      "id": "7ETT06TEF33YNJ0T8DR2A2NYGE",
+      "title": "Sheridan and King",
+      "cards": 10
+    },
+    {
+      "id": "24YD6NY57DW568GR9VXFCWWVD8",
+      "title": "key issues with milgrims base line study ",
+      "cards": 2
+    },
+    {
+      "id": "0JTBXNRD3NPTP5TDNQCH8VCWNR",
+      "title": "strengths and weaknesses of Asch's 1951 experiment ",
+      "cards": 8
+    },
+    {
+      "id": "631TRJEWK7EB2PWRXZY4XT2GJR",
+      "title": "Bahrick",
+      "cards": 7
+    },
+    {
+      "id": "2DY7CHZSS9ZZSWN7CTNZ5NRV6T",
+      "title": "distribution graphs ",
+      "cards": 12
+    },
+    {
+      "id": "7DR2MA7FFTT9J576BCBS115TAT",
+      "title": "standard deviation",
+      "cards": 6
+    },
+    {
+      "id": "5N1F5FKEK35JESP5RW1VADBF8Y",
+      "title": "continuous recording",
+      "cards": 4
+    },
+    {
+      "id": "3BQ4GCX1DZ3DKCPQZWHVC9B53Y",
+      "title": "event sampling ",
+      "cards": 4
+    },
+    {
+      "id": "02GP7DMCMBS3Q7S4QJSWW8M5MR",
+      "title": "time sampling",
+      "cards": 4
+    },
+    {
+      "id": "6DV4TGT7GCXNT0DYDABK1BT8BG",
+      "title": "semi-structured interviews ",
+      "cards": 3
+    },
+    {
+      "id": "4S8H4MNRRGKQSMPSZKG7DNYDPV",
+      "title": "structured interviews ",
+      "cards": 3
+    },
+    {
+      "id": "3T2W28YWQDEJ50SR74WNCHMQN5",
+      "title": "unstructured interviews ",
+      "cards": 3
+    },
+    {
+      "id": "549HEQ2JYEB7PGEV7F37H65JVH",
+      "title": "atom economy",
+      "cards": 5
+    },
+    {
+      "id": "7MN0BT782DJP5QRKSWXY8908PV",
+      "title": " molar gas gas volume ",
+      "cards": 7
+    },
+    {
+      "id": "13DXQ5WBXEWV4P46HYY085EVVG",
+      "title": "ideal gas equation ",
+      "cards": 9
+    },
+    {
+      "id": "6T6GTYGYHB3FFZ2VNK6TWNRDST",
+      "title": "dilutions ",
+      "cards": 5
+    },
+    {
+      "id": "2M20H85AG4KJHFHFB4G6K09CYR",
+      "title": "stoichiometry ",
+      "cards": 3
+    },
+    {
+      "id": "27G82DT2TGS3M1Y69GM6T02TV1",
+      "title": "water of crystallisation ",
+      "cards": 6
+    },
+    {
+      "id": "76QZ6833B15ZEG6FTJPPJ42QVY",
+      "title": "empirical & molecular formula ",
+      "cards": 5
+    },
+    {
+      "id": "61FWH7EHKFNZRQHFH3KCXK6E10",
+      "title": "pyramidal planar ",
+      "cards": 6
+    },
+    {
+      "id": "4PFZQEF7JW9ED9G7JATY2XSQAM",
+      "title": "non-linear ",
+      "cards": 7
+    },
+    {
+      "id": "41HJGZ6RX69F19ADZMMH6EVFTX",
+      "title": "linear",
+      "cards": 6
+    },
+    {
+      "id": "2372FKCV41JZBBZGW45ZFFN334",
+      "title": "octahedral ",
+      "cards": 3
+    },
+    {
+      "id": "1VZ4BK8G2D7G0F6JFDZNWK13S7",
+      "title": "trigonal planar ",
+      "cards": 4
+    },
+    {
+      "id": "76WPYNDBMPZRS8BB9XVD7220QN",
+      "title": "tetrahedral ",
+      "cards": 5
+    },
+    {
+      "id": "43N0KEDDNTYGAJJ9V7BGXQBBM8",
+      "title": "anomalous properties of water ",
+      "cards": 7
+    },
+    {
+      "id": "751M6PPKM9R7E3APDTVB54KJ9N",
+      "title": " Hydrophilic and hydrophobic parts",
+      "cards": 5
+    },
+    {
+      "id": "0NW1AW2FEG2G51K66548VKWE4P",
+      "title": " Properties of simple molecular substances",
+      "cards": 4
+    },
+    {
+      "id": "35N4M7YA5X7MQX02T87W95K92P",
+      "title": "definitions and structure of simple molecular substances ",
+      "cards": 3
+    },
+    {
+      "id": "6VRNTRRFMM9CK38A4AF6XC67YP",
+      "title": "induced dipole-dipole interactions (London forces)",
+      "cards": 20
+    },
+    {
+      "id": "3JD2FQDW6EQTQJYWZ7H1PX2R4T",
+      "title": "electronegativity ",
+      "cards": 14
+    },
+    {
+      "id": "5SYTYWQF9C50A59APR0W6WX7H0",
+      "title": "Non-competitive inhibition",
+      "cards": 6
+    },
+    {
+      "id": "1BBX2SSQE61VWA51BBY5SZT7JQ",
+      "title": "Competitive inhibition",
+      "cards": 6
+    },
+    {
+      "id": "0RTE9EPD13FTMKCB8TN2B0SYN9",
+      "title": "enzyme inhibitors general knowledge ",
+      "cards": 5
+    },
+    {
+      "id": "70AQ9SP2TS9DX0VKVW18H1S3MY",
+      "title": "effect of concentration -factors affecting enzyme action",
+      "cards": 13
+    },
+    {
+      "id": "1H5MVPY59JB2T145WMXCTYQPVB",
+      "title": "effect of pH -factors affecting enzyme action",
+      "cards": 10
+    },
+    {
+      "id": "7CA4BKJNSFBH3SRDCP2ZQWWMAV",
+      "title": "temperature - factor affecting enzymes ",
+      "cards": 21
+    },
+    {
+      "id": "2RS6Z3GPHZCD2BR3CVKQF7M12C",
+      "title": "Lock and key theory ",
+      "cards": 10
+    },
+    {
+      "id": "53M2M41QWF5DJA1EARH7EJ0XQN",
+      "title": "induced fit hypothesis ",
+      "cards": 5
+    },
+    {
+      "id": "0PD0N1TV7YVYV00S1JEAW43R7X",
+      "title": "fibrous proteins ",
+      "cards": 4
+    },
+    {
+      "id": "42CJ1P1YRG4MBZM9C3NCMRGWY6",
+      "title": "globular proteins ",
+      "cards": 1
+    },
+    {
+      "id": "7NC2VQJ601NP5GYV191Z0YZRNP",
+      "title": "van der walls forces ",
+      "cards": 6
+    },
+    {
+      "id": "497018XHAHCAKM9KG93E762YZ3",
+      "title": "disulphide bonds ",
+      "cards": 5
+    },
+    {
+      "id": "19SXSBPKSK531HMZQXRQ3XB9G9",
+      "title": "ionic bonds ",
+      "cards": 4
+    },
+    {
+      "id": "5JNCEPYFNJBG3ZPKN9NE3C6055",
+      "title": "hydrogen bonds ",
+      "cards": 2
+    },
+    {
+      "id": "1HRZR7FSCTXGEPSXW1EFR30WDD",
+      "title": "quaternary structure of protein",
+      "cards": 7
+    },
+    {
+      "id": "54TV8EG3Q3CMYDZY3VSBHNXBJG",
+      "title": "tertiary structure of protein ",
+      "cards": 3
+    },
+    {
+      "id": "57Q44HAJ00KD41PHHHWR4FS3VJ",
+      "title": "secondary structure of protein ",
+      "cards": 7
+    },
+    {
+      "id": "652316GPHN0H94ASV0B05NY05Z",
+      "title": "primary structure of protein ",
+      "cards": 2
+    },
+    {
+      "id": "6A2RH3FV7SEAFN27YNZTKKMZPG",
+      "title": "process of semi conservative DNA replication",
+      "cards": 16
+    },
+    {
+      "id": "646XPJHRVNJYY56EP828N95NM9",
+      "title": "DNA replication defintions ",
+      "cards": 3
+    },
+    {
+      "id": "0T76VJ9CEXK96TEFXGP4YD3S4V",
+      "title": "labelling ",
+      "cards": 2
+    },
+    {
+      "id": "1KJN31F1HVS89ZBZGFGBYMWB8D",
+      "title": "co-transport ",
+      "cards": 9
+    },
+    {
+      "id": "6BHQ3WVBA26ZKXS2EA74S53PMJ",
+      "title": "Sodium-Potassium pump",
+      "cards": 3
+    },
+    {
+      "id": "1MY9H5JVX1V53T8ETM5P0SD3QD",
+      "title": "absorption in ileum  ",
+      "cards": 11
+    },
+    {
+      "id": "0YAN0F9N0PGMZAH223JG9XASH7",
+      "title": "adaptations of small intestine ",
+      "cards": 8
+    },
+    {
+      "id": "4MKZJ25FVN8NEKFRWVJRG4RRJ9",
+      "title": "examples of osmosis in animals ",
+      "cards": 1
+    },
+    {
+      "id": "5G5EH0ZDS9PQQSGJHBMH5YVWY2",
+      "title": "osmosis ",
+      "cards": 3
+    },
+    {
+      "id": "7DS9ZN9MN8H2RANQNAH76CBPMY",
+      "title": "Fick’s Law.",
+      "cards": 7
+    },
+    {
+      "id": "625N94PXQ54RX80GBR1389AG3S",
+      "title": "facilitated diffusion",
+      "cards": 9
+    },
+    {
+      "id": "00Y0N05T67ZZYWXX1SDK34TKZH",
+      "title": "normal diffusion",
+      "cards": 1
+    },
+    {
+      "id": "3PRA372Z1B4FNMV6QJN2TEA5E4",
+      "title": "The Fluid Mosaic Theory.",
+      "cards": 8
+    },
+    {
+      "id": "3TRKY82MN3KG9BTHAQ65X5V9P8",
+      "title": "Permeability of the Membrane",
+      "cards": 5
+    },
+    {
+      "id": "6XDMJ7GRZAPQTF0TG1BHGD189F",
+      "title": "Fluidity of the Plasma Membrane",
+      "cards": 8
+    },
+    {
+      "id": "4FXHBZKKHG7KW3AYG2YC5MCSSV",
+      "title": " types Proteins in the Plasma Membranes",
+      "cards": 6
+    },
+    {
+      "id": "36DPR6T7CGCMB7VPE4KX0KXQFK",
+      "title": "arrangement of proteins in csm",
+      "cards": 6
+    },
+    {
+      "id": "5ZWWGHV0FAX7MMHYBMHQPS1PD7",
+      "title": "structure of phospholipids in cell membranes ",
+      "cards": 6
+    },
+    {
+      "id": "1QEYRZBCBY02TC2QRDV5JBMAM2",
+      "title": "functions of phospholipids ",
+      "cards": 2
+    },
+    {
+      "id": "274FHJ4V9H8ZTDTHHRW1MFMQVT",
+      "title": " Research support (Meeus and Raaijmakers, 1986)",
+      "cards": 13
+    },
+    {
+      "id": "0H7MZ2DTJZEQZ0XHT2AHAPKTDY",
+      "title": "Research support (Bickman, 1974)",
+      "cards": 12
+    },
+    {
+      "id": "64B1ZD5QNJFEVVEERVMARVZAFR",
+      "title": "strengths/ weaknesses of hofling et al study  ",
+      "cards": 2
+    },
+    {
+      "id": "5Z3G1FM8FR8HNGRFM4BQEJM0A6",
+      "title": "conversions ",
+      "cards": 10
+    },
+    {
+      "id": "6ME02ES24PY2WRWCR69PVBXH3M",
+      "title": "ionic lattice",
+      "cards": 11
+    },
+    {
+      "id": "4C3QJ8KDJZH588T144956DHM0F",
+      "title": "ions",
+      "cards": 4
+    },
+    {
+      "id": "7EQ9KAFMBPJVW1Y4QA0FTXGEW4",
+      "title": "ionic bonding",
+      "cards": 4
+    },
+    {
+      "id": "2X8YXV8Y09VVMJB2WWV6PSMP64",
+      "title": "non-polar solvents ",
+      "cards": 5
+    },
+    {
+      "id": "5FW4EXF1D9FTJARVXWW1GPTZEE",
+      "title": "permanent dipole ",
+      "cards": 4
+    },
+    {
+      "id": "1HXBGRYG4MBV8TN8SZHEMFMR1Q",
+      "title": "pure & non-polar covalent bonds",
+      "cards": 6
+    },
+    {
+      "id": "6KQK2ND4VH93WA37K0V7MXBS9E",
+      "title": "collagen ",
+      "cards": 3
+    },
+    {
+      "id": "7297QBSTSPK1GT5DTNKM5WKYX1",
+      "title": "haemoglobin ",
+      "cards": 2
+    },
+    {
+      "id": "07B3YTGV8WJS5H1PBQRDV5Z9FG",
+      "title": "structure of globular proteins ",
+      "cards": 3
+    },
+    {
+      "id": "7XN2K04NTXGR05GBFZ22YFX72T",
+      "title": "exocytosis ",
+      "cards": 4
+    },
+    {
+      "id": "2G7WG1KPW7FRQ74DF7J8ZBBTTW",
+      "title": "endocytosis ",
+      "cards": 4
+    },
+    {
+      "id": "716MW5S07KV9M019PRWXAR2Z5P",
+      "title": "ATP/ADP",
+      "cards": 6
+    },
+    {
+      "id": "49HM64DN34FQFBRWK6CAJ5CZEN",
+      "title": "mitosis stuff in general ",
+      "cards": 10
+    },
+    {
+      "id": "2FWE90V3YW65MQG3FZSQ8AQQ6H",
+      "title": "prophase",
+      "cards": 1
+    },
+    {
+      "id": "3KXZ32AP40FKMF23KKAER3DTRS",
+      "title": "metaphase ",
+      "cards": 6
+    },
+    {
+      "id": "1FP06HK9SRX0RR7JE1CH2YCXJ7",
+      "title": "anaphase ",
+      "cards": 5
+    },
+    {
+      "id": "428H629KPPF9YTRJW8Q99R42MY",
+      "title": "telophase",
+      "cards": 8
+    },
+    {
+      "id": "62VJ00Z136EJR4VN59PBSJCQWM",
+      "title": "cytokinesis ",
+      "cards": 5
+    },
+    {
+      "id": "0MVGWC2ERTEQKFWFZMES3B27AK",
+      "title": "mitosis defintions",
+      "cards": 11
+    },
+    {
+      "id": "1DA597PRK6DNBN0A27AQ8P6C7S",
+      "title": "slime capsule ",
+      "cards": 3
+    },
+    {
+      "id": "6THTM65TVYEMHWHWSMPT2E30DC",
+      "title": "flagellum",
+      "cards": 3
+    },
+    {
+      "id": "4FAGCA2QHKMAA8Z9FM49D024BJ",
+      "title": "plasmids ",
+      "cards": 3
+    },
+    {
+      "id": "02H5T6RT9X0E9HANVDVPCXHFVD",
+      "title": "cell surface membrane ",
+      "cards": 2
+    },
+    {
+      "id": "29AKBJ3T319Z2CRDVQX1RXX4QZ",
+      "title": "cytoplasm ( and ribosomes )",
+      "cards": 4
+    },
+    {
+      "id": "7EWS67BC232RTH11XFJBY7GWC9",
+      "title": "cell wall ",
+      "cards": 5
+    },
+    {
+      "id": "0GB4HG5MXZS26MXE8W4Z9KQCRT",
+      "title": "+ and - of the authoritarian personality explanation",
+      "cards": 15
+    },
+    {
+      "id": "3SWVENAHTA0ZDRGADVHZQE5PFF",
+      "title": "Research support – Elms and Milgram ",
+      "cards": 6
+    },
+    {
+      "id": "0D1HMFCAXN5HCG6NGDDVEFDTVT",
+      "title": "Measuring authoritarian personality",
+      "cards": 4
+    },
+    {
+      "id": "0EGET5TX6E5DCV7C1NZ8SBGB7G",
+      "title": " Origins of the authoritarian personality ",
+      "cards": 5
+    },
+    {
+      "id": "3CPS19DQZVA6EY4HX82KWXD0ET",
+      "title": ": Agentic state",
+      "cards": 7
+    },
+    {
+      "id": "4HXN3BRRMCC083HAS41180RZM8",
+      "title": "Autonomous state",
+      "cards": 7
+    },
+    {
+      "id": "299N56XXHCB2ADBQ70SX0XFJTA",
+      "title": "Solubility in polar solvents",
+      "cards": 4
+    },
+    {
+      "id": "3DAK5RNBQEYVR2KA24T9B265CX",
+      "title": "Solubility in non-polar solvents",
+      "cards": 3
+    },
+    {
+      "id": "0V2CQY7KD6ZKSA2DJJWAQ810X2",
+      "title": "covalent bonds in general ",
+      "cards": 9
+    },
+    {
+      "id": "5GAFZ5W2J23V4AKK7J51Q6SX3C",
+      "title": "expansion of the octet ",
+      "cards": 6
+    },
+    {
+      "id": "3AXRJGYZF3ZMXWQK2G6CWBP7KC",
+      "title": "dative covalent bonds ",
+      "cards": 4
+    },
+    {
+      "id": "2DVT6PSCJXYHCEQWYFG48MFFRZ",
+      "title": "plasmolysis  ",
+      "cards": 15
+    },
+    {
+      "id": "4KV9DBSW0042VYQKHMSN4PGC00",
+      "title": "crenation",
+      "cards": 10
+    },
+    {
+      "id": "3AE44XN1VP0PMMJRSNC4CH8B5V",
+      "title": "haemolysis",
+      "cards": 5
+    },
+    {
+      "id": "1VNAMAX37F2KJPYJYTXHPA2CDS",
+      "title": "pressure potential ",
+      "cards": 2
+    },
+    {
+      "id": "2GMCGBTDEV6606W61XCX9RXMDY",
+      "title": "solute potential ",
+      "cards": 8
+    },
+    {
+      "id": "6KMWXVVP53ERV0G5RMHRB3ZG2F",
+      "title": "water potential ",
+      "cards": 12
+    },
+    {
+      "id": "062RA3MGK2KXEQ5DQR9EC2NMMF",
+      "title": "Facilitated Diffusion and proteins",
+      "cards": 7
+    },
+    {
+      "id": "2NTRX7G29K3RBS1C3P3EZ19VYX",
+      "title": "Diffusion and Surface Area.",
+      "cards": 6
+    },
+    {
+      "id": "7P2F0G55JJ369PWWM8YEGMXYCK",
+      "title": "what affects diffusion",
+      "cards": 9
+    },
+    {
+      "id": "5BVXPEJ5VFNE7EWFPK12A6GZFC",
+      "title": "examples of diffusion",
+      "cards": 5
+    },
+    {
+      "id": "42X9CTVZ9Y9E9894P2DYHYKFSG",
+      "title": "early prophase ",
+      "cards": 8
+    },
+    {
+      "id": "1FMKGKS90RB4V9FDZ2P1495FNJ",
+      "title": "late prophase ",
+      "cards": 6
+    },
+    {
+      "id": "1E63798WAZZ0K4EWYZTRBRXSEA",
+      "title": "Legitimacy of authority – Limitation",
+      "cards": 5
+    },
+    {
+      "id": "191460ES1AV9P7A4HMZV2P4CJ3",
+      "title": "Legitimacy of authority – Strength",
+      "cards": 11
+    },
+    {
+      "id": "0PAPHASC1QN1JN2DC6NNVW9842",
+      "title": "Agentic state – strengths",
+      "cards": 4
+    },
+    {
+      "id": "5RDYF19K5WRX5893WB8W6KVG6D",
+      "title": "Agentic state – limitations",
+      "cards": 6
+    }
+  ],
+  "typeHistogram": {
+    "qa": 2698,
+    "true_false": 7
+  },
+  "unmapped": [],
+  "missingMedia": [],
+  "integrity": {
+    "errors": [],
+    "warnings": []
+  }
+}

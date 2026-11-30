@@ -7,6 +7,7 @@ import { SearchPage } from './features/search/SearchPage.tsx';
 import { SettingsPage } from './features/settings/SettingsPage.tsx';
 import { StudyPage } from './features/study/StudyPage.tsx';
 import { HomePage } from './HomePage.tsx';
+import { PublicDecksPage } from './features/publicDecks/PublicDecksPage.tsx';
 
 export function AppRoutes() {
   return (
@@ -19,6 +20,7 @@ export function AppRoutes() {
         <Route path="study" element={<StudyPage />} />
         <Route path="study/:deckId" element={<StudyPage />} />
         <Route path="search" element={<SearchPage />} />
+        <Route path="public-decks" element={<PublicDecksPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route
           path="*"

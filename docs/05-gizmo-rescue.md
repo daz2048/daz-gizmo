@@ -37,13 +37,19 @@ passively records what Gizmo's own UI already fetched while _you_ open your deck
    Confirm the API/media hosts into `data/.run/config.json` (`export config set …`).
 3. **extract** — `npm run export:run`: _assisted_ (default) records every allowed JSON response to `data/raw/<run-id>/` while you open each deck
    and scroll until all its cards have loaded, then press Enter. An opt-in _auto_ mode walks deck links one at a time with checkpoint/resume,
-   `--dry-run` and `--limit`.
+   `--dry-run` and `--limit`, recursively following discovered subdecks and their Materials/All cards pages.
 4. **media** — `npm run export:media`: downloads referenced images (sha256-named) to `data/media/`.
-5. **normalize** — `npm run export:normalize`: raw → `ExportBundle v1` through a pluggable mapper registry. The real `gizmo-v1` mapper is written **after recon**
-   from redacted fixtures (we never guess Gizmo's field names). A `simple-csv` mapper (`--csv file`) handles manually rescued data.
-6. **verify** — `npm run export:verify`: schema + integrity, per-deck counts vs the counts shown in the UI (`--expected`), `--min-cards 2000`,
+5. **snapshot** — `snapshot create` writes exact deck-owned source records and a dated manifest under
+   `imports_gizmo_ai`, reusing unchanged content-addressed objects. `snapshot diff` reports
+   added/changed/removed/unchanged IDs without changing local data.
+6. **normalize** — `npm run export:normalize`: raw → `ExportBundle v4` through the recon-driven mapper
+   registry. A `simple-csv` mapper (`--csv file`) handles manually rescued data.
+7. **verify** — `npm run export:verify`: schema + integrity, per-deck counts vs the counts shown in the UI (`--expected`), `--min-cards 2000`,
    unmapped/missing-media report, optional PDF cross-check for 3–5 decks.
-7. **commit** — `data/bundles/gizmo-export-<date>.json` (text-only) goes into the private repo (needs your explicit approval to commit).
+8. **catalog** — `catalog build` splits the verified bundle into four self-contained per-root bundles and
+   generates the app’s lazy public-deck loaders.
+9. **commit** — archive/source and generated bundle artifacts go into the private repo (needs your explicit
+   approval to commit).
 
 ### Guardrails (enforced in `guard.ts`, covered by tests)
 
@@ -63,3 +69,7 @@ is lost, the content is not (documented trade-off).
 
 Every deck you own is in the bundle; per-deck counts match the UI; zod-valid; no silently dropped fields; PDF cross-check passes for sampled decks.
 After the export is verified and committed, **delete `data/.browser-profile/`** (it holds live session cookies).
+
+The source snapshot is authoritative and may contain deck material the app cannot yet represent. The
+normalisation report lists that material as archived-only. The public catalogue presents mapped
+cards/media through `ExportBundle`; it never reads the source snapshot at runtime.

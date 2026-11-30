@@ -20,7 +20,6 @@
   | `notifications`                                                          | [B18](B18-offline-awareness.md) covers connection notices only                                       |
   | `profile`                                                                | Settings today; a profile needs accounts, which are not planned                                      |
   | `social`, `study-groups`, `classmates`, `challenge-friends`, `join-game` | Not planned: needs accounts and a server                                                             |
-  | `public-decks`                                                           | Not planned as sharing; a read-only catalogue of ready-made decks is possible                        |
   | `gems`, `streak`                                                         | Not planned (gamification); the real day streak already shows in the top bar                         |
 
 - **Slices:** (1) a monthly pass over issues titled `Feature request: …`: label them, link duplicates, answer each with build, park or no. (2) When a

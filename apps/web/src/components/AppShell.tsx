@@ -39,19 +39,17 @@ interface NavItem {
   to: string;
   icon: (p: { size?: number }) => ReactNode;
   end?: boolean;
-  /** Set when the destination is the "in progress" page. */
-  soon?: boolean;
 }
 
 const soon = (slug: ComingSoonSlug) => comingSoonPath(slug);
 
 const MAIN_NAV: NavItem[] = [
   { label: 'Home', to: '/', icon: HomeIcon, end: true },
-  { label: 'Social', to: soon('social'), icon: SocialIcon, soon: true },
+  { label: 'Social', to: soon('social'), icon: SocialIcon },
   { label: 'My decks', to: '/decks', icon: DecksIcon },
-  { label: 'Public decks', to: soon('public-decks'), icon: PublicIcon, soon: true },
-  { label: 'Study groups', to: soon('study-groups'), icon: GroupsIcon, soon: true },
-  { label: 'Profile', to: soon('profile'), icon: ProfileIcon, soon: true },
+  { label: 'Public decks', to: '/public-decks', icon: PublicIcon },
+  { label: 'Study groups', to: soon('study-groups'), icon: GroupsIcon },
+  { label: 'Profile', to: soon('profile'), icon: ProfileIcon },
 ];
 
 function Sidebar({ onNavigate }: { onNavigate: () => void }) {

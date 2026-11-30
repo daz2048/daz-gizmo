@@ -11,6 +11,7 @@ import {
   importBundle,
   previewImport,
   readBundleFile,
+  validateBundle,
   type ImportMode,
   type ImportPreview,
   type NotRestored,
@@ -18,6 +19,10 @@ import {
 } from './importBundle.ts';
 
 export type ImportPurpose = 'import' | 'restore';
+
+type ImportSource =
+  | { file: File; bundle?: never; sourceName?: never }
+  | { file?: never; bundle: unknown; sourceName: string };
 
 const describeDeleted = ({ decks, cards }: NotRestored) =>
   [decks ? pluralise(decks, 'deck') : '', cards ? pluralise(cards, 'card') : '']
@@ -62,14 +67,15 @@ export function CountsTable({ counts }: { counts: ImportCounts }) {
 
 /** Validates a chosen file, previews what would change, and runs the import or restore on confirmation. */
 export function ImportDialog({
-  file,
   purpose,
   onClose,
+  catalog = false,
+  ...source
 }: {
-  file: File;
   purpose: ImportPurpose;
   onClose: () => void;
-}) {
+  catalog?: boolean;
+} & ImportSource) {
   const db = useDb();
   const toast = useToast();
   const [prepared, setPrepared] = useState<PreparedBundle | null>(null);
@@ -84,11 +90,22 @@ export function ImportDialog({
 
   useEffect(() => {
     let cancelled = false;
+    if (source.bundle !== undefined) {
+      setPrepared(validateBundle(source.bundle));
+      return () => {
+        cancelled = true;
+      };
+    }
+    const file = source.file;
+    if (!file) {
+      setPrepared({ ok: false, errors: ['No bundle or file was selected.'] });
+      return;
+    }
     void readBundleFile(file).then((result) => !cancelled && setPrepared(result));
     return () => {
       cancelled = true;
     };
-  }, [file]);
+  }, [source.bundle, source.file]);
 
   useEffect(() => {
     if (!prepared?.ok) return;
@@ -133,8 +150,14 @@ export function ImportDialog({
     }
   };
 
-  const title = purpose === 'restore' ? 'Restore from backup' : 'Import bundle';
+  const title =
+    purpose === 'restore'
+      ? 'Restore from backup'
+      : catalog
+        ? 'Import public deck'
+        : 'Import bundle';
   const ok = prepared?.ok === true;
+  const sourceName = source.sourceName ?? source.file?.name ?? 'Selected bundle';
 
   return (
     <Dialog
@@ -157,7 +180,7 @@ export function ImportDialog({
       }
     >
       <p className="text-sm text-slate-600 dark:text-slate-400">
-        File: <strong>{file.name}</strong>
+        {catalog ? 'Bundle' : 'File'}: <strong>{sourceName}</strong>
       </p>
       {prepared === null && <p aria-busy="true">Checking file…</p>}
       {prepared && !prepared.ok && (
@@ -207,21 +230,23 @@ export function ImportDialog({
                   />
                 </div>
               )}
-              <label className="flex items-start gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="mode"
-                  className="mt-0.5 accent-indigo-600"
-                  checked={mode === 'replace'}
-                  onChange={() => setMode('replace')}
-                />
-                <span>
-                  Replace everything
-                  <span className="block text-xs text-slate-500">
-                    Wipes all decks, cards and history here, then loads the file.
+              {!catalog && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="mode"
+                    className="mt-0.5 accent-indigo-600"
+                    checked={mode === 'replace'}
+                    onChange={() => setMode('replace')}
+                  />
+                  <span>
+                    Replace everything
+                    <span className="block text-xs text-slate-500">
+                      Wipes all decks, cards and history here, then loads the file.
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+              )}
             </fieldset>
           ) : (
             <p

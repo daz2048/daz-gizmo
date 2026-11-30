@@ -15,6 +15,8 @@ export interface DataPaths {
   mediaIndexFile: string;
   configFile: string;
   bundlesDir: string;
+  /** Public, deck-owned source snapshots and generated catalog bundles. */
+  importsDir: string;
   /** Tracked, shapes-only recon notes. */
   reconDocFile: string;
 }
@@ -53,6 +55,7 @@ export function dataPathsFor(repoRoot: string, dataDir: string): DataPaths {
     mediaIndexFile: join(dataDir, 'media', 'index.json'),
     configFile: join(dataDir, '.run', 'config.json'),
     bundlesDir: join(dataDir, 'bundles'),
+    importsDir: join(repoRoot, 'imports_gizmo_ai'),
     reconDocFile: join(repoRoot, 'docs', 'recon', 'network-shapes.md'),
   };
 }

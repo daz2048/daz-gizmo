@@ -5,7 +5,6 @@
  */
 export const COMING_SOON = {
   social: 'Social',
-  'public-decks': 'Public decks',
   'study-groups': 'Study groups',
   profile: 'Profile',
   history: 'Study history',

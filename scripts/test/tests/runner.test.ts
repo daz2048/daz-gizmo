@@ -163,6 +163,7 @@ describe('area profile', () => {
       'e2e/roundtrip.spec.ts',
       'e2e/import-edge.spec.ts',
       'e2e/local-images.spec.ts',
+      'e2e/public-catalog.spec.ts',
     ]);
   });
 

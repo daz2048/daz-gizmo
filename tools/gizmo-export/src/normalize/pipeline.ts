@@ -79,11 +79,11 @@ export function selectMapper(
   const observed = describeObserved(responses);
   throw new NoMapperError(
     [
-      'No mapper recognised this run: the real Gizmo mapper (gizmo-v1) is not implemented yet.',
+      'No mapper recognised this run.',
       'Observed endpoint patterns:',
       ...(observed.length ? observed.map((o) => `  ${o}`) : ['  (no responses)']),
-      'Implement tools/gizmo-export/src/normalize/mappers/gizmo-v1.ts from docs/recon/network-shapes.md,',
-      'or rescue the cards another way and use: normalize --csv <file>',
+      'Compare the run with docs/recon/network-shapes.md and extend gizmo-v1 from a synthetic fixture,',
+      'or rescue the cards another way with: normalize --csv <file>',
     ].join('\n'),
   );
 }

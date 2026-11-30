@@ -98,7 +98,11 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
         <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
           <p className="mb-2">No decks yet.</p>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Create a deck, or import a bundle or restore a backup in{' '}
+            Create a deck, browse the bundled{' '}
+            <Link className="underline" to="/public-decks">
+              Public decks
+            </Link>
+            , or import a bundle or restore a backup in{' '}
             <Link className="underline" to="/settings">
               Settings
             </Link>
