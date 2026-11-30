@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { checkBundleIntegrity, parseBundle, type ExportBundle } from '@julia-studyfox/core';
 import {
+  applySnapshotStructure,
   embedMedia,
   rootTitle,
   splitBundleByRoot,
@@ -118,7 +119,12 @@ export async function runCatalogBuild(
   );
   await mkdir(outputDir, { recursive: true });
   const bundleFile = await resolveBundle(env, options.bundle);
-  const bundle = validateBundle(JSON.parse(await readFile(bundleFile, 'utf8')));
+  const bundle = await applySnapshotStructure(
+    validateBundle(JSON.parse(await readFile(bundleFile, 'utf8'))),
+    importsDir,
+    options.snapshot,
+    options.rootIds,
+  );
   const allFile = join(outputDir, 'all-decks.bundle.json');
   await writeFile(allFile, serializeCatalogBundle(bundle));
 

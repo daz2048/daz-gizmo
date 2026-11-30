@@ -120,5 +120,24 @@
       "noOther": "Il n’y a aucun autre paquet vers lequel déplacer cette carte.",
       "label": "Déplacer vers le paquet"
     }
+  },
+  "nav": {
+    "breadcrumb": "Fil d’Ariane",
+    "myDecks": "Mes paquets",
+    "studyDeck": "Étudier le paquet",
+    "studyDeckNamed": "Étudier le paquet <hidden>{{title}}</hidden>",
+    "nothingToStudy": "Il n’y a pas encore de cartes à étudier"
+  },
+  "folder": {
+    "summary_one": "{{count}} carte · {{due}} à réviser · {{unseen}} nouvelles",
+    "summary_many": "{{count}} de cartes · {{due}} à réviser · {{unseen}} nouvelles",
+    "summary_other": "{{count}} cartes · {{due}} à réviser · {{unseen}} nouvelles",
+    "subdecks": "Sous-paquets ({{n}})",
+    "ownCards": "Cartes ({{n}})",
+    "openOwn_one": "Ouvrir la carte de {{title}}",
+    "openOwn_many": "Ouvrir les {{count}} de cartes de {{title}}",
+    "openOwn_other": "Ouvrir les {{count}} cartes de {{title}}",
+    "empty": "Ce paquet est vide.",
+    "notFoundBody": "Il a peut-être été supprimé. <back>Retour à Mes paquets</back>"
   }
 }

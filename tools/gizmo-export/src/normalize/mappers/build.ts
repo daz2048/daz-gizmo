@@ -16,7 +16,7 @@ interface Stamped {
   updatedAt?: number;
 }
 
-const origin = (ctx: MapContext, gizmoId: string) => ({
+const origin = (ctx: Pick<MapContext, 'scrapedAt'>, gizmoId: string) => ({
   source: 'gizmo' as const,
   gizmoId,
   scrapedAt: ctx.scrapedAt,
@@ -38,7 +38,7 @@ export function buildFolder(
 }
 
 export function buildDeck(
-  ctx: MapContext,
+  ctx: Pick<MapContext, 'scrapedAt'>,
   input: Stamped & { title: string; description?: string; folderGizmoId?: string },
 ): Deck {
   return {

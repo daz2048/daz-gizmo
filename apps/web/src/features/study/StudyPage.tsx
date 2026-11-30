@@ -6,6 +6,9 @@ import { buttonClass } from '../../components/Button.tsx';
 import { loadStudySettings, type StudySettings } from '../settings/studySettings.ts';
 import { getScheduler } from './scheduler.ts';
 import { buildStudyQueue, type StudyQueue } from './queue.ts';
+import { listDecks } from '../../db/repositories/decks.ts';
+import { listFolders } from '../../db/repositories/folders.ts';
+import { buildDeckTree, decksUnder } from '../decks/tree.ts';
 import { StudySession } from './StudySession.tsx';
 import type { CardScheduler } from '@julia-studyfox/core';
 
@@ -24,7 +27,7 @@ type State =
 
 export function StudyPage() {
   const { t } = useTranslation('study');
-  const { deckId } = useParams();
+  const { deckId, folderId } = useParams();
   const db = useDb();
   const navigate = useNavigate();
   const [attempt, setAttempt] = useState(0);
@@ -37,11 +40,16 @@ export function StudyPage() {
       try {
         const deck = deckId ? await db.decks.get(deckId) : undefined;
         if (deckId && !deck) return !cancelled && setState({ status: 'missing' });
+        const folder = folderId
+          ? buildDeckTree(await listFolders(db), await listDecks(db)).folders.get(folderId)
+          : undefined;
+        if (folderId && !folder) return !cancelled && setState({ status: 'missing' });
         const settings = await loadStudySettings(db);
         const [scheduler, queue] = await Promise.all([
           getScheduler(settings.desiredRetention),
           buildStudyQueue(db, {
             ...(deckId ? { deckId } : {}),
+            ...(folder ? { deckIds: decksUnder(folder).map((d) => d.id) } : {}),
             newPerDay: settings.newPerDay,
             now: Date.now(),
           }),
@@ -52,7 +60,7 @@ export function StudyPage() {
             queue,
             settings,
             scheduler,
-            title: deck?.title,
+            title: deck?.title ?? folder?.title,
           });
       } catch (e) {
         if (!cancelled)
@@ -62,7 +70,7 @@ export function StudyPage() {
     return () => {
       cancelled = true;
     };
-  }, [db, deckId, attempt]);
+  }, [db, deckId, folderId, attempt]);
 
   const title = state.status === 'ready' ? (state.title ?? t('page.allDecks')) : '';
 
@@ -110,7 +118,7 @@ export function StudyPage() {
       settings={state.settings}
       scheduler={state.scheduler}
       title={title}
-      onExit={() => navigate(deckId ? `/decks/${deckId}` : '/')}
+      onExit={() => navigate(deckId ? `/decks/${deckId}` : folderId ? `/folders/${folderId}` : '/')}
       onRestart={() => setAttempt((n) => n + 1)}
     />
   );

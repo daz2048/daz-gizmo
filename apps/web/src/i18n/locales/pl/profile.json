@@ -1,0 +1,33 @@
+{
+  "title": "Profil",
+  "intro": "Twoje postępy w tej przeglądarce. Nic stąd nie opuszcza Twojego urządzenia.",
+  "tabs": {
+    "label": "Profil",
+    "stats": "Statystyki",
+    "decks": "Talie"
+  },
+  "stats": {
+    "loading": "Wczytywanie statystyk…",
+    "streak": "Seria dni",
+    "bestStreak": "Najlepsza seria",
+    "days_one": "{{count}} dzień",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dni",
+    "days_other": "{{count}} dnia",
+    "cards": "Fiszki",
+    "studied": "Przerobione fiszki",
+    "reviews": "Powtórki",
+    "retention": "Zapamiętywanie (90 dni)",
+    "percent": "{{percent}}%",
+    "none": "–"
+  },
+  "decks": {
+    "loading": "Wczytywanie talii…",
+    "empty": "Nie masz jeszcze talii. Przejrzyj <publicDecks>publiczne talie</publicDecks> albo utwórz własną w <myDecks>Moich taliach</myDecks>.",
+    "summary_one": "{{count}} fiszka · {{percent}}% przerobione",
+    "summary_few": "{{count}} fiszki · {{percent}}% przerobione",
+    "summary_many": "{{count}} fiszek · {{percent}}% przerobione",
+    "summary_other": "{{count}} fiszki · {{percent}}% przerobione",
+    "manage": "Zarządzaj taliami"
+  }
+}

@@ -28,7 +28,7 @@ MiniSearch, i18next (interface languages: [10-i18n.md](10-i18n.md)). Tests: Vite
 
 | Package              | Responsibility                                                                                           |
 | -------------------- | -------------------------------------------------------------------------------------------------------- |
-| `packages/core`      | Schemas (`ExportBundle v5`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
+| `packages/core`      | Schemas (`ExportBundle v6`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
 | `apps/web`           | UI, Dexie persistence, import/backup/restore, study session                                              |
 | `tools/gizmo-export` | Playwright CLI: recursive extract, exact snapshots/diffs, media, normalize, verify, catalogue build      |
 

@@ -1,13 +1,14 @@
-import type { Card } from '@julia-studyfox/core';
+import type { Card, Deck, ExportBundle, Folder } from '@julia-studyfox/core';
 import type { RawResponse } from '../../capture.ts';
 import type { SnapshotSourceRecord } from '../../imports/snapshot.ts';
 import { redactUrl, shapeOf } from '../../redact.ts';
 import { buildCard, buildDeck, buildFolder, type CardDraft } from './build.ts';
-import type { GizmoMapper, UnmappedItem } from './types.ts';
+import type { GizmoMapper, MapContext, UnmappedItem } from './types.ts';
 
 type JsonObject = Record<string, unknown>;
 
-interface DeckRecord {
+/** One Gizmo deck as seen in deck bodies; `childIds` keeps the order of the parent's `child_decks`. */
+export interface DeckRecord {
   id: string;
   name: string;
   description?: string;
@@ -205,10 +206,91 @@ function ensurePathAncestors(decks: Map<string, DeckRecord>): void {
 }
 
 function collectDecks(responses: readonly RawResponse[]): Map<string, DeckRecord> {
+  return deckTreeFromBodies(responses.map((response) => response.body));
+}
+
+/** Gizmo's deck tree from deck bodies: captured responses, or the deck objects of a source snapshot. */
+export function deckTreeFromBodies(bodies: readonly unknown[]): Map<string, DeckRecord> {
   const decks = new Map<string, DeckRecord>();
-  for (const response of responses) visitDeckBodies(response.body, decks);
+  for (const body of bodies) visitDeckBodies(body, decks);
   ensurePathAncestors(decks);
   return decks;
+}
+
+/**
+ * Gizmo's own order: each deck's place in its parent's `child_decks`. Roots follow `rootOrder` when
+ * given, then the order they were first seen.
+ */
+function gizmoPositions(
+  decks: ReadonlyMap<string, DeckRecord>,
+  rootOrder: readonly string[] = [],
+): Map<string, number> {
+  const out = new Map<string, number>();
+  const rootRank = (record: DeckRecord) => {
+    const index = rootOrder.indexOf(record.id);
+    return index >= 0 ? index : rootOrder.length + record.position;
+  };
+  [...decks.values()]
+    .filter((record) => !record.parentId || !decks.has(record.parentId))
+    .sort((a, b) => rootRank(a) - rootRank(b))
+    .forEach((record, index) => out.set(record.id, index));
+  for (const record of decks.values()) {
+    const parent = record.parentId ? decks.get(record.parentId) : undefined;
+    if (!parent) continue;
+    const index = parent.childIds.indexOf(record.id);
+    out.set(record.id, index >= 0 ? index : parent.childIds.length);
+  }
+  return out;
+}
+
+/**
+ * Puts folders and decks in Gizmo's order and adds the empty subdecks Gizmo still lists (a deck with
+ * no cards and no subdecks, inside a known folder). A deck that holds a folder's own cards (same Gizmo
+ * id as the folder) has no position: the app shows it as that folder's card list, not as a subdeck.
+ */
+export function applyDeckStructure(
+  bundle: Pick<ExportBundle, 'folders' | 'decks'>,
+  tree: ReadonlyMap<string, DeckRecord>,
+  ctx: Pick<MapContext, 'scrapedAt'>,
+  rootOrder?: readonly string[],
+): { folders: Folder[]; decks: Deck[] } {
+  const positions = gizmoPositions(tree, rootOrder);
+  const folderGizmoIds = new Set(bundle.folders.flatMap((f) => f.origin?.gizmoId ?? []));
+  const deckGizmoIds = new Set(bundle.decks.flatMap((d) => d.origin?.gizmoId ?? []));
+  const placed = <T extends { origin?: { gizmoId: string } | undefined }>(item: T) => {
+    const gizmoId = item.origin?.gizmoId;
+    return gizmoId !== undefined ? positions.get(gizmoId) : undefined;
+  };
+
+  const folders = bundle.folders.map((folder) => {
+    const position = placed(folder);
+    return position === undefined ? folder : { ...folder, position };
+  });
+  const decks = bundle.decks.map((deck): Deck => {
+    const gizmoId = deck.origin?.gizmoId;
+    const rest: Deck = { ...deck };
+    delete rest.position;
+    if (gizmoId && folderGizmoIds.has(gizmoId)) return rest;
+    const position = placed(deck);
+    return position === undefined ? deck : { ...rest, position };
+  });
+  for (const record of tree.values()) {
+    if (record.childIds.length > 0 || record.archived) continue;
+    if (!record.parentId || !folderGizmoIds.has(record.parentId)) continue;
+    if (deckGizmoIds.has(record.id) || folderGizmoIds.has(record.id)) continue;
+    decks.push({
+      ...buildDeck(ctx, {
+        gizmoId: record.id,
+        title: record.name,
+        ...(record.description ? { description: record.description } : {}),
+        folderGizmoId: record.parentId,
+        ...(record.createdAt !== undefined ? { createdAt: record.createdAt } : {}),
+        ...(record.updatedAt !== undefined ? { updatedAt: record.updatedAt } : {}),
+      }),
+      position: positions.get(record.id) ?? 0,
+    });
+  }
+  return { folders, decks };
 }
 
 function cardObjects(
@@ -689,8 +771,9 @@ export const gizmoV1Mapper: GizmoMapper = {
       }
     }
 
+    const structured = applyDeckStructure({ folders, decks: builtDecks }, decks, ctx);
     return {
-      bundle: { folders, decks: builtDecks, cards },
+      bundle: { folders: structured.folders, decks: structured.decks, cards },
       unmapped,
     };
   },

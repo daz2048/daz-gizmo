@@ -65,12 +65,18 @@ test('a whole session by keyboard: answer, undo, switch style, rate 1–4, then 
   await page.goto('/');
   await expect(page.getByTestId('stat-streak')).toHaveText('0');
 
+  // Flashcards are the default; this session starts in Mixed, saved before the session begins.
+  await page.goto('/settings');
+  await page.getByLabel('Question style').selectOption('mixed');
+  await page.getByRole('button', { name: 'Save study settings' }).click();
+  await expect(page.getByText('Study settings saved')).toBeVisible();
+
   await page.goto(`/study/${BETA}`);
   await expect(progress(page)).toHaveText(`0 of ${betaCards.length} · 8 left (0 due, 8 new)`);
   let answered = 0;
   let correct = 0;
 
-  // Mixed, the saved default: the first card is a typing or multiple-choice question.
+  // Mixed: the first card is a typing or multiple-choice question.
   await answerTypedOrChoice(page, true);
   answered++;
   correct++;

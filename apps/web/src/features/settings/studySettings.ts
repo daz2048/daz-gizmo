@@ -11,12 +11,18 @@ export interface StudySettings {
 
 export const DEFAULT_STUDY_SETTINGS: StudySettings = {
   newPerDay: 20,
-  questionMode: 'mixed',
+  questionMode: 'flashcard',
   desiredRetention: 0.9,
 };
 
 /** `label` is looked up when read, so it follows the active language. */
 export const QUESTION_MODES: { value: QuestionMode; readonly label: string }[] = [
+  {
+    value: 'flashcard',
+    get label() {
+      return i18n.t('settings:study.modes.flashcard');
+    },
+  },
   {
     value: 'mixed',
     get label() {
@@ -33,12 +39,6 @@ export const QUESTION_MODES: { value: QuestionMode; readonly label: string }[] =
     value: 'multiple_choice',
     get label() {
       return i18n.t('settings:study.modes.multiple_choice');
-    },
-  },
-  {
-    value: 'flashcard',
-    get label() {
-      return i18n.t('settings:study.modes.flashcard');
     },
   },
 ];

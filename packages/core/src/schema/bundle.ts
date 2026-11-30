@@ -12,9 +12,10 @@ export const BUNDLE_SCHEMA_ID = 'daz-gizmo/bundle';
  * 3: optional `settings` section, so a restore can bring back the study preferences.
  * 4: `deletions`, so deleted decks and cards stay deleted across a restore and keep their review history.
  * 5: `mascots` (uploaded home-page mascots, bytes in `media`) and `settings.appearance.mascot`.
+ * 6: optional `Deck.position`, so decks and folders share one order inside their parent.
  * Older bundles are upgraded on parse; their data is unchanged.
  */
-export const BUNDLE_VERSION = 5;
+export const BUNDLE_VERSION = 6;
 
 /**
  * A deck or card the user deleted. Imports skip items that match it (by Gizmo id or by id) unless asked
@@ -86,6 +87,7 @@ function migrateBundle(input: unknown): unknown {
   if (bundle.version === 2) bundle = { ...bundle, version: 3 };
   if (bundle.version === 3) bundle = { ...bundle, version: 4 };
   if (bundle.version === 4) bundle = { ...bundle, version: 5 };
+  if (bundle.version === 5) bundle = { ...bundle, version: 6 };
   return bundle;
 }
 

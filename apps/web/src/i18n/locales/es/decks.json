@@ -120,5 +120,24 @@
       "noOther": "No hay otro mazo al que mover esta tarjeta.",
       "label": "Mover al mazo"
     }
+  },
+  "nav": {
+    "breadcrumb": "Ruta de navegación",
+    "myDecks": "Mis mazos",
+    "studyDeck": "Estudiar el mazo",
+    "studyDeckNamed": "Estudiar el mazo <hidden>{{title}}</hidden>",
+    "nothingToStudy": "Todavía no hay tarjetas para estudiar"
+  },
+  "folder": {
+    "summary_one": "{{count}} tarjeta · {{due}} pendientes · {{unseen}} nuevas",
+    "summary_many": "{{count}} de tarjetas · {{due}} pendientes · {{unseen}} nuevas",
+    "summary_other": "{{count}} tarjetas · {{due}} pendientes · {{unseen}} nuevas",
+    "subdecks": "Submazos ({{n}})",
+    "ownCards": "Tarjetas ({{n}})",
+    "openOwn_one": "Abrir la tarjeta de {{title}}",
+    "openOwn_many": "Abrir los {{count}} de tarjetas de {{title}}",
+    "openOwn_other": "Abrir las {{count}} tarjetas de {{title}}",
+    "empty": "Este mazo está vacío.",
+    "notFoundBody": "Puede que se haya eliminado. <back>Volver a Mis mazos</back>"
   }
 }

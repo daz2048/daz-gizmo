@@ -1,0 +1,31 @@
+{
+  "title": "Profil",
+  "intro": "Votre progression dans ce navigateur. Rien ne quitte votre appareil.",
+  "tabs": {
+    "label": "Profil",
+    "stats": "Statistiques",
+    "decks": "Paquets"
+  },
+  "stats": {
+    "loading": "Chargement des statistiques…",
+    "streak": "Série de jours",
+    "bestStreak": "Meilleure série",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} de jours",
+    "days_other": "{{count}} jours",
+    "cards": "Cartes",
+    "studied": "Cartes étudiées",
+    "reviews": "Révisions",
+    "retention": "Rétention (90 jours)",
+    "percent": "{{percent}} %",
+    "none": "–"
+  },
+  "decks": {
+    "loading": "Chargement des paquets…",
+    "empty": "Aucun paquet pour l’instant. Parcourez les <publicDecks>paquets publics</publicDecks> ou créez-en un dans <myDecks>Mes paquets</myDecks>.",
+    "summary_one": "{{count}} carte · {{percent}} % étudiée",
+    "summary_many": "{{count}} de cartes · {{percent}} % étudiées",
+    "summary_other": "{{count}} cartes · {{percent}} % étudiées",
+    "manage": "Gérer les paquets"
+  }
+}

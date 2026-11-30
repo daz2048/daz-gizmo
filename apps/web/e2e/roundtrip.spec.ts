@@ -1,6 +1,12 @@
 import { type Locator, type Page } from '@playwright/test';
 import { highlightsOf, type Card } from '@julia-studyfox/core';
-import { FIXTURE_PATH, fixtureBundle, readBundle, readCounts } from './support/app.ts';
+import {
+  FIXTURE_PATH,
+  fixtureBundle,
+  readBundle,
+  readCounts,
+  useSessionStyle,
+} from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 const textOf = (card: Card): string => {
@@ -183,6 +189,7 @@ test('import → study → backup → wipe → restore keeps everything identica
 
   // ---- one study session with typing and multiple-choice answers
   await page.getByRole('link', { name: 'Study all decks' }).click();
+  await useSessionStyle(page, 'mixed');
   const kinds = new Set<Kind>();
   for (
     let i = 0;
@@ -212,6 +219,7 @@ test('import → study → backup → wipe → restore keeps everything identica
   await expect(importedEditor).toBeHidden();
   await page.goto('/');
   await page.getByRole('link', { name: /Study Zeta mixed types/ }).click();
+  await useSessionStyle(page, 'mixed');
   await studyUntilSummary(page, kinds);
   for (const kind of NATIVE_KINDS) expect(kinds.has(kind), `${kind} was never asked`).toBe(true);
   expect(kinds.has('flashcard')).toBe(true);
@@ -344,6 +352,7 @@ test('author native card types, study them, and restore their backup', async ({ 
 
   await page.goto('/');
   await page.getByRole('link', { name: /Study Authored cards/ }).click();
+  await useSessionStyle(page, 'mixed');
   const kinds = new Set<string>();
   for (let i = 0; i < 4; i++) {
     const panel = page.locator('[data-question-kind]');

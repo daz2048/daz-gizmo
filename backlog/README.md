@@ -10,7 +10,7 @@ This folder replaces the old single `07-backlog.md`; every item kept its ID and 
   their complete plan, decisions and evidence; they are never deleted.
 - **The item file owns the facts:** its header line holds status, priority, size, dependencies and related items. This index mirrors them for
   scanning and is the only place that holds **rank** (pickup order). When they disagree, the item file wins and the index is stale.
-- **IDs are permanent.** `B1`–`B23` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B24**.
+- **IDs are permanent.** `B1`–`B24` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B25**.
 - **Moving an item:** when work starts landing, `git mv` the file to the right folder, update its `Status:` line, update its row here, and fix
   inbound links (`grep -rn "B12-" backlog README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
   `done/` with its last; its progress log records each slice.
@@ -33,32 +33,33 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 ### To do (ranked)
 
-| Rank | ID                                                       | Item                                                             | Priority | Size | Depends on                         |
-| ---- | -------------------------------------------------------- | ---------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
-| 2    | [B17](to-do/B17-github-actions-ci.md)                    | GitHub Actions: PR CI, weekly smoke and dependency audit         | P1       | S–M  | B11 T2 for A1; B11 T7–T8 for A2    |
-| 3    | [B12](to-do/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety (S1–S8)                     | P1       | L    | none to start                      |
-| 4    | [B16](to-do/B16-always-on-start-service.md)              | Always-on start service: survives terminal, restarts with notice | P2       | M    | none; V1–V7 built, V8–V10 open     |
-| 5    | [B3](to-do/B03-print-pdf.md)                             | Print / save as PDF                                              | P2       | S    | none                               |
-| 6    | [B7](to-do/B07-study-polish.md)                          | Study polish: hints, hide options, study scope                   | P2       | S–M  | none                               |
-| 7    | [B18](to-do/B18-offline-awareness.md)                    | Offline awareness: connection popups, pause option               | P2       | M    | none; planned, nothing built       |
-| 8    | [B13](to-do/B13-import-automation.md)                    | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                             |
-| 9    | [B4](to-do/B04-csv-tsv-import-and-export.md)             | CSV/TSV import (Quizlet/Anki text) and export                    | P2       | M    | none                               |
-| 10   | [B22](to-do/B22-translation-review-and-completion.md)    | Translation review and completion (AI hand-off prompt)           | P2       | M    | none; B21 is built                 |
-| 11   | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                     | P3       | L    | rescued data decides               |
-| 12   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                         | P3       | M    | none                               |
-| 13   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                        | P3       | L    | B4                                 |
-| 14   | [B8](to-do/B08-notes.md)                                 | Notes                                                            | P3       | M    | real export contains notes         |
-| 15   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)     |
-| 16   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first |
-| 17   | [B19](to-do/B19-coming-soon-triage.md)                   | Turn "coming soon" requests into decisions                       | P3       | S    | none; fed by GitHub issues         |
-| 18   | [B23](to-do/B23-mobile-follow-ups.md)                    | Mobile follow-ups: moving cards to a phone, gestures, nav        | P3       | M    | real phone use decides             |
+| Rank | ID                                                       | Item                                                              | Priority | Size | Depends on                         |
+| ---- | -------------------------------------------------------- | ----------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
+| 2    | [B17](to-do/B17-github-actions-ci.md)                    | GitHub Actions: PR CI, weekly smoke and dependency audit          | P1       | S–M  | B11 T2 for A1; B11 T7–T8 for A2    |
+| 3    | [B12](to-do/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety (S1–S8)                      | P1       | L    | none to start                      |
+| 4    | [B16](to-do/B16-always-on-start-service.md)              | Always-on start service: survives terminal, restarts with notice  | P2       | M    | none; V1–V7 built, V8–V10 open     |
+| 5    | [B3](to-do/B03-print-pdf.md)                             | Print / save as PDF                                               | P2       | S    | none                               |
+| 6    | [B7](to-do/B07-study-polish.md)                          | Study polish: hints, hide options, study scope                    | P2       | S–M  | none                               |
+| 7    | [B18](to-do/B18-offline-awareness.md)                    | Offline awareness: connection popups, pause option                | P2       | M    | none; planned, nothing built       |
+| 8    | [B13](to-do/B13-import-automation.md)                    | Import automation: new exports, images, folder pick               | P2       | M    | B12 S3                             |
+| 9    | [B4](to-do/B04-csv-tsv-import-and-export.md)             | CSV/TSV import (Quizlet/Anki text) and export                     | P2       | M    | none                               |
+| 10   | [B22](to-do/B22-translation-review-and-completion.md)    | Translation review and completion (AI hand-off prompt)            | P2       | M    | none; B21 is built                 |
+| 11   | [B24](to-do/B24-gizmo-gamification.md)                   | Motivation: XP and levels, coins and shop, solo leagues, monsters | P2       | L    | none to start                      |
+| 12   | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                      | P3       | L    | rescued data decides               |
+| 13   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                          | P3       | M    | none                               |
+| 14   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                         | P3       | L    | B4                                 |
+| 15   | [B8](to-do/B08-notes.md)                                 | Notes                                                             | P3       | M    | real export contains notes         |
+| 16   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                   | P3       | L    | provider and key ADR (blocked)     |
+| 17   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                            | P3       | M    | none; independent, do B11 T2 first |
+| 18   | [B19](to-do/B19-coming-soon-triage.md)                   | Turn "coming soon" requests into decisions                        | P3       | S    | none; fed by GitHub issues         |
+| 19   | [B23](to-do/B23-mobile-follow-ups.md)                    | Mobile follow-ups: moving cards to a phone, gestures, nav         | P3       | M    | real phone use decides             |
 
 ### Partially done
 
 | Rank | ID                                                          | Item                                                | Priority | Size | Delivered here                                                                                                                                             | Remaining                 |
 | ---- | ----------------------------------------------------------- | --------------------------------------------------- | -------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate                      | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11), `study-keyboard` (PR #15) | T6 (4 specs), T7, T8, T10 |
-| 19   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR)                                                                                                                      | T2–T5                     |
+| 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR)                                                                                                                      | T2–T5                     |
 
 Items arrive here with their first merged slice (B12, B13 and B14 are also sliced but have not landed yet).
 
@@ -118,5 +119,6 @@ Native `ExportBundle` JSON is the backup and restore format; Anki is interchange
 
 ## Not planned
 
-Friends, leagues, XP, Monster Hunt, Gizmo Live, the Shop, public decks and sharing, mobile apps, accounts and sync; scheduled or unattended Gizmo
-scraping; anything that commits or pushes on its own. See [01-product-scope.md](../docs/01-product-scope.md).
+Friends, leagues against other people, Monster Hunt battles, Gizmo Live, sharing, accounts and sync; scheduled or unattended Gizmo scraping;
+anything that commits or pushes on its own. Solo XP, levels, coins, a cosmetic shop, solo leagues and a collection are
+[B24](to-do/B24-gizmo-gamification.md). See [01-product-scope.md](../docs/01-product-scope.md).

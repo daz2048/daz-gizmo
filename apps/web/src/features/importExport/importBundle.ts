@@ -297,6 +297,19 @@ export async function planImport(
     return { ...rest, id: localId, ...(mapped ? { folderId: mapped } : {}) };
   });
 
+  // Gizmo's order is structure the app never edits, so a merge keeps it current on items it skips.
+  if (!overwrite) {
+    for (const { item, existing, repeat } of folderRes) {
+      if (!repeat && existing && item.origin && existing.position !== item.position)
+        folders.push({ ...existing, position: item.position });
+    }
+    for (const { item, existing, repeat } of deckRes) {
+      if (!repeat && existing && item.origin && item.position !== undefined)
+        if (existing.position !== item.position)
+          decks.push({ ...existing, position: item.position });
+    }
+  }
+
   // Cards stay out when they or their deck were deleted here. Their bundle history is kept only when
   // it can attach to a deleted card's id; anything else would point at a card that does not exist.
   const leftOutCard = (r: Resolution<(typeof bundle.cards)[number]>) =>

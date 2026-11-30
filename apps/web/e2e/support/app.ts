@@ -51,3 +51,15 @@ export async function importBundleThroughUi(page: Page, file: string = FIXTURE_P
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
+
+/**
+ * Switches the running study session to another question style. Flashcards are the saved default, so
+ * specs that need typed, multiple-choice or native questions choose Mixed for that session only.
+ */
+export async function useSessionStyle(page: Page, style: 'mixed' | 'flashcard') {
+  const button = page.getByRole('button', { name: /Style/ });
+  await button.click();
+  await page.getByLabel('Question style').selectOption(style);
+  await button.click();
+  await expect(page.getByLabel('Question style')).toBeHidden();
+}

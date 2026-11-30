@@ -125,5 +125,26 @@
       "noOther": "Nie ma innej talii, do której można przenieść tę fiszkę.",
       "label": "Przenieś do talii"
     }
+  },
+  "nav": {
+    "breadcrumb": "Ścieżka nawigacji",
+    "myDecks": "Moje talie",
+    "studyDeck": "Ucz się talii",
+    "studyDeckNamed": "Ucz się talii <hidden>{{title}}</hidden>",
+    "nothingToStudy": "Nie ma jeszcze fiszek do nauki"
+  },
+  "folder": {
+    "summary_one": "{{count}} fiszka · {{due}} do powtórki · {{unseen}} nowych",
+    "summary_few": "{{count}} fiszki · {{due}} do powtórki · {{unseen}} nowych",
+    "summary_many": "{{count}} fiszek · {{due}} do powtórki · {{unseen}} nowych",
+    "summary_other": "{{count}} fiszki · {{due}} do powtórki · {{unseen}} nowych",
+    "subdecks": "Podtalie ({{n}})",
+    "ownCards": "Fiszki ({{n}})",
+    "openOwn_one": "Otwórz {{count}} fiszkę w {{title}}",
+    "openOwn_few": "Otwórz {{count}} fiszki w {{title}}",
+    "openOwn_many": "Otwórz {{count}} fiszek w {{title}}",
+    "openOwn_other": "Otwórz {{count}} fiszki w {{title}}",
+    "empty": "Ta talia jest pusta.",
+    "notFoundBody": "Mogła zostać usunięta. <back>Wróć do Moich talii</back>"
   }
 }

@@ -7,7 +7,7 @@ Timestamps are epoch milliseconds.
 
 ```ts
 folders      { id, parentId?, name, position, createdAt, updatedAt, origin? }                // idx: parentId
-decks        { id, folderId?, title, description?, archivedAt?, createdAt, updatedAt,
+decks        { id, folderId?, title, description?, position?, archivedAt?, createdAt, updatedAt,
                origin?: { source:'gizmo', gizmoId, scrapedAt } }                              // idx: folderId, origin.gizmoId
 cards        { id, deckId, type, position, content, starred, createdAt, updatedAt,
                origin?: { source:'gizmo', gizmoId } }                                         // idx: deckId, [deckId+position], origin.gizmoId, starred
@@ -24,6 +24,12 @@ settings     { key, value }                                                     
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
 notes        { id, deckId?, title, md, createdAt, updatedAt }                                 // Phase 2/3, only if the data shows usage
 ```
+
+Imported Gizmo decks become a tree: a Gizmo deck with subdecks is a folder, and a deck with cards is a deck; one that has both is a
+folder plus a deck with the same Gizmo id, which the app shows as that folder's own "Cards" list. Folders and decks share one order
+inside their parent through `position`, taken from Gizmo's `child_decks` order, so the app lists subdecks exactly as Gizmo does
+(empty subdecks included). Decks without a `position` (created here) follow, by title. A merge import keeps the `position` of
+already-imported Gizmo folders and decks current, since the app never edits it.
 
 `schedule` is the flat, JSON-friendly state of the FSRS scheduler (see [04-study-engine.md](04-study-engine.md)).
 
@@ -53,12 +59,12 @@ is not a highlight.
 > The exact mapping from Gizmo's real payload is finalised after recon (ADR 0003). The normaliser maps whatever Gizmo returns to
 > `Rich`; anything unmappable is listed in the report and kept in `data/raw/`, never silently dropped.
 
-## `ExportBundle v5` (the contract between exporter and app)
+## `ExportBundle v6` (the contract between exporter and app)
 
 ```jsonc
 {
   "schema": "daz-gizmo/bundle",
-  "version": 5,
+  "version": 6,
   "exportedAt": 1764417600000,
   "source": "gizmo", // or "app-backup"
   "folders": [],
@@ -70,7 +76,7 @@ is not a highlight.
   "deletions": [], // { kind: "deck" | "card", id, gizmoId?, deletedAt }; empty in Gizmo exports
   "mascots": [], // { id: sha256, name, mime, width, height, animated, addedAt }; bytes in media[]; backups only
   "settings": {
-    "study": { "newPerDay": 20, "questionMode": "mixed", "desiredRetention": 0.9 },
+    "study": { "newPerDay": 20, "questionMode": "flashcard", "desiredRetention": 0.9 },
     "appearance": { "mascot": "builtin:owl" }, // or "upload:<sha256>"
   }, // optional, backups only
 }
@@ -106,6 +112,7 @@ Version history (a change to the contract needs a bump and a migration in `parse
 | 3       | Optional `settings.study` section so a restore brings back the study preferences. v1 and v2 bundles are upgraded on parse; no data changes            |
 | 4       | `deletions` section; review logs of a deleted card are valid. v1 to v3 bundles are upgraded on parse (`deletions` defaults to empty)                  |
 | 5       | `mascots` section and `settings.appearance.mascot`. Every mascot must be listed in `media`. v1 to v4 bundles are upgraded on parse (`mascots` empty)  |
+| 6       | Optional `decks[].position`, so folders and decks share Gizmo's order inside their parent. v1 to v5 bundles are upgraded on parse; no data changes    |
 
-Files written before a bump (v1 to v4 backups and exports) stay importable. Everything written now is v5, so an older build of the app
+Files written before a bump (v1 to v5 backups and exports) stay importable. Everything written now is v6, so an older build of the app
 cannot read a new backup.

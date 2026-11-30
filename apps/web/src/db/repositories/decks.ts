@@ -3,12 +3,17 @@ import type { AppDb } from '../dexie.ts';
 import type { DeckRow } from '../types.ts';
 import { deleteCardsByIds } from './cards.ts';
 
+/** Sorted by position, then title; use `buildDeckTree` for the order across folders. */
 export async function listDecks(db: AppDb, opts: { archived?: boolean } = {}): Promise<DeckRow[]> {
   const all = await db.decks.toArray();
   const wantArchived = opts.archived ?? false;
   return all
     .filter((d) => (d.archivedAt !== undefined) === wantArchived)
-    .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
+    .sort(
+      (a, b) =>
+        (a.position ?? Number.POSITIVE_INFINITY) - (b.position ?? Number.POSITIVE_INFINITY) ||
+        a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
+    );
 }
 
 export const getDeck = (db: AppDb, id: string) => db.decks.get(id);

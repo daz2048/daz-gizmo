@@ -9,7 +9,6 @@ import { i18n } from '../../i18n/index.ts';
 export const COMING_SOON = {
   social: 'titles.social',
   'study-groups': 'titles.studyGroups',
-  profile: 'titles.profile',
   history: 'titles.history',
   classmates: 'titles.classmates',
   gems: 'titles.gems',

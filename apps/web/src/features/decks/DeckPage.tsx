@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Button, buttonClass } from '../../components/Button.tsx';
+import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { ConfirmDialog, Dialog } from '../../components/Dialog.tsx';
 import { inputClass, SelectField } from '../../components/Field.tsx';
@@ -10,12 +10,15 @@ import { useToast } from '../../components/Toast.tsx';
 import { deleteCard, listDeckCards, moveCard, setStarred } from '../../db/repositories/cards.ts';
 import { countsPerDeck } from '../../db/repositories/counts.ts';
 import { listDecks } from '../../db/repositories/decks.ts';
+import { listFolders } from '../../db/repositories/folders.ts';
 import { getSchedules } from '../../db/repositories/schedule.ts';
 import type { CardRow } from '../../db/types.ts';
 import { useDebounced, useTick } from '../../lib/hooks.ts';
 import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
 import { getSearchIndex, searchIndex } from '../search/searchIndex.ts';
+import { DeckTrail, StudyDeckButton } from './DeckNavigation.tsx';
+import { buildDeckTree, folderTrail } from './tree.ts';
 
 const PAGE_SIZE = 50;
 
@@ -55,6 +58,7 @@ export function DeckPage() {
     async () => (await countsPerDeck(db, Date.now())).get(deckId),
     [db, deckId, tick],
   );
+  const folders = useLiveQuery(async () => buildDeckTree(await listFolders(db), []).folders, [db]);
   const otherDecks = useLiveQuery(
     async () => (await listDecks(db)).filter((d) => d.id !== deckId),
     [db, deckId],
@@ -126,11 +130,7 @@ export function DeckPage() {
 
   return (
     <div>
-      <p className="mb-2 text-sm">
-        <Link className="inline-flex items-center underline pointer-coarse:min-h-11" to="/">
-          {t('deck.backToAll')}
-        </Link>
-      </p>
+      <DeckTrail trail={folders ? folderTrail(folders, deck.folderId) : []} />
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{deck.title}</h1>
@@ -148,10 +148,8 @@ export function DeckPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link to={`/study/${deck.id}`} className={buttonClass('primary')}>
-            {t('deck.studyThis')}
-          </Link>
           <Button onClick={() => setDialog({ kind: 'edit' })}>{t('deck.addCard')}</Button>
+          <StudyDeckButton to={`/study/${deck.id}`} cards={cards.length} />
         </div>
       </header>
 

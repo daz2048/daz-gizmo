@@ -1,0 +1,29 @@
+{
+  "title": "Profil",
+  "intro": "Dein Fortschritt in diesem Browser. Nichts davon verlässt dein Gerät.",
+  "tabs": {
+    "label": "Profil",
+    "stats": "Statistik",
+    "decks": "Stapel"
+  },
+  "stats": {
+    "loading": "Statistik wird geladen…",
+    "streak": "Serie (Tage in Folge)",
+    "bestStreak": "Beste Serie",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "cards": "Karten",
+    "studied": "Gelernte Karten",
+    "reviews": "Wiederholungen",
+    "retention": "Behalten (90 Tage)",
+    "percent": "{{percent}} %",
+    "none": "–"
+  },
+  "decks": {
+    "loading": "Stapel werden geladen…",
+    "empty": "Noch keine Stapel. Sieh dir die <publicDecks>öffentlichen Stapel</publicDecks> an oder erstelle einen unter <myDecks>Meine Stapel</myDecks>.",
+    "summary_one": "{{count}} Karte · {{percent}} % gelernt",
+    "summary_other": "{{count}} Karten · {{percent}} % gelernt",
+    "manage": "Stapel verwalten"
+  }
+}

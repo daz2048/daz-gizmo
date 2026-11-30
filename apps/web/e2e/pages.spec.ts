@@ -86,10 +86,10 @@ test('the Pages build opens under its sub-address and keeps links inside it', as
 
 test('a deep link and a reload work, through the 404 fallback', async ({ page }) => {
   const failed = assetFailures(page);
-  const response = await page.goto(`${BASE}coming-soon/profile`);
+  const response = await page.goto(`${BASE}coming-soon/study-groups`);
   expect(response?.status()).toBe(404); // what GitHub Pages sends; the app takes over from 404.html
   await expect(page.getByTestId('coming-soon').getByRole('heading', { level: 1 })).toHaveText(
-    'Profile is not ready yet',
+    'Study groups is not ready yet',
   );
   await page.reload();
   await expect(page.getByTestId('coming-soon')).toBeVisible();
