@@ -3,7 +3,7 @@
 Julia Studyfox is a static site (no server), so it can be hosted on GitHub Pages for anyone to use. Each visitor's cards stay in their own browser
 (IndexedDB); the host never sees them.
 
-Live address: **https://daz2048.github.io/julia-studyfox/**
+Planned address: **https://daz2048.github.io/julia-studyfox/** (not live yet, see [Status](#status-ready-not-yet-published))
 
 ## How the build adapts
 
@@ -16,29 +16,48 @@ Live address: **https://daz2048.github.io/julia-studyfox/**
 - [e2e/pages.spec.ts](../apps/web/e2e/pages.spec.ts) builds with `VITE_BASE=/julia-studyfox/`, serves it with Pages' 404 behaviour and checks the
   sub-address, the deep link, a reload and the logo. It runs in `npm run t -- --area pages --e2e` and in the smoke profile.
 
+## Status: ready, not yet published
+
+The build, the 404 fallback and the workflow file are done and tested. Publishing has **not** happened, on purpose, because of one open decision:
+
+- Pull request #12 added `imports_gizmo_ai/` (Gizmo-derived deck snapshots and media, about 34 MB) and the built-in Public decks catalogue to this repository.
+  GitHub keeps a read-only `refs/pull/<n>/head` for every pull request, and those refs cannot be deleted by the repository owner. Making **this**
+  repository public would therefore expose that content, even after rewriting branch history.
+- The built site also contains the generated catalogue chunks, so any Pages site built from `main` serves Gizmo-derived deck content to the public.
+
+Choose one before publishing:
+
+1. **A new, clean public repository** (recommended): create `daz2048/julia-studyfox` from a single squashed commit of `main` **without** `imports_gizmo_ai/`,
+   `apps/web/src/features/publicDecks/catalog.generated.ts` and the Public decks page (or with the page showing "coming soon"). This repository stays
+   private. The history, PR refs and any personal data never leave it.
+2. **Publish with the catalogue**: only if you are sure you may redistribute that Gizmo content. Then the one-time setup below applies to the existing repository.
+
 ## One-time setup (repository owner)
 
-1. **Make the repository public** (Settings → General → Danger zone), after checking that history holds nothing private. The audit that was run before
-   this repository was published is in the [progress log](#progress-log).
+1. **Make the repository public** (Settings → General → Danger zone) once the decision above is made and the content of the repository (and of its pull
+   request refs) has been checked.
 2. **Turn on Pages**: Settings → Pages → Build and deployment → Source: **GitHub Actions** (or run
    `gh api -X POST repos/daz2048/julia-studyfox/pages -f build_type=workflow`).
 3. **Add the workflow**: copy [deploy/pages.yml](deploy/pages.yml) to `.github/workflows/pages.yml` and push to `main`. (It is kept here because the
    organisation policy blocks Copilot from writing workflow files.) The first run publishes the site; later pushes to `main` update it.
+4. If the repository name is not `julia-studyfox`, set `VITE_BASE` accordingly (the workflow derives it from the repository name) and update `REPO_URL`
+   in [project.ts](../apps/web/src/lib/project.ts), which the "in progress" pages link to.
 
 To publish by hand without Actions, build with `VITE_BASE=/julia-studyfox/ npm run build -w @julia-studyfox/web` and publish `apps/web/dist` to a `gh-pages`
 branch, then choose that branch as the Pages source.
 
-## What is, and is not, published
+## What a public site must not contain
 
-Only the built app is published: no `data/`, no Gizmo exports, no `imports_gizmo_ai/`. Those folders are ignored or never committed; the
-`guard.privacy-paths`, `guard.secrets` and `guard.no-network-dist` stages in `npm run verify` check the repository and the build.
+No `data/` content, no personal backups or exports, no `.env`, no browser profile. They are ignored or never committed, and `guard.privacy-paths`,
+`guard.secrets` and `guard.no-network-dist` in `npm run verify` check the repository and the build. For a public repository, also keep
+`data/bundles` and `data/backups` untracked (they hold your cards and study history) and decide about `imports_gizmo_ai/` as above.
 
 The site makes no network request of its own: the "Suggest this on GitHub" buttons are ordinary links that open GitHub in a new tab.
 
-## Progress log
+## Audit before this was written (2026-11-30)
 
-### 2026-11-30: published with the Studyfox look
-
-- The repository was renamed to `julia-studyfox`, audited and made public; Pages was enabled with the **GitHub Actions** source. See the pull request
-  that added this page for the audit details (secret scan of all pushed history, review of tracked fixtures, and confirmation that no Gizmo-owned
-  content is in pushed history).
+- All branches and commits pushed before PR #12: no tracked data, no secrets (the secret patterns matched only two synthetic test strings), no large
+  binaries except those added by PR #12.
+- The author name and the GitHub no-reply address appear in every commit; that is normal for a public repository but worth knowing.
+- The exporter and its fixtures are still in the repository. It is a read-only tool for backing up your own cards; Gizmo's terms forbid automated
+  copying, so decide whether a public repository should carry it.
