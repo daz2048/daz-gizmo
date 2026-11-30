@@ -8,7 +8,7 @@ export type ChangeKind =
   | 'restart'
   /** A card file the exporter or a backup dropped in data/: the app is told, nothing restarts. */
   | 'data'
-  /** The supervisor itself changed: only a manual `./start stop && ./start` picks it up. */
+  /** The supervisor itself changed: only a manual `./start-gizmo.sh stop && ./start-gizmo.sh` picks it up. */
   | 'service'
   /** App source: Vite hot-reloads it. */
   | 'hmr'
@@ -42,7 +42,7 @@ const EDITOR_NOISE =
 const MANIFEST = /^(package\.json|package-lock\.json|(apps|packages|tools)\/[^/]+\/package\.json)$/;
 const BUILD_CONFIG =
   /^(tsconfig\.base\.json|apps\/web\/(vite\.config\.[cm]?[jt]s|tsconfig[^/]*\.json|postcss\.config\.[cm]?[jt]s|tailwind\.config\.[cm]?[jt]s|\.env[^/]*))$/;
-const SERVICE_FILES = /^(start|\.nvmrc|scripts\/dev-service\/.+)$/;
+const SERVICE_FILES = /^(start-gizmo\.sh|\.nvmrc|scripts\/dev-service\/.+)$/;
 const HMR_SOURCES = /^(apps\/web\/(src|public)\/|packages\/[^/]+\/src\/)/;
 
 export function classifyPath(path: string): Classification {

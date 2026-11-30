@@ -33,25 +33,28 @@ Start with [docs/README.md](docs/README.md).
 ## Quick start
 
 ```bash
-./start            # installs dependencies, runs the app in the background, opens http://localhost:5173
-./start status     # also: stop, restart, skip, logs -f; ./start --foreground runs attached
+./start-gizmo.sh            # installs dependencies, runs the app in the background, opens http://localhost:5173
+./start-gizmo.sh status     # also: stop, restart, skip, logs -f; ./start-gizmo.sh --foreground runs attached
 ```
 
-`./start` (macOS and Linux) prints the branch, commit and worktree state, selects Node 26 through nvm
+`./start-gizmo.sh` (macOS and Linux) prints the branch, commit and worktree state, selects Node 26 through nvm
 (installing it if missing), and runs `npm install` only when dependencies changed since the last run.
-It opens the app in the default browser; use `./start -- --no-open` or `BROWSER=none ./start` to skip
+It opens the app in the default browser; use `./start-gizmo.sh -- --no-open` or `BROWSER=none ./start-gizmo.sh` to skip
 opening it. If port 5173 is occupied, it opens the URL but exits with an error: the process using that
-port might not be this app. See `./start -h`. The port is fixed on purpose: a different origin uses a
+port might not be this app. See `./start-gizmo.sh -h`. The port is fixed on purpose: a different origin uses a
 different, empty IndexedDB database.
 
 The app runs as a background service, so closing the terminal does not stop it. The service watches the repository: source edits
 hot-reload, while a changed `package.json`, lockfile or Vite/TypeScript config restarts the dev server (running `npm install` first when
 needed) after a 60 second notice in the web UI with **Restart now** and **Skip**. New or changed files in `data/bundles` and
 `data/backups` are announced in the app with their deck and card counts; nothing is imported without your confirmation. Logs are in
-`data/.run/service/service.log` (`./start logs -f`); add `--verbose` or `-debug` for more. Details: [B16](backlog/to-do/B16-always-on-start-service.md).
+`data/.run/service/service.log` (`./start-gizmo.sh logs -f`); add `--verbose` or `-debug` for more. Details: [B16](backlog/to-do/B16-always-on-start-service.md).
 
 For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
-`./start` never downloads browsers: when the versioned bootstrap marker is missing or stale, it offers to run `./bootstrap` interactively.
+`./start-gizmo.sh` never downloads browsers: when the versioned bootstrap marker is missing or stale, it offers to run `./bootstrap` interactively.
+`./bootstrap` also adds a `gizmo` alias (one marked block in `~/.zshrc`, or the bash startup file) that runs `./start-gizmo.sh` from any
+directory, for example `gizmo status` or `gizmo logs -f`; open a new terminal afterwards. It never replaces an alias you wrote yourself, and
+`--no-alias` skips it.
 `./bootstrap --check` changes nothing and lists the NEW/UPDATE/REPAIR decision, installed sizes and command readiness. On Linux it also
 launches all three browsers to verify host libraries; rerun `./bootstrap --with-deps` if they are missing. The disposable
 `./scripts/bootstrap/docker-smoke` validates the clean Debian case without making Docker an app runtime dependency.

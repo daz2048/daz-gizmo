@@ -65,7 +65,7 @@ function printHelp(full: boolean): void {
   say('  .smoke/logs/<time>/<stage-id>.log (newest 10 runs kept, gitignored) with a stages.jsonl.');
   say('  Quick loops: npm run t (changed files) and npm run t -- --area <name>.');
   say('\n' + out.bold('TROUBLESHOOTING'));
-  say('  "Node 26 is required": run nvm use (or ./start once), then re-run.');
+  say('  "Node 26 is required": run nvm use (or ./start-gizmo.sh once), then re-run.');
   say('  A filtered or resumed run is PARTIAL and is not regression evidence.');
   say('\n' + out.bold('PRIVACY'));
   say('  Logs hold test and tool output from synthetic data only; the live Gizmo steps never run.');

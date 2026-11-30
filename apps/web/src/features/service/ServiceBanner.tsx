@@ -88,7 +88,8 @@ export function ServiceNotices(p: ServiceNoticesProps) {
             </Button>
           }
         >
-          <strong>The dev server is not running.</strong> {s.lastError ?? 'See ./start logs.'}
+          <strong>The dev server is not running.</strong>{' '}
+          {s.lastError ?? 'See ./start-gizmo.sh logs.'}
         </Notice>
       ) : s.phase === 'restarting' ? (
         <Notice tone="amber" label="Restarting" testId="service-restarting">
@@ -170,7 +171,7 @@ export function ServiceNotices(p: ServiceNoticesProps) {
   );
 }
 
-/** Shows what the `./start` service is doing (restart countdown, new card files); renders nothing without it. */
+/** Shows what the `./start-gizmo.sh` service is doing (restart countdown, new card files); renders nothing without it. */
 export function ServiceBanner() {
   const service = useDevService();
   const [dismissed, setDismissed] = useState(loadDismissed);

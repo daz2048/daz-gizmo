@@ -277,7 +277,7 @@ export const AREAS: Record<string, Area> = {
   },
   start: {
     source: [
-      'start',
+      'start-gizmo.sh',
       'bootstrap',
       'scripts/lib',
       'scripts/bootstrap',
@@ -285,7 +285,7 @@ export const AREAS: Record<string, Area> = {
       'apps/web/src/features/service',
       'apps/web/src/components/AppShell.tsx',
     ],
-    unit: web('start', 'devService', 'serviceBanner'),
+    unit: web('start', 'devService', 'serviceBanner', 'bootstrapAlias'),
     e2e: [],
   },
   scripts: {

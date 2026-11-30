@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Developer setup for julia-studyfox (macOS and Linux, Bash 3.2+): Node, dependencies and Playwright.
-# ./start reads the versioned completion marker and offers this script; it never downloads browsers itself.
+# ./start-gizmo.sh reads the versioned completion marker and offers this script; it never downloads browsers itself.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,6 +13,7 @@ check_only=0
 state_only=0
 cross_requested=0
 with_deps=0
+skip_alias=0
 show_help=0
 full_help=0
 # shellcheck source=scripts/lib/setup.sh
@@ -26,12 +27,14 @@ print_help() {
   printf '  ./bootstrap               # install or repair Node, npm dependencies, Chromium, Firefox and WebKit\n'
   printf '  ./bootstrap --check       # read-only: print the plan, installed sizes and command readiness\n'
   printf '  ./bootstrap --cross       # explicit alias for a missing Firefox/WebKit cross-browser run\n'
-  printf '  ./bootstrap --with-deps   # also install Playwright system libraries on Linux (may use sudo)\n\n'
+  printf '  ./bootstrap --with-deps   # also install Playwright system libraries on Linux (may use sudo)\n'
+  printf '  ./bootstrap --no-alias    # set up everything except the gizmo shell alias\n\n'
   printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
   printf '  --check         Change nothing; exit 2 when a required item is missing or the marker is stale\n'
   printf '  --cross         Ensure all three browsers (the default); kept for cross-browser error guidance\n'
   printf '  --with-deps     Install Linux browser libraries with Playwright (Linux only; may request sudo)\n'
   printf '  --install       Run npm install even when dependencies look current\n'
+  printf '  --no-alias      Do not add the gizmo alias (which runs ./start-gizmo.sh from any directory)\n'
   printf '  -v, --version   Print the script version\n'
   printf '  -h, --help      Show this help (add --full for the full guide)\n'
   printf '  -debug          Timings, paths and install-log tails on stderr\n'
@@ -41,15 +44,20 @@ print_help() {
     return
   fi
   printf '\n%sDETAILS%s\n' "$c_bold" "$c_reset"
-  printf '  ./start ensures only app runtime needs (Node and npm dependencies). Its interactive offer and this\n'
+  printf '  ./start-gizmo.sh ensures only app runtime needs (Node and npm dependencies). Its interactive offer and this\n'
   printf '  script use %s, a versioned no-network marker containing only versions,\n' "$bootstrap_marker"
   printf '  hashes and Playwright cache directories. It becomes stale when bootstrap, manifests, Node major,\n'
-  printf '  platform or browser files change. The next ./start offers to repair or update it; --check explains why.\n'
+  printf '  platform or browser files change. The next ./start-gizmo.sh offers to repair or update it; --check explains why.\n'
   printf '  Default installs are repair-only: existing matching browser builds are left alone, and a new Playwright\n'
   printf '  version causes only its new builds to download. Chromium includes its headless shell. Firefox and WebKit\n'
   printf '  are required even though only the E2E_BROWSERS=cross @core specs use them.\n'
   printf '  Browsers use PLAYWRIGHT_BROWSERS_PATH (by default ~/Library/Caches/ms-playwright on macOS or\n'
   printf '  ~/.cache/ms-playwright on Linux). Sizes are shown after discovery.\n'
+  printf '\n%sGIZMO ALIAS%s\n' "$c_bold" "$c_reset"
+  printf '  Adds alias gizmo, pointing at this checkout'"'"'s start-gizmo.sh, inside one marked block of ~/.zshrc (zsh) or\n'
+  printf '  ~/.bash_profile (bash on macOS) or ~/.bashrc (bash on Linux). Re-running updates the block in place, for\n'
+  printf '  example after moving the checkout. An alias gizmo you wrote yourself is never replaced. Remove the alias by\n'
+  printf '  deleting the marked block; --check reports its state but never edits the file.\n'
   printf '\n%sLINUX AND DOCKER%s\n' "$c_bold" "$c_reset"
   printf '  The shell has to work natively on macOS Bash 3.2+ and Linux Bash 5.x. Native Linux installs are\n'
   printf '  verified by launching all three headless browsers, which catches missing shared libraries. If that\n'
@@ -80,6 +88,7 @@ while [[ $# -gt 0 ]]; do
     --cross) cross_requested=1 ;;
     --with-deps) with_deps=1 ;;
     --install) force_install=1 ;;
+    --no-alias) skip_alias=1 ;;
     -v | --version)
       printf 'julia-studyfox bootstrap %s\n' "$BOOTSTRAP_VERSION"
       exit 0
@@ -352,8 +361,21 @@ mark() {
 commands_ready=$ready_browsers
 if [[ "$os_name" == "Linux" && $linux_libraries_ready -eq 0 ]]; then commands_ready=0; fi
 
+if [[ $skip_alias -eq 0 ]]; then
+  heading "Shell alias"
+  if [[ $check_only -eq 1 ]]; then
+    alias_status="$(alias_state)"
+    case "$alias_status" in
+      ready) ok "alias ${alias_name} ${c_dim}($(alias_rc_file))${c_reset}" ;;
+      *) warn "alias ${alias_name}: $alias_status ${c_dim}(./bootstrap adds it unless --no-alias is given)${c_reset}" ;;
+    esac
+  else
+    ensure_alias
+  fi
+fi
+
 heading "Ready"
-info "App" "$(mark "$deps_ready") ./start"
+info "App" "$(mark "$deps_ready") ./start-gizmo.sh${c_dim} (or gizmo, after the alias is added)${c_reset}"
 info "Verify" "$(mark "$deps_ready") npm run verify"
 info "Browser tests" "$(mark "$commands_ready") npm run test:e2e"
 info "Exporter" "$(mark "$commands_ready") npm run export:login"

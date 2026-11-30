@@ -1,11 +1,19 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(import.meta.dirname, '../../..');
-const startScript = join(repoRoot, 'start');
+const startScript = join(repoRoot, 'start-gizmo.sh');
 const fixtures: string[] = [];
 
 function runStart(
@@ -18,7 +26,7 @@ function runStart(
   fixtures.push(dir);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
-  writeFileSync(join(dir, 'start'), readFileSync(startScript), { mode: 0o755 });
+  writeFileSync(join(dir, 'start-gizmo.sh'), readFileSync(startScript), { mode: 0o755 });
   writeFileSync(
     join(dir, 'bootstrap'),
     `#!/usr/bin/env bash
@@ -73,7 +81,7 @@ exit "\${MOCK_OPEN_FAIL:-0}"`,
   };
   const result = spawnSync(
     'bash',
-    [join(dir, 'start'), ...(attached ? ['--foreground'] : []), ...args],
+    [join(dir, 'start-gizmo.sh'), ...(attached ? ['--foreground'] : []), ...args],
     {
       cwd: dir,
       env,
@@ -87,7 +95,7 @@ exit "\${MOCK_OPEN_FAIL:-0}"`,
 afterEach(() => {
   for (const dir of fixtures.splice(0)) {
     // A background test may have left a service behind; stop it before deleting its directory.
-    spawnSync('bash', [join(dir, 'start'), 'stop'], { cwd: dir, env: process.env });
+    spawnSync('bash', [join(dir, 'start-gizmo.sh'), 'stop'], { cwd: dir, env: process.env });
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -188,7 +196,7 @@ describe('startup browser opening', () => {
       PATH: `${join(dir, 'bin')}${delimiter}${process.env.PATH}`,
       REAL_NODE: process.execPath,
     };
-    const status = spawnSync('bash', [join(dir, 'start'), 'status'], {
+    const status = spawnSync('bash', [join(dir, 'start-gizmo.sh'), 'status'], {
       cwd: dir,
       env,
       encoding: 'utf8',
@@ -199,13 +207,13 @@ describe('startup browser opening', () => {
     const log = readFileSync(join(dir, 'data/.run/service/service.log'), 'utf8');
     expect(log).toContain('dev server ready');
 
-    const stop = spawnSync('bash', [join(dir, 'start'), 'stop'], {
+    const stop = spawnSync('bash', [join(dir, 'start-gizmo.sh'), 'stop'], {
       cwd: dir,
       env,
       encoding: 'utf8',
     });
     expect(stop.stdout).toContain('stopped');
-    const after = spawnSync('bash', [join(dir, 'start'), 'status'], {
+    const after = spawnSync('bash', [join(dir, 'start-gizmo.sh'), 'status'], {
       cwd: dir,
       env,
       encoding: 'utf8',
@@ -220,7 +228,7 @@ function bootstrapFixture() {
   const bin = join(dir, 'bin');
   mkdirSync(bin);
   writeFileSync(join(dir, 'bootstrap'), readFileSync(join(repoRoot, 'bootstrap')), { mode: 0o755 });
-  writeFileSync(join(dir, 'start'), '#!/usr/bin/env bash\n', { mode: 0o755 });
+  writeFileSync(join(dir, 'start-gizmo.sh'), '#!/usr/bin/env bash\n', { mode: 0o755 });
   for (const sub of ['scripts/lib', 'scripts/bootstrap']) {
     cpSync(join(repoRoot, sub), join(dir, sub), { recursive: true });
   }
@@ -287,6 +295,9 @@ done`,
     MOCK_LINUX_LIBS: join(dir, 'linux-libs'),
     REAL_NODE: process.execPath,
     MOCK_OS: 'Darwin',
+    // Keeps the gizmo alias step away from the developer's real shell startup file.
+    SHELL: '/bin/zsh',
+    ZDOTDIR: dir,
   };
   const run = (args: string[] = [], extraEnv: Record<string, string> = {}) =>
     spawnSync('bash', [join(dir, 'bootstrap'), ...args], {
@@ -302,7 +313,8 @@ done`,
     }
   };
   const markerPath = () => join(dir, 'node_modules/.julia-studyfox-bootstrap.json');
-  return { run, calls, markerPath };
+  const rcPath = join(dir, '.zshrc');
+  return { run, calls, markerPath, rcPath };
 }
 
 describe('bootstrap', () => {
@@ -315,9 +327,10 @@ describe('bootstrap', () => {
   });
 
   it('installs dependencies and all three browser engines by default', () => {
-    const { run, calls } = bootstrapFixture();
+    const { run, calls, rcPath } = bootstrapFixture();
     const result = run();
     expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(rcPath, 'utf8')).toContain(`alias gizmo=${dirname(rcPath)}/start-gizmo.sh`);
     expect(calls()).toBe('install\nplaywright install chromium firefox webkit\n');
     expect(result.stdout).toContain('Chromium');
     expect(result.stdout).toContain('Firefox');
@@ -326,6 +339,13 @@ describe('bootstrap', () => {
     const check = run(['--check']);
     expect(check.status, check.stderr).toBe(0);
     expect(calls()).toBe('install\nplaywright install chromium firefox webkit\n');
+  });
+
+  it('--check and --no-alias leave the shell startup file alone', () => {
+    const { run, rcPath } = bootstrapFixture();
+    expect(run(['--check']).stdout).toContain('alias gizmo: missing');
+    expect(run(['--no-alias']).status).toBe(0);
+    expect(existsSync(rcPath)).toBe(false);
   });
 
   it('--cross is an explicit alias for the full default browser set', () => {

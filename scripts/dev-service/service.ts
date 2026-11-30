@@ -260,9 +260,9 @@ export class Service {
     const key = `${rel}:${hash}`;
     if (this.serviceNoteHash === key) return;
     this.serviceNoteHash = key;
-    this.serviceNote = `${reason}. Run ./start stop && ./start to use it.`;
+    this.serviceNote = `${reason}. Run ./start-gizmo.sh stop && ./start-gizmo.sh to use it.`;
     this.log.warn(
-      `${reason}; the running service keeps its old code until ./start stop && ./start`,
+      `${reason}; the running service keeps its old code until ./start-gizmo.sh stop && ./start-gizmo.sh`,
     );
     this.broadcast();
   }
@@ -481,7 +481,7 @@ export class Service {
     }
     if (this.portBusyLine) {
       // Retrying cannot help: another process owns the fixed port or this project's dev lock.
-      this.lastError = `${this.portBusyLine} Stop that process, then run ./start restart`;
+      this.lastError = `${this.portBusyLine} Stop that process, then run ./start-gizmo.sh restart`;
       this.log.error(this.lastError);
       this.setPhase('failed');
       return;
@@ -489,7 +489,7 @@ export class Service {
     const now = Date.now();
     this.crashTimes = [...this.crashTimes.filter((t) => now - t < CRASH_WINDOW_MS), now];
     if (this.crashTimes.length >= MAX_CRASHES) {
-      this.lastError = `dev server crashed ${MAX_CRASHES} times in a minute; fix the error in the log, then save a file or run ./start restart`;
+      this.lastError = `dev server crashed ${MAX_CRASHES} times in a minute; fix the error in the log, then save a file or run ./start-gizmo.sh restart`;
       this.log.error(this.lastError);
       this.setPhase('failed');
       return;

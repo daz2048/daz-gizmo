@@ -1,5 +1,5 @@
-# Shared setup helpers for ./start and ./bootstrap (Bash 3.2+). Source it from the repository root after setting
-# script_cmd (for example ./start), debug (0 or 1) and force_install (0 or 1).
+# Shared setup helpers for ./start-gizmo.sh and ./bootstrap (Bash 3.2+). Source it from the repository root after setting
+# script_cmd (for example ./start-gizmo.sh), debug (0 or 1) and force_install (0 or 1).
 # shellcheck shell=bash
 # shellcheck disable=SC2034,SC2154 # Colours are used and the settings are set by the sourcing scripts.
 
@@ -165,7 +165,7 @@ process.stdout.write(hash.digest("hex"));
 ' bootstrap scripts/lib/setup.sh scripts/bootstrap/verify-browsers.mjs
 }
 
-# Prints "kind|explanation". The state is cheap enough for ./start: it reads a marker and recorded paths,
+# Prints "kind|explanation". The state is cheap enough for ./start-gizmo.sh: it reads a marker and recorded paths,
 # and never invokes npm, npx, the network, or a browser.
 bootstrap_marker_state() {
   local dependency_fingerprint scripts_fingerprint
@@ -247,7 +247,7 @@ console.log("ready|the versioned bootstrap record is current");
 NODE
 }
 
-# Records the successful browser locations so ./start can make a no-network decision later.
+# Records the successful browser locations so ./start-gizmo.sh can make a no-network decision later.
 write_bootstrap_marker() {
   local playwright_version="$1" browser_rows="$2" linux_libraries_verified="$3"
   mkdir -p node_modules
@@ -290,4 +290,71 @@ writeFileSync(
   )}\n`,
 );
 NODE
+}
+
+# The `gizmo` shell alias. It lives in one marked block of the login shell's startup file, so it can be
+# updated in place (for example when the checkout moves) and removed by deleting the block.
+alias_name="gizmo"
+alias_begin="# >>> julia-studyfox alias (managed by ./bootstrap) >>>"
+alias_end="# <<< julia-studyfox alias <<<"
+
+# Prints the startup file for the user's login shell, or nothing for shells this script does not edit.
+alias_rc_file() {
+  case "$(basename "${SHELL:-}")" in
+    zsh) printf '%s/.zshrc' "${ZDOTDIR:-$HOME}" ;;
+    bash)
+      if [[ "$(uname -s)" == "Darwin" ]]; then printf '%s/.bash_profile' "$HOME"; else printf '%s/.bashrc' "$HOME"; fi
+      ;;
+  esac
+}
+
+alias_line() { printf 'alias %s=%q' "$alias_name" "$repo_root/start-gizmo.sh"; }
+
+# Prints ready, missing, stale (points elsewhere), foreign (a gizmo alias this script did not write) or unsupported.
+alias_state() {
+  local rc
+  rc="$(alias_rc_file)"
+  if [[ -z "$rc" ]]; then
+    printf 'unsupported'
+  elif [[ -f "$rc" ]] && grep -qxF "$alias_begin" "$rc"; then
+    if grep -qxF "$(alias_line)" "$rc"; then printf 'ready'; else printf 'stale'; fi
+  elif [[ -f "$rc" ]] && grep -Eq "^[[:space:]]*alias[[:space:]]+${alias_name}=" "$rc"; then
+    printf 'foreign'
+  else
+    printf 'missing'
+  fi
+}
+
+# Installs or refreshes the alias and reports what happened; never replaces an alias the user wrote.
+ensure_alias() {
+  local state rc tmp
+  state="$(alias_state)"
+  rc="$(alias_rc_file)"
+  case "$state" in
+    ready) ok "alias ${alias_name} ${c_dim}($rc)${c_reset}" ;;
+    unsupported)
+      warn "alias ${alias_name} not installed: unsupported shell ${SHELL:-unknown}. Add this to your shell startup file:"
+      printf '    %s\n' "$(alias_line)"
+      ;;
+    foreign)
+      warn "alias ${alias_name} not installed: $rc already defines its own ${alias_name} alias"
+      ;;
+    missing)
+      mkdir -p "$(dirname "$rc")"
+      if [[ -s "$rc" ]]; then printf '\n' >>"$rc"; fi
+      printf '%s\n%s\n%s\n' "$alias_begin" "$(alias_line)" "$alias_end" >>"$rc"
+      ok "alias ${alias_name} added to $rc ${c_dim}(open a new terminal, or run: source $rc)${c_reset}"
+      ;;
+    stale)
+      tmp="$(mktemp)"
+      ALIAS_LINE="$(alias_line)" awk -v b="$alias_begin" -v e="$alias_end" '
+        $0 == b { print; print ENVIRON["ALIAS_LINE"]; skip = 1; next }
+        $0 == e { skip = 0 }
+        !skip { print }
+      ' "$rc" >"$tmp"
+      cat "$tmp" >"$rc"
+      rm -f "$tmp"
+      ok "alias ${alias_name} updated in $rc ${c_dim}(open a new terminal, or run: source $rc)${c_reset}"
+      ;;
+  esac
 }

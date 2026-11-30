@@ -30,7 +30,7 @@ export interface Snapshot {
     restartInMs: number | null;
     skipped: boolean;
   } | null;
-  /** Set when the supervisor scripts themselves changed (needs a manual `./start stop && ./start`). */
+  /** Set when the supervisor scripts themselves changed (needs a manual `./start-gizmo.sh stop && ./start-gizmo.sh`). */
   service: string | null;
   data: DataNotice[];
 }

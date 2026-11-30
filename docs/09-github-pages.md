@@ -7,7 +7,7 @@ Planned address: **https://daz2048.github.io/julia-studyfox/** (not live yet, se
 
 ## How the build adapts
 
-- `VITE_BASE` sets the address the app is served under. It is `/` by default (local use, `./start`, tests) and `/julia-studyfox/` for Pages.
+- `VITE_BASE` sets the address the app is served under. It is `/` by default (local use, `./start-gizmo.sh`, tests) and `/julia-studyfox/` for Pages.
   [vite.config.ts](../apps/web/vite.config.ts) passes it to Vite as `base`; [App.tsx](../apps/web/src/App.tsx) gives the router the same `basename`.
 - GitHub Pages answers an unknown address with its 404 page. The build copies `index.html` to `404.html`, so a deep link such as
   `/julia-studyfox/coming-soon/social`, or a reload on any page, loads the app, which then shows the right screen.
