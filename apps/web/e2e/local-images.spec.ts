@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './support/test.ts';
 
 // Same 1x1 PNG the unit tests use.
 const PNG = Buffer.from(
@@ -55,21 +56,28 @@ test('a stored image still renders under the page policy', async ({ page }) => {
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
 });
 
-test('the page policy blocks an image from another origin even if one reached the DOM', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const directive = await page.evaluate(
-    (host) =>
-      new Promise<string>((resolve) => {
-        document.addEventListener('securitypolicyviolation', (e) => resolve(e.violatedDirective), {
-          once: true,
-        });
-        const img = new Image();
-        img.src = `https://${host}/policy.png`;
-        document.body.append(img);
-      }),
-    REMOTE_HOST,
-  );
-  expect(directive).toMatch(/^img-src/);
+test.describe('page policy', () => {
+  // The browser reports the blocked image as a console error; that is the behaviour under test.
+  test.use({ allowedProblems: [/Content Security Policy/i] });
+
+  test('blocks an image from another origin even if one reached the DOM', async ({ page }) => {
+    await page.goto('/');
+    const directive = await page.evaluate(
+      (host) =>
+        new Promise<string>((resolve) => {
+          document.addEventListener(
+            'securitypolicyviolation',
+            (e) => resolve(e.violatedDirective),
+            {
+              once: true,
+            },
+          );
+          const img = new Image();
+          img.src = `https://${host}/policy.png`;
+          document.body.append(img);
+        }),
+      REMOTE_HOST,
+    );
+    expect(directive).toMatch(/^img-src/);
+  });
 });

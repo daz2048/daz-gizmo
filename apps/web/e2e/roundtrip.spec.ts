@@ -1,31 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { highlightsOf, parseBundle, type Card } from '@daz-gizmo/core';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const FIXTURE = join(here, 'fixtures', 'synthetic-bundle.json');
-const fixture = parseBundleFile(FIXTURE);
-
-function parseBundleFile(path: string) {
-  const parsed = parseBundle(JSON.parse(readFileSync(path, 'utf8')));
-  if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
-  return parsed.value;
-}
-
-const COUNT_KEYS = ['folders', 'decks', 'cards', 'schedule', 'reviewLogs', 'media'] as const;
-
-async function readCounts(page: Page): Promise<Record<(typeof COUNT_KEYS)[number], number>> {
-  await page.goto('/settings');
-  const out = {} as Record<(typeof COUNT_KEYS)[number], number>;
-  for (const key of COUNT_KEYS) {
-    const locator = page.getByTestId(`count-${key}`);
-    await expect(locator).toHaveText(/^\d+$/);
-    out[key] = Number(await locator.innerText());
-  }
-  return out;
-}
+import { type Locator, type Page } from '@playwright/test';
+import { highlightsOf, type Card } from '@daz-gizmo/core';
+import { FIXTURE_PATH, fixtureBundle, readBundle, readCounts } from './support/app.ts';
+import { expect, test } from './support/test.ts';
 
 const textOf = (card: Card): string => {
   switch (card.type) {
@@ -48,9 +24,11 @@ const textOf = (card: Card): string => {
 
 /** Finds the fixture card a question belongs to: by its full text, else by its leading label, e.g. "Alpha fact 3:". */
 function cardFor(questionText: string): Card | undefined {
-  const exact = fixture.cards.find((c) => textOf(c) !== '' && questionText.includes(textOf(c)));
+  const exact = fixtureBundle.cards.find(
+    (c) => textOf(c) !== '' && questionText.includes(textOf(c)),
+  );
   if (exact) return exact;
-  return fixture.cards.find((c) => {
+  return fixtureBundle.cards.find((c) => {
     const key = textOf(c).split(':')[0];
     return key !== undefined && key.length > 3 && questionText.includes(`${key}:`);
   });
@@ -168,44 +146,34 @@ async function studyUntilSummary(page: Page, kinds: Set<Kind>, max = 30): Promis
   throw new Error(`session did not finish within ${max} answers`);
 }
 
-test('import → study → backup → wipe → restore keeps everything identical', async ({
+test('import → study → backup → wipe → restore keeps everything identical @core', async ({
   page,
-  context,
 }) => {
-  const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
-  // Headless Chromium cannot drive the native file pickers; exercise the download fallback instead.
-  await context.addInitScript(() => {
-    Reflect.deleteProperty(window, 'showSaveFilePicker');
-    Reflect.deleteProperty(window, 'showDirectoryPicker');
-  });
-
   // ---- import through the UI file input
   await page.goto('/settings');
-  await page.getByTestId('import-input').setInputFiles(FIXTURE);
+  await page.getByTestId('import-input').setInputFiles(FIXTURE_PATH);
   const importDialog = page.getByRole('dialog', { name: 'Import bundle' });
   await expect(importDialog.getByRole('row', { name: /^Cards/ }).getByRole('cell')).toHaveText([
-    String(fixture.cards.length),
+    String(fixtureBundle.cards.length),
     '0',
     '0',
   ]);
   await importDialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(importDialog).toBeHidden();
-  await expect(page.getByTestId('count-cards')).toHaveText(String(fixture.cards.length));
+  await expect(page.getByTestId('count-cards')).toHaveText(String(fixtureBundle.cards.length));
   await expect(page.getByTestId('count-decks')).toHaveText('3');
   await expect(page.getByTestId('backup-banner')).toBeVisible();
 
   // importing the same file again must not duplicate anything
-  await page.getByTestId('import-input').setInputFiles(FIXTURE);
+  await page.getByTestId('import-input').setInputFiles(FIXTURE_PATH);
   await expect(importDialog.getByRole('row', { name: /^Cards/ }).getByRole('cell')).toHaveText([
     '0',
     '0',
-    String(fixture.cards.length),
+    String(fixtureBundle.cards.length),
   ]);
   await importDialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(importDialog).toBeHidden();
-  await expect(page.getByTestId('count-cards')).toHaveText(String(fixture.cards.length));
+  await expect(page.getByTestId('count-cards')).toHaveText(String(fixtureBundle.cards.length));
   await expect(page.getByTestId('count-decks')).toHaveText('3');
 
   // ---- the home page lists the decks with due/new badges
@@ -249,7 +217,7 @@ test('import → study → backup → wipe → restore keeps everything identica
   expect(kinds.has('flashcard')).toBe(true);
 
   const before = await readCounts(page);
-  expect(before.cards).toBe(fixture.cards.length);
+  expect(before.cards).toBe(fixtureBundle.cards.length);
   expect(before.schedule).toBeGreaterThanOrEqual(20);
   expect(before.reviewLogs).toBeGreaterThanOrEqual(20);
 
@@ -265,7 +233,7 @@ test('import → study → backup → wipe → restore keeps everything identica
   expect(download.suggestedFilename()).toMatch(/^daz-gizmo-backup-\d{8}-\d{4}\.json$/);
   const backupPath = test.info().outputPath('backup.json');
   await download.saveAs(backupPath);
-  const backup = parseBundleFile(backupPath);
+  const backup = readBundle(backupPath);
   expect(backup.source).toBe('app-backup');
   expect(backup.settings?.study?.newPerDay).toBe(7);
   expect(backup.cards).toHaveLength(before.cards);
@@ -307,18 +275,9 @@ test('import → study → backup → wipe → restore keeps everything identica
   await expect(page.getByTestId('deck-row')).toHaveCount(3);
   await page.getByRole('link', { name: 'Alpha facts', exact: true }).click();
   await expect(page.getByTestId('card-row')).toHaveCount(12);
-
-  expect(problems).toEqual([]);
 });
 
-test('author native card types, study them, and restore their backup', async ({
-  page,
-  context,
-}) => {
-  await context.addInitScript(() => {
-    Reflect.deleteProperty(window, 'showSaveFilePicker');
-    Reflect.deleteProperty(window, 'showDirectoryPicker');
-  });
+test('author native card types, study them, and restore their backup', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'New deck' }).click();
   const deckDialog = page.getByRole('dialog', { name: 'New deck' });
@@ -380,7 +339,7 @@ test('author native card types, study them, and restore their backup', async ({
   await page.getByRole('button', { name: 'Export backup' }).click();
   const firstPath = test.info().outputPath('authored-before-study.json');
   await (await firstDownload).saveAs(firstPath);
-  const authored = parseBundleFile(firstPath).cards;
+  const authored = readBundle(firstPath).cards;
   expect(authored).toHaveLength(4);
 
   await page.goto('/');
@@ -406,7 +365,7 @@ test('author native card types, study them, and restore their backup', async ({
   await page.getByRole('button', { name: 'Export backup' }).click();
   const backupPath = test.info().outputPath('authored-after-study.json');
   await (await download).saveAs(backupPath);
-  const backup = parseBundleFile(backupPath);
+  const backup = readBundle(backupPath);
   expect(backup.cards).toEqual(authored);
   expect(backup.reviewLogs).toHaveLength(4);
   await page.evaluate(
@@ -429,7 +388,7 @@ test('author native card types, study them, and restore their backup', async ({
   await page.getByRole('button', { name: 'Export backup' }).click();
   const restoredPath = test.info().outputPath('authored-restored.json');
   await (await restoredDownload).saveAs(restoredPath);
-  const restored = parseBundleFile(restoredPath);
+  const restored = readBundle(restoredPath);
   expect(restored.cards).toEqual(backup.cards);
   expect(restored.reviewLogs).toEqual(backup.reviewLogs);
 });

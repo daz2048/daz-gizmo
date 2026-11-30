@@ -58,6 +58,46 @@ backup and restore trustworthy. Paths are in `/Users/panasid/git/daz-dariamin`.
 Not adopted: root daemons, launchd scheduling and PF-style privileged recovery. Out of proportion for a browser app, and AGENTS.md forbids
 anything automatic that commits or pushes.
 
+## What the Minecraft game does (reviewed 2026-11-30)
+
+The Minecraft game **does** have user-data backup and restore, and it is the closer model than dariamin: a browser-only game that keeps worlds in
+IndexedDB and moves them as files. Two places, both owned by you:
+
+- **`gry-darka` (browser game, release 0.5.1):** `/Users/panasid/git/gry-darka/minecraft/0.5.1/backups.js` (129 lines, export and import),
+  `saves.js` (760 lines, IndexedDB store), tests in `tests/backups.test.js` and `tests/saves.test.js`, and the "Kopie zapasowe / World backups"
+  section of its `README.md`. World backups landed in PR #20 (0.3) and carried through 0.4, 0.5 and 0.5.1.
+- **`tools-daz` (server worlds):** `/Users/panasid/git/tools-daz/minecraft/scripts/backup.sh` (Bash `tar.gz` of a server world, keep the newest N).
+
+What it does well, and what it does not:
+
+| Minecraft practice                                                                                                                                                                                                                | Verdict for us                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Envelope with a SHA-256 over the canonical payload** (`format`, `version`, `exportedAt`, `snapshot`, `checksum`); import recomputes it and refuses a mismatch (`backup-checksum`)                                               | **Borrow the idea.** We put the hash in the sidecar manifest (no `ExportBundle` bump). A bundle-embedded checksum would need v5; see open decision 10                         |
+| **Whitelist of known fields** (`snapshotFields`) before hashing and restoring; unknown JSON fields are ignored                                                                                                                    | We already get this from zod (`parseBundle`); do not make the bundle schema strict, so older files keep importing                                                             |
+| **Distinct error codes** (`backup-size`, `backup-invalid`, `backup-incompatible`, `backup-checksum`, `backup-crypto`) so the UI says which thing went wrong                                                                       | **Borrow.** A `BackupError` with a `code` in S1; the dialog and banner map codes to plain sentences                                                                           |
+| **Size cap checked before reading the file** (8 MiB, with a test that `text()` is never called on an oversized file)                                                                                                              | **Borrow.** Our `readBundleFile` reads any size; add a cap (suggest 512 MiB when images are embedded) before `file.text()`                                                    |
+| **Strict, canonical Base64** (length and re-encode must match) before decoding                                                                                                                                                    | Our `decodeMedia` already refuses bad Base64 and checks each image's sha-256 against its id; add a canonical re-encode test only if cheap                                     |
+| **Never overwrite on import:** a backup always becomes a new world with a new id; world limit (10) enforced                                                                                                                       | Principle adopted differently: merge is our default and replace is gated behind a safety snapshot (S2), because one library cannot hold two copies of itself                  |
+| **Export saves first, and aborts if the save fails** instead of downloading an older state                                                                                                                                        | **Borrow** for S5: flush pending study writes (the review in progress) before building a set; a failed flush blocks the backup rather than backing up stale data              |
+| **`previous:<id>` recovery generation in the same transaction**, optimistic concurrency by `revision` (`SaveConflictError`), load status `current / recovery / corrupt / empty`, corrupt records never overwritten without a flag | Same idea as our safety snapshots (S2) and Web Locks (S5). **Its own README says** an IndexedDB recovery copy "is not an independent backup", so we keep S2 outside IndexedDB |
+| **Reads the persistence state** (`navigator.storage.persisted()` → "persistent" / "evictable") and shows it with the data size                                                                                                    | We have `getPersistenceStatus` and `storageEstimate` in [persist.ts](../../../apps/web/src/db/persist.ts); show them next to the backup status                                |
+| **Per-release storage isolation** and a migration that opens the legacy database read-only (`onupgradeneeded` aborts) so it can never create or alter it                                                                          | Relevant to the restore drill: the throwaway database must be opened by name and never touch `daz-gizmo`; reuse the "abort on upgrade" trick for read-only opens              |
+| **Filename sanitising** (`backupFileName`: NFKD, only `[A-Za-z0-9_-]`, 40 chars, never a path; test with `../My / world:?`)                                                                                                       | **Borrow** if a file name ever includes a deck or folder name (S8 Markdown mirror, B4 CSV, B14 `.apkg`)                                                                       |
+| **Honest scope in the docs:** what is and is not in a backup, typical size (5.33 MiB), and "SHA-256 detects accidental damage, not who created the file"                                                                          | **Borrow the wording** for the Settings help text and [03-data-model.md](../../03-data-model.md)                                                                              |
+| **Manual only:** export is a button, import is a file pick; no folder, no schedule, no rotation, no verified read-back, no restore drill                                                                                          | Same gap we have today; this is exactly what B12 adds                                                                                                                         |
+
+**`tools-daz/minecraft/scripts/backup.sh`.** A timestamped `tar.gz` per world, a `_latest` symlink, keep the newest N (default 5) per world by mtime,
+rotation only after a successful archive, a log file, `NO_COLOR`, `--keep`. Missing, and called out in its own README: no consistency with the running
+server, no verification of the archive (`tar -tzf` or a checksum), no restore command ("test restoration separately"), fixed paths. Reading it,
+`((success_count++))` under `set -e` looks like it would stop `--all` after the first success (a post-increment from 0 returns status 1); not run,
+so treat that as unconfirmed. **Do not copy it.** Take only the shape: prune after success, a keep-N flag, `NO_COLOR`, a log.
+
+**Can we borrow code?** Not by importing across repositories: different language (browser JavaScript against our strict TypeScript and zod), a different
+package, and every release there is a frozen copy. Both repos are yours, so there is no licence question. **Port, do not link:** about 60 lines to
+TypeScript in S1 (the sha-256 helper, the `code`d error class, the size cap, `backupFileName`) with the test cases from `backups.test.js` as our
+negative tests: tampered bytes, tampered metadata, wrong checksum, oversized file that must never be read, unreadable file. The world-specific code
+(`snapshotFields`, `decodeBytes`, `saves.js`) does not transfer; Dexie and `fake-indexeddb` already replace the hand-written IndexedDB layer and its fake.
+
 ## Decision: which formats
 
 **Native `ExportBundle` JSON is the backup format. Anki is an interchange format, not the backup.** Keep several formats, each with one job.
@@ -281,8 +321,11 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
   `contentHash`, manifest) and a `BackupSink` interface (`write`, `read`, `list`, `remove`, `exists`) with the existing manual save and download
   behaviour as two sinks. Add the manifest schema and `selectBackupsToKeep` to `packages/core` with tests; add the health keys to `SETTING_KEYS` in
   [settings.ts](../../../apps/web/src/db/repositories/settings.ts); decide the `sourceUrl` question; record **ADR 0006 "Backup and interchange
-  formats"** from the [decision](#decision-which-formats) above (proposed until you accept it).
-- **Accept:** a backup is read back and hashed before it counts as verified; an unchanged database produces no second file; the banner uses the verified
+  formats"** from the [decision](#decision-which-formats) above (proposed until you accept it). **Port from the Minecraft game**
+  ([findings](#what-the-minecraft-game-does-reviewed-2026-11-30)): a `BackupError` with a `code` (`size`, `invalid`, `incompatible`, `checksum`, `crypto`),
+  a size cap checked before `file.text()` in `readBundleFile`, and the sha-256 helper, with the negative cases from its `backups.test.js`.
+- **Accept:** a backup is read back and hashed before it counts as verified; an oversized file is refused without being read; each failure shows its own
+  message; an unchanged database produces no second file; the banner uses the verified
   time when one exists; existing backup, banner and round-trip tests still pass untouched.
 - **Tests:** failure injection at every step (build, write, read-back mismatch, manifest write) leaves the previous set intact and records the error;
   retention table tests with an injected clock; manifest schema accepts and rejects the right shapes.
@@ -367,6 +410,8 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 7. **`sourceUrl`.** Recommended: drop the query string on write.
 8. **Retention numbers.** Recommended: 5 + 7 daily + 4 weekly + 12 monthly; adjust after measuring bundle size at 2,200 cards.
 9. **Automatic restore drill?** Recommended: manual with a reminder, not automatic (it is heavy and rewrites a scratch database).
+10. **Checksum inside the bundle (the Minecraft envelope) or only in the sidecar?** Recommended: sidecar now. A downloaded file then has no checksum, only
+    the schema and integrity checks; revisit with the next planned `ExportBundle` bump rather than bumping for this alone.
 
 ## Not in scope
 

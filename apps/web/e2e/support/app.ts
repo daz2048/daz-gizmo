@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseBundle, type ExportBundle } from '@daz-gizmo/core';
+import { expect, type Page } from '@playwright/test';
+
+/** Synthetic bundle with every card type: Alpha facts (12), Beta blanks (8), Zeta mixed types (10). */
+export const FIXTURE_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'fixtures',
+  'synthetic-bundle.json',
+);
+
+/** Reads and validates a bundle file; throws with the schema errors when it is not a valid bundle. */
+export function readBundle(path: string): ExportBundle {
+  const parsed = parseBundle(JSON.parse(readFileSync(path, 'utf8')));
+  if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+  return parsed.value;
+}
+
+export const fixtureBundle: ExportBundle = readBundle(FIXTURE_PATH);
+
+export const COUNT_KEYS = ['folders', 'decks', 'cards', 'schedule', 'reviewLogs', 'media'] as const;
+export type Counts = Record<(typeof COUNT_KEYS)[number], number>;
+
+/** The table counts shown on the Settings page. */
+export async function readCounts(page: Page): Promise<Counts> {
+  await page.goto('/settings');
+  const counts = {} as Counts;
+  for (const key of COUNT_KEYS) {
+    const cell = page.getByTestId(`count-${key}`);
+    await expect(cell).toHaveText(/^\d+$/);
+    counts[key] = Number(await cell.innerText());
+  }
+  return counts;
+}
+
+/** Opens the import dialog for a bundle file through the Settings file input; the caller confirms it. */
+export async function openImportDialog(page: Page, file: string = FIXTURE_PATH) {
+  await page.goto('/settings');
+  await page.getByTestId('import-input').setInputFiles(file);
+  const dialog = page.getByRole('dialog', { name: 'Import bundle' });
+  await expect(dialog.getByTestId('import-counts')).toBeVisible();
+  return dialog;
+}
+
+/** Imports a bundle file through the UI and waits until the dialog has closed (the write is done). */
+export async function importBundleThroughUi(page: Page, file: string = FIXTURE_PATH) {
+  const dialog = await openImportDialog(page, file);
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(dialog).toBeHidden();
+}

@@ -52,9 +52,9 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 ### Partially done
 
-| Rank | ID                                                          | Item                           | Priority | Size | Delivered here      | Remaining      |
-| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | ------------------- | -------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 in open PR #6 | T0, T5–T8, T10 |
+| Rank | ID                                                          | Item                           | Priority | Size | Delivered here                                                                               | Remaining  |
+| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | -------------------------------------------------------------------------------------------- | ---------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 (PR #6, merged 2026-11-30); T0 and T5 on `feat/browser-harness-b11-t5`, not yet merged | T6–T8, T10 |
 
 Items arrive here with their first merged slice (B12, B13, B14 and B15 are also sliced but have not landed yet).
 
@@ -71,9 +71,9 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 
 ## Suggested order
 
-1. **Finish B11's remaining slices:** T0 then T5–T8 (the browser harness, nine specs and smoke evidence). T10 is optional. The runner, quick
-   loop, contracts and guards are in PR #6.
-2. **B17 A1** adds minimal PR CI from the pinned skeleton once PR #6 merges. Keep A2 parked until B11 T7–T8 supply the nightly smoke profile.
+1. **Finish B11's remaining slices:** T6–T8 (the nine browser specs, scale and cross-browser, smoke evidence); T0 and T5 are done. T10 is optional. The runner, quick
+   loop, contracts and guards merged in PR #6.
+2. **B17 A1** adds minimal PR CI from the pinned skeleton (PR #6 has merged, so it is unblocked). Keep A2 parked until B11 T7–T8 supply the nightly smoke profile.
 3. **B12** slices S1–S3 (verified backup core, safety snapshots, linked folder), **before you import your real Gizmo bundle**. Once real data is in
    and you study, the app holds history that exists nowhere else; today the only protection is remembering to click Export. S2 alone closes the
    one destructive path with no undo. Then S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check).
