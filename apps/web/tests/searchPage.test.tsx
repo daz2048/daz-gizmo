@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { AppDb } from '../src/db/dexie.ts';
@@ -120,6 +121,36 @@ describe('<SearchPage>', () => {
     fireEvent.change(box(), { target: { value: '' } });
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/search'));
     expect(screen.getByText('Type to search all cards and decks.')).toBeTruthy();
+  });
+
+  it('does not write the old words back when the address is changed from outside', async () => {
+    const db = freshDb();
+    await seed(db);
+    const addresses: string[] = [];
+    function Track() {
+      const { search } = useLocation();
+      useEffect(() => {
+        addresses.push(search);
+      }, [search]);
+      return null;
+    }
+    renderWithApp(
+      <>
+        <Track />
+        <Link to="/search?q=biology">elsewhere</Link>
+        <Routes>
+          <Route path="/search" element={<SearchPage />} />
+        </Routes>
+      </>,
+      { db, route: '/search?q=cells' },
+    );
+    await waitFor(() => expect(box().value).toBe('cells'));
+
+    fireEvent.click(screen.getByRole('link', { name: 'elsewhere' }));
+    await waitFor(() => expect(box().value).toBe('biology'));
+    // Past the typing pause, when the box's words reach the address: it must never have shown the old ones again.
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(addresses).toEqual(['?q=cells', '?q=biology']);
   });
 
   it('shows the first results, more on request, and says when nothing matches', async () => {

@@ -8,8 +8,8 @@ export interface Segment {
   match: boolean;
 }
 
-// Whitespace, punctuation and emoji end a word. Other symbols stay inside it, so "C++" and "x+y" are words.
-const BREAK = String.raw`\s\p{Z}\p{P}\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Variation_Selector}`;
+// Whitespace, punctuation and emoji (flags included) end a word. Other symbols stay inside it, so "C++" and "x+y" are words.
+const BREAK = String.raw`\s\p{Z}\p{P}\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\p{Variation_Selector}`;
 // A word cannot start with a combining mark or a format character: that is what an emoji leaves behind (U+FE0F).
 const WORD = new RegExp(String.raw`[^${BREAK}\p{M}\p{Cf}][^${BREAK}]*`, 'gu');
 

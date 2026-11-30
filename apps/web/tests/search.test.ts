@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppDb } from '../src/db/dexie.ts';
 import { createCard, createDeck, type CardDraft } from '../src/db/index.ts';
 import {
+  deckKey,
   folderKey,
   getSearchIndex,
   matchingCardIds,
@@ -104,6 +105,11 @@ describe('search index', () => {
     expect(find('energy', folderKey('F2')).cards).toHaveLength(0);
     expect(find('biology', folderKey('F1')).decks).toHaveLength(1);
     expect(find('science', folderKey('F1')).decks).toEqual([]);
+    // A deck can be the scope too: its cards are in it, the deck itself is not a result.
+    expect(find('powerhouse', deckKey('D1')).cards).toHaveLength(1);
+    expect(find('cells', deckKey('D1')).decks).toEqual([]);
+    expect(find('energy', deckKey('O1')).cards).toHaveLength(1);
+    expect(find('energy', deckKey('D1')).cards).toHaveLength(0);
 
     // Archived decks are still found, and marked.
     expect(find('old notes').decks).toMatchObject([
@@ -255,6 +261,8 @@ describe('search text', () => {
     expect(tokenize('🤍❤️A-level Polish 🥟')).toEqual(['A', 'level', 'Polish']);
     expect(tokenize('C++ and x+y, H+\tCa2+')).toEqual(['C++', 'and', 'x+y', 'H+', 'Ca2+']);
     expect(tokenize('👨‍👩‍👧 family')).toEqual(['family']);
+    // A flag is two regional indicators; it ends a word like any other emoji.
+    expect(tokenize('🇵🇱Polish 🇬🇧 UK🇬🇧 history')).toEqual(['Polish', 'UK', 'history']);
   });
 
   it('ignores case and Latin accents, and keeps other scripts apart', () => {

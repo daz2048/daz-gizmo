@@ -318,8 +318,12 @@ function run(index: SearchIndex, query: string, within?: string): SearchResult[]
   return index.mini.search(
     q,
     within
-      ? // The scope itself is not a result of searching inside it.
-        { filter: (r) => r.place !== within && !!places.get(r.place)?.within.includes(within) }
+      ? // The scope itself is not a result of searching inside it. A deck's cards share its key, so they stay.
+        {
+          filter: (r) =>
+            (r.kind === 'card' || r.place !== within) &&
+            !!places.get(r.place)?.within.includes(within),
+        }
       : {},
   );
 }

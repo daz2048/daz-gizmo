@@ -25,6 +25,9 @@ export function useSearchQuery() {
   const query = useDebounced(input, TYPING_PAUSE_MS).trim();
   // The last text this hook put in the address or read from it, to tell its own writes from outside changes.
   const known = useRef(fromAddress);
+  // The typed words this hook last acted on: only a change of those writes the address. `setParams` is a new
+  // function whenever the address changes, which must not make the old words overwrite what just arrived.
+  const acted = useRef(query);
 
   useEffect(() => {
     if (fromAddress === known.current) return;
@@ -33,6 +36,8 @@ export function useSearchQuery() {
   }, [fromAddress]);
 
   useEffect(() => {
+    if (query === acted.current) return;
+    acted.current = query;
     if (query === known.current) return;
     known.current = query;
     setParams(
