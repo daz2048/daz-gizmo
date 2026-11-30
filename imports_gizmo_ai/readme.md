@@ -1,0 +1,3 @@
+cards imported from gizmo.ai
+
+...
