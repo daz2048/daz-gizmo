@@ -1,0 +1,83 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ChevronDownIcon,
+  PasteIcon,
+  PlusIcon,
+  UploadIcon,
+  VideoIcon,
+} from '../../components/icons.tsx';
+import { comingSoonPath } from '../comingSoon/features.ts';
+import { ImportDialog } from '../importExport/ImportDialog.tsx';
+
+const pill =
+  'flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+
+/** "What shall we study?": search your own cards, or pick a way to bring material in. */
+export function StudyPrompt() {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    void navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+  };
+
+  return (
+    <>
+      <form onSubmit={submit} className="flex items-center gap-2" role="search">
+        <Link
+          to={comingSoonPath('add-material')}
+          aria-label="Add material to study"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+        >
+          <PlusIcon size={18} />
+        </Link>
+        <label htmlFor="home-study-input" className="sr-only">
+          Search your decks and cards
+        </label>
+        <input
+          id="home-study-input"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="I want to study…"
+          className="h-11 min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-5 text-[0.95rem] text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+        />
+      </form>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <button type="button" className={pill} onClick={() => picker.current?.click()}>
+          <UploadIcon size={20} />
+          File
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          hidden
+          accept=".json,application/json"
+          data-testid="home-import-input"
+          onChange={(e) => {
+            setFile(e.target.files?.[0] ?? null);
+            e.target.value = '';
+          }}
+        />
+        <Link to={comingSoonPath('paste')} className={pill}>
+          <PasteIcon size={20} />
+          Paste
+        </Link>
+        <Link to={comingSoonPath('youtube')} className={pill}>
+          <VideoIcon size={20} />
+          YouTube
+        </Link>
+        <Link to={comingSoonPath('more')} className={pill}>
+          <ChevronDownIcon size={18} />
+          More
+        </Link>
+      </div>
+      {file && <ImportDialog file={file} purpose="import" onClose={() => setFile(null)} />}
+    </>
+  );
+}

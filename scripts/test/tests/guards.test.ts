@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { emptyBundle } from '@daz-gizmo/core';
+import { emptyBundle } from '@julia-studyfox/core';
 import { stripComments } from '../guards/common.ts';
 import { bundleProblems, dataValid } from '../guards/data.ts';
 import { bundleSize, noNetworkDist, remoteHosts, sizeFindings } from '../guards/dist.ts';

@@ -1,10 +1,18 @@
-# daz-gizmo
+# Julia Studyfox
 
-A **private, single-user, PC-web-only** flashcard app that reproduces the useful core of
-[gizmo.ai](https://gizmo.ai) (highlight-driven quizzing + spaced repetition), plus a tool to **rescue the
-2000+ custom cards** currently locked inside Gizmo, which has no data export.
+A free, **private, single-user** flashcard app that runs in your browser: highlight-driven quizzing and spaced repetition,
+with your cards kept on your own device. It is built to be hosted as a static site on GitHub Pages
+(not published yet; see [docs/09-github-pages.md](docs/09-github-pages.md)).
+
+It started as a way to rescue a few thousand custom cards from [gizmo.ai](https://gizmo.ai), which has no data export, and
+the repository still contains that rescue tool. Julia Studyfox is an independent project and is **not affiliated with, or
+endorsed by, Gizmo**; "Gizmo" is the name of that third-party product. Its look is inspired by the Gizmo home screen, but all
+artwork (the fox, the icons) is original.
 
 - Browser-only: React + IndexedDB, **no server, no accounts, no sync, no friends**.
+- Light by default, with dark and "match my device" themes (Settings, or the button in the top bar).
+- Screens that are not built yet (Social, Public decks, Study groups and so on) lead to an "in progress" page that links to
+  GitHub issues, so you can say what you would like to see.
 - Your cards live in your browser profile, so **backups are a first-class feature** (see [Backups](#backups)).
 - Everything is plain TypeScript in an npm-workspaces monorepo.
 

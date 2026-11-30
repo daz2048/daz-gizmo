@@ -15,7 +15,7 @@ docker info >/dev/null 2>&1 || {
   exit 1
 }
 
-image="daz-gizmo-bootstrap-smoke:local"
+image="julia-studyfox-bootstrap-smoke:local"
 cleanup() {
   docker image rm "$image" >/dev/null 2>&1 || true
 }

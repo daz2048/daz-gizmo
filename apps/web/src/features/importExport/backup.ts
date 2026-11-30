@@ -1,4 +1,9 @@
-import { checkBundleIntegrity, emptyBundle, parseBundle, type ExportBundle } from '@daz-gizmo/core';
+import {
+  checkBundleIntegrity,
+  emptyBundle,
+  parseBundle,
+  type ExportBundle,
+} from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import { setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { bytesToBase64, readBlob } from '../../lib/binary.ts';
@@ -12,7 +17,7 @@ export interface BackupOptions {
   now?: number;
 }
 
-export const backupFileName = (now: number) => `daz-gizmo-backup-${fileStamp(now)}.json`;
+export const backupFileName = (now: number) => `julia-studyfox-backup-${fileStamp(now)}.json`;
 
 /** Reads every content table (and the saved study settings) in one transaction so the backup is a consistent snapshot. */
 export async function buildBackupBundle(

@@ -1,4 +1,4 @@
-import type { Card } from '@daz-gizmo/core';
+import type { Card } from '@julia-studyfox/core';
 import type { RawResponse } from '../../capture.ts';
 import type { SnapshotSourceRecord } from '../../imports/snapshot.ts';
 import { redactUrl, shapeOf } from '../../redact.ts';

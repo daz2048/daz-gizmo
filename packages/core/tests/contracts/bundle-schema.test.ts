@@ -17,7 +17,7 @@ import {
  *   - the JSON Schema of the current version must equal its committed snapshot;
  *   - every older version must have a fixture that upgrades, parses and passes the integrity check.
  * Refresh the snapshot only after bumping BUNDLE_VERSION, then format it:
- * UPDATE_CONTRACTS=1 npm test -w @daz-gizmo/core && npx prettier --write packages/core/tests/contracts
+ * UPDATE_CONTRACTS=1 npm test -w @julia-studyfox/core && npx prettier --write packages/core/tests/contracts
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const snapshotPath = join(here, 'schemas', `bundle-v${BUNDLE_VERSION}.json`);

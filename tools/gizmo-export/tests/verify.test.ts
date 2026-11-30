@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyBundle, mediaRef, type Card, type ExportBundle } from '@daz-gizmo/core';
+import { emptyBundle, mediaRef, type Card, type ExportBundle } from '@julia-studyfox/core';
 import { formatVerifyResult, parseExpected, verifyBundle } from '../src/verify/verify.ts';
 
 const NOW = Date.UTC(2026, 0, 1);

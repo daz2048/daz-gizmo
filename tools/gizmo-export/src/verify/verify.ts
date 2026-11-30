@@ -1,4 +1,4 @@
-import { checkBundleIntegrity, parseBundle } from '@daz-gizmo/core';
+import { checkBundleIntegrity, parseBundle } from '@julia-studyfox/core';
 import {
   deckCounts,
   referencedMediaIds,

@@ -1,4 +1,4 @@
-import type { QuestionMode } from '@daz-gizmo/core';
+import type { QuestionMode } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 

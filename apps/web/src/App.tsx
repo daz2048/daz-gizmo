@@ -4,7 +4,11 @@ import { db } from './db/dexie.ts';
 import { ensurePersistenceRequested } from './db/persist.ts';
 import { DbProvider } from './components/DbContext.tsx';
 import { ToastProvider } from './components/Toast.tsx';
+import { ThemeProvider } from './features/theme/ThemeContext.tsx';
 import { AppRoutes } from './routes.tsx';
+
+/** The address the app is served under: "/" normally, "/julia-studyfox/" on GitHub Pages. */
+const routerBasename = () => import.meta.env.BASE_URL.replace(/\/+$/, '') || undefined;
 
 export function App() {
   useEffect(() => {
@@ -12,12 +16,14 @@ export function App() {
   }, []);
 
   return (
-    <DbProvider db={db}>
-      <ToastProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </ToastProvider>
-    </DbProvider>
+    <ThemeProvider>
+      <DbProvider db={db}>
+        <ToastProvider>
+          <BrowserRouter basename={routerBasename()}>
+            <AppRoutes />
+          </BrowserRouter>
+        </ToastProvider>
+      </DbProvider>
+    </ThemeProvider>
   );
 }

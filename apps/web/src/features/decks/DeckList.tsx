@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Badge } from '../../components/Field.tsx';
 import { Button, buttonClass } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
@@ -28,6 +28,21 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
   const tick = useTick(60_000);
   const [showArchived, setShowArchived] = useState(false);
   const [dialog, setDialog] = useState<Dialogs>(null);
+  const [params, setParams] = useSearchParams();
+
+  // The sidebar's Add buttons arrive as /decks?add=deck: open the new-deck dialog once, then tidy the address.
+  useEffect(() => {
+    if (params.get('add') !== 'deck') return;
+    setDialog({ kind: 'deck' });
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('add');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [params, setParams]);
 
   const decks = useLiveQuery(() => listDecks(db), [db]);
   const archived = useLiveQuery(() => listDecks(db, { archived: true }), [db]);

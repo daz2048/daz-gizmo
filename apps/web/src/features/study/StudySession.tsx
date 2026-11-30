@@ -4,7 +4,7 @@ import {
   type Question,
   type QuestionMode,
   type Rng,
-} from '@daz-gizmo/core';
+} from '@julia-studyfox/core';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';

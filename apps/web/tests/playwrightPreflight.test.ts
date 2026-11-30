@@ -16,7 +16,7 @@ function browserAt(path: string) {
 
 describe('Playwright browser preflight', () => {
   it('reports only browser builds that are absent', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'daz-gizmo-browser-preflight-'));
+    const dir = mkdtempSync(join(tmpdir(), 'julia-studyfox-browser-preflight-'));
     fixtures.push(dir);
     const installed = join(dir, 'installed');
     writeFileSync(installed, '');
@@ -30,7 +30,7 @@ describe('Playwright browser preflight', () => {
   });
 
   it('directs a cross-browser failure to bootstrap --cross', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'daz-gizmo-browser-preflight-'));
+    const dir = mkdtempSync(join(tmpdir(), 'julia-studyfox-browser-preflight-'));
     fixtures.push(dir);
     mkdirSync(join(dir, 'chromium'));
     expect(() =>

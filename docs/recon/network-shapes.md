@@ -58,7 +58,7 @@ Owner and permission fields are not included in the public source snapshot.
 
 - Route observed: `proxy.gizmo.ai/data/decks/v1/:id/notes?offset&limit`
 - Cached material query is keyed by deck. Exact material JSON is archived by the source-snapshot
-  layer even when daz-gizmo has no native table for that material yet.
+  layer even when julia-studyfox has no native table for that material yet.
 - The authenticated UI also offers imports, lessons, and files. They are captured only when returned
   by an allowlisted deck/material endpoint and are never confused with account/social/profile data.
 

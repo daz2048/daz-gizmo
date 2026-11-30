@@ -1,4 +1,4 @@
-import { createScheduler, type CardScheduler } from '@daz-gizmo/core';
+import { createScheduler, type CardScheduler } from '@julia-studyfox/core';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createCard, createDeck, archiveDeck } from '../src/db/index.ts';
 import type { AppDb } from '../src/db/dexie.ts';

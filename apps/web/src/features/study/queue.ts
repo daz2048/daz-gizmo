@@ -1,4 +1,4 @@
-import { highlightPool } from '@daz-gizmo/core';
+import { highlightPool } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import { listDecks } from '../../db/repositories/decks.ts';
 import {

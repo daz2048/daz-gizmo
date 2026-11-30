@@ -43,7 +43,9 @@ function portInUse(port: number): Promise<boolean> {
 
 function printHelp(full: boolean): void {
   say('Usage: npm run t -- [core|web|export|scripts] [--area <name>]... [--e2e] [options]\n');
-  say(out.cyan('daz-gizmo quick loop: seconds, scoped, no build, no browser by default') + '\n');
+  say(
+    out.cyan('julia-studyfox quick loop: seconds, scoped, no build, no browser by default') + '\n',
+  );
   say(out.bold('QUICK START'));
   say(
     '  npm run t                       # changed files: Prettier, ESLint, tsc, related unit tests',

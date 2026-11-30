@@ -1,0 +1,177 @@
+import { type Page } from '@playwright/test';
+import { importBundleThroughUi, fixtureBundle, FIXTURE_PATH } from './support/app.ts';
+import { expect, test } from './support/test.ts';
+
+const theme = (page: Page) => page.locator('html').getAttribute('data-theme');
+const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+
+test('light is the default and the theme choice survives a reload @core', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  const toggle = page.getByTestId('theme-toggle');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  // "Match my device" follows the device, live
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName(/Match my device/);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('a device that prefers dark still starts light until "Match my device" is chosen', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  expect(await theme(page)).toBe('light');
+  await page.goto('/settings');
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Match my device' }).check({ force: true });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; title: string }[] = [
+  ...['Social', 'Study groups', 'Profile'].map((label) => ({
+    name: `sidebar: ${label}`,
+    title: label,
+    open: async (page: Page) =>
+      mainNav(page).getByRole('link', { name: label, exact: true }).click(),
+  })),
+  ...[
+    ['Study history', 'Study history'],
+    ['Gems: 0', 'Gems'],
+    ['Notifications', 'Notifications'],
+  ].map(([label, title]) => ({
+    name: `top bar: ${label}`,
+    title: title as string,
+    open: async (page: Page) => page.getByRole('link', { name: label, exact: true }).click(),
+  })),
+  {
+    name: 'top bar: classmates',
+    title: 'Classmates',
+    open: async (page) => page.getByRole('link', { name: '0 classmates' }).click(),
+  },
+  ...[
+    ['Add material to study', 'Adding material to study'],
+    ['Paste', 'Paste text to study'],
+    ['YouTube', 'Study from a YouTube video'],
+    ['More', 'More ways to add material'],
+    ['Play', 'Challenge friends'],
+  ].map(([label, title]) => ({
+    name: `home: ${label}`,
+    title: title as string,
+    open: async (page: Page) => page.getByRole('link', { name: label, exact: true }).click(),
+  })),
+];
+
+for (const item of COMING_SOON_ITEMS) {
+  test(`${item.name} leads to the in-progress page with a way to comment on GitHub`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1400, height: 900 }); // wide enough to show every top bar item
+    await page.goto('/');
+    await item.open(page);
+    await expect(page).toHaveURL(/\/coming-soon\//);
+    const soon = page.getByTestId('coming-soon');
+    await expect(soon.getByRole('heading', { level: 1 })).toHaveText(
+      `${item.title} is not ready yet`,
+    );
+    await expect(soon).toContainText('come back later, or leave a comment on GitHub issues');
+    await expect(soon.getByRole('link', { name: 'Suggest this on GitHub' })).toHaveAttribute(
+      'href',
+      /^https:\/\/github\.com\/daz2048\/julia-studyfox\/issues\/new\?/,
+    );
+    await expect(soon.getByRole('link', { name: 'See all issues' })).toHaveAttribute(
+      'href',
+      'https://github.com/daz2048/julia-studyfox/issues',
+    );
+    await soon.getByRole('link', { name: 'Back to Home' }).click();
+    await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
+  });
+}
+
+test('Public decks is a real page, not a placeholder', async ({ page }) => {
+  await page.goto('/');
+  await mainNav(page).getByRole('link', { name: 'Public decks', exact: true }).click();
+  await expect(page).toHaveURL(/\/public-decks$/);
+  await expect(page.getByRole('heading', { name: 'Public decks', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('coming-soon')).toHaveCount(0);
+});
+
+test('an unknown in-progress address still gets the page, not a blank screen', async ({ page }) => {
+  await page.goto('/coming-soon/something-new');
+  await expect(page.getByTestId('coming-soon').getByRole('heading', { level: 1 })).toHaveText(
+    'Something new is not ready yet',
+  );
+});
+
+test('the sidebar Add buttons open the new deck dialog once', async ({ page }) => {
+  await page.goto('/');
+  await mainNav(page).locator('xpath=..').getByRole('link', { name: 'Add', exact: true }).click();
+  await expect(page).toHaveURL(/\/decks$/);
+  await expect(page.getByRole('dialog', { name: 'New deck' })).toBeVisible();
+  await page
+    .getByRole('dialog', { name: 'New deck' })
+    .getByRole('button', { name: 'Cancel' })
+    .click();
+  await page.reload();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('Home: import a file, jump back in, search from the prompt, and open a deck from the sidebar', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('home-import-input').setInputFiles(FIXTURE_PATH);
+  const dialog = page.getByRole('dialog', { name: 'Import bundle' });
+  await expect(dialog.getByTestId('import-counts')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  const jump = page.getByRole('region', { name: 'Jump back in' });
+  await expect(jump.getByRole('link', { name: /^Resume / })).toHaveCount(3);
+  await expect(jump.getByRole('link', { name: 'Resume Alpha facts' })).toBeVisible();
+
+  await page.getByLabel('Search your decks and cards').fill('Alpha');
+  await page.getByLabel('Search your decks and cards').press('Enter');
+  await expect(page).toHaveURL(/\/search\?q=Alpha/);
+  await expect(page.getByText(/\d+ results?/)).toBeVisible();
+
+  const folder = fixtureBundle.folders[0]?.name ?? '';
+  await page.getByRole('button', { name: folder, exact: true }).click();
+  await expect(page.getByRole('button', { name: folder, exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await page.locator('#sidebar').getByRole('link', { name: 'Alpha facts' }).click();
+  await expect(page.getByTestId('card-row')).toHaveCount(12);
+});
+
+test('on a phone the sidebar is behind a menu button and closes after navigating', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await expect(page.locator('#sidebar')).toBeHidden();
+  await menu.click();
+  await expect(page.locator('#sidebar')).toBeVisible();
+  await mainNav(page).getByRole('link', { name: 'My decks' }).click();
+  await expect(page).toHaveURL(/\/decks$/);
+  await expect(page.locator('#sidebar')).toBeHidden();
+  await menu.click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sidebar')).toBeHidden();
+});
+
+test('importing still works through the dialog from Settings', async ({ page }) => {
+  await importBundleThroughUi(page);
+  await page.goto('/decks');
+  await expect(page.getByTestId('deck-row')).toHaveCount(3);
+});

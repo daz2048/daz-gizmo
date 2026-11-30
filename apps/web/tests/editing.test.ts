@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { highlightsOf } from '@daz-gizmo/core';
+import { highlightsOf } from '@julia-studyfox/core';
 import { insertText, toggleHighlight } from '../src/features/cards/editing.ts';
 
 const apply = (value: string, start: number, end: number) => {

@@ -104,7 +104,7 @@ export const preflight: Check = (root) => {
       `Node ${wanted} is required (.nvmrc), running ${process.versions.node}: run nvm use`,
     );
   }
-  if (!existsSync(join(root, 'node_modules', '@daz-gizmo', 'core'))) {
+  if (!existsSync(join(root, 'node_modules', '@julia-studyfox', 'core'))) {
     problems.push('dependencies are not installed: run npm install');
   }
   return problems;

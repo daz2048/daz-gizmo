@@ -1,4 +1,4 @@
-import type { Card, Deck, Deletion, Folder, ReviewLog, Schedule } from '@daz-gizmo/core';
+import type { Card, Deck, Deletion, Folder, ReviewLog, Schedule } from '@julia-studyfox/core';
 
 export type FolderRow = Folder;
 export type DeckRow = Deck;

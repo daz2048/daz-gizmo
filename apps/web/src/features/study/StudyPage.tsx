@@ -6,7 +6,7 @@ import { loadStudySettings, type StudySettings } from '../settings/studySettings
 import { getScheduler } from './scheduler.ts';
 import { buildStudyQueue, type StudyQueue } from './queue.ts';
 import { StudySession } from './StudySession.tsx';
-import type { CardScheduler } from '@daz-gizmo/core';
+import type { CardScheduler } from '@julia-studyfox/core';
 
 type State =
   | { status: 'loading' }

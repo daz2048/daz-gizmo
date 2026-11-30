@@ -1,5 +1,5 @@
 import Dexie from 'dexie';
-import { contentHash, type Card, type CardOf, type CardType } from '@daz-gizmo/core';
+import { contentHash, type Card, type CardOf, type CardType } from '@julia-studyfox/core';
 import { newId } from '../../lib/ids.ts';
 import type { AppDb } from '../dexie.ts';
 import type { CardRow } from '../types.ts';

@@ -1,4 +1,4 @@
-import { MAX_MATCH_PAIRS } from '@daz-gizmo/core';
+import { MAX_MATCH_PAIRS } from '@julia-studyfox/core';
 import { useLayoutEffect, useRef, type Dispatch, type Ref, type SetStateAction } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { CheckboxField, SelectField } from '../../components/Field.tsx';

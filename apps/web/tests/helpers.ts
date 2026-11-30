@@ -1,5 +1,5 @@
-import type { Card, ExportBundle, ReviewLog, Schedule } from '@daz-gizmo/core';
-import { emptyBundle } from '@daz-gizmo/core';
+import type { Card, ExportBundle, ReviewLog, Schedule } from '@julia-studyfox/core';
+import { emptyBundle } from '@julia-studyfox/core';
 import { afterEach } from 'vitest';
 import { AppDb } from '../src/db/dexie.ts';
 import { base64ToBytes, sha256Hex } from '../src/lib/binary.ts';

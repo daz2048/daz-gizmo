@@ -1,4 +1,4 @@
-import { highlightsOf, MAX_MATCH_PAIRS } from '@daz-gizmo/core';
+import { highlightsOf, MAX_MATCH_PAIRS } from '@julia-studyfox/core';
 import type { CardDraft } from '../../db/repositories/cards.ts';
 import type { CardRow } from '../../db/types.ts';
 

@@ -17,6 +17,7 @@ import { canPickDirectory, pickDirectoryFiles } from '../../lib/fileAccess.ts';
 import { formatBytes, formatDateTime, pluralise } from '../../lib/format.ts';
 import { useLastBackup, useBackupAction } from '../importExport/BackupBanner.tsx';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
+import { ThemePicker } from '../theme/ThemePicker.tsx';
 import { importMediaFiles } from '../importExport/mediaFolder.ts';
 import {
   loadStudySettings,
@@ -25,7 +26,7 @@ import {
   saveStudySettings,
   type StudySettings,
 } from './studySettings.ts';
-import type { QuestionMode } from '@daz-gizmo/core';
+import type { QuestionMode } from '@julia-studyfox/core';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -45,6 +46,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Settings</h1>
+      <AppearanceSection />
       <StorageSection />
       <BackupSection />
       <ImportSection />
@@ -52,6 +54,17 @@ export function SettingsPage() {
       <DataSection />
       <DangerSection />
     </div>
+  );
+}
+
+function AppearanceSection() {
+  return (
+    <Section id="appearance-heading" title="Appearance">
+      <ThemePicker />
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        Light is the default. “Match my device” follows your system setting and changes with it.
+      </p>
+    </Section>
   );
 }
 

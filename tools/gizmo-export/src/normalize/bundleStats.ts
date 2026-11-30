@@ -1,4 +1,4 @@
-import { cardMarkdown, extractMediaIds, type Card, type ExportBundle } from '@daz-gizmo/core';
+import { cardMarkdown, extractMediaIds, type Card, type ExportBundle } from '@julia-studyfox/core';
 
 export function referencedMediaIds(cards: Card[]): Set<string> {
   const ids = new Set<string>();

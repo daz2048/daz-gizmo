@@ -1,4 +1,4 @@
-import { cardFace, cardSearchText, stripHighlights } from '@daz-gizmo/core';
+import { cardFace, cardSearchText, stripHighlights } from '@julia-studyfox/core';
 import MiniSearch from 'minisearch';
 import type { AppDb } from '../../db/dexie.ts';
 
