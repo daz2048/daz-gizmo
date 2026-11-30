@@ -222,12 +222,12 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/db'],
     unit: web('db', 'persist', 'scale', 'contracts/dexie-upgrade'),
     alsoRun: ['import-export', 'study', 'stats', 'search'],
-    e2e: ['deletion-safety'],
+    e2e: ['deletion-safety', 'migration'],
   },
   'import-export': {
     source: ['apps/web/src/features/importExport', 'apps/web/src/features/publicDecks'],
     unit: web('importExport', 'backupBanner', 'publicDecks'),
-    e2e: ['roundtrip', 'local-images', 'public-catalog'],
+    e2e: ['roundtrip', 'import-edge', 'local-images', 'public-catalog'],
   },
   study: {
     source: ['apps/web/src/features/study'],
@@ -238,7 +238,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/features/cards', 'apps/web/src/features/decks'],
     unit: web('editing', 'cardEditor', 'deckPages'),
     alsoRun: ['search'],
-    e2e: ['roundtrip'],
+    e2e: ['roundtrip', 'first-run'],
   },
   search: {
     source: ['apps/web/src/features/search'],
@@ -254,7 +254,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/lib/markdown.ts', 'apps/web/src/components/Markdown.tsx'],
     unit: web('markdown', 'markdownComponent'),
     alsoRun: ['cards', 'study', 'search'],
-    e2e: ['local-images'],
+    e2e: ['local-images', 'security'],
   },
   shell: {
     source: [
@@ -263,7 +263,7 @@ export const AREAS: Record<string, Area> = {
       'apps/web/src/features/settings',
     ],
     unit: web('errorBoundary'),
-    e2e: ['roundtrip'],
+    e2e: ['roundtrip', 'first-run'],
   },
   start: {
     source: [
@@ -290,6 +290,15 @@ export const AREAS: Record<string, Area> = {
       'apps/web/playwright.preflight.ts',
     ],
     unit: web('playwrightPreflight'),
-    e2e: ['harness', 'roundtrip', 'deletion-safety', 'local-images'],
+    e2e: [
+      'harness',
+      'roundtrip',
+      'first-run',
+      'import-edge',
+      'security',
+      'migration',
+      'deletion-safety',
+      'local-images',
+    ],
   },
 };
