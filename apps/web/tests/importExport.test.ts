@@ -128,6 +128,19 @@ describe('importBundle (merge)', () => {
     expect((await db.decks.where('origin.gizmoId').equals('g-d1').toArray()).length).toBe(1);
   });
 
+  it("keeps Gizmo's order current on items a merge skips, without touching their content", async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    await db.decks.update('d1', { title: 'Renamed here' });
+
+    const bundle = await makeBundle();
+    bundle.decks = bundle.decks.map((d) => ({ ...d, position: d.id === 'd1' ? 3 : 1 }));
+    const result = await importBundle(db, bundle);
+    expect(result.counts.decks).toEqual({ added: 0, updated: 0, skipped: 2 });
+    expect(await db.decks.get('d1')).toMatchObject({ position: 3, title: 'Renamed here' });
+    expect((await db.decks.get('d2'))?.position).toBe(1);
+  });
+
   it('gives a new id when a bundle id is already used by a different gizmo item', async () => {
     const db = freshDb();
     await db.decks.add({
@@ -359,7 +372,10 @@ describe('study settings in backups', () => {
     const file = serializeBundle(await buildBackupBundle(db, { now: NOW }));
 
     await deleteAllData(db);
-    expect(await loadStudySettings(db)).toMatchObject({ newPerDay: 20, questionMode: 'mixed' });
+    expect(await loadStudySettings(db)).toMatchObject({
+      newPerDay: 20,
+      questionMode: 'flashcard',
+    });
     const restored = validateBundle(JSON.parse(file));
     if (!restored.ok) throw new Error(restored.errors.join());
     const result = await importBundle(db, restored.bundle, { mode: 'replace' });
@@ -387,7 +403,7 @@ describe('study settings in backups', () => {
     const db = freshDb();
     await saveStudySettings(db, {
       newPerDay: 40,
-      questionMode: 'flashcard',
+      questionMode: 'typing',
       desiredRetention: 0.8,
     });
     const bundle = await makeBundle();
@@ -395,7 +411,7 @@ describe('study settings in backups', () => {
     await importBundle(db, bundle, { mode: 'replace' });
     expect(await loadStudySettings(db)).toEqual({
       newPerDay: 1000,
-      questionMode: 'mixed',
+      questionMode: 'flashcard',
       desiredRetention: 0.8,
     });
   });

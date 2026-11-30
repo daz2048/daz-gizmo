@@ -10,6 +10,8 @@ import {
   type ExportBundle,
 } from '@julia-studyfox/core';
 import { CliError } from '../errors.ts';
+import { readSnapshotManifest } from '../imports/snapshot.ts';
+import { applyDeckStructure, deckTreeFromBodies } from '../normalize/mappers/gizmo-v1.ts';
 
 export interface CatalogBundle {
   rootGizmoId: string;
@@ -182,4 +184,32 @@ export async function embedMedia(bundle: ExportBundle, mediaDir: string): Promis
 
 export function rootTitle(bundle: ExportBundle, rootGizmoId: string): string {
   return directChildren(bundle, rootGizmoId).rootTitle;
+}
+
+/**
+ * Orders folders and decks as Gizmo lists them, from the snapshot's deck objects, and adds the empty
+ * subdecks Gizmo shows. Cards keep the order they already have in the bundle.
+ */
+export async function applySnapshotStructure(
+  bundle: ExportBundle,
+  importsDir: string,
+  snapshotId: string,
+  rootOrder: readonly string[],
+): Promise<ExportBundle> {
+  const manifest = await readSnapshotManifest(importsDir, snapshotId);
+  const bodies = await Promise.all(
+    manifest.resources
+      .filter((resource) => resource.kind === 'deck')
+      .map(
+        async (resource) =>
+          JSON.parse(await readFile(join(importsDir, resource.objectPath), 'utf8')) as unknown,
+      ),
+  );
+  const { folders, decks } = applyDeckStructure(
+    bundle,
+    deckTreeFromBodies(bodies),
+    { scrapedAt: manifest.scrapedAt },
+    rootOrder,
+  );
+  return { ...bundle, folders, decks };
 }

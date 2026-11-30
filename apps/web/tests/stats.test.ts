@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCard, createDeck } from '../src/db/index.ts';
 import {
+  computeBestStreak,
   computeStreak,
   heatmapDays,
   loadHomeStats,
@@ -47,6 +48,19 @@ describe('streak', () => {
       at('2026-05-06T12:00:00Z'),
     ];
     expect(computeStreak(logs, now, tz)).toEqual({ streak: 3, reviewedToday: true });
+  });
+
+  it('finds the longest run of review days ever, not only the current one', () => {
+    const logs = [
+      at('2026-05-01T12:00:00Z'),
+      at('2026-05-02T12:00:00Z'),
+      at('2026-05-02T18:00:00Z'),
+      at('2026-05-03T12:00:00Z'),
+      at('2026-05-09T12:00:00Z'),
+      at('2026-05-10T12:00:00Z'),
+    ];
+    expect(computeBestStreak(logs, tz)).toBe(3);
+    expect(computeBestStreak([], tz)).toBe(0);
   });
 
   it('keeps a streak alive until the end of the day after the last review', () => {

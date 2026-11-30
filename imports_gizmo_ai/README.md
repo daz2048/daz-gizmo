@@ -26,7 +26,7 @@ serialization is normalised.
 
 1. A snapshot manifest is the exact source archive. It points at source JSON objects and records stable
    resource kind/Gizmo ID, parent/root IDs, source endpoint, timestamp, bytes, and SHA-256.
-2. `ExportBundle v4` files under `app-bundles` are generated derivatives. They are the only format
+2. `ExportBundle v6` files under `app-bundles` are generated derivatives. They are the only format
    daz-gizmo imports and can always be rebuilt from the source snapshot.
 
 Notes, lessons, imports, and files that the current app cannot yet study stay in the exact source

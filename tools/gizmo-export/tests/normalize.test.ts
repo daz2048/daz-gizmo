@@ -295,6 +295,74 @@ describe('mapper selection', () => {
     expect(report.integrity.errors).toEqual([]);
   });
 
+  it("keeps Gizmo's subdeck order, its empty subdecks and a folder's own cards", () => {
+    const response = (seq: number, body: unknown) => ({
+      seq,
+      url: `https://proxy.gizmo.ai/api/get_deck?page=${seq}`,
+      pattern: 'proxy.gizmo.ai/api/get_deck',
+      method: 'POST',
+      status: 200,
+      capturedAt: SCRAPED_AT + seq,
+      body,
+    });
+    const child = (id: number, name: string, parent: number, path: number[], extra = {}) => ({
+      deck_id: id,
+      name,
+      parent_deck_id: parent,
+      parent_deck_id_path: path,
+      parent_deck_path: path.map(String),
+      child_decks: [],
+      ...extra,
+    });
+    const card = (id: number, deck: number) => ({
+      card_id: id,
+      deck_id: deck,
+      statement: `Q${id}\nA${id}`,
+      created_on: '2026-01-01T00:00:00Z',
+    });
+    const { bundle } = normalizeResponses({
+      source: 'raw:test',
+      scrapedAt: SCRAPED_AT,
+      mediaIndex: {},
+      config,
+      responses: [
+        // Mid's own detail arrives first, so Gizmo's order cannot come from what was seen first.
+        response(1, child(13, 'Mid', 10, [10], { child_decks: [child(14, 'Deep', 13, [10, 13])] })),
+        response(2, {
+          deck_id: 10,
+          name: 'Root',
+          parent_deck_id: null,
+          parent_deck_id_path: [],
+          parent_deck_path: [],
+          child_decks: [
+            child(11, 'Zeta', 10, [10]),
+            child(12, 'Alpha (empty)', 10, [10]),
+            child(13, 'Mid', 10, [10]),
+          ],
+        }),
+        response(3, { deck_id: 10, offset: 0, cards: [card(1, 10)] }),
+        response(4, { deck_id: 11, offset: 0, cards: [card(2, 11)] }),
+        response(5, { deck_id: 14, offset: 0, cards: [card(3, 14)] }),
+      ],
+    });
+
+    const position = (title: string) => bundle.decks.find((d) => d.title === title)?.position;
+    expect(bundle.folders.map((f) => [f.name, f.position])).toEqual([
+      ['Root', 0],
+      ['Mid', 2],
+    ]);
+    expect(position('Zeta')).toBe(0);
+    expect(position('Alpha (empty)')).toBe(1);
+    expect(position('Deep')).toBe(0);
+    // Root's own card lives in a deck named after the folder; it is the folder's card list, not a subdeck.
+    expect(bundle.decks.find((d) => d.title === 'Root')).not.toHaveProperty('position');
+    expect(
+      bundle.cards.filter(
+        (c) => c.deckId === bundle.decks.find((d) => d.title === 'Alpha (empty)')?.id,
+      ),
+    ).toEqual([]);
+  });
+
   it('archives a passively loaded deck lesson as source material', () => {
     const records = snapshotRecordsFromResponses([
       {

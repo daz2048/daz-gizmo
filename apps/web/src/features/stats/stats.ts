@@ -83,6 +83,67 @@ export function retentionByDeck(logs: Iterable<ReviewLogRow>): Map<string, Reten
 
 const RETENTION_WINDOW_DAYS = 90;
 
+/** The longest run of consecutive days with at least one review, ever. */
+export function computeBestStreak(reviewedAt: Iterable<number>, timeZone?: string): number {
+  const days = [...new Set([...reviewedAt].map((t) => dayKey(t, timeZone)))].sort();
+  let best = 0;
+  let run = 0;
+  let previous: string | undefined;
+  for (const day of days) {
+    run = previous !== undefined && addDays(previous, 1) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  return best;
+}
+
+export interface ProfileStats {
+  streak: number;
+  bestStreak: number;
+  /** Cards in decks that are not archived. */
+  cards: number;
+  /** Of those, cards studied at least once. */
+  studied: number;
+  reviews: number;
+  /** Share of reviews of learned cards not marked Again in the last 90 days, or `null` without any. */
+  retention: number | null;
+}
+
+export async function loadProfileStats(
+  db: AppDb,
+  now: number,
+  timeZone?: string,
+): Promise<ProfileStats> {
+  const since = startOfDay(addDays(dayKey(now, timeZone), -(RETENTION_WINDOW_DAYS - 1)), timeZone);
+  const [counts, decks, allReviewTimes, recentLogs] = await Promise.all([
+    countsPerDeck(db, now),
+    db.decks.toArray(),
+    db.reviewLogs.orderBy('reviewedAt').keys() as Promise<number[]>,
+    listReviewLogsSince(db, since),
+  ]);
+  let cards = 0;
+  let unseen = 0;
+  for (const deck of decks) {
+    if (deck.archivedAt !== undefined) continue;
+    cards += counts.get(deck.id)?.total ?? 0;
+    unseen += counts.get(deck.id)?.unseen ?? 0;
+  }
+  let reviewed = 0;
+  let retained = 0;
+  for (const r of retentionByDeck(recentLogs).values()) {
+    reviewed += r.reviews;
+    retained += r.retained;
+  }
+  return {
+    streak: computeStreak(allReviewTimes, now, timeZone).streak,
+    bestStreak: computeBestStreak(allReviewTimes, timeZone),
+    cards,
+    studied: cards - unseen,
+    reviews: allReviewTimes.length,
+    retention: reviewed > 0 ? retained / reviewed : null,
+  };
+}
+
 export async function loadHomeStats(db: AppDb, now: number, timeZone?: string): Promise<HomeStats> {
   const today = dayKey(now, timeZone);
   const since = startOfDay(addDays(today, -(RETENTION_WINDOW_DAYS - 1)), timeZone);

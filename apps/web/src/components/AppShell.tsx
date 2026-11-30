@@ -53,7 +53,7 @@ const MAIN_NAV: NavItem[] = [
   { labelKey: 'nav.myDecks', to: '/decks', icon: DecksIcon },
   { labelKey: 'nav.publicDecks', to: '/public-decks', icon: PublicIcon },
   { labelKey: 'nav.studyGroups', to: soon('study-groups'), icon: GroupsIcon },
-  { labelKey: 'nav.profile', to: soon('profile'), icon: ProfileIcon },
+  { labelKey: 'nav.profile', to: '/profile', icon: ProfileIcon },
 ];
 
 function Sidebar({ onNavigate }: { onNavigate: () => void }) {

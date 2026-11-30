@@ -14,6 +14,8 @@ import type { DeckRow, FolderRow } from '../../db/types.ts';
 import { useTick } from '../../lib/hooks.ts';
 import type { Retention } from '../stats/stats.ts';
 import { DeckFormDialog, FolderFormDialog } from './DeckDialogs.tsx';
+import { StudyDeckButton } from './DeckNavigation.tsx';
+import { buildDeckTree, countsUnder, studyPath, type FolderNode, type TreeNode } from './tree.ts';
 
 type Dialogs =
   | { kind: 'deck'; deck?: DeckRow; folderId?: string }
@@ -53,10 +55,18 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
   if (!decks || !archived || !folders) return <p aria-busy="true">{t('list.loading')}</p>;
 
   const paths = folderPaths(folders);
-  const unfiled = decks.filter((d) => !d.folderId || !paths.has(d.folderId));
-  const sortedFolders = [...folders].sort((a, b) =>
-    (paths.get(a.id) ?? '').localeCompare(paths.get(b.id) ?? ''),
-  );
+  const tree = buildDeckTree(folders, decks);
+  const unfiled = tree.roots.flatMap((node) => (node.kind === 'deck' ? [node.deck] : []));
+  // Depth first, each level in Gizmo's order, so a folder is followed by its own subfolders.
+  const sortedFolders: FolderNode[] = [];
+  const walk = (nodes: readonly TreeNode[]) => {
+    for (const node of nodes) {
+      if (node.kind !== 'folder') continue;
+      sortedFolders.push(node);
+      walk(node.children);
+    }
+  };
+  walk(tree.roots);
 
   const run = async (action: () => Promise<unknown>, message: string) => {
     try {
@@ -122,16 +132,28 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
         <ul className="mb-4 space-y-2">{unfiled.map((d) => row(d, false))}</ul>
       )}
 
-      {sortedFolders.map((folder) => {
-        const inFolder = decks.filter((d) => d.folderId === folder.id);
+      {sortedFolders.map((node) => {
+        const { folder } = node;
+        const inFolder = [
+          ...(node.ownDeck ? [node.ownDeck] : []),
+          ...node.children.flatMap((child) => (child.kind === 'deck' ? [child.deck] : [])),
+        ];
         return (
           <div key={folder.id} className="mb-4">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="font-medium text-slate-700 dark:text-slate-300">
                 <span aria-hidden="true">📁 </span>
-                {paths.get(folder.id)}
+                <Link to={`/folders/${folder.id}`} className="hover:underline">
+                  {paths.get(folder.id)}
+                </Link>
               </h3>
               <div className="flex gap-1">
+                <StudyDeckButton
+                  size="sm"
+                  to={studyPath(node)}
+                  cards={countsUnder(node, counts).total}
+                  title={folder.name}
+                />
                 <Button
                   size="sm"
                   variant="ghost"
@@ -157,9 +179,9 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
             </div>
             {inFolder.length > 0 ? (
               <ul className="space-y-2">{inFolder.map((d) => row(d, false))}</ul>
-            ) : (
+            ) : node.children.length === 0 ? (
               <p className="text-sm text-slate-500">{t('list.emptyFolder')}</p>
-            )}
+            ) : null}
           </div>
         );
       })}

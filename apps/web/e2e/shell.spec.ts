@@ -37,7 +37,7 @@ test('a device that prefers dark still starts light until "Match my device" is c
 });
 
 const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; title: string }[] = [
-  ...['Social', 'Study groups', 'Profile'].map((label) => ({
+  ...['Social', 'Study groups'].map((label) => ({
     name: `sidebar: ${label}`,
     title: label,
     open: async (page: Page) =>

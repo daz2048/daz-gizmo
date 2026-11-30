@@ -17,6 +17,8 @@ export const DeckSchema = z.object({
   folderId: IdSchema.optional(),
   title: z.string(),
   description: z.string().optional(),
+  /** Order among the folders and decks that share its parent; decks without one sort after, by title. */
+  position: z.number().int().optional(),
   archivedAt: TimestampSchema.optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,

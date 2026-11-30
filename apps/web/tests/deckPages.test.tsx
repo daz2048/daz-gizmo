@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createCard, createDeck } from '../src/db/index.ts';
 import { DeckList } from '../src/features/decks/DeckList.tsx';
 import { DeckPage } from '../src/features/decks/DeckPage.tsx';
+import { FolderPage } from '../src/features/decks/FolderPage.tsx';
 import { freshDb } from './helpers.ts';
 import { renderWithApp } from './render.tsx';
 
@@ -140,5 +141,74 @@ describe('<DeckPage>', () => {
         ),
       ).toBe(true);
     });
+  });
+});
+
+describe('<FolderPage>', () => {
+  const NOW_TS = Date.UTC(2026, 0, 1);
+  const stamp = { createdAt: NOW_TS, updatedAt: NOW_TS };
+  const gizmo = (gizmoId: string) => ({ source: 'gizmo' as const, gizmoId });
+
+  async function setup() {
+    const db = freshDb();
+    await db.folders.bulkAdd([
+      { id: 'root', name: 'Chemistry', position: 0, ...stamp, origin: gizmo('1') },
+      { id: 'm2', parentId: 'root', name: 'Module 2', position: 1, ...stamp, origin: gizmo('2') },
+      { id: 'empty', parentId: 'root', name: 'Module 9', position: 2, ...stamp },
+    ]);
+    await db.decks.bulkAdd([
+      { id: 'm1', folderId: 'root', title: 'Module 1', position: 0, ...stamp, origin: gizmo('3') },
+      { id: 'm2-own', folderId: 'm2', title: 'Module 2', ...stamp, origin: gizmo('2') },
+      { id: 'b', folderId: 'm2', title: 'B topic', position: 0, ...stamp },
+      { id: 'a', folderId: 'm2', title: 'A topic', position: 1, ...stamp },
+    ]);
+    await createCard(db, 'm2-own', { type: 'qa', content: { question: { md: 'Own' } } });
+    await createCard(db, 'b', { type: 'qa', content: { question: { md: 'B1' } } });
+    await createCard(db, 'a', { type: 'qa', content: { question: { md: 'A1' } } });
+    return db;
+  }
+
+  const page = (db: ReturnType<typeof freshDb>, id: string) =>
+    renderWithApp(
+      <Routes>
+        <Route path="/folders/:folderId" element={<FolderPage />} />
+      </Routes>,
+      { db, route: `/folders/${id}` },
+    );
+
+  it("lists subdecks in Gizmo's order with their total cards, and studies the whole subtree", async () => {
+    page(await setup(), 'root');
+    await screen.findByRole('heading', { name: 'Chemistry', level: 1 });
+    await waitFor(() =>
+      expect(screen.getAllByTestId('subdeck-row').map((row) => row.textContent)).toEqual([
+        'Module 1',
+        'Module 23 cards',
+        'Module 9',
+      ]),
+    );
+    expect(screen.getByRole('link', { name: 'Study deck' }).getAttribute('href')).toBe(
+      '/study/folder/root',
+    );
+  });
+
+  it("shows a deck's own cards after its subdecks", async () => {
+    page(await setup(), 'm2');
+    await screen.findByRole('heading', { name: 'Subdecks (2)' });
+    await waitFor(() =>
+      expect(screen.getAllByTestId('subdeck-row').map((row) => row.textContent)).toEqual([
+        'B topic1 card',
+        'A topic1 card',
+      ]),
+    );
+    expect(screen.getByRole('heading', { name: 'Cards (1)' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toContain(
+      'Chemistry',
+    );
+  });
+
+  it('keeps Study deck in place but disabled when there is nothing to study', async () => {
+    page(await setup(), 'empty');
+    await screen.findByText('This deck is empty.');
+    expect(screen.getByRole('button', { name: 'Study deck' })).toHaveProperty('disabled', true);
   });
 });

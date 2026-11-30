@@ -1,0 +1,91 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link, useParams } from 'react-router-dom';
+import { useDb } from '../../components/DbContext.tsx';
+import { countsPerDeck } from '../../db/repositories/counts.ts';
+import { listDecks } from '../../db/repositories/decks.ts';
+import { listFolders } from '../../db/repositories/folders.ts';
+import { useTick } from '../../lib/hooks.ts';
+import { pluralise } from '../../lib/format.ts';
+import { DeckTrail, StudyDeckButton, SubdeckRow } from './DeckNavigation.tsx';
+import { buildDeckTree, countsUnder, folderTrail, studyPath } from './tree.ts';
+
+/** A deck that has subdecks: its subdecks in Gizmo's order, then its own cards. */
+export function FolderPage() {
+  const { folderId = '' } = useParams();
+  const db = useDb();
+  const tick = useTick(60_000);
+  const tree = useLiveQuery(
+    async () => buildDeckTree(await listFolders(db), await listDecks(db)),
+    [db],
+  );
+  const counts = useLiveQuery(() => countsPerDeck(db, Date.now()), [db, tick]);
+
+  if (!tree) return <p aria-busy="true">Loading…</p>;
+  const node = tree.folders.get(folderId);
+  if (!node) {
+    return (
+      <div>
+        <h1 className="text-xl font-semibold">Deck not found</h1>
+        <p className="mt-2">
+          It may have been deleted.{' '}
+          <Link className="underline" to="/decks">
+            Back to My decks
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  const total = countsUnder(node, counts);
+  const own = node.ownDeck;
+  const ownCards = own ? (counts?.get(own.id)?.total ?? 0) : 0;
+
+  return (
+    <div>
+      <DeckTrail trail={folderTrail(tree.folders, node.folder.parentId)} />
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold">{node.title}</h1>
+          <p
+            className="mt-1 text-sm text-slate-600 dark:text-slate-400"
+            data-testid="folder-counts"
+          >
+            {pluralise(total.total, 'card')}
+            {counts ? ` · ${total.due} due · ${total.unseen} new` : ''}
+          </p>
+        </div>
+        <StudyDeckButton to={studyPath(node)} cards={total.total} />
+      </header>
+
+      {node.children.length > 0 && (
+        <section aria-labelledby="subdecks-heading" className="mb-6">
+          <h2 id="subdecks-heading" className="mb-2 text-lg font-semibold">
+            Subdecks ({node.children.length})
+          </h2>
+          <ul className="space-y-2">
+            {node.children.map((child) => (
+              <SubdeckRow key={child.id} node={child} counts={counts} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {own && (
+        <section aria-labelledby="own-cards-heading" className="mb-6">
+          <h2 id="own-cards-heading" className="mb-2 text-lg font-semibold">
+            Cards ({ownCards})
+          </h2>
+          <Link className="underline" to={`/decks/${own.id}`}>
+            Open the {pluralise(ownCards, 'card')} in {node.title}
+          </Link>
+        </section>
+      )}
+
+      {node.children.length === 0 && !own && (
+        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
+          This deck is empty.
+        </p>
+      )}
+    </div>
+  );
+}

@@ -4,6 +4,8 @@ import { AppShell } from './components/AppShell.tsx';
 import { ComingSoonPage } from './features/comingSoon/ComingSoonPage.tsx';
 import { DeckPage } from './features/decks/DeckPage.tsx';
 import { DecksPage } from './features/decks/DecksPage.tsx';
+import { FolderPage } from './features/decks/FolderPage.tsx';
+import { ProfilePage } from './features/profile/ProfilePage.tsx';
 import { SearchPage } from './features/search/SearchPage.tsx';
 import { SettingsPage } from './features/settings/SettingsPage.tsx';
 import { StudyPage } from './features/study/StudyPage.tsx';
@@ -29,9 +31,13 @@ export function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="decks" element={<DecksPage />} />
         <Route path="decks/:deckId" element={<DeckPage />} />
+        <Route path="folders/:folderId" element={<FolderPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="profile/:tab" element={<ProfilePage />} />
         <Route path="coming-soon/:feature" element={<ComingSoonPage />} />
         <Route path="study" element={<StudyPage />} />
         <Route path="study/:deckId" element={<StudyPage />} />
+        <Route path="study/folder/:folderId" element={<StudyPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="public-decks" element={<PublicDecksPage />} />
         <Route path="settings" element={<SettingsPage />} />

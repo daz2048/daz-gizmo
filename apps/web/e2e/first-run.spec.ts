@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { readCounts } from './support/app.ts';
+import { readCounts, useSessionStyle } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 /** Selects `word` inside the labelled textarea and presses that editor's own Highlight button. */
@@ -147,6 +147,7 @@ test('the highlighted cards are studied as blanks', async ({ page }) => {
 
   await page.goto('/');
   await page.getByRole('link', { name: /Study Blanks/ }).click();
+  await useSessionStyle(page, 'mixed');
   const panel = page.locator('[data-question-kind]');
   await panel.waitFor();
   await expect(panel).not.toContainText('100');
