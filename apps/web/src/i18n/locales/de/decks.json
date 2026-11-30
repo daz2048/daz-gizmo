@@ -115,5 +115,22 @@
       "noOther": "Es gibt keinen anderen Stapel, in den diese Karte verschoben werden kann.",
       "label": "In Stapel verschieben"
     }
+  },
+  "nav": {
+    "breadcrumb": "Navigationspfad",
+    "myDecks": "Meine Stapel",
+    "studyDeck": "Stapel lernen",
+    "studyDeckNamed": "Stapel lernen <hidden>{{title}}</hidden>",
+    "nothingToStudy": "Noch keine Karten zum Lernen"
+  },
+  "folder": {
+    "summary_one": "{{count}} Karte · {{due}} fällig · {{unseen}} neu",
+    "summary_other": "{{count}} Karten · {{due}} fällig · {{unseen}} neu",
+    "subdecks": "Unterstapel ({{n}})",
+    "ownCards": "Karten ({{n}})",
+    "openOwn_one": "Die {{count}} Karte in {{title}} öffnen",
+    "openOwn_other": "Die {{count}} Karten in {{title}} öffnen",
+    "empty": "Dieser Stapel ist leer.",
+    "notFoundBody": "Er wurde vielleicht gelöscht. <back>Zurück zu Meine Stapel</back>"
   }
 }

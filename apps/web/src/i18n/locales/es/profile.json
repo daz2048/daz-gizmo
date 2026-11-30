@@ -1,0 +1,31 @@
+{
+  "title": "Perfil",
+  "intro": "Tu progreso en este navegador. Nada de esto sale de tu dispositivo.",
+  "tabs": {
+    "label": "Perfil",
+    "stats": "Estadísticas",
+    "decks": "Mazos"
+  },
+  "stats": {
+    "loading": "Cargando estadísticas…",
+    "streak": "Racha de días",
+    "bestStreak": "Mejor racha",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} de días",
+    "days_other": "{{count}} días",
+    "cards": "Tarjetas",
+    "studied": "Tarjetas estudiadas",
+    "reviews": "Repasos",
+    "retention": "Retención (90 días)",
+    "percent": "{{percent}} %",
+    "none": "–"
+  },
+  "decks": {
+    "loading": "Cargando mazos…",
+    "empty": "Todavía no hay mazos. Explora los <publicDecks>mazos públicos</publicDecks> o crea uno en <myDecks>Mis mazos</myDecks>.",
+    "summary_one": "{{count}} tarjeta · {{percent}} % estudiada",
+    "summary_many": "{{count}} de tarjetas · {{percent}} % estudiadas",
+    "summary_other": "{{count}} tarjetas · {{percent}} % estudiadas",
+    "manage": "Gestionar mazos"
+  }
+}

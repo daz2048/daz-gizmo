@@ -6,6 +6,7 @@ import errors from './errors.json';
 import home from './home.json';
 import importExport from './importExport.json';
 import language from './language.json';
+import profile from './profile.json';
 import publicDecks from './publicDecks.json';
 import search from './search.json';
 import settings from './settings.json';
@@ -24,6 +25,7 @@ export const en = {
   settings,
   importExport,
   stats,
+  profile,
   search,
   publicDecks,
   comingSoon,

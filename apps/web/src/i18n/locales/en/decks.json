@@ -115,5 +115,22 @@
       "noOther": "There is no other deck to move this card to.",
       "label": "Move to deck"
     }
+  },
+  "nav": {
+    "breadcrumb": "Breadcrumb",
+    "myDecks": "My decks",
+    "studyDeck": "Study deck",
+    "studyDeckNamed": "Study deck <hidden>{{title}}</hidden>",
+    "nothingToStudy": "There are no cards to study yet"
+  },
+  "folder": {
+    "summary_one": "{{count}} card · {{due}} due · {{unseen}} new",
+    "summary_other": "{{count}} cards · {{due}} due · {{unseen}} new",
+    "subdecks": "Subdecks ({{n}})",
+    "ownCards": "Cards ({{n}})",
+    "openOwn_one": "Open the {{count}} card in {{title}}",
+    "openOwn_other": "Open the {{count}} cards in {{title}}",
+    "empty": "This deck is empty.",
+    "notFoundBody": "It may have been deleted. <back>Back to My decks</back>"
   }
 }

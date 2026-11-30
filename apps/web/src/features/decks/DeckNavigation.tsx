@@ -1,9 +1,9 @@
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/Field.tsx';
 import { buttonClass } from '../../components/Button.tsx';
 import type { DeckCounts } from '../../db/repositories/counts.ts';
 import type { FolderRow } from '../../db/types.ts';
-import { pluralise } from '../../lib/format.ts';
 import { countsUnder, nodePath, type TreeNode } from './tree.ts';
 
 /**
@@ -21,40 +21,54 @@ export function StudyDeckButton({
   title?: string;
   size?: 'sm' | 'md';
 }) {
-  const hidden = title ? <span className="sr-only"> {title}</span> : null;
+  const { t } = useTranslation('decks');
+  const label = title ? (
+    <Trans
+      t={t}
+      i18nKey="nav.studyDeckNamed"
+      values={{ title }}
+      components={{ hidden: <span className="sr-only" /> }}
+    />
+  ) : (
+    t('nav.studyDeck')
+  );
   if (cards === 0) {
     return (
       <button
         type="button"
         disabled
-        title="There are no cards to study yet"
+        title={t('nav.nothingToStudy')}
         className={buttonClass('primary', size)}
       >
-        Study deck{hidden}
+        {label}
       </button>
     );
   }
   return (
     <Link to={to} className={buttonClass('primary', size)}>
-      Study deck{hidden}
+      {label}
     </Link>
   );
 }
 
 /** The decks above this one, top level first. */
 export function DeckTrail({ trail }: { trail: readonly FolderRow[] }) {
+  const { t } = useTranslation('decks');
   return (
-    <nav aria-label="Breadcrumb" className="mb-2 text-sm">
+    <nav aria-label={t('nav.breadcrumb')} className="mb-2 text-sm">
       <ol className="flex flex-wrap items-center gap-1 text-slate-600 dark:text-slate-400">
         <li>
-          <Link className="underline" to="/decks">
-            My decks
+          <Link className="inline-flex items-center underline pointer-coarse:min-h-11" to="/decks">
+            {t('nav.myDecks')}
           </Link>
         </li>
         {trail.map((folder) => (
           <li key={folder.id} className="flex items-center gap-1">
             <span aria-hidden="true">›</span>
-            <Link className="underline" to={`/folders/${folder.id}`}>
+            <Link
+              className="inline-flex items-center underline pointer-coarse:min-h-11"
+              to={`/folders/${folder.id}`}
+            >
               {folder.name}
             </Link>
           </li>
@@ -72,6 +86,7 @@ export function SubdeckRow({
   node: TreeNode;
   counts: ReadonlyMap<string, DeckCounts> | undefined;
 }) {
+  const { t } = useTranslation('decks');
   const c = countsUnder(node, counts);
   return (
     <li data-testid="subdeck-row">
@@ -81,8 +96,8 @@ export function SubdeckRow({
       >
         <span className="min-w-0 flex-1 font-medium">{node.title}</span>
         <span className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-          {c.total > 0 && <span>{pluralise(c.total, 'card')}</span>}
-          {c.due > 0 && <Badge tone="due">{c.due} due</Badge>}
+          {c.total > 0 && <span>{t('cardCount', { count: c.total })}</span>}
+          {c.due > 0 && <Badge tone="due">{t('badge.due', { count: c.due })}</Badge>}
         </span>
       </Link>
     </li>

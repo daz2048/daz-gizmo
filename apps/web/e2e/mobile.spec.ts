@@ -10,6 +10,9 @@ const PAGES = [
   '/',
   '/decks',
   '/decks/deck-alpha',
+  '/folders/folder-syn',
+  '/profile',
+  '/profile/decks',
   '/search',
   '/settings',
   '/public-decks',
@@ -98,9 +101,14 @@ test('a study session leaves the screen to the card and is answered by taps @mob
   // Not backed up yet, so the reminder shows everywhere else.
   await expect(page.getByTestId('backup-banner')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Study this deck' }).click();
+  await page.getByRole('link', { name: 'Study deck' }).tap();
   const progress = page.getByTestId('study-progress');
   await expect(progress).toBeVisible();
+  // Flashcards are the default; this session switches to Mixed to answer typed and multiple-choice questions.
+  const style = page.getByRole('button', { name: /Style/ });
+  await style.tap();
+  await page.getByLabel('Question style').selectOption('mixed');
+  await style.tap();
   await expect(page.getByTestId('backup-banner')).toBeHidden();
   await expect(page.getByRole('link', { name: 'Notifications' })).toBeHidden();
   await expect(page.getByText('(Enter)')).toBeHidden();

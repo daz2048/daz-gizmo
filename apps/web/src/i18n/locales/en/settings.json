@@ -92,7 +92,7 @@
     "title": "Study",
     "newPerDay": "New cards per day",
     "questionStyle": "Question style",
-    "questionStyleHint": "True/false, multi-select, order and match cards are asked as themselves in every style except flashcards only.",
+    "questionStyleHint": "True/false, multi-select, order and match cards are asked as themselves in every style except Flashcards.",
     "desiredRetention": "Desired retention",
     "desiredRetentionHint": "0.90 means aim to remember 90% of cards when they come due.",
     "save": "Save study settings",
@@ -101,7 +101,7 @@
       "mixed": "Mixed (typing and multiple choice)",
       "typing": "Typing",
       "multiple_choice": "Multiple choice",
-      "flashcard": "Flashcards only"
+      "flashcard": "Flashcards"
     }
   },
   "data": {

@@ -96,7 +96,7 @@
     "title": "Nauka",
     "newPerDay": "Nowe fiszki dziennie",
     "questionStyle": "Styl pytań",
-    "questionStyleHint": "Fiszki typu prawda/fałsz, wielokrotnego wyboru, układania w kolejności i łączenia w pary są zadawane w swojej własnej formie w każdym stylu poza „Tylko fiszki”.",
+    "questionStyleHint": "Fiszki typu prawda/fałsz, wielokrotnego wyboru, układania w kolejności i łączenia w pary są zadawane w swojej własnej formie w każdym stylu poza „Fiszki”.",
     "desiredRetention": "Docelowa retencja",
     "desiredRetentionHint": "0,90 oznacza, że chcesz pamiętać 90% fiszek, gdy przychodzi czas ich powtórki.",
     "save": "Zapisz ustawienia nauki",
@@ -105,7 +105,7 @@
       "mixed": "Mieszany (wpisywanie i wybór odpowiedzi)",
       "typing": "Wpisywanie",
       "multiple_choice": "Wybór odpowiedzi",
-      "flashcard": "Tylko fiszki"
+      "flashcard": "Fiszki"
     }
   },
   "data": {

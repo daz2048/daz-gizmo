@@ -92,7 +92,7 @@
     "title": "Lernen",
     "newPerDay": "Neue Karten pro Tag",
     "questionStyle": "Fragestil",
-    "questionStyleHint": "Wahr/Falsch-, Mehrfachauswahl-, Reihenfolge- und Zuordnungskarten werden in jedem Stil als solche abgefragt, außer bei „Nur Karten“.",
+    "questionStyleHint": "Wahr/Falsch-, Mehrfachauswahl-, Reihenfolge- und Zuordnungskarten werden in jedem Stil als solche abgefragt, außer bei „Karteikarten“.",
     "desiredRetention": "Gewünschte Behaltensquote",
     "desiredRetentionHint": "0,90 bedeutet: Ziel ist, sich an 90 % der Karten zu erinnern, wenn sie fällig sind.",
     "save": "Lerneinstellungen speichern",
@@ -101,7 +101,7 @@
       "mixed": "Gemischt (Eintippen und Multiple Choice)",
       "typing": "Eintippen",
       "multiple_choice": "Multiple Choice",
-      "flashcard": "Nur Karten"
+      "flashcard": "Karteikarten"
     }
   },
   "data": {

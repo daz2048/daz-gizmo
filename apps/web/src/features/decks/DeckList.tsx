@@ -143,7 +143,10 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="font-medium text-slate-700 dark:text-slate-300">
                 <span aria-hidden="true">📁 </span>
-                <Link to={`/folders/${folder.id}`} className="hover:underline">
+                <Link
+                  to={`/folders/${folder.id}`}
+                  className="inline-flex items-center hover:underline pointer-coarse:min-h-11"
+                >
                   {paths.get(folder.id)}
                 </Link>
               </h3>
