@@ -7,29 +7,28 @@ Sizes are relative: **S** a few files, **M** a feature with UI and tests, **L** 
 `npm run verify` green, and anything touching the `ExportBundle` contract or the Dexie schema follows the rules in
 [AGENTS.md](../AGENTS.md) (version bump plus migration; new `version(n)` plus a migration test).
 
-Already built: native true/false, multi-select, order and match questions; `ExportBundle` v2; the in-session question-style switch
+Already built: native true/false, multi-select, order and match questions and editors; `ExportBundle` v2; the in-session question-style switch
 ([04-study-engine.md](04-study-engine.md)).
 
 ## Suggested order
 
-1. **B1** editors for the four simple card types: the study side already exists, but those cards can still only be imported.
-2. **B3** print / PDF: small, and doubles as a human-readable backup.
-3. **B5** data-integrity gaps: do these before the app is the only copy of your 2000+ cards.
-4. **B7** hints and study scope: small study-quality wins that need no AI.
-5. **B4**, **B2**, **B6**, then **B8**/**B9** as the rescued data and your needs dictate.
+1. **B3** print / PDF: small, and doubles as a human-readable backup.
+2. **B5** data-integrity gaps: do these before the app is the only copy of your 2000+ cards.
+3. **B7** hints and study scope: small study-quality wins that need no AI.
+4. **B4**, **B2**, **B6**, then **B8**/**B9** as the rescued data and your needs dictate.
 
 Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in
 [bundleStats.ts](../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or
-fill-the-blanks, B1/B2 drop and B3/B5/B7 rise.
+fill-the-blanks, B2 drops and B3/B5/B7 rise.
 
 B10 is independent of feature-parity work; prioritize it when native Windows support is a goal.
 
 ---
 
-## B1 — Editors for multi-select, order, match and true/false (M)
+## B1 — Editors for multi-select, order, match and true/false (done)
 
 - **Gizmo:** "What types of flashcards can I make?" (16527223). You pick the type from the button under the answer box.
-- **Why:** these cards study natively now, but `CardEditor` shows them read-only.
+- **Why:** complete authoring for cards that already study natively.
 - **Where:** [CardEditor.tsx](../apps/web/src/features/cards/CardEditor.tsx) (`EditableType`, `isEditable`, `ReadOnlyCard`; split into one
   small form per type), [editing.ts](../apps/web/src/features/cards/editing.ts), `CardDraft` in
   [cards.ts](../apps/web/src/db/repositories/cards.ts), [cardEditor.test.tsx](../apps/web/tests/cardEditor.test.tsx). The content schemas
@@ -41,7 +40,7 @@ B10 is independent of feature-parity work; prioritize it when native Windows sup
     flashcard, so an editor can never save a card that cannot be quizzed.
   - Reordering items is keyboard accessible (up/down buttons, as in the study panel).
   - Markdown, LaTeX and image paste work inside every option, item and pair.
-- **Open:** may a card change type after it is created (Gizmo does, via the Q&A button)? Converting loses content, so ask first.
+- **Decision:** existing cards keep their type; match cards support at most eight pairs. Imported oversized cards can be repaired.
 
 ## B2 — Image questions: label editor and study kind (L)
 

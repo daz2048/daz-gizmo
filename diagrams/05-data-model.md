@@ -299,7 +299,7 @@ Which types can be asked how today:
 | Type                                                       | Editor       | Studied as                                                 |
 | ---------------------------------------------------------- | ------------ | ---------------------------------------------------------- |
 | `qa`, `fill_blanks`                                        | yes          | typing, multiple choice or flashcard (highlights)          |
-| `true_false`, `multi_select`, `order_items`, `match_pairs` | no (Phase 2) | their own question kind; flashcard in flashcards-only mode |
+| `true_false`, `multi_select`, `order_items`, `match_pairs` | yes          | their own question kind; flashcard in flashcards-only mode |
 | `image_question`                                           | no (Phase 2) | flashcard only, through `cardFace`                         |
 
 ## Changing the IndexedDB schema
