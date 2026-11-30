@@ -491,7 +491,7 @@ Branch `test/b11-t6-security` (own worktree off `origin/main`), PR #10. Remainin
 
 ### 2026-11-30: T6 third slice, `migration`
 
-Branch `test/b11-t6-migration` (own worktree off `origin/main`). Remaining T6 specs: `study-keyboard`, `search`, `persistence`, `rescue-to-app`, `a11y`.
+Branch `test/b11-t6-migration` (own worktree off `origin/main`), PR #11. Remaining T6 specs: `study-keyboard`, `search`, `persistence`, `rescue-to-app`, `a11y`.
 
 - [migration.spec.ts](../apps/web/e2e/migration.spec.ts) writes a Dexie version 1 database (IndexedDB version 10, the stores and indexes the first release
   created, written out in the spec rather than imported) with the raw IndexedDB API on a blank same-origin page, so the app has not upgraded it. It
