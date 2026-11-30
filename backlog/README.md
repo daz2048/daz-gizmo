@@ -53,9 +53,9 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 ### Partially done
 
-| Rank | ID                                                          | Item                           | Priority | Size | Delivered here                                                                       | Remaining                 |
-| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | ------------------------------------------------------------------------------------ | ------------------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9) | T6 (7 specs), T7, T8, T10 |
+| Rank | ID                                                          | Item                           | Priority | Size | Delivered here                                                                                            | Remaining                 |
+| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | --------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10) | T6 (6 specs), T7, T8, T10 |
 
 Items arrive here with their first merged slice (B12, B13, B14 and B15 are also sliced but have not landed yet).
 
@@ -72,7 +72,7 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 
 ## Suggested order
 
-1. **Finish B11's remaining slices:** T6 (seven of nine browser specs left, one PR each), T7–T8 (scale and cross-browser, smoke evidence); T0 and T5 are done. T10 is optional. The runner, quick
+1. **Finish B11's remaining slices:** T6 (six of nine browser specs left, one PR each), T7–T8 (scale and cross-browser, smoke evidence); T0 and T5 are done. T10 is optional. The runner, quick
    loop, contracts and guards merged in PR #6.
 2. **B17 A1** adds minimal PR CI from the pinned skeleton (PR #6 has merged, so it is unblocked). Keep A2 parked until B11 T7–T8 supply the nightly smoke profile.
 3. **B12** slices S1–S3 (verified backup core, safety snapshots, linked folder), **before you import your real Gizmo bundle**. Once real data is in

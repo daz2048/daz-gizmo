@@ -1,6 +1,6 @@
 # B11 — Test tiers and full smoke gate
 
-**Status:** Partially done (T2–T4 merged in PR #6; T0 and T5 merged in PR #7; T6 first slice, `first-run` and `import-edge`, in PR #9; the other seven T6 specs, T7, T8 and T10 remain) · **Priority:** P1 · **Size:** L · **Depends on:** none · **Related:** [B17](../to-do/B17-github-actions-ci.md), [B10](../to-do/B10-native-windows-support.md), [B12](../to-do/B12-automatic-backups-and-restore-safety.md)
+**Status:** Partially done (T2–T4 merged in PR #6; T0 and T5 merged in PR #7; T6 first slice, `first-run` and `import-edge`, in PR #9; second slice, `security`, in PR #10; the other six T6 specs, T7, T8 and T10 remain) · **Priority:** P1 · **Size:** L · **Depends on:** none · **Related:** [B17](../to-do/B17-github-actions-ci.md), [B10](../to-do/B10-native-windows-support.md), [B12](../to-do/B12-automatic-backups-and-restore-safety.md)
 
 - **Goal:** a quick test loop while developing and a full smoke gate run once before a PR (the `daz-dariamin` `smoke` pattern: named
   stages, profiles and a result marker tied to the exact worktree). GitHub Actions consume the same inventory in
@@ -17,7 +17,7 @@
   [apps/web/e2e](../../apps/web/e2e) and [playwright.config.ts](../../apps/web/playwright.config.ts). Workflow YAML belongs to B17.
 - **Slices (details, exit evidence and order in the plan):**
   - **T0** baseline flake check (S; PR #7, merged, no flake in 10 runs) · **T2** runner, inventory, logs (M; PR #6, merged) · **T3** fast and area loops (M; PR #6, merged) · **T4**
-    contracts and guards (M; PR #6, merged) · **T5** browser harness (M; PR #7, merged) · **T6** nine browser specs, one PR each (L; `first-run` and `import-edge` done, seven left: `study-keyboard`, `search`, `security`, `persistence`, `migration`, `rescue-to-app`, `a11y`) · **T7** scale and
+    contracts and guards (M; PR #6, merged) · **T5** browser harness (M; PR #7, merged) · **T6** nine browser specs, one PR each (L; `first-run`, `import-edge` and `security` done, six left: `study-keyboard`, `search`, `persistence`, `migration`, `rescue-to-app`, `a11y`) · **T7** scale and
     Firefox/WebKit (M) · **T8** `smoke`, `smoke:check`, `./smoke` (M) · **T10** optional coverage (S).
   - T1 and T9 are now [B17](../to-do/B17-github-actions-ci.md). Their old IDs remain in the test plan so plans and links stay stable.
 - **Accept:** the plan's acceptance checklist; in short, `npm run t` under 10 s, a clean-tree `npm run smoke` passes and `smoke:check` ties it
