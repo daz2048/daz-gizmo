@@ -227,7 +227,7 @@ export const AREAS: Record<string, Area> = {
   'import-export': {
     source: ['apps/web/src/features/importExport'],
     unit: web('importExport', 'backupBanner'),
-    e2e: ['roundtrip', 'local-images'],
+    e2e: ['roundtrip', 'import-edge', 'local-images'],
   },
   study: {
     source: ['apps/web/src/features/study'],
@@ -238,7 +238,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/features/cards', 'apps/web/src/features/decks'],
     unit: web('editing', 'cardEditor', 'deckPages'),
     alsoRun: ['search'],
-    e2e: ['roundtrip'],
+    e2e: ['roundtrip', 'first-run'],
   },
   search: {
     source: ['apps/web/src/features/search'],
@@ -263,7 +263,7 @@ export const AREAS: Record<string, Area> = {
       'apps/web/src/features/settings',
     ],
     unit: web('errorBoundary'),
-    e2e: ['roundtrip'],
+    e2e: ['roundtrip', 'first-run'],
   },
   start: {
     source: [
@@ -290,6 +290,6 @@ export const AREAS: Record<string, Area> = {
       'apps/web/playwright.preflight.ts',
     ],
     unit: web('playwrightPreflight'),
-    e2e: ['harness', 'roundtrip', 'deletion-safety', 'local-images'],
+    e2e: ['harness', 'roundtrip', 'first-run', 'import-edge', 'deletion-safety', 'local-images'],
   },
 };

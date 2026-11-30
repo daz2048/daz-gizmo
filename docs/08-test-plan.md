@@ -1,7 +1,7 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
 Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
-T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6–T8 and T10 are still plan only. Written 2026-11-29.
+T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run` and `import-edge` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
 Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
 [B17](../backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
 repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
@@ -172,10 +172,10 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | Spec                            | Proves                                                                                                                                                                                                             |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `roundtrip.spec.ts` (exists)    | Import, idempotent re-import, study every native kind, backup, wipe, restore, counts identical. Move onto the shared fixtures; keep the v1 fixture on purpose (exercises `migrateBundle`)                          |
-| `first-run.spec.ts`             | Empty state has no errors; create folder, deck and a card of every editable type (Q&A, fill-the-blanks with the highlight editor, and the B1 types); reload and everything is still there                          |
+| `first-run.spec.ts` (done)      | Empty state has no errors; create folder, deck and a card of every editable type (Q&A, fill-the-blanks with the highlight editor, and the B1 types); reload and everything is still there                          |
 | `study-keyboard.spec.ts`        | A whole session by keyboard only (Space, 1–4, Enter, Escape), switching question style mid-session, summary, stats and streak update                                                                               |
 | `search.spec.ts`                | Search across decks finds cards, shows highlighted snippets, opens the card                                                                                                                                        |
-| `import-edge.spec.ts`           | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                              |
+| `import-edge.spec.ts` (done)    | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                              |
 | `security.spec.ts`              | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes |
 | `persistence.spec.ts`           | Settings shows the persistence status; with `page.clock` the backup banner appears after 7 days and clears after a backup; the app is served on the fixed origin                                                   |
 | `migration.spec.ts`             | A pre-existing v1 IndexedDB database, seeded with the raw IndexedDB API before the app loads, opens with its data intact (stays valid as versions are added)                                                       |
@@ -434,8 +434,8 @@ Branch `feat/test-tiers-b11`. Next action: you add `.github/workflows/ci.yml` fr
 
 ### 2026-11-30: T0 baseline and T5 browser harness
 
-Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Next action: T6 specs, one PR each (start with `first-run` and
-`import-edge`), then B17 A1 (you add the workflow file) and T7.
+Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Next action: the remaining T6 specs, one PR each, then B17 A1
+(you add the workflow file) and T7.
 
 - **T0 flake check (Node 26.12.1, this Mac, clean `origin/main` copy):** `npm run verify` 10 of 10 green, 29 to 39 s each (the first was cold).
   `CI=true npm run test:e2e` 10 of 10 green, 15 s each, none passed only on retry. No flake found. Firefox 1572 downloads as a 108 MB zip and WebKit
@@ -455,3 +455,21 @@ Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Ne
   item rather than being masked as a bootstrap failure.
 - **Also:** the stale "remote images still load" paragraph in this plan is fixed (B5d is done; `local-images.spec.ts` covers it), and the B12
   backup plan now records what the Minecraft game (`gry-darka`, `tools-daz`) does for backup and restore.
+
+### 2026-11-30: T6 first slice, `first-run` and `import-edge`
+
+Branch `test/b11-t6-browser-specs` (own worktree off `origin/main`), PR #9. Remaining T6 specs: `study-keyboard`, `search`, `security`, `persistence`,
+`migration`, `rescue-to-app`, `a11y`.
+
+- [first-run.spec.ts](../apps/web/e2e/first-run.spec.ts): the empty state; a folder, a deck in it, then a card of every editable type (Q&A and
+  fill-the-blanks through the real Highlight button, then the four native types); reload, home and a fresh deck URL still show everything; and a
+  fill-the-blanks card is studied as a blank and accepts its answer.
+- [import-edge.spec.ts](../apps/web/e2e/import-edge.spec.ts): five unusable files (truncated JSON, plain text, wrong shape, a newer bundle version,
+  a card with a missing deck) each give the readable "cannot be imported" alert, leave Import disabled and store nothing; a rejected file can be
+  followed by a good one; the v1 fixture is migrated and imported in full; overlapping files (one deck, then everything, then everything again) add
+  only what is missing.
+- **Evidence:** 10 tests passed three times in a row with `E2E_TARGET=preview` (about 10 s). Shown red once by hand: with the integrity check in
+  `validateBundle` disabled, the missing-deck case failed. The area map now runs `first-run` for `cards` and `shell` and `import-edge` for
+  `import-export`.
+- **Gotcha:** the default dev-server run reuses whatever already listens on port 5173, so with `./start` running in another checkout it silently tests
+  that checkout's code (the network guard caught the other app's dev-service call). Use `E2E_TARGET=preview` from a worktree.
