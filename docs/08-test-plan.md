@@ -476,7 +476,7 @@ Branch `test/b11-t6-browser-specs` (own worktree off `origin/main`), PR #9. Rema
 
 ### 2026-11-30: T6 second slice, `security`
 
-Branch `test/b11-t6-security` (own worktree off `origin/main`). Remaining T6 specs: `study-keyboard`, `search`, `persistence`, `migration`,
+Branch `test/b11-t6-security` (own worktree off `origin/main`), PR #10. Remaining T6 specs: `study-keyboard`, `search`, `persistence`, `migration`,
 `rescue-to-app`, `a11y`.
 
 - [security.spec.ts](../apps/web/e2e/security.spec.ts) imports a synthetic bundle in which a deck title and description and every text field of one

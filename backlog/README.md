@@ -53,9 +53,9 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 ### Partially done
 
-| Rank | ID                                                          | Item                           | Priority | Size | Delivered here                                                                                   | Remaining                 |
-| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | ------------------------------------------------------------------------------------------------ | ------------------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` | T6 (6 specs), T7, T8, T10 |
+| Rank | ID                                                          | Item                           | Priority | Size | Delivered here                                                                                            | Remaining                 |
+| ---- | ----------------------------------------------------------- | ------------------------------ | -------- | ---- | --------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10) | T6 (6 specs), T7, T8, T10 |
 
 Items arrive here with their first merged slice (B12, B13, B14 and B15 are also sliced but have not landed yet).
 
