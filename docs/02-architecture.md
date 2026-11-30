@@ -42,7 +42,8 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
    the riskiest place for this: Safari may clear a website's data after weeks unused, so Settings also explains how to add the app to the
    home screen.
 3. **Backups are first-class**: Settings → Export backup / Restore (schema-versioned JSON). The File System Access API writes into
-   `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when the last backup is > 7 days old.
+   `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when there is no backup or the last backup is
+   > 7 days old; "Remind me in 3 days" temporarily hides it on this device without marking a backup as made.
 4. Backups are committed to the private repo (text only). Working images stay in ignored
    `data/media/<sha256>.<ext>`. Reviewed public deck content is stored content-addressed under
    `imports_gizmo_ai/` and generated as lazy app chunks.

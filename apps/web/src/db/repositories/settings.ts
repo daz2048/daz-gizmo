@@ -16,6 +16,7 @@ export async function getAllSettings(db: AppDb): Promise<Record<string, unknown>
 
 export const SETTING_KEYS = {
   lastBackupAt: 'lastBackupAt',
+  backupReminderDismissedAt: 'backupReminderDismissedAt',
   persistAskedAt: 'persistAskedAt',
   newPerDay: 'study.newPerDay',
   questionMode: 'study.questionMode',

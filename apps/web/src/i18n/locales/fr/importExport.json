@@ -17,7 +17,9 @@
       "stale": "Votre dernière sauvegarde date de plus d’une semaine.",
       "body": "Vos cartes ne sont stockées que dans ce navigateur ; un fichier de sauvegarde est votre filet de sécurité.",
       "backUpNow": "Sauvegarder maintenant",
-      "options": "Options de sauvegarde"
+      "options": "Options de sauvegarde",
+      "remindLater": "Me le rappeler dans 3 jours",
+      "remindFailed": "Impossible de reporter le rappel de sauvegarde : {{message}}"
     },
     "doneDownloaded": "Sauvegarde effectuée ({{items}}) dans vos téléchargements sous le nom {{fileName}}",
     "doneSaved": "Sauvegarde effectuée ({{items}}) sous le nom {{fileName}}",

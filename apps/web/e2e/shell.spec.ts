@@ -175,3 +175,23 @@ test('importing still works through the dialog from Settings', async ({ page }) 
   await page.goto('/decks');
   await expect(page.getByTestId('deck-row')).toHaveCount(3);
 });
+
+test('a backup reminder can be postponed for three days, including after reload', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await importBundleThroughUi(page);
+  const banner = page.getByTestId('backup-banner');
+  await expect(banner).toBeVisible();
+  await banner.getByRole('button', { name: 'Remind me in 3 days' }).click();
+  await expect(banner).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId('count-cards')).toHaveText('30');
+  await expect(banner).toBeHidden();
+
+  await page.clock.fastForward(3 * 24 * 60 * 60 * 1000 - 60_000);
+  await expect(banner).toBeHidden();
+  await page.clock.fastForward(60_000);
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText('You have never backed up.');
+});

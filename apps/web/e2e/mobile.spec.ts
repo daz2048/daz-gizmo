@@ -77,6 +77,20 @@ test('forms do not make the phone zoom in, and the card dialog fills the screen 
   expect(save.y + save.height).toBeLessThanOrEqual(viewport.height);
 });
 
+test('the backup reminder can be postponed by touch in another language @mobile', async ({
+  page,
+}) => {
+  await page.getByTestId('language-menu').tap();
+  await page.getByTestId('language-option-fr').tap();
+  await page.getByTestId('language-keep').tap();
+  const banner = page.getByTestId('backup-banner');
+  await banner.getByRole('button', { name: 'Me le rappeler dans 3 jours' }).tap();
+  await expect(banner).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId('count-cards')).toHaveText('30');
+  await expect(banner).toBeHidden();
+});
+
 test('a study session leaves the screen to the card and is answered by taps @mobile', async ({
   page,
 }) => {
