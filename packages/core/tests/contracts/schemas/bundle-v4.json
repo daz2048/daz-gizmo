@@ -1,0 +1,1034 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "daz-gizmo/bundle"
+    },
+    "version": {
+      "type": "number",
+      "const": 4
+    },
+    "exportedAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "source": {
+      "type": "string",
+      "enum": ["gizmo", "app-backup"]
+    },
+    "folders": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "gizmo"
+              },
+              "gizmoId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scrapedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["source", "gizmoId"]
+          }
+        },
+        "required": ["id", "name", "position", "createdAt", "updatedAt"]
+      }
+    },
+    "decks": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "folderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "gizmo"
+              },
+              "gizmoId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scrapedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["source", "gizmoId"]
+          }
+        },
+        "required": ["id", "title", "createdAt", "updatedAt"]
+      }
+    },
+    "cards": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deckId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "starred": {
+                "default": false,
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "gizmo"
+                  },
+                  "gizmoId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scrapedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["source", "gizmoId"]
+              },
+              "type": {
+                "type": "string",
+                "const": "qa"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  },
+                  "answer": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  }
+                },
+                "required": ["question"]
+              }
+            },
+            "required": ["id", "deckId", "position", "createdAt", "updatedAt", "type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deckId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "starred": {
+                "default": false,
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "gizmo"
+                  },
+                  "gizmoId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scrapedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["source", "gizmoId"]
+              },
+              "type": {
+                "type": "string",
+                "const": "multi_select"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "md": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["md"]
+                        },
+                        "correct": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["text", "correct"]
+                    }
+                  }
+                },
+                "required": ["question", "options"]
+              }
+            },
+            "required": ["id", "deckId", "position", "createdAt", "updatedAt", "type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deckId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "starred": {
+                "default": false,
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "gizmo"
+                  },
+                  "gizmoId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scrapedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["source", "gizmoId"]
+              },
+              "type": {
+                "type": "string",
+                "const": "fill_blanks"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  }
+                },
+                "required": ["text"]
+              }
+            },
+            "required": ["id", "deckId", "position", "createdAt", "updatedAt", "type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deckId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "starred": {
+                "default": false,
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "gizmo"
+                  },
+                  "gizmoId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scrapedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["source", "gizmoId"]
+              },
+              "type": {
+                "type": "string",
+                "const": "order_items"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "prompt": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "md": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["md"]
+                    }
+                  }
+                },
+                "required": ["prompt", "items"]
+              }
+            },
+            "required": ["id", "deckId", "position", "createdAt", "updatedAt", "type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deckId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "starred": {
+                "default": false,
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "gizmo"
+                  },
+                  "gizmoId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scrapedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["source", "gizmoId"]
+              },
+              "type": {
+                "type": "string",
+                "const": "match_pairs"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "prompt": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  },
+                  "pairs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "left": {
+                          "type": "object",
+                          "properties": {
+                            "md": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["md"]
+                        },
+                        "right": {
+                          "type": "object",
+                          "properties": {
+                            "md": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["md"]
+                        }
+                      },
+                      "required": ["left", "right"]
+                    }
+                  }
+                },
+                "required": ["pairs"]
+              }
+            },
+            "required": ["id", "deckId", "position", "createdAt", "updatedAt", "type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deckId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "starred": {
+                "default": false,
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "gizmo"
+                  },
+                  "gizmoId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scrapedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["source", "gizmoId"]
+              },
+              "type": {
+                "type": "string",
+                "const": "true_false"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "statement": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  },
+                  "answer": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["statement", "answer"]
+              }
+            },
+            "required": ["id", "deckId", "position", "createdAt", "updatedAt", "type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deckId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "starred": {
+                "default": false,
+                "type": "boolean"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "gizmo"
+                  },
+                  "gizmoId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scrapedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["source", "gizmoId"]
+              },
+              "type": {
+                "type": "string",
+                "const": "image_question"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "mediaId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "caption": {
+                    "type": "object",
+                    "properties": {
+                      "md": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["md"]
+                  },
+                  "labels": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "w": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "h": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "x", "y", "w", "h", "text"]
+                    }
+                  }
+                },
+                "required": ["mediaId", "labels"]
+              }
+            },
+            "required": ["id", "deckId", "position", "createdAt", "updatedAt", "type", "content"]
+          }
+        ]
+      }
+    },
+    "media": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "mime": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "dataBase64": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "mime", "size"]
+      }
+    },
+    "schedule": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "due": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ]
+          },
+          "stability": {
+            "type": "number"
+          },
+          "stabilityFast": {
+            "default": 0,
+            "type": "number"
+          },
+          "difficulty": {
+            "type": "number"
+          },
+          "scheduledDays": {
+            "type": "number"
+          },
+          "learningStep": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lapses": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lastReview": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "due",
+          "state",
+          "stability",
+          "difficulty",
+          "scheduledDays",
+          "learningStep",
+          "reps",
+          "lapses",
+          "lastReview"
+        ]
+      }
+    },
+    "reviewLogs": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cardId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "deckId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              },
+              {
+                "type": "number",
+                "const": 4
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              },
+              {
+                "type": "number",
+                "const": 3
+              }
+            ]
+          },
+          "reviewedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "due": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "scheduledDays": {
+            "type": "number"
+          },
+          "stability": {
+            "type": "number"
+          },
+          "difficulty": {
+            "type": "number"
+          },
+          "questionKind": {
+            "type": "string",
+            "enum": [
+              "flashcard",
+              "typing",
+              "multiple_choice",
+              "true_false",
+              "multi_select",
+              "order_items",
+              "match_pairs"
+            ]
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "cardId",
+          "deckId",
+          "rating",
+          "state",
+          "reviewedAt",
+          "due",
+          "scheduledDays",
+          "stability",
+          "difficulty",
+          "questionKind",
+          "correct",
+          "durationMs"
+        ]
+      }
+    },
+    "deletions": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["deck", "card"]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gizmoId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "deletedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["kind", "id", "deletedAt"]
+      }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "study": {
+          "type": "object",
+          "properties": {
+            "newPerDay": {
+              "type": "number"
+            },
+            "questionMode": {
+              "type": "string"
+            },
+            "desiredRetention": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["schema", "version", "exportedAt", "source"]
+}

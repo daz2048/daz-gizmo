@@ -1,0 +1,395 @@
+# B12 — Automatic backups and restore safety
+
+**Status:** To do · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](B13-import-automation.md), [B4](B04-csv-tsv-import-and-export.md), [B3](B03-print-pdf.md), [B14](B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+
+**Pick-up contract.** Read this file, [AGENTS.md](../../../AGENTS.md) and [03-data-model.md](../../03-data-model.md). Check the branch and worktree and keep unrelated
+changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
+explicit approval. Run `npm run verify` before calling a slice done. Slices S1–S6 need **no** `ExportBundle` bump and **no** Dexie `version(n)`;
+if you find you need one, stop and say so (AGENTS.md rules apply).
+
+## Goal
+
+After the Gizmo rescue this app holds the only copy of your cards and your review history, in one browser profile. Today a backup only happens
+if you remember to make one. Make backups **automatic, verified, rotated and quick to restore**, and make every destructive action
+undoable, so that clearing site data, a bad restore or a bug costs you at most a day of reviews.
+
+Also answers: _"do we only use the Anki format, or others too?"_ See [Decision: which formats](#decision-which-formats).
+
+## Where we are (verified in code, 2026-11-30)
+
+- **Manual only.** Settings → Export backup and the banner call `createBackup` in
+  [backup.ts](../../../apps/web/src/features/importExport/backup.ts), which saves through `saveTextFile` in
+  [fileAccess.ts](../../../apps/web/src/lib/fileAccess.ts): a fresh `showSaveFilePicker` every time (Chromium) or a plain download (Firefox, Safari).
+  Nothing is remembered between backups.
+- **`lastBackupAt` is a claim, not evidence.** It is written as soon as the picker "saved" or the browser "downloaded"; the file is never read
+  back, and a download can be blocked or land anywhere. The banner (`BACKUP_STALE_DAYS = 7`,
+  [BackupBanner.tsx](../../../apps/web/src/features/importExport/BackupBanner.tsx)) trusts it.
+- **Good already:** the bundle is built in one read transaction, self-validated with `parseBundle` and `checkBundleIntegrity` before writing, and
+  serialised one record per line so it diffs well in git. Restore (replace mode) is a single Dexie transaction, so a failed restore leaves the
+  database untouched ([importBundle.ts](../../../apps/web/src/features/importExport/importBundle.ts)).
+- **Images are not in the default backup.** They are IndexedDB Blobs; `includeMedia` embeds base64 (off by default). A restore therefore brings
+  back cards with image placeholders unless `data/media/` is loaded separately through
+  [mediaFolder.ts](../../../apps/web/src/features/importExport/mediaFolder.ts) (hash-checked, but a manual pick: a folder in Chromium, a multi-file
+  selection elsewhere). No backup path writes image files.
+- **Destructive paths have no safety copy.** Restore → Replace wipes first; Settings → Delete all data (`deleteAllData` in
+  [counts.ts](../../../apps/web/src/db/repositories/counts.ts)) clears every table including settings. The dialogs say "make sure you have a backup".
+- **No retention, no change detection, no tab coordination.** Every backup is a new timestamped file you manage; two identical backups are
+  written twice; two tabs could back up at once.
+- **No Node-side check** of the backup files. B11's planned `guard.data-valid` would validate tracked ones, nothing prunes or reports age.
+
+## What `daz-dariamin` does (reviewed 2026-11-30)
+
+`daz-dariamin` has no user-data backup (it manages enforcement state), but its recovery code is the best local model for _how_ to make
+backup and restore trustworthy. Paths are in `/Users/panasid/git/daz-dariamin`.
+
+| Dariamin practice                                                                                                                                     | Where                                                                                   | What we take                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Atomic writes:** temp file in the same directory, fsync, rename, fsync the directory (`atomic`)                                                     | `scripts/mac/bin/recovery_state.py:176`                                                 | Never write a half file under its final name. In the browser, `createWritable()` commits on `close()`; we add read-back verification and a manifest written last |
+| **Manifest with a digest per artifact**, schema version, generation, `status: complete` written last; restore re-verifies every digest first          | `recovery_state.py:378` (`digest_record`), `:418` (`verify_record`), `:718` (`capture`) | Sidecar manifest with the bundle sha256 and counts; a set without a manifest does not exist; restore refuses a file whose hash differs                           |
+| **Capture is a transaction:** remember previous files and manifest, roll back on any error                                                            | `recovery_state.py:718-790`                                                             | The last good set is never touched until the new one is written **and** verified                                                                                 |
+| **Prune only after success** (`prune_policies` runs after a good capture)                                                                             | `recovery_state.py:698`                                                                 | Retention runs last and never removes the newest verified set                                                                                                    |
+| **Restore also rolls back:** previous bytes are kept and re-applied if the restore fails verification (`restore_static`)                              | `recovery_state.py:890-950`                                                             | A safety snapshot before every replace-restore, with an undo                                                                                                     |
+| **Installer keeps the previous files until the new job is verified**, then discards; on rollback failure it keeps the backup path for manual recovery | `bootstrap/mac/README.md` ("For an update, the installer stops…")                       | Safety copies stay until you drop them or they age out (last 3)                                                                                                  |
+| **Verified evidence, not cached status.** The 2026-10-18 incident: status said "enforcing" from a cached `APPLIED=1` while the firewall was off       | `docs/macos-reboot-restoration-plan.md` ("Incident and Evidence")                       | Track _attempted_, _verified written_ and _restore-tested_ separately; the banner trusts only verified; an unverifiable download is labelled as such             |
+| **Versioned state, unsupported versions rejected explicitly**                                                                                         | same plan, "Authoritative Desired State"                                                | Manifest `version`; a backup from a newer app is listed as "made by a newer app" instead of failing mid-restore                                                  |
+| **Read-only `--check` before any change; dry-run first**                                                                                              | `bootstrap/mac/README.md` (`--check`)                                                   | `backup:check` is read-only; pruning needs `--apply`                                                                                                             |
+| **Quiet testing: tests never touch the real thing**                                                                                                   | repo instructions                                                                       | No test or CLI run writes to the real `data/` or to your real backup folder. (This app has no sound or windows, so the audio rules do not apply.)                |
+
+Not adopted: root daemons, launchd scheduling and PF-style privileged recovery. Out of proportion for a browser app, and AGENTS.md forbids
+anything automatic that commits or pushes.
+
+## Decision: which formats
+
+**Native `ExportBundle` JSON is the backup format. Anki is an interchange format, not the backup.** Keep several formats, each with one job.
+
+| Format                                                           | Job                                                      | Lossless?                                                                     | Item                                   |
+| ---------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------- |
+| `ExportBundle` JSON (v4 today) plus `manifest.json` sidecar      | **Backup, restore, migration** (the contract)            | Yes: schedules, review logs, deletions, settings, every card type, origin ids | this item                              |
+| Content-addressed images `media/<sha256>.<ext>`                  | Image half of a backup set                               | Yes (hash-verified)                                                           | this item (S4)                         |
+| Anki plain text (tab-separated with `#` headers) and Quizlet CSV | **Interchange**, in and out                              | No: Q&A and cloze only, no schedule                                           | [B4](B04-csv-tsv-import-and-export.md) |
+| Anki `.apkg`                                                     | **Exit ramp** (and later import)                         | No: lossy mapping, see below                                                  | [B14](B14-anki-package-apkg.md)        |
+| Print / PDF                                                      | Human-readable copy                                      | No (read-only)                                                                | [B3](B03-print-pdf.md)                 |
+| Markdown mirror `readable/<deck>.md`                             | Cold-storage copy that needs no software                 | No (read-only)                                                                | this item (S8, optional)               |
+| Anki `.colpkg`                                                   | Not planned: importing one _replaces_ an Anki collection | n/a                                                                           | none                                   |
+
+**Why Anki cannot be the backup format**
+
+1. **Different unit of scheduling.** Ours is the card, with blanks chosen per review by progressive blanking
+   ([04-study-engine.md](../../04-study-engine.md)). Anki makes one card per cloze number (`c1`, `c2`, …); there is no equivalent of
+   progressive blanking, so schedule mapping is approximate.
+2. **No native home for five of our seven types.** True/false, multi-select, order, match and image-question cards have no Anki note type;
+   they would become custom note types that Anki cannot grade, or degrade to Basic.
+3. **Our history is richer.** `reviewLogs` carry `questionKind`, `correct` and `durationMs`; there are no equivalents for `deletions`,
+   `origin` ids (idempotent import), folders or saved study settings.
+4. **Weight and drift.** A writer needs a zip library and SQLite (WASM, hundreds of KB) and tracks Anki's schema, which changes between
+   versions. A backup must restore with this app forever through our own version-bump-plus-migration contract; we do not control Anki's.
+
+**Why still support Anki.** (a) An exit ramp if this app is ever abandoned; (b) decks you already have in Anki or Quizlet come in;
+(c) Anki can show your cards on a phone. So: Anki plain text first (cheap, B4), `.apkg` export later (B14), never as the only copy.
+
+**3-2-1 for this app:** (1) live IndexedDB, (2) the linked backup folder on disk, (3) one off-machine copy: a git remote for the text files (your
+commit, your push) and your normal machine backup for `data/media/`. The app writes copy 2; you own copy 3.
+
+## Design
+
+### Backup set and folder layout
+
+A **set** is one bundle file, its manifest, and the images it references. Point the linked folder at the repo's `data/` directory and the
+layout matches [data/README.md](../../../data/README.md) exactly:
+
+```text
+<linked folder>/
+  backups/daz-gizmo-backup-20261130-0900.json            ExportBundle v4 (text only, git-tracked)
+  backups/daz-gizmo-backup-20261130-0900.manifest.json   sidecar, written last (the commit marker)
+  media/<sha256>.<ext>                                   images, content-addressed, incremental, gitignored
+  readable/<deck>.md                                     optional mirror (S8)
+```
+
+Any other folder gets the same `backups/` and `media/` subfolders created inside it. Safety copies are separate and live outside it
+([Safety snapshots](#safety-snapshots)). If two files would share a minute stamp, the second gets `-2`.
+
+### Manifest (`daz-gizmo/backup-manifest`, version 1)
+
+A zod schema in `packages/core/src/schema/` with tests. Sidecar rather than a bundle field, so **no `ExportBundle` bump**. It holds no card
+text, no URLs and no tokens.
+
+```json
+{
+  "schema": "daz-gizmo/backup-manifest",
+  "version": 1,
+  "installId": "<random id kept in settings, so two profiles never prune each other>",
+  "createdAt": 1796000000000,
+  "reason": "auto",
+  "appVersion": "0.1.0",
+  "bundle": {
+    "file": "daz-gizmo-backup-20261130-0900.json",
+    "bytes": 1843201,
+    "sha256": "…",
+    "bundleVersion": 4
+  },
+  "contentHash": "<hash of the bundle without exportedAt; equal hash means nothing changed>",
+  "counts": {
+    "folders": 3,
+    "decks": 12,
+    "cards": 2214,
+    "schedule": 2214,
+    "reviewLogs": 9120,
+    "media": 340,
+    "deletions": 2
+  },
+  "media": { "referenced": 340, "inFolder": 340, "missing": [] },
+  "verified": { "at": 1796000001200, "readBack": true, "parsed": true, "integrity": true }
+}
+```
+
+`reason` is `auto`, `manual`, `pre-restore` or `pre-delete`. Ordering uses `createdAt`, never the file name.
+
+### Write procedure
+
+```mermaid
+flowchart TD
+  A["Trigger: start-up, after a session, tab hidden, interval, or Back up now"] --> L{"Single-flight lock held?"}
+  L -- "no (another tab)" --> Z["Stop"]
+  L -- yes --> B["Read all content tables in one transaction"]
+  B --> C["Serialise and self-validate: parseBundle + checkBundleIntegrity"]
+  C --> D{"contentHash equals newest manifest?"}
+  D -- yes --> E["Record last checked, stop"]
+  D -- no --> F["Write missing image files"]
+  F --> G["Write bundle file"]
+  G --> H["Read it back: sha256, parse, integrity, counts"]
+  H --> I{"All equal?"}
+  I -- no --> J["Record error, keep previous set, stop"]
+  I -- yes --> K["Write manifest (commit marker)"]
+  K --> M["Record last verified time and hash"]
+  M --> N["Prune by retention, never the newest verified set"]
+```
+
+Images first, manifest last: a bundle can never point at an image that is not in the folder, and a crash at any step leaves either the previous
+set intact or an orphan file that restore ignores and `backup:check` reports.
+
+### Triggers (browser only: nothing runs while the app is closed)
+
+- **Start-up** when the newest verified set is older than the interval (default 24 h) and the data changed.
+- **After a study session ends** (summary screen), debounced; the point where new review history appears.
+- **Tab hidden** (`visibilitychange`) while dirty: best effort only, a long write may not finish.
+- **Every 15 minutes** while the tab is visible and dirty, and **Back up now** at any time.
+- **Dirty detection** is a cheap fingerprint (table counts plus newest `updatedAt` and `reviewedAt`) compared with the one stored at the last
+  backup; `contentHash` stays the final arbiter, so an unchanged database never writes a new file.
+- **Single flight** across tabs with the Web Locks API; **backoff** after failures (1, 5, 30 minutes, then stop and show the error).
+- Automatic backups **never prompt**. A needed permission renewal surfaces as a banner button.
+
+### Retention
+
+A pure function `selectBackupsToKeep(entries, now, policy)` in `packages/core`, unit-tested with an injected clock and shared by the app and the
+CLI. Default policy for `auto` sets: the newest 5, one per day for 7 days, one per week for 4 weeks, one per month for 12 months. It only
+considers sets with a valid manifest from the same `installId`, never removes the newest verified set, and ignores `manual` sets
+(you made those on purpose). Safety copies use `{ last: 3 }` in their own folder.
+
+### Backup health
+
+Requested, observed and evidence stay separate (the dariamin lesson). New `settings` keys (install-local, never exported):
+`backupFolder` (the directory handle), `backupAuto` (on/off and interval), `backupInstallId`, `backupLastAttemptAt`, `backupLastVerifiedAt`,
+`backupLastContentHash`, `backupLastError` (message only, no content), `backupRestoreTestedAt`. `lastBackupAt` keeps its meaning for the
+manual and download paths so nothing existing changes; the banner uses `backupLastVerifiedAt` when a verifiable sink is linked and says
+"(not verified)" for a plain download.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unlinked
+  Unlinked --> Ready: choose folder
+  Ready --> NeedsPermission: browser restarted or permission revoked
+  NeedsPermission --> Ready: Reconnect (user click)
+  Ready --> Failing: write or verify failed
+  Failing --> Ready: next backup verified
+  Ready --> Unlinked: unlink
+  NeedsPermission --> Unlinked: unlink
+```
+
+Banner copy by state: never backed up · last verified backup is N days old · automatic backups paused, click to reconnect the folder · the last
+attempt failed (reason; try again) · backup folder not available in this browser.
+
+### Safety snapshots
+
+Before any **replace-restore** and before **Delete all data**, the app writes a verified `pre-restore` / `pre-delete` set. Target: the
+linked folder when ready, otherwise the Origin Private File System (`navigator.storage.getDirectory()`, available in Chromium, Firefox and
+Safari), otherwise the dialog makes you download a copy first. Keep the newest 3. Settings → **Safety copies** lists them with **Restore**
+(through the same restore dialog). A failed snapshot blocks the destructive action unless you choose "Continue without a safety copy".
+
+Be honest in the UI copy: an OPFS snapshot survives a bad restore or Delete all data, but **not** "Clear site data", which wipes OPFS with
+IndexedDB. Only the linked folder survives that.
+
+### Restore assistant and restore drill
+
+- **Restore from backup folder:** list sets from their manifests (date, reason, counts, verified, images present n of m, "made by a newer app"
+  greyed out); verify the bundle sha256 against the manifest; open the existing restore dialog on it; safety snapshot; replace; load images
+  from `media/` (hash-checked, reuse the `mediaFolder.ts` logic over a handle); compare `tableCounts` with the manifest and report "Restore
+  verified" or the exact mismatch.
+- **First-run entry:** the empty home screen gets "Restore from a backup folder". After site data is cleared the stored handle is gone too, so you
+  re-pick the folder there (one click), then it offers to link it again.
+- **Restore drill ("Test my latest backup"):** restore the newest set into a **throwaway** `AppDb` (the constructor takes a name), compare
+  counts and a per-table digest against the manifest, delete the throwaway database, record `backupRestoreTestedAt` and the result. This is
+  the only real proof a backup works; a backup nobody has restored is a hope.
+
+### Browser support
+
+| Capability                                 | Chromium (Chrome, Edge) | Firefox | Safari |
+| ------------------------------------------ | ----------------------- | ------- | ------ |
+| Linked folder (`showDirectoryPicker`)      | yes                     | no      | no     |
+| Origin Private File System (safety copies) | yes                     | yes     | yes    |
+| Manual download backup (today)             | yes                     | yes     | yes    |
+| Web Locks, `visibilitychange`              | yes                     | yes     | yes    |
+
+Verify this table against current MDN/caniuse in S3 before relying on it. Chrome 122+ offers "Allow on every visit" on the folder permission
+prompt ([Chrome for Developers](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api)): the app must keep the
+handle in IndexedDB and call `requestPermission()` on the next visit. S3 must test whether that call needs a user click in practice, keep the
+**Reconnect** button as the fallback, and tell you in the Settings help text to choose "Allow on every visit". Where there is no linked folder the
+app keeps today's manual flow, plus OPFS safety copies, and says clearly that automatic folder backup needs Chrome or Edge.
+
+### Command line: `backup:check`
+
+Read-only by default, for you, for B11's `guard.data-valid`, and for a cron or launchd entry that only _reports_. Never commits, pushes or
+schedules itself.
+
+- For each set in `data/backups/`: manifest ↔ bundle sha256, `parseBundle` plus `checkBundleIntegrity` (from `@daz-gizmo/core`), images referenced
+  versus present in `data/media/`, orphans (bundle without manifest, manifest without bundle), age of the newest verified set.
+- `--max-age-days N` exits 1 when the newest verified set is older; `--apply --yes` prunes per `selectBackupsToKeep` after printing the list.
+- Prints the `git add data/backups` line you would run, and does not run it.
+- Follows the repo's help conventions ([help.ts](../../../tools/gizmo-export/src/help.ts)): compact `-h` with QUICK START, `-h --full`,
+  `NO_COLOR`, a `-debug` flag that writes timings and paths to stderr and never card text; failures say to re-run with `-debug`. Exit
+  codes: 0 ok · 1 a problem was found · 2 usage error.
+- **Placement:** a new command group in `tools/gizmo-export` reuses `help.ts`, `debug.ts`, `redact.ts` and the existing `verify` command, which
+  already checks a bundle (counts, schema, integrity). A separate `tools/backup` workspace is the alternative if the name bothers you.
+
+### Privacy and guardrails
+
+- No network, ever. The File System Access API and OPFS are not network calls; `guard.no-network-src` must stay green.
+- Backups hold your cards and review history: private repo only, `data/media/` stays gitignored, nothing is ever pushed by the app or the CLI.
+- Backups never contain the directory handle or any install-local setting; a test asserts the bundle's `settings` holds only `study`.
+- **`media.sourceUrl` can carry signed query parameters** copied from Gizmo's image CDN. S1 decides: drop the query string on write, or apply the
+  `redactUrl` rules in [redact.ts](../../../tools/gizmo-export/src/redact.ts). `guard.data-valid` covers tracked files.
+- Optional passphrase encryption (AES-GCM) is **not** in this item: it matters only if the folder syncs to a third-party cloud, and a lost
+  passphrase makes every backup unreadable. Revisit on request.
+
+## Slices
+
+Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Priority is per slice; the item's priority is the highest.
+
+### S1 — Verified backup core (M, P1)
+
+- **Depends on:** none.
+- **Where:** split `createBackup` in [backup.ts](../../../apps/web/src/features/importExport/backup.ts) into a pure `buildBackupSet` (text, sha256,
+  `contentHash`, manifest) and a `BackupSink` interface (`write`, `read`, `list`, `remove`, `exists`) with the existing manual save and download
+  behaviour as two sinks. Add the manifest schema and `selectBackupsToKeep` to `packages/core` with tests; add the health keys to `SETTING_KEYS` in
+  [settings.ts](../../../apps/web/src/db/repositories/settings.ts); decide the `sourceUrl` question; record **ADR 0006 "Backup and interchange
+  formats"** from the [decision](#decision-which-formats) above (proposed until you accept it).
+- **Accept:** a backup is read back and hashed before it counts as verified; an unchanged database produces no second file; the banner uses the verified
+  time when one exists; existing backup, banner and round-trip tests still pass untouched.
+- **Tests:** failure injection at every step (build, write, read-back mismatch, manifest write) leaves the previous set intact and records the error;
+  retention table tests with an injected clock; manifest schema accepts and rejects the right shapes.
+- **Exit evidence:** `npm run verify` green; no `ExportBundle` or Dexie change.
+
+### S2 — Safety snapshots before destructive actions (S–M, P1: the quickest risk reduction)
+
+- **Depends on:** S1. **Can ship before S3.**
+- **Where:** an OPFS sink; hook the replace branch in [ImportDialog.tsx](../../../apps/web/src/features/importExport/ImportDialog.tsx) and the Delete all
+  data flow in [SettingsPage.tsx](../../../apps/web/src/features/settings/SettingsPage.tsx); a Safety copies list with Restore in Settings.
+- **Accept:** replace-restore and Delete all data first write and verify a snapshot; a snapshot failure blocks the action unless you override; "Undo
+  restore" returns counts to exactly what they were; at most 3 are kept; the UI copy says OPFS does not survive "Clear site data".
+- **Tests:** unit with fake-indexeddb and an in-memory sink; extend the Chromium round-trip spec with restore → undo → counts identical.
+
+### S3 — Linked backup folder (M, P1)
+
+- **Depends on:** S1.
+- **Where:** extend `DirectoryHandleLike` in [fileAccess.ts](../../../apps/web/src/lib/fileAccess.ts) with the write-side methods and
+  `queryPermission`/`requestPermission`; new `features/importExport/backupFolder.ts` (link, unlink, permission state, handle stored in `settings`);
+  a **Backup folder** card in Settings; banner states from the diagram above; keep the folder link when Delete all data clears the other settings.
+- **Accept:** choose folder → Back up now writes a verified set without a picker; the link survives a reload; a simulated `prompt` permission shows
+  the banner and **Reconnect** restores it; Firefox and Safari show an honest "not supported here" note and keep the manual flow.
+- **Tests:** an in-memory fake directory handle for unit tests; Chromium e2e uses an init script that makes `showDirectoryPicker` return a
+  sub-directory of OPFS, so no real folder is touched.
+
+### S4 — Images in the backup set (M, P1)
+
+- **Depends on:** S3.
+- **Where:** content-addressed `media/<sha256>.<ext>` writer (incremental: skip a name that exists with the same size), written before the bundle;
+  manifest `media` block; generalise `importMediaFiles` in [mediaFolder.ts](../../../apps/web/src/features/importExport/mediaFolder.ts) to read from
+  a handle as well as from `File[]`; report missing images on restore.
+- **Accept:** paste an image, back up, delete all data, restore: the image renders; a second backup writes zero image files; a corrupted image
+  file is refused by hash; missing images are listed, not silent.
+- **Tests:** sink call counts for the incremental case; hash-mismatch and missing-file cases.
+
+### S5 — Automatic triggers (M, P1)
+
+- **Depends on:** S3 (and S4 so an automatic set is complete).
+- **Where:** a `useAutoBackup()` hook mounted next to `ensurePersistenceRequested` in [App.tsx](../../../apps/web/src/App.tsx); a hook point at the
+  study summary; Web Locks single flight; backoff; Settings: automatic on/off and interval (1 h, 1 day default, 1 week).
+- **Accept:** with a fake clock, start-up after 25 h writes exactly one set; two tabs write one; unchanged data writes nothing and only moves
+  "last checked"; failures back off and show the reason; finishing a session triggers a backup; a `needs-permission` state pauses it and shows the banner.
+- **Tests:** unit with injected clock and lock; Playwright `page.clock` for the 24 h case.
+
+### S6 — Restore assistant and restore drill (M, P1)
+
+- **Depends on:** S2, S3, S4.
+- **Where:** Settings **Restore from backup folder**, the first-run empty-state entry, and **Test my latest backup** (throwaway database).
+- **Accept:** link → backup → Delete all data → restore from the first-run screen: counts and review history are identical and images render; a
+  file with one byte changed is refused with a hash message; the drill reports a deliberately injected count mismatch.
+- **Tests:** Chromium e2e on the shared fixtures (extends `roundtrip.spec.ts`), plus the scale spec (2,200 cards) timed for backup and drill.
+
+### S7 — `backup:check` and prune (S–M, P2)
+
+- **Depends on:** S1.
+- **Where:** the command group described under [Command line](#command-line-backupcheck); tests use temp directories and synthetic sets only.
+- **Accept:** a corrupted, orphaned, stale and healthy fixture each give the documented output and exit code; `--apply` without `--yes` changes
+  nothing; B11's `guard.data-valid` can call the same verify function.
+
+### S8 — Readable Markdown mirror (S, P3, optional)
+
+- **Depends on:** S3.
+- **Where:** a pure `deckToMarkdown` in `packages/core` (highlights stay `==x==`, images link to `../media/<sha256>.<ext>`), written to
+  `readable/<deck>.md` after each verified backup.
+- **Accept:** opens in any editor, golden-file test, no secrets, diffs cleanly in git. Skip it if B3 print covers the need.
+
+## Verification summary
+
+- Unit (Vitest, fake-indexeddb, in-memory sinks): every slice. E2E (Chromium, OPFS-backed fake picker): S2, S3, S4, S5, S6. Firefox and WebKit
+  (B11 `browser.cross`): the manual flow and OPFS safety copies still work with no File System Access API.
+- No test or CLI run touches the real `data/` or your real backup folder. Fixtures stay synthetic.
+- Each new rule gets one deliberate failing run recorded in the PR (for example a corrupted manifest) before it is trusted.
+
+## Open decisions (recommended default first)
+
+1. **Where does the folder point?** Recommended: the repo's `data/` (matches the data README). Alternative: a cloud-synced folder, with the encryption caveat above.
+2. **Automatic interval.** Recommended: 24 h plus after each session.
+3. **Block destructive actions when the safety copy fails?** Recommended: yes, with an explicit override.
+4. **Keep the folder link on Delete all data?** Recommended: yes (S3).
+5. **Manifest as a sidecar or inside the bundle.** Recommended: sidecar (no version bump).
+6. **CLI home.** Recommended: `tools/gizmo-export` command group; alternative a new `tools/backup` workspace.
+7. **`sourceUrl`.** Recommended: drop the query string on write.
+8. **Retention numbers.** Recommended: 5 + 7 daily + 4 weekly + 12 monthly; adjust after measuring bundle size at 2,200 cards.
+9. **Automatic restore drill?** Recommended: manual with a reminder, not automatic (it is heavy and rewrites a scratch database).
+
+## Not in scope
+
+A server, accounts or cloud-provider APIs; cross-device sync; automatic commit, push or any scheduling that does either; scheduling or automating
+the Gizmo scraper (AGENTS.md: it runs at your discretion, read-only, never unattended); passphrase encryption (see Privacy).
+
+## Docs to update as slices land
+
+[README.md](../../../README.md) Backups section, [02-architecture.md](../../02-architecture.md) (data-loss mitigations),
+[03-data-model.md](../../03-data-model.md) (manifest, settings keys), [data/README.md](../../../data/README.md) (layout), the Phase 2 line in
+[06-roadmap.md](../../06-roadmap.md), the backup flows in [diagrams/03-app-flows.md](../../../diagrams/03-app-flows.md), the area map in
+[08-test-plan.md](../../08-test-plan.md), and the [backlog index](../README.md) (move this file to `partially-done/` with the first merged slice,
+to `done/` with the last).
+
+## Progress log
+
+| Slice | Status | Date | PR / note |
+| ----- | ------ | ---- | --------- |
+| S1    | open   |      |           |
+| S2    | open   |      |           |
+| S3    | open   |      |           |
+| S4    | open   |      |           |
+| S5    | open   |      |           |
+| S6    | open   |      |           |
+| S7    | open   |      |           |
+| S8    | open   |      | optional  |

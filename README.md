@@ -17,7 +17,7 @@ tools/gizmo-export/    Node + Playwright CLI that backs up YOUR cards from gizmo
 docs/                  plan, architecture, data model, ADRs, recon notes
 diagrams/              Mermaid diagrams: architecture, imports, app and study flows, data model, export workflow
 data/                  your private content (bundles + backups tracked as text; raw/media/profile ignored)
-scripts/               verify-all.sh
+scripts/test/          verify and quick-loop runner, contract and privacy guards
 ```
 
 Start with [docs/README.md](docs/README.md).
@@ -41,7 +41,8 @@ The equivalent manual sequence and quality gates are:
 nvm use
 npm install
 npm run dev
-npm run verify     # format:check, lint, typecheck, test, build
+npm run t          # quick loop: changed files only (npm run t -- --area study for one area)
+npm run verify     # every gate: format, lint, typecheck, tests, contracts, guards, build
 npm run test:e2e   # Playwright (run `npx playwright install chromium` once)
 ```
 
