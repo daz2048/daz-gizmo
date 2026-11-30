@@ -14,6 +14,8 @@ import {
   validateBundle,
 } from '../src/features/importExport/importBundle.ts';
 import { importMediaFiles } from '../src/features/importExport/mediaFolder.ts';
+import { loadStudySettings, saveStudySettings } from '../src/features/settings/studySettings.ts';
+import { setSetting, SETTING_KEYS } from '../src/db/repositories/settings.ts';
 import { sha256Hex } from '../src/lib/binary.ts';
 import { dumpDb, freshDb, makeBundle, NOW, qaCard, pngMedia, PNG_B64 } from './helpers.ts';
 import { base64ToBytes } from '../src/lib/binary.ts';
@@ -322,6 +324,75 @@ describe('importBundle (replace) and backup round trip', () => {
     expect(result.fileName).toMatch(/^daz-gizmo-backup-\d{8}-\d{4}\.json$/);
     expect(result.counts.cards).toBe(8);
     expect(await getSetting(db, 'lastBackupAt', null)).toBe(NOW);
+  });
+});
+
+describe('study settings in backups', () => {
+  const SAVED = { newPerDay: 7, questionMode: 'typing', desiredRetention: 0.95 } as const;
+
+  it('backs up only what was saved, and never install-local settings', async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    await setSetting(db, SETTING_KEYS.lastBackupAt, NOW);
+    expect((await buildBackupBundle(db, { now: NOW })).settings).toBeUndefined();
+
+    await setSetting(db, SETTING_KEYS.newPerDay, 5);
+    expect(roundTrip(await buildBackupBundle(db, { now: NOW })).settings).toEqual({
+      study: { newPerDay: 5 },
+    });
+
+    await saveStudySettings(db, SAVED);
+    const text = serializeBundle(await buildBackupBundle(db, { now: NOW }));
+    expect(JSON.parse(text).settings).toEqual({ study: SAVED });
+    expect(text).not.toContain('lastBackupAt');
+  });
+
+  it('backup -> delete all data -> restore brings the study settings back', async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    await saveStudySettings(db, SAVED);
+    const file = serializeBundle(await buildBackupBundle(db, { now: NOW }));
+
+    await deleteAllData(db);
+    expect(await loadStudySettings(db)).toMatchObject({ newPerDay: 20, questionMode: 'mixed' });
+    const restored = validateBundle(JSON.parse(file));
+    if (!restored.ok) throw new Error(restored.errors.join());
+    const result = await importBundle(db, restored.bundle, { mode: 'replace' });
+    expect(result.settingsRestored).toBe(true);
+    expect(await loadStudySettings(db)).toEqual(SAVED);
+  });
+
+  it('a merge leaves local settings alone, and a bundle without settings changes none', async () => {
+    const source = freshDb();
+    await saveStudySettings(source, SAVED);
+    const withSettings = roundTrip(await buildBackupBundle(source, { now: NOW }));
+
+    const db = freshDb();
+    const local = { newPerDay: 40, questionMode: 'flashcard', desiredRetention: 0.8 } as const;
+    await saveStudySettings(db, local);
+    expect((await importBundle(db, withSettings, { mode: 'merge' })).settingsRestored).toBe(false);
+    expect(await loadStudySettings(db)).toEqual(local);
+
+    const gizmo = await makeBundle();
+    expect((await importBundle(db, gizmo, { mode: 'replace' })).settingsRestored).toBe(false);
+    expect(await loadStudySettings(db)).toEqual(local);
+  });
+
+  it('applies only the keys present, coerced to valid values', async () => {
+    const db = freshDb();
+    await saveStudySettings(db, {
+      newPerDay: 40,
+      questionMode: 'flashcard',
+      desiredRetention: 0.8,
+    });
+    const bundle = await makeBundle();
+    bundle.settings = { study: { newPerDay: 99_999, questionMode: 'bogus' } };
+    await importBundle(db, bundle, { mode: 'replace' });
+    expect(await loadStudySettings(db)).toEqual({
+      newPerDay: 1000,
+      questionMode: 'mixed',
+      desiredRetention: 0.8,
+    });
   });
 });
 

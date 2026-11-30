@@ -23,6 +23,7 @@ import {
   normaliseStudySettings,
   QUESTION_MODES,
   saveStudySettings,
+  type StudySettings,
 } from './studySettings.ts';
 import type { QuestionMode } from '@daz-gizmo/core';
 
@@ -268,15 +269,18 @@ function StudySection() {
     desiredRetention: string;
   } | null>(null);
 
+  // Serialised so the form is only reset when a stored value really changes (for example after a
+  // restore), not whenever another settings row such as the last backup time is written.
+  const stored = useLiveQuery(async () => JSON.stringify(await loadStudySettings(db)), [db]);
   useEffect(() => {
-    void loadStudySettings(db).then((s) =>
-      setDraft({
-        newPerDay: String(s.newPerDay),
-        questionMode: s.questionMode,
-        desiredRetention: String(s.desiredRetention),
-      }),
-    );
-  }, [db]);
+    if (stored === undefined) return;
+    const s = JSON.parse(stored) as StudySettings;
+    setDraft({
+      newPerDay: String(s.newPerDay),
+      questionMode: s.questionMode,
+      desiredRetention: String(s.desiredRetention),
+    });
+  }, [stored]);
   if (!draft) return null;
 
   return (

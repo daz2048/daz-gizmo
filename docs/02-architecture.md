@@ -25,7 +25,7 @@ MiniSearch. Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e
 
 | Package              | Responsibility                                                                                           |
 | -------------------- | -------------------------------------------------------------------------------------------------------- |
-| `packages/core`      | Schemas (`ExportBundle v2`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
+| `packages/core`      | Schemas (`ExportBundle v3`, cards), highlight/cloze/media helpers, question builder + grading, scheduler |
 | `apps/web`           | UI, Dexie persistence, import/backup/restore, study session                                              |
 | `tools/gizmo-export` | Playwright CLI: login, recon, extract, media, normalize, verify                                          |
 
@@ -46,4 +46,7 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
 ## Security
 
 Card content originates from a third party and is rendered as HTML: output is always sanitised (DOMPurify) and covered by a test.
+The app makes no network requests, so no card can load anything remote: only `media:` images render (from stored blobs), and every
+other image source, `srcset`, media element and SVG image is stripped and shown as a placeholder. A Content-Security-Policy in
+`apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
 No secrets are stored in the app; the Gizmo browser profile used by the exporter is gitignored and must be deleted after use.

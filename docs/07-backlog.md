@@ -7,13 +7,14 @@ Sizes are relative: **S** a few files, **M** a feature with UI and tests, **L** 
 `npm run verify` green, and anything touching the `ExportBundle` contract or the Dexie schema follows the rules in
 [AGENTS.md](../AGENTS.md) (version bump plus migration; new `version(n)` plus a migration test).
 
-Already built: native true/false, multi-select, order and match questions and editors; `ExportBundle` v2; the in-session question-style switch
+Already built: native true/false, multi-select, order and match questions and editors; `ExportBundle` v3 with study settings in backups;
+remote images blocked; the in-session question-style switch
 ([04-study-engine.md](04-study-engine.md)).
 
 ## Suggested order
 
 1. **B3** print / PDF: small, and doubles as a human-readable backup.
-2. **B5** data-integrity gaps: do these before the app is the only copy of your 2000+ cards.
+2. **B5 (b) and (c)** deletion safety (tombstones, kept review history): do these before the app is the only copy of your 2000+ cards.
 3. **B7** hints and study scope: small study-quality wins that need no AI.
 4. **B4**, **B2**, **B6**, then **B8**/**B9** as the rescued data and your needs dictate.
 
@@ -77,18 +78,18 @@ B10 is independent of feature-parity work; prioritize it when native Windows sup
 - **Open:** Gizmo highlights key words automatically on import. The simplest equivalent is to highlight the whole answer when it is
   short; anything smarter needs AI (B9).
 
-## B5 — Data-integrity gaps (M)
+## B5 — Data-integrity gaps (M, (a) and (d) done)
 
 From the "Known gaps" in [06-roadmap.md](06-roadmap.md). Do these before relying on the app as the only copy of your data.
 
-- **(a) Settings in backups.** Add an optional `settings` section to the bundle (another bundle version bump plus migration) so a restore
-  keeps your study preferences.
+- **(a) Settings in backups (done).** `ExportBundle` v3 has an optional `settings.study` section; a restore brings the saved study
+  preferences back, a merge import leaves local ones alone ([03-data-model.md](03-data-model.md)).
 - **(b) Tombstones.** A card deleted locally comes back on the next merge import of the same bundle. Record deleted `origin.gizmoId`s
   (new Dexie `version(n)` plus a migration test) and make [importBundle.ts](../apps/web/src/features/importExport/importBundle.ts) skip them.
 - **(c) Review history.** Deleting a card or deck also deletes its review logs, so the streak loses those days. Keep the logs (or soft
   delete), and make sure stats ignore logs of cards that no longer exist where needed.
-- **(d) Remote images.** `https` images inside card content still load, which contradicts "no network calls". Block them in the
-  sanitiser or with a CSP, and show a placeholder.
+- **(d) Remote images (done).** Only `media:` images render; any other image source, `srcset`, media element or SVG image is stripped
+  and shown as a placeholder, and a CSP in `index.html` (`img-src 'self' blob:`) backs it up ([02-architecture.md](02-architecture.md)).
 - **Accept:** each gap gets a test that fails before and passes after; backup → wipe → restore stays identical in the Playwright e2e.
 
 ## B6 — Practice test without AI (M)

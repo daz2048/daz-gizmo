@@ -18,7 +18,7 @@ reviewLogs   { id, cardId, deckId, rating(1-4), state, reviewedAt, due, schedule
                                                                                               // questionKind: flashcard | typing | multiple_choice | true_false |
                                                                                               //   multi_select | order_items | match_pairs
 media        { id (= sha256), mime, size, blob, sourceUrl? }                                  // images as Blobs
-settings     { key, value }                                                                   // study prefs, lastBackupAt, ...
+settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, ...
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
 notes        { id, deckId?, title, md, createdAt, updatedAt }                                 // Phase 2/3, only if the data shows usage
 ```
@@ -46,12 +46,12 @@ is not a highlight.
 > The exact mapping from Gizmo's real payload is finalised after recon (ADR 0003). The normaliser maps whatever Gizmo returns to
 > `Rich`; anything unmappable is listed in the report and kept in `data/raw/`, never silently dropped.
 
-## `ExportBundle v2` (the contract between exporter and app)
+## `ExportBundle v3` (the contract between exporter and app)
 
 ```jsonc
 {
   "schema": "daz-gizmo/bundle",
-  "version": 2,
+  "version": 3,
   "exportedAt": 1764417600000,
   "source": "gizmo", // or "app-backup"
   "folders": [],
@@ -60,11 +60,16 @@ is not a highlight.
   "media": [], // { id: sha256, mime, size, sourceUrl?, dataBase64? }  (blobs optional)
   "schedule": [],
   "reviewLogs": [], // optional; empty when Gizmo progress is not obtainable
+  "settings": { "study": { "newPerDay": 20, "questionMode": "mixed", "desiredRetention": 0.9 } }, // optional, backups only
 }
 ```
 
 Validated by the same zod schema on both sides (`parseBundle`) plus `checkBundleIntegrity` (duplicate ids, orphan cards/schedules,
 missing media). The app's own backup uses the identical shape, so **scrape-import and backup-restore share one code path**.
+
+`settings.study` holds only the study preferences the user has explicitly saved (never install-local rows such as `lastBackupAt`), and
+is left out when none were saved. A **restore** (replace) writes the keys present, coerced to valid values; a merge import leaves local
+preferences alone, and a bundle without `settings` (such as a Gizmo export) changes none.
 
 Version history (a change to the contract needs a bump and a migration in `parseBundle`):
 
@@ -72,6 +77,7 @@ Version history (a change to the contract needs a bump and a migration in `parse
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1       | First release                                                                                                                                         |
 | 2       | `reviewLogs[].questionKind` also allows `true_false`, `multi_select`, `order_items`, `match_pairs`. v1 bundles are upgraded on parse; no data changes |
+| 3       | Optional `settings.study` section so a restore brings back the study preferences. v1 and v2 bundles are upgraded on parse; no data changes            |
 
-Files written before the bump (v1 backups and exports) stay importable. Everything written now is v2, so an older build of the app
+Files written before a bump (v1 and v2 backups and exports) stay importable. Everything written now is v3, so an older build of the app
 cannot read a new backup.

@@ -22,8 +22,8 @@ flowchart LR
 
   subgraph files["data/ on disk"]
     raw["raw/ · media/ · .browser-profile/<br/>(gitignored)"]
-    bundles["bundles/*.json<br/>ExportBundle v2, source=gizmo"]
-    backups["backups/*.json<br/>ExportBundle v2, source=app-backup"]
+    bundles["bundles/*.json<br/>ExportBundle v3, source=gizmo"]
+    backups["backups/*.json<br/>ExportBundle v3, source=app-backup"]
   end
 
   subgraph browser["Browser (Chromium, localhost:5173)"]
@@ -56,7 +56,7 @@ flowchart LR
   class raw secret
 ```
 
-The `ExportBundle v2` JSON is the single contract: the exporter writes it, the app imports it, and the app's own backup is
+The `ExportBundle v3` JSON is the single contract: the exporter writes it, the app imports it, and the app's own backup is
 the same shape, so import and restore share one code path (see [03-app-flows.md](03-app-flows.md)).
 
 ## Runtime layers inside the app

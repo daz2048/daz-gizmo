@@ -164,8 +164,8 @@ stateDiagram-v2
 ```
 
 Restore is the import sequence above with `purpose="restore"`: validate, preview, then a single transaction that replaces
-the content tables. `settings` and `importRuns` are install-local and are not part of a backup (see
-[05-data-model.md](05-data-model.md)).
+the content tables and writes back the study settings the backup carries. `importRuns` and install-local settings such as
+`lastBackupAt` are not part of a backup (see [05-data-model.md](05-data-model.md)).
 
 ## Rendering card Markdown
 

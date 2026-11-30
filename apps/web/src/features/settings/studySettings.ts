@@ -51,6 +51,39 @@ export async function loadStudySettings(db: AppDb): Promise<StudySettings> {
   return normaliseStudySettings({ newPerDay, questionMode, desiredRetention });
 }
 
+/** Only what this install has saved, so a backup never turns untouched defaults into choices. */
+export async function loadSavedStudySettings(db: AppDb): Promise<Partial<StudySettings>> {
+  const rows = await db.settings.bulkGet([
+    SETTING_KEYS.newPerDay,
+    SETTING_KEYS.questionMode,
+    SETTING_KEYS.desiredRetention,
+  ]);
+  const [newPerDay, questionMode, desiredRetention] = rows.map((row) => row?.value);
+  const clean = normaliseStudySettings({ newPerDay, questionMode, desiredRetention });
+  return {
+    ...(newPerDay !== undefined ? { newPerDay: clean.newPerDay } : {}),
+    ...(questionMode !== undefined ? { questionMode: clean.questionMode } : {}),
+    ...(desiredRetention !== undefined ? { desiredRetention: clean.desiredRetention } : {}),
+  };
+}
+
+/** Writes the given preferences (coerced to valid values); settings absent from `prefs` stay as they are. */
+export async function applyStudySettings(
+  db: AppDb,
+  prefs: Partial<Record<keyof StudySettings, unknown>>,
+): Promise<boolean> {
+  const clean = normaliseStudySettings(prefs);
+  const writes: Promise<void>[] = [];
+  if (prefs.newPerDay !== undefined)
+    writes.push(setSetting(db, SETTING_KEYS.newPerDay, clean.newPerDay));
+  if (prefs.questionMode !== undefined)
+    writes.push(setSetting(db, SETTING_KEYS.questionMode, clean.questionMode));
+  if (prefs.desiredRetention !== undefined)
+    writes.push(setSetting(db, SETTING_KEYS.desiredRetention, clean.desiredRetention));
+  await Promise.all(writes);
+  return writes.length > 0;
+}
+
 export async function saveStudySettings(
   db: AppDb,
   settings: StudySettings,

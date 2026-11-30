@@ -76,6 +76,15 @@
   max-height: 24rem;
   border-radius: 0.375rem;
 }
+/* Images that are blocked (remote) or whose bytes are not stored show their alt text instead. */
+.md img.md-blocked,
+.md img.md-missing {
+  display: inline-block;
+  border: 1px dashed rgb(148 163 184);
+  padding: 0.15em 0.5em;
+  font-size: 0.875em;
+  color: rgb(100 116 139);
+}
 .md a {
   color: rgb(79 70 229);
   text-decoration: underline;

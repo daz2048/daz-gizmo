@@ -19,10 +19,12 @@ describe('bundle schema', () => {
     expect(parsed.ok && parsed.value).toEqual(bundle);
   });
 
-  it('upgrades a version 1 bundle and accepts the question kinds added in version 2', () => {
-    const v1 = { ...sampleBundle(), version: 1 };
-    const parsed = parseBundle(v1);
-    expect(parsed.ok && parsed.value.version).toBe(BUNDLE_VERSION);
+  it('upgrades version 1 and 2 bundles and accepts what later versions added', () => {
+    for (const version of [1, 2]) {
+      const parsed = parseBundle({ ...sampleBundle(), version });
+      expect(parsed.ok && parsed.value.version).toBe(BUNDLE_VERSION);
+      expect(parsed.ok && parsed.value.settings).toBeUndefined();
+    }
 
     const log = {
       id: 'r1',
@@ -40,7 +42,18 @@ describe('bundle schema', () => {
       durationMs: 10,
     };
     expect(parseBundle({ ...sampleBundle(), reviewLogs: [log] }).ok).toBe(true);
-    expect(parseBundle({ ...sampleBundle(), version: 3 }).ok).toBe(false);
+    expect(parseBundle({ ...sampleBundle(), version: BUNDLE_VERSION + 1 }).ok).toBe(false);
+  });
+
+  it('carries optional study settings through a JSON round trip', () => {
+    const study = { newPerDay: 7, questionMode: 'typing', desiredRetention: 0.92 };
+    const parsed = parseBundle(
+      JSON.parse(JSON.stringify({ ...sampleBundle(), settings: { study } })),
+    );
+    expect(parsed.ok && parsed.value.settings).toEqual({ study });
+    expect(parseBundle({ ...sampleBundle(), settings: { study: { newPerDay: 'many' } } }).ok).toBe(
+      false,
+    );
   });
 
   it('rejects unknown card types and a wrong schema id with readable paths', () => {
