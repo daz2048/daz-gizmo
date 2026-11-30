@@ -225,9 +225,9 @@ export const AREAS: Record<string, Area> = {
     e2e: ['deletion-safety', 'migration'],
   },
   'import-export': {
-    source: ['apps/web/src/features/importExport'],
-    unit: web('importExport', 'backupBanner'),
-    e2e: ['roundtrip', 'import-edge', 'local-images'],
+    source: ['apps/web/src/features/importExport', 'apps/web/src/features/publicDecks'],
+    unit: web('importExport', 'backupBanner', 'publicDecks'),
+    e2e: ['roundtrip', 'import-edge', 'local-images', 'public-catalog'],
   },
   study: {
     source: ['apps/web/src/features/study'],

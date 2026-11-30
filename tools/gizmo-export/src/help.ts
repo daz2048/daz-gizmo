@@ -34,12 +34,13 @@ const GLOBAL_FULL: [string, string[]][] = [
 
 const TOPICS: Record<string, Topic> = {
   main: {
-    title: 'gizmo-export: back up YOUR OWN Gizmo flashcards into an ExportBundle v1',
+    title: 'gizmo-export: back up YOUR OWN Gizmo decks into an app-ready ExportBundle',
     quickStart: [
       'npm run export:login        # log in by hand once',
       'npm run export:recon        # browse My Decks, open 1-2 decks; records payload SHAPES',
       'npm run export:run          # browse every deck; records the JSON the app fetches',
       'npm run export:media        # download the images (throttled)',
+      `${RUN} snapshot create       # dated, lossless source archive + diff`,
       'npm run export:normalize    # raw -> data/bundles/gizmo-export-<date>.json',
       'npm run export:verify -- --bundle latest --min-cards 2000',
     ],
@@ -125,7 +126,9 @@ const TOPICS: Record<string, Topic> = {
           'in the config. It visits one deck at a time with a jittered pause and scrolls (bounded by',
           '--max-scrolls) until nothing new loads. It clicks nothing. checkpoint.json allows --resume.',
           '--include-public only adds links matching publicDeckLinkPattern; without that config key it',
-          'changes nothing. Raw responses go to data/raw/<run-id>/responses/.',
+          'changes nothing. Auto mode follows newly discovered subdecks and visits each configured materials',
+          'and all-cards page. materialLinkPattern adds read-only GET visits for discovered deck lessons/',
+          'imports/files. Raw responses go to data/raw/<run-id>/responses/.',
         ],
       ],
       [
@@ -161,7 +164,7 @@ const TOPICS: Record<string, Topic> = {
     ],
   },
   normalize: {
-    title: 'normalize: raw responses (or a CSV) -> validated ExportBundle v1',
+    title: 'normalize: raw responses (or a CSV) -> validated ExportBundle',
     quickStart: [
       'npm run export:normalize                          # latest raw run via the gizmo-v1 mapper',
       'npm run export:normalize -- --csv rescued.csv     # manual fallback: columns deck,front,back',
@@ -170,10 +173,50 @@ const TOPICS: Record<string, Topic> = {
       [
         'DETAILS',
         [
-          'Mappers live in src/normalize/mappers. gizmo-v1 is a stub until recon output exists; until then use',
-          '--csv (header row with front/back, optional deck column; BOM, quotes and newlines are handled).',
+          'Mappers live in src/normalize/mappers. gizmo-v1 uses the payload shapes discovered by recon.',
+          '--csv remains a manual fallback (front/back and optional deck column).',
           'Ids are derived from Gizmo ids, so re-runs are idempotent. Image URLs become media:<sha256>.',
           'Writes data/bundles/gizmo-export-<yyyymmdd>.json and .report.json (counts, unmapped, missing media).',
+        ],
+      ],
+      ...GLOBAL_FULL,
+    ],
+  },
+  snapshot: {
+    title: 'snapshot: dated, content-addressed archive of exact deck-owned source data',
+    quickStart: [
+      `${RUN} snapshot create --run latest`,
+      `${RUN} snapshot diff 20261130-120000 20261214-120000`,
+      `${RUN} snapshot create --root 99834199 --root 97636594`,
+    ],
+    full: [
+      [
+        'DETAILS',
+        [
+          'Creates imports_gizmo_ai/snapshots/<yyyymmdd-hhmmss>/manifest.json and deduplicated',
+          'imports_gizmo_ai/objects/<sha256>.json records. Deck-owned JSON values are preserved; request',
+          'headers, cookies, account/profile/social fields and signed query values are not archived.',
+          'Repeated content reuses the same object. Diff reports added, changed, removed and unchanged',
+          'resources without changing IndexedDB. ExportBundle remains the only app import format.',
+        ],
+      ],
+      ...GLOBAL_FULL,
+    ],
+  },
+  catalog: {
+    title: 'catalog: generate offline public-deck bundles and lazy app loaders',
+    quickStart: [
+      `${RUN} catalog build --snapshot 20261130-120000 --root 99834199 --root 97636594`,
+      `${RUN} catalog build --bundle /path/to/full.bundle.json --snapshot <run-id> --root <id>`,
+    ],
+    full: [
+      [
+        'DETAILS',
+        [
+          'Splits a verified ExportBundle by top-level Gizmo root, embeds only the referenced hash-checked',
+          'images, and writes imports_gizmo_ai/app-bundles/<snapshot> plus catalog.json.',
+          'The generated TypeScript module uses Vite dynamic imports so one root loads only when selected;',
+          'the app adds no fetch/XHR code and no Gizmo session is required to use the bundled catalogue.',
         ],
       ],
       ...GLOBAL_FULL,
@@ -211,7 +254,7 @@ const TOPICS: Record<string, Topic> = {
         'KEYS',
         [
           'apiHosts, mediaHosts (hostnames), deckLinkPattern, publicDeckLinkPattern (regex),',
-          'deckListUrl (an app.gizmo.ai page). Stored in data/.run/config.json (gitignored).',
+          'deckListUrl, deckMaterialsPath, deckCardsPath and materialLinkPattern. Stored in data/.run/config.json.',
           'Setting a key with no value clears it.',
         ],
       ],

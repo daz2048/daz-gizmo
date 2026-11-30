@@ -10,7 +10,9 @@ import { assertPlaywrightBrowsers } from './playwright.preflight.ts';
  */
 const preview = process.env['E2E_TARGET'] === 'preview';
 const cross = process.env['E2E_BROWSERS'] === 'cross';
-const port = preview ? 4173 : 5173;
+const requestedPort = Number(process.env['E2E_PORT']);
+const port =
+  Number.isInteger(requestedPort) && requestedPort > 0 ? requestedPort : preview ? 4173 : 5173;
 const origin = `http://localhost:${port}`;
 
 assertPlaywrightBrowsers(
