@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "label": "Principal",
+    "home": "Accueil",
+    "social": "Social",
+    "myDecks": "Mes paquets",
+    "publicDecks": "Paquets publics",
+    "studyGroups": "Groupes d'étude",
+    "profile": "Profil",
+    "search": "Recherche",
+    "settings": "Paramètres",
+    "study": "Étudier",
+    "add": "Ajouter"
+  },
+  "sidebar": {
+    "addDeck": "Ajouter un paquet",
+    "empty": "Vos paquets apparaîtront ici.",
+    "open": "Ouvrir"
+  },
+  "topBar": {
+    "closeMenu": "Fermer le menu",
+    "openMenu": "Ouvrir le menu",
+    "studyHistory": "Historique d'étude",
+    "gems": "Gemmes : {{count}}",
+    "classmates_one": "{{count}} camarade de classe",
+    "classmates_many": "{{count}} de camarades de classe",
+    "classmates_other": "{{count}} camarades de classe",
+    "streak": "Série de jours : {{count}}",
+    "streakTitle": "Série de jours",
+    "notifications": "Notifications"
+  },
+  "errorBoundary": {
+    "title": "Un problème est survenu sur cette page",
+    "body": "Vos données sont stockées séparément et n'ont pas été modifiées. Essayez une autre page ou rechargez."
+  },
+  "notFound": {
+    "message": "Page introuvable.",
+    "back": "Retour à l'accueil"
+  }
+}

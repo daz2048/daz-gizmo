@@ -283,6 +283,18 @@ export const DeviceIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const GlobeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="16" cy="16" r="11" stroke="currentColor" strokeWidth="2.3" />
+    <path
+      d="M5 16h22M16 5c3.5 3.2 5 6.8 5 11s-1.5 7.8-5 11c-3.5-3.2-5-6.8-5-11s1.5-7.8 5-11z"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
 export const BackIcon = (p: IconProps) => (
   <Svg {...p}>
     <path

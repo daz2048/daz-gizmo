@@ -1,0 +1,11 @@
+{
+  "title": "Sprache",
+  "scope": "Nur die Schaltflächen und Meldungen der App ändern sich. Deine Karten bleiben genau so, wie du sie geschrieben hast.",
+  "keep": {
+    "title": "Diese Sprache beibehalten?",
+    "body_one": "In {{count}} Sekunde kehrt die App zur vorherigen Sprache ({{previous}}) zurück, wenn du diese ({{language}}) nicht beibehältst.",
+    "body_other": "In {{count}} Sekunden kehrt die App zur vorherigen Sprache ({{previous}}) zurück, wenn du diese ({{language}}) nicht beibehältst.",
+    "keep": "Diese Sprache beibehalten",
+    "revert": "Zur vorherigen Sprache zurück"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Start",
+  "hero": "Was möchtest du<accent>lernen?</accent>",
+  "studyPrompt": {
+    "addMaterial": "Lernmaterial hinzufügen",
+    "searchLabel": "Deine Stapel und Karten durchsuchen",
+    "placeholder": "Ich möchte lernen…",
+    "file": "Datei",
+    "paste": "Einfügen",
+    "youtube": "YouTube",
+    "more": "Mehr"
+  },
+  "jumpBackIn": {
+    "title": "Weitermachen",
+    "viewAll": "Alle anzeigen",
+    "resume": "Fortsetzen: {{title}}",
+    "cards_one": "{{count}} Karte",
+    "cards_other": "{{count}} Karten",
+    "due_one": "{{count}} fällig",
+    "due_other": "{{count}} fällig"
+  },
+  "challenge": {
+    "title": "Freunde herausfordern",
+    "body": "Spiele einen Stapel gegen einen Freund. Das ist in Arbeit.",
+    "play": "Spielen"
+  }
+}

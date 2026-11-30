@@ -1,0 +1,136 @@
+{
+  "title": "Ustawienia",
+  "appearance": {
+    "title": "Wygląd",
+    "themeHelp": "Domyślnie włączony jest jasny motyw. Opcja „Jak na urządzeniu” podąża za ustawieniem systemu i zmienia się razem z nim."
+  },
+  "theme": {
+    "legend": "Motyw",
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "auto": "Jak na urządzeniu",
+    "toggleLabel": "Motyw: {{label}}. Przełącz na: {{next}}",
+    "toggleTitle": "Motyw: {{label}}"
+  },
+  "mascots": {
+    "legend": "Maskotka",
+    "rename": "Zmień nazwę",
+    "delete": "Usuń",
+    "cancel": "Anuluj",
+    "adding": "Dodawanie…",
+    "uploadOwn": "Prześlij własną",
+    "help": "PNG, GIF, WebP, JPEG lub SVG, co najmniej {{min}}×{{min}}. Duże obrazy statyczne są zmniejszane, aby się zmieściły; animowane muszą mieć mniej niż {{size}} i {{max}}×{{max}}. Przesłane pliki zostają w tej przeglądarce i są uwzględniane w kopiach zapasowych.",
+    "full_one": "Limit przesłanych maskotek: {{count}}. Najpierw usuń jedną.",
+    "full_few": "Limit przesłanych maskotek: {{count}}. Najpierw usuń jedną.",
+    "full_many": "Limit przesłanych maskotek: {{count}}. Najpierw usuń jedną.",
+    "full_other": "Limit przesłanych maskotek: {{count}}. Najpierw usuń jedną.",
+    "alreadyUploaded": "„{{name}}” została już przesłana; to jest teraz Twoja maskotka.",
+    "addedResized": "Dodano maskotkę i zmniejszono ją do {{width}}×{{height}}.",
+    "added": "Dodano maskotkę.",
+    "saveFailed": "Nie udało się zapisać maskotki.",
+    "deleteDialog": {
+      "title": "Usunąć „{{name}}”?",
+      "body": "Obraz zostanie usunięty z tej przeglądarki. Jeśli to Twoja maskotka, zastąpi ją Studyfox."
+    },
+    "deleted": "Usunięto maskotkę.",
+    "renameDialog": {
+      "title": "Zmień nazwę maskotki",
+      "name": "Nazwa",
+      "save": "Zapisz"
+    },
+    "errors": {
+      "fileTooLarge": "Ten plik ma {{size}}; największy dozwolony rozmiar przesyłanego pliku to {{limit}}.",
+      "notAnImage": "To nie jest obraz PNG, GIF, WebP, JPEG ani SVG.",
+      "svgUnreadable": "Nie udało się odczytać tego pliku SVG.",
+      "svgTooLarge": "Ten plik SVG ma {{size}}; limit to {{limit}}.",
+      "imageUnreadable": "Nie udało się odczytać tego obrazu. Może być uszkodzony.",
+      "imageTooSmall": "Ten obraz ma {{width}}×{{height}}; musi mieć co najmniej {{min}}×{{min}}.",
+      "animatedTooLarge": "Ten obraz animowany ma {{size}} i {{width}}×{{height}}; limit to {{limit}} i {{max}}×{{max}}. Spróbuj użyć mniejszego pliku GIF lub WebP.",
+      "resizeFailed": "Nie udało się zmienić rozmiaru tego obrazu.",
+      "stillTooLarge": "Nawet po zmniejszeniu ten obraz przekracza {{limit}}."
+    }
+  },
+  "storage": {
+    "title": "Pamięć",
+    "checking": "Sprawdzanie…",
+    "persistent": "Trwała: przeglądarka nie usunie tych danych, gdy zabraknie miejsca.",
+    "notPersistent": "Nietrwała: przy braku miejsca przeglądarka może usunąć te dane. Regularnie twórz kopie zapasowe i użyj przycisku „Poproś o trwałą pamięć”.",
+    "unsupported": "Ta przeglądarka nie obsługuje trwałej pamięci. Regularnie twórz kopie zapasowe.",
+    "usage": "Używane: {{used}} z około {{quota}} dostępnych.",
+    "request": "Poproś o trwałą pamięć",
+    "nowPersistent": "Pamięć jest teraz trwała",
+    "notGranted": "Przeglądarka nie przyznała trwałej pamięci"
+  },
+  "backup": {
+    "title": "Kopia zapasowa i przywracanie",
+    "last": "Ostatnia kopia zapasowa: {{when}}",
+    "none": "Nie utworzono jeszcze kopii zapasowej.",
+    "includeMedia": "Dołącz obrazy do pliku kopii zapasowej",
+    "includeMediaHint": "Plik będzie większy. Bez tej opcji plik zawiera tylko tekst, a obrazy zostają w tej przeglądarce (lub w Twoim folderze multimediów).",
+    "backingUp": "Tworzenie kopii…",
+    "export": "Eksportuj kopię zapasową",
+    "restore": "Przywróć z kopii zapasowej…",
+    "help": "Kopie zapasowe to pliki JSON, które możesz trzymać w git lub w chmurze. Przywrócenie zastępuje wszystkie bieżące dane."
+  },
+  "import": {
+    "title": "Import",
+    "intro": "Zaimportuj paczkę wyeksportowaną z Gizmo. Ponowny import tego samego pliku nigdy nie tworzy duplikatów.",
+    "bundle": "Importuj paczkę…",
+    "loadFolder": "Wczytaj folder multimediów…",
+    "loadFiles": "Wczytaj pliki multimediów…",
+    "matchHelp": "Obrazy są dopasowywane po nazwach plików <0/>, np. z <1/>.",
+    "checking": "Sprawdzanie obrazów… {{done}}/{{total}}",
+    "missing_one": "{{count}} obraz użyty w Twoich fiszkach nie ma jeszcze zapisanych danych.",
+    "missing_few": "{{count}} obrazy użyte w Twoich fiszkach nie mają jeszcze zapisanych danych.",
+    "missing_many": "{{count}} obrazów użytych w Twoich fiszkach nie ma jeszcze zapisanych danych.",
+    "missing_other": "{{count}} obrazu użytego w Twoich fiszkach nie ma jeszcze zapisanych danych.",
+    "mediaResult": "Folder multimediów: {{summary}}",
+    "loaded": "wczytano: {{count}}",
+    "alreadyStored": "już zapisane: {{count}}",
+    "mismatched": "pominięto (zawartość nie pasuje do nazwy pliku): {{count}}",
+    "ignored": "zignorowano (nazwa inna niż <sha256>.<ext>): {{count}}",
+    "loadFailed": "Nie udało się wczytać obrazów: {{error}}",
+    "folderFailed": "Nie udało się odczytać folderu: {{error}}"
+  },
+  "study": {
+    "title": "Nauka",
+    "newPerDay": "Nowe fiszki dziennie",
+    "questionStyle": "Styl pytań",
+    "questionStyleHint": "Fiszki typu prawda/fałsz, wielokrotnego wyboru, układania w kolejności i łączenia w pary są zadawane w swojej własnej formie w każdym stylu poza „Tylko fiszki”.",
+    "desiredRetention": "Docelowa retencja",
+    "desiredRetentionHint": "0,90 oznacza, że chcesz pamiętać 90% fiszek, gdy przychodzi czas ich powtórki.",
+    "save": "Zapisz ustawienia nauki",
+    "saved": "Zapisano ustawienia nauki",
+    "modes": {
+      "mixed": "Mieszany (wpisywanie i wybór odpowiedzi)",
+      "typing": "Wpisywanie",
+      "multiple_choice": "Wybór odpowiedzi",
+      "flashcard": "Tylko fiszki"
+    }
+  },
+  "data": {
+    "title": "Twoje dane",
+    "labels": {
+      "folders": "Foldery",
+      "decks": "Talie",
+      "cards": "Fiszki",
+      "schedule": "Harmonogramy",
+      "reviewLogs": "Powtórki",
+      "media": "Obrazy",
+      "deletions": "Usunięte"
+    },
+    "recentImports": "Ostatnie importy",
+    "recentRun": "{{when}} · {{source}} · {{mode}}: nowe fiszki: {{added}}, zaktualizowane: {{updated}}, bez zmian: {{skipped}}"
+  },
+  "danger": {
+    "title": "Strefa zagrożenia",
+    "intro": "Trwale usuwa w tej przeglądarce wszystkie talie, fiszki, harmonogramy, powtórki i zapisane obrazy.",
+    "open": "Usuń wszystkie dane…",
+    "dialogTitle": "Usunąć wszystkie dane?",
+    "cancel": "Anuluj",
+    "confirmButton": "Usuń wszystko",
+    "warning": "Tej operacji nie można cofnąć. Upewnij się, że masz kopię zapasową, z której można przywrócić dane, a następnie wpisz <0>DELETE</0>, aby potwierdzić.",
+    "typeLabel": "Wpisz DELETE, aby potwierdzić",
+    "deleted": "Usunięto wszystkie dane"
+  }
+}

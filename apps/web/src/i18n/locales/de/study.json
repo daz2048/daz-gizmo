@@ -1,0 +1,94 @@
+{
+  "page": {
+    "allDecks": "Alle Stapel",
+    "preparing": "Deine Sitzung wird vorbereitet…",
+    "startError": "Die Sitzung konnte nicht gestartet werden: {{message}}",
+    "missing": "Diesen Stapel gibt es nicht.",
+    "backToDecks": "Zurück zu den Stapeln",
+    "settings": "Einstellungen",
+    "caughtUp": {
+      "title": "Alles erledigt",
+      "body": "{{title}}: Es ist nichts fällig und für heute sind keine neuen Karten mehr übrig (Limit: {{limit}} pro Tag). Komm später wieder oder erhöhe das Limit in den Einstellungen."
+    }
+  },
+  "header": {
+    "progress": "{{done}} von {{total}} · {{remaining}} übrig ({{dueCount}} fällig, {{newCount}} neu)",
+    "style": "Stil",
+    "undo": "Rückgängig",
+    "endSession": "Sitzung beenden",
+    "progressBar": "Fortschritt der Sitzung"
+  },
+  "style": {
+    "label": "Fragestil",
+    "hint": "Gilt für den Rest dieser Sitzung. Den Standard änderst du in den Einstellungen. Mit Esc schließt du dieses Feld.",
+    "modes": {
+      "mixed": "Gemischt (Eingabe und Multiple Choice)",
+      "typing": "Eingabe",
+      "multiple_choice": "Multiple Choice",
+      "flashcard": "Nur Karteikarten"
+    }
+  },
+  "toast": {
+    "saveFailed": "Deine Antwort konnte nicht gespeichert werden: {{message}}",
+    "undone": "Deine letzte Antwort wurde rückgängig gemacht",
+    "undoFailed": "Rückgängig machen nicht möglich: {{message}}"
+  },
+  "question": {
+    "check": "Prüfen",
+    "dontKnow": "Ich weiß es nicht",
+    "fillInTheBlank": "Lücke ausfüllen",
+    "blank": "Lücke {{number}}",
+    "answerOptions": "Antwortmöglichkeiten",
+    "trueOrFalse": "Richtig oder falsch?",
+    "yourAnswer": "Deine Antwort",
+    "true": "Richtig",
+    "false": "Falsch",
+    "selectAll": "Wähle alle zutreffenden Antworten aus.",
+    "putInOrder": "Bringe die Elemente in die richtige Reihenfolge.",
+    "itemsInOrder": "Elemente in deiner Reihenfolge",
+    "moveUp": "Element {{number}} nach oben",
+    "moveDown": "Element {{number}} nach unten",
+    "pairsToMatch": "Zuzuordnende Paare",
+    "choose": "Auswählen…",
+    "showAnswer": "Antwort zeigen",
+    "noAnswer": "(keine Antwort auf dieser Karte)",
+    "howWell": "Wie gut hast du es gewusst?"
+  },
+  "ratings": {
+    "again": "Nochmal",
+    "hard": "Schwer",
+    "good": "Gut",
+    "easy": "Leicht"
+  },
+  "feedback": {
+    "correct": "Richtig",
+    "correctTypo": "Richtig (Tippfehler akzeptiert)",
+    "partly": "Teilweise richtig",
+    "incorrect": "Falsch",
+    "blankPrefix": "Lücke {{number}}: ",
+    "youTyped": "du hast <strong>{{expected}}</strong> eingegeben",
+    "expected": "erwartet: <strong>{{expected}}</strong>",
+    "expectedTyped": "erwartet: <strong>{{expected}}</strong> (du hast „{{typed}}“ eingegeben)",
+    "correctAnswer": "Richtige Antwort: <strong>{{answer}}</strong>",
+    "statementTrue": "Die Aussage ist <strong>richtig</strong>.",
+    "statementFalse": "Die Aussage ist <strong>falsch</strong>.",
+    "selectedNothing": "Du hast nichts ausgewählt.",
+    "selectedSome": "Du hast {{chosen}} von {{total}} ausgewählt; die richtigen Antworten sind unten markiert.",
+    "scoreOrder": "An der richtigen Stelle: {{right}} von {{total}}",
+    "scoreMatch": "Richtig zugeordnete Paare: {{right}} von {{total}}",
+    "nextReview": "Nächste Wiederholung in {{interval}}",
+    "continue": "Weiter"
+  },
+  "summary": {
+    "ended": "Sitzung beendet",
+    "complete": "Sitzung abgeschlossen",
+    "answered": "Beantwortet",
+    "accuracy": "Trefferquote",
+    "cards": "Karten",
+    "nothingReviewed": "Es wurde nichts wiederholt.",
+    "alreadyDue": "Deine nächste Wiederholung ist bereits fällig.",
+    "nextReview": "Nächste Wiederholung: {{date}} (in {{interval}})",
+    "studyMore": "Weiterlernen",
+    "undoLast": "Letzte Antwort rückgängig machen"
+  }
+}

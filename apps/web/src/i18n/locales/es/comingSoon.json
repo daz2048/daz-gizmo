@@ -1,0 +1,25 @@
+{
+  "titles": {
+    "social": "Social",
+    "studyGroups": "Grupos de estudio",
+    "profile": "Perfil",
+    "history": "Historial de estudio",
+    "classmates": "Compañeros de clase",
+    "gems": "Gemas",
+    "streak": "Recompensas",
+    "notifications": "Notificaciones",
+    "addMaterial": "Añadir material para estudiar",
+    "paste": "Pegar texto para estudiar",
+    "youtube": "Estudiar a partir de un vídeo de YouTube",
+    "more": "Más formas de añadir material",
+    "challengeFriends": "Desafía a tus amigos",
+    "joinGame": "Unirse a una partida"
+  },
+  "fallbackTitle": "Esta página",
+  "badge": "En curso",
+  "heading": "{{title}}: aún en desarrollo",
+  "body": "Todavía estamos construyendo esta parte. Vuelve más tarde, o deja un comentario en las incidencias de GitHub para contarnos qué te gustaría que hiciera.",
+  "suggest": "Sugerirlo en GitHub",
+  "seeAll": "Ver todas las incidencias",
+  "back": "Volver al inicio"
+}

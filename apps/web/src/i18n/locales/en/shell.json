@@ -1,0 +1,39 @@
+{
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "social": "Social",
+    "myDecks": "My decks",
+    "publicDecks": "Public decks",
+    "studyGroups": "Study groups",
+    "profile": "Profile",
+    "search": "Search",
+    "settings": "Settings",
+    "study": "Study",
+    "add": "Add"
+  },
+  "sidebar": {
+    "addDeck": "Add a deck",
+    "empty": "Your decks will appear here.",
+    "open": "Open"
+  },
+  "topBar": {
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu",
+    "studyHistory": "Study history",
+    "gems": "Gems: {{count}}",
+    "classmates_one": "{{count}} classmates",
+    "classmates_other": "{{count}} classmates",
+    "streak": "Day streak: {{count}}",
+    "streakTitle": "Day streak",
+    "notifications": "Notifications"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong on this page",
+    "body": "Your data is stored separately and has not been changed. Try another page or reload."
+  },
+  "notFound": {
+    "message": "Page not found.",
+    "back": "Back to Home"
+  }
+}

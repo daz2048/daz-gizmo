@@ -1,6 +1,7 @@
 import { highlightsOf, MAX_MATCH_PAIRS } from '@julia-studyfox/core';
 import type { CardDraft } from '../../db/repositories/cards.ts';
 import type { CardRow } from '../../db/types.ts';
+import { i18n } from '../../i18n/index.ts';
 
 export type EditableType = Exclude<CardRow['type'], 'image_question'>;
 
@@ -48,41 +49,49 @@ export function initialDrafts(card?: CardRow) {
 export type Drafts = ReturnType<typeof initialDrafts>;
 
 export function validateDraft(type: EditableType, fields: Drafts): string | null {
+  const msg = (
+    key:
+      | 'enterQuestion'
+      | 'enterText'
+      | 'highlightOne'
+      | 'enterStatement'
+      | 'chooseTrueFalse'
+      | 'twoOptions'
+      | 'markCorrect'
+      | 'enterPrompt'
+      | 'twoItems'
+      | 'twoDistinctItems'
+      | 'twoPairs'
+      | 'twoDistinctRight',
+  ) => i18n.t(`cards:validation.${key}`);
   switch (type) {
     case 'qa':
-      return fields.qa.question.trim() ? null : 'Enter a question.';
+      return fields.qa.question.trim() ? null : msg('enterQuestion');
     case 'fill_blanks':
-      if (!fields.fill_blanks.text.trim()) return 'Enter the text for this card.';
-      return highlightsOf(fields.fill_blanks.text).length
-        ? null
-        : 'Highlight at least one word or phrase: highlights become the blanks.';
+      if (!fields.fill_blanks.text.trim()) return msg('enterText');
+      return highlightsOf(fields.fill_blanks.text).length ? null : msg('highlightOne');
     case 'true_false':
-      if (!fields.true_false.statement.trim()) return 'Enter a statement.';
-      return fields.true_false.answer ? null : 'Choose true or false.';
+      if (!fields.true_false.statement.trim()) return msg('enterStatement');
+      return fields.true_false.answer ? null : msg('chooseTrueFalse');
     case 'multi_select': {
       const { question, options } = fields.multi_select;
-      if (!question.trim()) return 'Enter a question.';
-      if (options.length < 2 || options.some((o) => !o.text.trim()))
-        return 'Enter at least two non-empty options.';
-      return options.some((o) => o.correct) ? null : 'Mark at least one option as correct.';
+      if (!question.trim()) return msg('enterQuestion');
+      if (options.length < 2 || options.some((o) => !o.text.trim())) return msg('twoOptions');
+      return options.some((o) => o.correct) ? null : msg('markCorrect');
     }
     case 'order_items': {
       const { prompt, items } = fields.order_items;
-      if (!prompt.trim()) return 'Enter a prompt.';
-      if (items.length < 2 || items.some((item) => !item.text.trim()))
-        return 'Enter at least two non-empty items.';
-      return new Set(items.map((item) => item.text)).size >= 2
-        ? null
-        : 'Enter at least two distinct items.';
+      if (!prompt.trim()) return msg('enterPrompt');
+      if (items.length < 2 || items.some((item) => !item.text.trim())) return msg('twoItems');
+      return new Set(items.map((item) => item.text)).size >= 2 ? null : msg('twoDistinctItems');
     }
     case 'match_pairs': {
       const { pairs } = fields.match_pairs;
-      if (pairs.length > MAX_MATCH_PAIRS) return `Use at most ${MAX_MATCH_PAIRS} pairs.`;
+      if (pairs.length > MAX_MATCH_PAIRS)
+        return i18n.t('cards:validation.maxPairs', { count: MAX_MATCH_PAIRS });
       if (pairs.length < 2 || pairs.some((p) => !p.left.trim() || !p.right.trim()))
-        return 'Enter at least two complete pairs.';
-      return new Set(pairs.map((p) => p.right)).size >= 2
-        ? null
-        : 'Enter at least two distinct right-hand answers.';
+        return msg('twoPairs');
+      return new Set(pairs.map((p) => p.right)).size >= 2 ? null : msg('twoDistinctRight');
     }
   }
 }

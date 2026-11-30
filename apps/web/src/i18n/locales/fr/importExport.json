@@ -1,0 +1,147 @@
+{
+  "counts": {
+    "deck_one": "{{count}} paquet",
+    "deck_many": "{{count}} de paquets",
+    "deck_other": "{{count}} paquets",
+    "card_one": "{{count}} carte",
+    "card_many": "{{count}} de cartes",
+    "card_other": "{{count}} cartes",
+    "warnings_one": "{{count}} avertissement",
+    "warnings_many": "{{count}} d’avertissements",
+    "warnings_other": "{{count}} avertissements"
+  },
+  "backup": {
+    "banner": {
+      "label": "Rappel de sauvegarde",
+      "never": "Vous n’avez jamais fait de sauvegarde.",
+      "stale": "Votre dernière sauvegarde date de plus d’une semaine.",
+      "body": "Vos cartes ne sont stockées que dans ce navigateur ; un fichier de sauvegarde est votre filet de sécurité.",
+      "backUpNow": "Sauvegarder maintenant",
+      "options": "Options de sauvegarde"
+    },
+    "doneDownloaded": "Sauvegarde effectuée ({{items}}) dans vos téléchargements sous le nom {{fileName}}",
+    "doneSaved": "Sauvegarde effectuée ({{items}}) sous le nom {{fileName}}",
+    "failed": "Échec de la sauvegarde : {{message}}",
+    "failedValidation": "La sauvegarde a échoué à sa propre validation : {{detail}}",
+    "failedIntegrity": "La sauvegarde a échoué à son propre contrôle d’intégrité : {{detail}}"
+  },
+  "table": {
+    "item": "Élément",
+    "new": "Nouveaux",
+    "updated": "Mis à jour",
+    "unchanged": "Inchangés",
+    "rows": {
+      "folders": "Dossiers",
+      "decks": "Paquets",
+      "cards": "Cartes",
+      "schedule": "Planifications",
+      "reviewLogs": "Historique des révisions",
+      "media": "Images"
+    }
+  },
+  "dialog": {
+    "title": {
+      "restore": "Restaurer depuis une sauvegarde",
+      "catalog": "Importer un paquet public",
+      "bundle": "Importer un lot"
+    },
+    "cancel": "Annuler",
+    "working": "Traitement en cours…",
+    "replaceAll": "Remplacer toutes les données",
+    "import": "Importer",
+    "sourceFile": "Fichier : <strong>{{name}}</strong>",
+    "sourceBundle": "Lot : <strong>{{name}}</strong>",
+    "defaultSourceName": "Lot sélectionné",
+    "checking": "Vérification du fichier…",
+    "cannotImport": "Ce fichier ne peut pas être importé. Rien n’a été modifié.",
+    "moreErrors_one": "…et {{count}} autre.",
+    "moreErrors_many": "…et {{count}} d’autres.",
+    "moreErrors_other": "…et {{count}} autres.",
+    "howToImport": "Mode d’importation",
+    "merge": {
+      "label": "Fusionner (recommandé)",
+      "hint": "Ajoute ce qui est nouveau ; tout ce qui existe déjà ici (reconnu grâce à son identifiant Gizmo) reste intact, donc importer deux fois le même fichier ne change rien.",
+      "overwriteLabel": "Écraser les paquets et les cartes correspondants par la version du fichier",
+      "overwriteHint": "Remplace les modifications locales et les planifications de ces éléments."
+    },
+    "replace": {
+      "label": "Tout remplacer",
+      "hint": "Efface tous les paquets, cartes et historiques présents ici, puis charge le fichier."
+    },
+    "restoreNotice": "La restauration <strong>remplace tout ce qui est actuellement stocké</strong> (paquets, cartes, planifications, historique) par le contenu de cette sauvegarde. Les images répertoriées dans la sauvegarde conservent leurs octets déjà stockés.",
+    "workingOutChanges": "Calcul des changements…",
+    "deletedInFile": {
+      "willReturn": "Éléments de ce fichier que vous avez supprimés ici : {{items}}. Ils seront rétablis.",
+      "stayDeleted": "Éléments de ce fichier que vous avez supprimés ici : {{items}}. Ils restent supprimés.",
+      "bringBack": "Rétablir ce que j’ai supprimé",
+      "bringBackHint": "Leurs révisions passées comptent toujours dans vos statistiques. Leur planification provient du fichier ; les cartes qui n’en ont pas repartent comme nouvelles."
+    },
+    "restoresSettings": "Les paramètres d’étude enregistrés dans ce fichier sont également restaurés.",
+    "importFailed": "L’importation a échoué et rien n’a été modifié : {{message}}"
+  },
+  "toast": {
+    "restored": "Restauration effectuée : {{decks}} et {{cards}}",
+    "restoredWithSettings": "Restauration effectuée : {{decks}} et {{cards}}, ainsi que vos paramètres d’étude",
+    "imported": "Importation : {{added}} nouvelles, {{updated}} mises à jour, {{skipped}} cartes inchangées",
+    "importedLeftOut_one": "Importation : {{added}} nouvelles, {{updated}} mises à jour, {{skipped}} cartes inchangées ; {{count}} élément supprimé ignoré",
+    "importedLeftOut_many": "Importation : {{added}} nouvelles, {{updated}} mises à jour, {{skipped}} cartes inchangées ; {{count}} d’éléments supprimés ignorés",
+    "importedLeftOut_other": "Importation : {{added}} nouvelles, {{updated}} mises à jour, {{skipped}} cartes inchangées ; {{count}} éléments supprimés ignorés",
+    "withWarnings_one": "{{message}} ({{count}} avertissement)",
+    "withWarnings_many": "{{message}} ({{count}} d’avertissements)",
+    "withWarnings_other": "{{message}} ({{count}} avertissements)"
+  },
+  "errors": {
+    "noFile": "Aucun lot ni fichier n’a été sélectionné.",
+    "notJson": "Le fichier n’est pas un JSON valide."
+  },
+  "warnings": {
+    "mediaBadBase64": "média {{id}} : les données intégrées ne sont pas du base64 valide, octets non importés",
+    "mediaHashMismatch": "média {{id}} : les données intégrées ne correspondent pas à leur SHA-256, octets non importés",
+    "mascotImageMissing": "mascotte « {{name}} » : son image n’est pas dans le fichier, non restaurée"
+  },
+  "service": {
+    "failed": {
+      "label": "Problème du serveur de développement",
+      "title": "Le serveur de développement ne fonctionne pas.",
+      "fallback": "Consultez les journaux de ./start-gizmo.sh.",
+      "retry": "Réessayer"
+    },
+    "restarting": {
+      "label": "Redémarrage",
+      "title": "Redémarrage du serveur de l’application…",
+      "body": "Cette page se recharge toute seule dès qu’il est de retour."
+    },
+    "countdown": {
+      "label": "Avis de redémarrage",
+      "message": "<strong>Mise à jour prête.</strong> {{reasons}}. Le serveur de l’application redémarre dans <seconds>{{seconds}}</seconds> s et cette page se recharge. Vos cartes et votre progression restent enregistrées dans ce navigateur.",
+      "restartNow": "Redémarrer maintenant",
+      "skip": "Ignorer"
+    },
+    "settling": {
+      "label": "Mise à jour détectée",
+      "message": "<strong>Mise à jour détectée.</strong> {{reasons}}. Un redémarrage est proposé dès que les fichiers cessent de changer."
+    },
+    "skipped": {
+      "label": "Redémarrage ignoré",
+      "message": "<strong>Redémarrage ignoré.</strong> {{reasons}} ne s’appliqueront qu’après un redémarrage.",
+      "restartNow": "Redémarrer maintenant"
+    },
+    "scriptChanged": {
+      "label": "Script du service modifié"
+    },
+    "data": {
+      "label": "Nouvelles données de cartes",
+      "openSettings": "Ouvrir les Paramètres pour importer",
+      "dismiss": "Fermer",
+      "confirmNote": "Rien n’est importé tant que vous ne l’avez pas confirmé dans les Paramètres."
+    },
+    "notice": {
+      "unreadable": "{{name}} n’a pas pu être lu : {{problem}}.",
+      "unknownProblem": "problème inconnu",
+      "bundleAdded": "Fichier de cartes ajouté : {{name}} ({{decks}}, {{cards}}).",
+      "bundleChanged": "Fichier de cartes modifié : {{name}} ({{decks}}, {{cards}}).",
+      "backupAdded": "Fichier de sauvegarde ajouté : {{name}} ({{decks}}, {{cards}}).",
+      "backupChanged": "Fichier de sauvegarde modifié : {{name}} ({{decks}}, {{cards}})."
+    }
+  }
+}

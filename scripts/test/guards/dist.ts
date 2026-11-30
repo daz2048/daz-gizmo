@@ -15,13 +15,14 @@ function distFiles(root: string, dir = join(root, DIST)): string[] {
 
 /**
  * Hosts that appear only as inert text in the built app: XML namespaces, and URLs inside library
- * error messages and schema metadata (React, React Router, Dexie, zod). Reviewed on 2026-11-30.
+ * error messages and schema metadata (React, React Router, react-i18next, Dexie, zod). Reviewed on 2026-11-30.
  * A new host means new code reaches for the network, or a dependency started to: look before adding it.
  */
 export const ALLOWED_HOSTS = [
   'www.w3.org',
   'react.dev',
   'reactrouter.com',
+  'react.i18next.com',
   'github.com',
   'tinyurl.com',
   'bit.ly',

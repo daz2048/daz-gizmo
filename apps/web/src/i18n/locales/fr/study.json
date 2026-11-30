@@ -1,0 +1,94 @@
+{
+  "page": {
+    "allDecks": "Tous les paquets",
+    "preparing": "Préparation de votre session…",
+    "startError": "Impossible de démarrer la session : {{message}}",
+    "missing": "Ce paquet n’existe pas.",
+    "backToDecks": "Retour aux paquets",
+    "settings": "Paramètres",
+    "caughtUp": {
+      "title": "Tout est à jour",
+      "body": "{{title}} : rien n’est à réviser et il ne reste plus de nouvelles cartes pour aujourd’hui (limite : {{limit}} par jour). Revenez plus tard ou augmentez la limite dans les Paramètres."
+    }
+  },
+  "header": {
+    "progress": "{{done}} sur {{total}} · {{remaining}} restantes ({{dueCount}} à réviser, {{newCount}} nouvelles)",
+    "style": "Style",
+    "undo": "Annuler",
+    "endSession": "Terminer la session",
+    "progressBar": "Progression de la session"
+  },
+  "style": {
+    "label": "Style de question",
+    "hint": "S’applique au reste de cette session. Modifiez le style par défaut dans les Paramètres. Échap ferme ce panneau.",
+    "modes": {
+      "mixed": "Mixte (saisie et choix multiple)",
+      "typing": "Saisie",
+      "multiple_choice": "Choix multiple",
+      "flashcard": "Cartes uniquement"
+    }
+  },
+  "toast": {
+    "saveFailed": "Impossible d’enregistrer votre réponse : {{message}}",
+    "undone": "Votre dernière réponse a été annulée",
+    "undoFailed": "Impossible d’annuler : {{message}}"
+  },
+  "question": {
+    "check": "Vérifier",
+    "dontKnow": "Je ne sais pas",
+    "fillInTheBlank": "Complétez le trou",
+    "blank": "Trou {{number}}",
+    "answerOptions": "Options de réponse",
+    "trueOrFalse": "Vrai ou faux ?",
+    "yourAnswer": "Votre réponse",
+    "true": "Vrai",
+    "false": "Faux",
+    "selectAll": "Sélectionnez toutes les bonnes réponses.",
+    "putInOrder": "Remettez les éléments dans le bon ordre.",
+    "itemsInOrder": "Éléments dans votre ordre",
+    "moveUp": "Monter l’élément {{number}}",
+    "moveDown": "Descendre l’élément {{number}}",
+    "pairsToMatch": "Paires à associer",
+    "choose": "Choisir…",
+    "showAnswer": "Afficher la réponse",
+    "noAnswer": "(pas de réponse sur cette carte)",
+    "howWell": "Dans quelle mesure vous en souveniez-vous ?"
+  },
+  "ratings": {
+    "again": "À revoir",
+    "hard": "Difficile",
+    "good": "Bien",
+    "easy": "Facile"
+  },
+  "feedback": {
+    "correct": "Correct",
+    "correctTypo": "Correct (faute de frappe acceptée)",
+    "partly": "Partiellement correct",
+    "incorrect": "Incorrect",
+    "blankPrefix": "Trou {{number}} : ",
+    "youTyped": "vous avez saisi <strong>{{expected}}</strong>",
+    "expected": "attendu : <strong>{{expected}}</strong>",
+    "expectedTyped": "attendu : <strong>{{expected}}</strong> (vous avez saisi « {{typed}} »)",
+    "correctAnswer": "Bonne réponse : <strong>{{answer}}</strong>",
+    "statementTrue": "L’affirmation est <strong>vraie</strong>.",
+    "statementFalse": "L’affirmation est <strong>fausse</strong>.",
+    "selectedNothing": "Vous n’avez rien sélectionné.",
+    "selectedSome": "Sélection : {{chosen}} sur {{total}} ; les bonnes réponses sont indiquées ci-dessous.",
+    "scoreOrder": "Bien placés : {{right}} sur {{total}}",
+    "scoreMatch": "Paires associées : {{right}} sur {{total}}",
+    "nextReview": "Prochaine révision dans {{interval}}",
+    "continue": "Continuer"
+  },
+  "summary": {
+    "ended": "Session terminée",
+    "complete": "Session terminée avec succès",
+    "answered": "Réponses",
+    "accuracy": "Précision",
+    "cards": "Cartes",
+    "nothingReviewed": "Aucune carte n’a été révisée.",
+    "alreadyDue": "Votre prochaine révision est déjà à faire.",
+    "nextReview": "Prochaine révision : {{date}} (dans {{interval}})",
+    "studyMore": "Étudier encore",
+    "undoLast": "Annuler la dernière réponse"
+  }
+}

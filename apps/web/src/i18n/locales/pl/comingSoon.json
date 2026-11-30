@@ -1,0 +1,25 @@
+{
+  "titles": {
+    "social": "Społeczność",
+    "studyGroups": "Grupy do nauki",
+    "profile": "Profil",
+    "history": "Historia nauki",
+    "classmates": "Koledzy z klasy",
+    "gems": "Klejnoty",
+    "streak": "Nagrody",
+    "notifications": "Powiadomienia",
+    "addMaterial": "Dodawanie materiałów do nauki",
+    "paste": "Wklej tekst do nauki",
+    "youtube": "Nauka z filmu na YouTube",
+    "more": "Więcej sposobów dodawania materiałów",
+    "challengeFriends": "Wyzwij znajomych",
+    "joinGame": "Dołącz do gry"
+  },
+  "fallbackTitle": "Ta strona",
+  "badge": "W przygotowaniu",
+  "heading": "{{title}}: jeszcze w przygotowaniu",
+  "body": "Wciąż pracujemy nad tą częścią. Zajrzyj tu później albo zostaw komentarz w zgłoszeniach na GitHubie i napisz, jak ma działać.",
+  "suggest": "Zaproponuj to na GitHubie",
+  "seeAll": "Zobacz wszystkie zgłoszenia",
+  "back": "Wróć na stronę główną"
+}

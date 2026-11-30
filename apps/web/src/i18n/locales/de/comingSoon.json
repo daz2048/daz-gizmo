@@ -1,0 +1,25 @@
+{
+  "titles": {
+    "social": "Community",
+    "studyGroups": "Lerngruppen",
+    "profile": "Profil",
+    "history": "Lernverlauf",
+    "classmates": "Lernpartner",
+    "gems": "Edelsteine",
+    "streak": "Belohnungen",
+    "notifications": "Benachrichtigungen",
+    "addMaterial": "Lernmaterial hinzufügen",
+    "paste": "Text zum Lernen einfügen",
+    "youtube": "Mit einem YouTube-Video lernen",
+    "more": "Weitere Möglichkeiten, Material hinzuzufügen",
+    "challengeFriends": "Freunde herausfordern",
+    "joinGame": "Einem Spiel beitreten"
+  },
+  "fallbackTitle": "Diese Seite",
+  "badge": "In Arbeit",
+  "heading": "{{title}}: noch nicht fertig",
+  "body": "Wir bauen diesen Teil noch. Schau später wieder vorbei oder hinterlasse einen Kommentar in den GitHub-Issues und sag uns, was du dir davon wünschst.",
+  "suggest": "Auf GitHub vorschlagen",
+  "seeAll": "Alle Issues ansehen",
+  "back": "Zurück zum Start"
+}

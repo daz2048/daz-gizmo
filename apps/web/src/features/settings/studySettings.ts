@@ -1,5 +1,6 @@
 import type { QuestionMode } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
+import { i18n } from '../../i18n/index.ts';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 
 export interface StudySettings {
@@ -14,11 +15,32 @@ export const DEFAULT_STUDY_SETTINGS: StudySettings = {
   desiredRetention: 0.9,
 };
 
-export const QUESTION_MODES: { value: QuestionMode; label: string }[] = [
-  { value: 'mixed', label: 'Mixed (typing and multiple choice)' },
-  { value: 'typing', label: 'Typing' },
-  { value: 'multiple_choice', label: 'Multiple choice' },
-  { value: 'flashcard', label: 'Flashcards only' },
+/** `label` is looked up when read, so it follows the active language. */
+export const QUESTION_MODES: { value: QuestionMode; readonly label: string }[] = [
+  {
+    value: 'mixed',
+    get label() {
+      return i18n.t('settings:study.modes.mixed');
+    },
+  },
+  {
+    value: 'typing',
+    get label() {
+      return i18n.t('settings:study.modes.typing');
+    },
+  },
+  {
+    value: 'multiple_choice',
+    get label() {
+      return i18n.t('settings:study.modes.multiple_choice');
+    },
+  },
+  {
+    value: 'flashcard',
+    get label() {
+      return i18n.t('settings:study.modes.flashcard');
+    },
+  },
 ];
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));

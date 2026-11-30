@@ -1,0 +1,24 @@
+{
+  "title": "Publiczne talie",
+  "intro": "Wybrane migawki talii z Gizmo dołączone do tej aplikacji. Najpierw sprawdź import; nic nie zostanie dodane, dopóki nie potwierdzisz. Ponowny import domyślnie dodaje tylko nowe elementy i nigdy nie duplikuje pasującej fiszki z Gizmo.",
+  "listLabel": "Dostępne publiczne talie",
+  "status": {
+    "update": "Dostępna aktualizacja",
+    "imported": "Zaimportowano"
+  },
+  "cardLine_one": "{{count}} fiszka · migawka {{snapshotId}}",
+  "cardLine_few": "{{count}} fiszki · migawka {{snapshotId}}",
+  "cardLine_many": "{{count}} fiszek · migawka {{snapshotId}}",
+  "cardLine_other": "{{count}} fiszki · migawka {{snapshotId}}",
+  "includesImages_one": "Zawiera {{count}} osadzony obraz.",
+  "includesImages_few": "Zawiera {{count}} osadzone obrazy.",
+  "includesImages_many": "Zawiera {{count}} osadzonych obrazów.",
+  "includesImages_other": "Zawiera {{count}} osadzonego obrazu.",
+  "action": {
+    "preparing": "Przygotowywanie…",
+    "update": "Sprawdź aktualizację",
+    "imported": "Sprawdź ponownie",
+    "available": "Sprawdź import"
+  },
+  "openFailed": "Nie udało się otworzyć: {{title}}. {{message}}"
+}

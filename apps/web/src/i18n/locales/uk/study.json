@@ -1,0 +1,94 @@
+{
+  "page": {
+    "allDecks": "Усі колоди",
+    "preparing": "Підготовка сесії…",
+    "startError": "Не вдалося розпочати сесію: {{message}}",
+    "missing": "Такої колоди не існує.",
+    "backToDecks": "Назад до колод",
+    "settings": "Налаштування",
+    "caughtUp": {
+      "title": "Усе повторено",
+      "body": "{{title}}: нічого повторювати, а нових карток на сьогодні не залишилось (ліміт: {{limit}} на день). Поверніться пізніше або збільште ліміт у Налаштуваннях."
+    }
+  },
+  "header": {
+    "progress": "{{done}} з {{total}} · залишилось: {{remaining}} (до повторення: {{dueCount}}, нових: {{newCount}})",
+    "style": "Стиль",
+    "undo": "Скасувати",
+    "endSession": "Завершити сесію",
+    "progressBar": "Перебіг сесії"
+  },
+  "style": {
+    "label": "Стиль запитань",
+    "hint": "Діє до кінця цієї сесії. Стиль за замовчуванням змінюється в Налаштуваннях. Клавіша Esc закриває цю панель.",
+    "modes": {
+      "mixed": "Змішаний (введення та вибір відповіді)",
+      "typing": "Введення",
+      "multiple_choice": "Вибір відповіді",
+      "flashcard": "Лише картки"
+    }
+  },
+  "toast": {
+    "saveFailed": "Не вдалося зберегти вашу відповідь: {{message}}",
+    "undone": "Вашу останню відповідь скасовано",
+    "undoFailed": "Не вдалося скасувати: {{message}}"
+  },
+  "question": {
+    "check": "Перевірити",
+    "dontKnow": "Не знаю",
+    "fillInTheBlank": "Заповніть пропуск",
+    "blank": "Пропуск {{number}}",
+    "answerOptions": "Варіанти відповіді",
+    "trueOrFalse": "Правда чи неправда?",
+    "yourAnswer": "Ваша відповідь",
+    "true": "Правда",
+    "false": "Неправда",
+    "selectAll": "Виберіть усі правильні варіанти.",
+    "putInOrder": "Розставте елементи в правильному порядку.",
+    "itemsInOrder": "Елементи у вашому порядку",
+    "moveUp": "Перемістити елемент {{number}} вище",
+    "moveDown": "Перемістити елемент {{number}} нижче",
+    "pairsToMatch": "Пари для зіставлення",
+    "choose": "Виберіть…",
+    "showAnswer": "Показати відповідь",
+    "noAnswer": "(на цій картці немає відповіді)",
+    "howWell": "Наскільки добре ви це пам’ятали?"
+  },
+  "ratings": {
+    "again": "Ще раз",
+    "hard": "Важко",
+    "good": "Добре",
+    "easy": "Легко"
+  },
+  "feedback": {
+    "correct": "Правильно",
+    "correctTypo": "Правильно (одруківку прийнято)",
+    "partly": "Частково правильно",
+    "incorrect": "Неправильно",
+    "blankPrefix": "Пропуск {{number}}: ",
+    "youTyped": "введено <strong>{{expected}}</strong>",
+    "expected": "очікувалося <strong>{{expected}}</strong>",
+    "expectedTyped": "очікувалося <strong>{{expected}}</strong> (введено «{{typed}}»)",
+    "correctAnswer": "Правильна відповідь: <strong>{{answer}}</strong>",
+    "statementTrue": "Це твердження <strong>правдиве</strong>.",
+    "statementFalse": "Це твердження <strong>хибне</strong>.",
+    "selectedNothing": "Нічого не вибрано.",
+    "selectedSome": "Вибрано: {{chosen}} з {{total}}; правильні відповіді позначено нижче.",
+    "scoreOrder": "На правильному місці: {{right}} з {{total}}",
+    "scoreMatch": "Зіставлені пари: {{right}} з {{total}}",
+    "nextReview": "Наступне повторення через {{interval}}",
+    "continue": "Далі"
+  },
+  "summary": {
+    "ended": "Сесію завершено",
+    "complete": "Сесію пройдено",
+    "answered": "Відповідей",
+    "accuracy": "Точність",
+    "cards": "Картки",
+    "nothingReviewed": "Нічого не повторено.",
+    "alreadyDue": "Наступне повторення вже настало.",
+    "nextReview": "Наступне повторення: {{date}} (через {{interval}})",
+    "studyMore": "Вчитися далі",
+    "undoLast": "Скасувати останню відповідь"
+  }
+}

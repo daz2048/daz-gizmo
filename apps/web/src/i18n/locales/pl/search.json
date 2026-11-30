@@ -1,0 +1,17 @@
+{
+  "title": "Wyszukiwanie",
+  "label": "Szukaj w fiszkach i taliach",
+  "placeholder": "Szukaj w fiszkach i taliach",
+  "hint": "Wpisz frazę, aby przeszukać wszystkie fiszki i talie.",
+  "noResults": "Brak wyników dla „{{query}}”.",
+  "resultCount_one": "{{count}} wynik",
+  "resultCount_few": "{{count}} wyniki",
+  "resultCount_many": "{{count}} wyników",
+  "resultCount_other": "{{count}} wyniku",
+  "kind": {
+    "deck": "Talia",
+    "card": "Fiszka"
+  },
+  "inDeck": "w: {{deck}}",
+  "inUnknownDeck": "w talii"
+}

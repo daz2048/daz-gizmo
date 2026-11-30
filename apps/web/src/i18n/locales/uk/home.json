@@ -1,0 +1,31 @@
+{
+  "title": "Головна",
+  "hero": "Що ви хочете<accent>вивчати?</accent>",
+  "studyPrompt": {
+    "addMaterial": "Додати матеріал для навчання",
+    "searchLabel": "Шукати у ваших колодах і картках",
+    "placeholder": "Я хочу вчити…",
+    "file": "Файл",
+    "paste": "Вставити",
+    "youtube": "YouTube",
+    "more": "Більше"
+  },
+  "jumpBackIn": {
+    "title": "Продовжити навчання",
+    "viewAll": "Переглянути всі",
+    "resume": "Продовжити: {{title}}",
+    "cards_one": "{{count}} картка",
+    "cards_few": "{{count}} картки",
+    "cards_many": "{{count}} карток",
+    "cards_other": "{{count}} картки",
+    "due_one": "{{count}} до повторення",
+    "due_few": "{{count}} до повторення",
+    "due_many": "{{count}} до повторення",
+    "due_other": "{{count}} до повторення"
+  },
+  "challenge": {
+    "title": "Киньте виклик друзям",
+    "body": "Зіграйте колодою проти друга. Ця можливість уже на підході.",
+    "play": "Грати"
+  }
+}

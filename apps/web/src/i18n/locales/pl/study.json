@@ -1,0 +1,94 @@
+{
+  "page": {
+    "allDecks": "Wszystkie talie",
+    "preparing": "Przygotowywanie sesji…",
+    "startError": "Nie udało się rozpocząć sesji: {{message}}",
+    "missing": "Ta talia nie istnieje.",
+    "backToDecks": "Wróć do talii",
+    "settings": "Ustawienia",
+    "caughtUp": {
+      "title": "Wszystko na bieżąco",
+      "body": "{{title}}: nic nie czeka na powtórkę i na dziś nie ma już nowych fiszek (limit: {{limit}} dziennie). Wróć później albo zwiększ limit w Ustawieniach."
+    }
+  },
+  "header": {
+    "progress": "{{done}} z {{total}} · pozostało: {{remaining}} (do powtórki: {{dueCount}}, nowe: {{newCount}})",
+    "style": "Styl",
+    "undo": "Cofnij",
+    "endSession": "Zakończ sesję",
+    "progressBar": "Postęp sesji"
+  },
+  "style": {
+    "label": "Styl pytań",
+    "hint": "Dotyczy reszty tej sesji. Domyślny styl zmienisz w Ustawieniach. Klawisz Esc zamyka ten panel.",
+    "modes": {
+      "mixed": "Mieszany (wpisywanie i wybór wielokrotny)",
+      "typing": "Wpisywanie",
+      "multiple_choice": "Wybór wielokrotny",
+      "flashcard": "Tylko fiszki"
+    }
+  },
+  "toast": {
+    "saveFailed": "Nie udało się zapisać odpowiedzi: {{message}}",
+    "undone": "Ostatnia odpowiedź została cofnięta",
+    "undoFailed": "Nie udało się cofnąć: {{message}}"
+  },
+  "question": {
+    "check": "Sprawdź",
+    "dontKnow": "Nie wiem",
+    "fillInTheBlank": "Uzupełnij lukę",
+    "blank": "Luka {{number}}",
+    "answerOptions": "Opcje odpowiedzi",
+    "trueOrFalse": "Prawda czy fałsz?",
+    "yourAnswer": "Twoja odpowiedź",
+    "true": "Prawda",
+    "false": "Fałsz",
+    "selectAll": "Zaznacz wszystkie poprawne odpowiedzi.",
+    "putInOrder": "Ułóż elementy we właściwej kolejności.",
+    "itemsInOrder": "Elementy w Twojej kolejności",
+    "moveUp": "Przesuń element {{number}} w górę",
+    "moveDown": "Przesuń element {{number}} w dół",
+    "pairsToMatch": "Pary do dopasowania",
+    "choose": "Wybierz…",
+    "showAnswer": "Pokaż odpowiedź",
+    "noAnswer": "(brak odpowiedzi na tej fiszce)",
+    "howWell": "Jak dobrze pamiętasz?"
+  },
+  "ratings": {
+    "again": "Jeszcze raz",
+    "hard": "Trudne",
+    "good": "Dobre",
+    "easy": "Łatwe"
+  },
+  "feedback": {
+    "correct": "Poprawnie",
+    "correctTypo": "Poprawnie (literówka zaakceptowana)",
+    "partly": "Częściowo poprawnie",
+    "incorrect": "Niepoprawnie",
+    "blankPrefix": "Luka {{number}}: ",
+    "youTyped": "wpisano <strong>{{expected}}</strong>",
+    "expected": "oczekiwano <strong>{{expected}}</strong>",
+    "expectedTyped": "oczekiwano <strong>{{expected}}</strong> (wpisano „{{typed}}”)",
+    "correctAnswer": "Poprawna odpowiedź: <strong>{{answer}}</strong>",
+    "statementTrue": "To stwierdzenie jest <strong>prawdziwe</strong>.",
+    "statementFalse": "To stwierdzenie jest <strong>fałszywe</strong>.",
+    "selectedNothing": "Nic nie zaznaczono.",
+    "selectedSome": "Zaznaczono: {{chosen}} z {{total}}; poprawne odpowiedzi są oznaczone poniżej.",
+    "scoreOrder": "Na właściwym miejscu: {{right}} z {{total}}",
+    "scoreMatch": "Dopasowane pary: {{right}} z {{total}}",
+    "nextReview": "Następna powtórka za {{interval}}",
+    "continue": "Dalej"
+  },
+  "summary": {
+    "ended": "Sesja zakończona",
+    "complete": "Sesja ukończona",
+    "answered": "Odpowiedzi",
+    "accuracy": "Trafność",
+    "cards": "Fiszki",
+    "nothingReviewed": "Nic nie zostało powtórzone.",
+    "alreadyDue": "Następna powtórka już na Ciebie czeka.",
+    "nextReview": "Następna powtórka: {{date}} (za {{interval}})",
+    "studyMore": "Ucz się dalej",
+    "undoLast": "Cofnij ostatnią odpowiedź"
+  }
+}

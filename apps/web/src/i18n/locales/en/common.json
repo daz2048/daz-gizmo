@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Julia Studyfox: flashcards that stay on your device",
+    "description": "Julia Studyfox is a free, private flashcard app that runs in your browser. Your cards stay on your device."
+  },
+  "interval": {
+    "lessThanMinute": "<1m",
+    "minutes": "{{count}}m",
+    "hours": "{{count}}h",
+    "days": "{{count}}d",
+    "months": "{{count}}mo",
+    "years": "{{value}}y"
+  },
+  "cancel": "Cancel",
+  "skipToContent": "Skip to content",
+  "dismissNotification": "Dismiss notification",
+  "imageNotLoaded": "image not loaded",
+  "imageNotLoadedNamed": "{{alt}} (image not loaded)"
+}

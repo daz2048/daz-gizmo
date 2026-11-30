@@ -1,5 +1,6 @@
 import { cardFace, highlightsOf } from '@julia-studyfox/core';
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { SelectField } from '../../components/Field.tsx';
@@ -7,21 +8,15 @@ import { Markdown } from '../../components/Markdown.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import { createCard, updateCardContent, type CardDraft } from '../../db/repositories/cards.ts';
 import type { CardRow } from '../../db/types.ts';
+import { i18n } from '../../i18n/index.ts';
 import { initialDrafts, toCardDraft, validateDraft, type EditableType } from './editorDrafts.ts';
 import { MarkdownEditor, type MarkdownEditorHandle } from './MarkdownEditor.tsx';
 import { NativeCardFields } from './NativeCardFields.tsx';
 
 export const isEditable = (card: CardRow): boolean => card.type !== 'image_question';
 
-export const TYPE_LABELS: Record<CardRow['type'], string> = {
-  qa: 'Question & answer',
-  fill_blanks: 'Fill in the blanks',
-  multi_select: 'Multi-select',
-  order_items: 'Order items',
-  match_pairs: 'Match pairs',
-  true_false: 'True / false',
-  image_question: 'Image question',
-};
+/** The card type's name in the active language; call it at render time. */
+export const typeLabel = (type: CardRow['type']): string => i18n.t(`cards:types.${type}`);
 
 export interface CardEditorProps {
   deckId: string;
@@ -37,6 +32,7 @@ export function CardEditor({ deckId, card, onSaved, onClose }: CardEditorProps) 
 }
 
 function ReadOnlyCard({ card, onClose }: { card: CardRow; onClose: () => void }) {
+  const { t } = useTranslation('cards');
   const face = cardFace(card);
   return (
     <div className="space-y-3">
@@ -44,20 +40,19 @@ function ReadOnlyCard({ card, onClose }: { card: CardRow; onClose: () => void })
         role="note"
         className="rounded-md bg-amber-100 p-2 text-sm text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
       >
-        {TYPE_LABELS[card.type]} cards can be imported, listed and studied, but the editor for them
-        is coming later.
+        {t('readOnly.note', { type: typeLabel(card.type) })}
       </p>
       <div>
-        <h3 className="text-sm font-medium">Front</h3>
+        <h3 className="text-sm font-medium">{t('readOnly.front')}</h3>
         <Markdown md={face.front} />
       </div>
       <div>
-        <h3 className="text-sm font-medium">Back</h3>
+        <h3 className="text-sm font-medium">{t('readOnly.back')}</h3>
         <Markdown md={face.back} />
       </div>
       <div className="flex justify-end">
         <Button onClick={onClose} data-autofocus>
-          Close
+          {t('readOnly.close')}
         </Button>
       </div>
     </div>
@@ -65,6 +60,7 @@ function ReadOnlyCard({ card, onClose }: { card: CardRow; onClose: () => void })
 }
 
 function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
+  const { t } = useTranslation('cards');
   const db = useDb();
   const toast = useToast();
   const [type, setType] = useState<EditableType>(
@@ -88,13 +84,13 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
       onSaved?.(saved);
       if (another && !editing) {
         setFields(initialDrafts());
-        toast('Card added', 'success');
+        toast(t('editor.cardAdded'), 'success');
         firstField.current?.focus();
       } else {
         onClose();
       }
     } catch (e) {
-      setError(`Could not save: ${e instanceof Error ? e.message : String(e)}`);
+      setError(t('editor.saveFailed', { message: e instanceof Error ? e.message : String(e) }));
     } finally {
       setSaving(false);
     }
@@ -118,44 +114,40 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
     <form onSubmit={onSubmit} onKeyDown={onKeyDown} className="space-y-4" noValidate>
       {!editing && (
         <SelectField
-          label="Card type"
+          label={t('editor.cardType')}
           value={type}
           onChange={(e) => setType(e.target.value as EditableType)}
         >
-          <option value="qa">{TYPE_LABELS.qa}</option>
-          <option value="fill_blanks">{TYPE_LABELS.fill_blanks}</option>
-          <option value="true_false">{TYPE_LABELS.true_false}</option>
-          <option value="multi_select">{TYPE_LABELS.multi_select}</option>
-          <option value="order_items">{TYPE_LABELS.order_items}</option>
-          <option value="match_pairs">{TYPE_LABELS.match_pairs}</option>
+          <option value="qa">{typeLabel('qa')}</option>
+          <option value="fill_blanks">{typeLabel('fill_blanks')}</option>
+          <option value="true_false">{typeLabel('true_false')}</option>
+          <option value="multi_select">{typeLabel('multi_select')}</option>
+          <option value="order_items">{typeLabel('order_items')}</option>
+          <option value="match_pairs">{typeLabel('match_pairs')}</option>
         </SelectField>
       )}
       {type === 'qa' ? (
         <>
           <MarkdownEditor
             ref={firstField}
-            label="Question"
+            label={t('editor.question')}
             value={fields.qa.question}
             onChange={(question) => setFields((f) => ({ ...f, qa: { ...f.qa, question } }))}
           />
           <MarkdownEditor
-            label="Answer"
+            label={t('editor.answer')}
             value={fields.qa.answer}
             onChange={(answer) => setFields((f) => ({ ...f, qa: { ...f.qa, answer } }))}
-            hint={
-              answerHasHighlight
-                ? undefined
-                : 'Highlight the key words in the answer: they are blanked when you study. Without highlights the card is a plain flashcard.'
-            }
+            hint={answerHasHighlight ? undefined : t('editor.answerHint')}
           />
         </>
       ) : type === 'fill_blanks' ? (
         <MarkdownEditor
           ref={firstField}
-          label="Text"
+          label={t('editor.text')}
           value={fields.fill_blanks.text}
           onChange={(text) => setFields((f) => ({ ...f, fill_blanks: { ...f.fill_blanks, text } }))}
-          hint="Select words and press Highlight to turn them into blanks."
+          hint={t('editor.textHint')}
         />
       ) : (
         <NativeCardFields
@@ -166,8 +158,7 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
         />
       )}
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Markdown and LaTeX ($x^2$) are supported. Paste or drop an image to attach it.
-        Ctrl/Cmd+Enter saves{editing ? '' : ' and starts the next card'}. Ctrl/Cmd+H highlights.
+        {t(editing ? 'editor.helpEdit' : 'editor.helpNew')}
       </p>
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -175,14 +166,14 @@ function Editor({ deckId, card, onSaved, onClose }: CardEditorProps) {
         </p>
       )}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t('editor.cancel')}</Button>
         {!editing && (
           <Button onClick={() => void save(true)} disabled={saving}>
-            Save &amp; add another
+            {t('editor.saveAnother')}
           </Button>
         )}
         <Button type="submit" variant="primary" disabled={saving}>
-          {editing ? 'Save changes' : 'Save card'}
+          {editing ? t('editor.saveChanges') : t('editor.saveCard')}
         </Button>
       </div>
     </form>

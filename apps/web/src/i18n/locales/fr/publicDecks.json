@@ -1,0 +1,22 @@
+{
+  "title": "Paquets publics",
+  "intro": "Une sélection d’instantanés de paquets Gizmo fournis avec cette application. Vérifiez d’abord l’importation ; rien n’est ajouté tant que vous n’avez pas confirmé. Une nouvelle importation n’ajoute par défaut que les nouveaux éléments et ne duplique jamais une carte Gizmo correspondante.",
+  "listLabel": "Paquets publics disponibles",
+  "status": {
+    "update": "Mise à jour disponible",
+    "imported": "Importé"
+  },
+  "cardLine_one": "{{count}} carte · instantané {{snapshotId}}",
+  "cardLine_many": "{{count}} de cartes · instantané {{snapshotId}}",
+  "cardLine_other": "{{count}} cartes · instantané {{snapshotId}}",
+  "includesImages_one": "Comprend {{count}} image intégrée.",
+  "includesImages_many": "Comprend {{count}} d’images intégrées.",
+  "includesImages_other": "Comprend {{count}} images intégrées.",
+  "action": {
+    "preparing": "Préparation…",
+    "update": "Vérifier la mise à jour",
+    "imported": "Revérifier",
+    "available": "Vérifier l’importation"
+  },
+  "openFailed": "Impossible d’ouvrir {{title}} : {{message}}"
+}

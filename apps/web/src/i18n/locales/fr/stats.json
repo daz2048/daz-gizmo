@@ -1,0 +1,18 @@
+{
+  "loading": "Chargement des statistiques…",
+  "today": "Aujourd’hui",
+  "studyAll": "Étudier tous les paquets",
+  "dueToday": "À réviser aujourd’hui",
+  "newAvailable": "Nouvelles disponibles",
+  "newHint": "dans la limite du jour",
+  "dayStreak": "Série de jours",
+  "streakExtended": "prolongée aujourd’hui",
+  "streakKeep": "révisez aujourd’hui pour la conserver",
+  "reviewsHeading_one": "Révisions des 30 derniers jours ({{count}} révision)",
+  "reviewsHeading_many": "Révisions des 30 derniers jours ({{count}} de révisions)",
+  "reviewsHeading_other": "Révisions des 30 derniers jours ({{count}} révisions)",
+  "heatmapLabel": "Révisions par jour, des plus anciennes aux plus récentes",
+  "dayReviews_one": "{{day}} : {{count}} révision",
+  "dayReviews_many": "{{day}} : {{count}} de révisions",
+  "dayReviews_other": "{{day}} : {{count}} révisions"
+}

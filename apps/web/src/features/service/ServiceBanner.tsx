@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button.tsx';
-import { pluralise } from '../../lib/format.ts';
+import { i18n } from '../../i18n/index.ts';
 import { useTick } from '../../lib/hooks.ts';
 import { useDevService, type DataNotice, type Snapshot } from './useDevService.ts';
 
@@ -49,11 +50,19 @@ function Notice(props: {
 
 export function describeDataNotice(n: DataNotice): string {
   const name = n.path.replace(/^data\//, '');
-  if (n.status === 'unreadable')
-    return `${name} could not be read: ${n.problem ?? 'unknown problem'}.`;
-  const counts = `${pluralise(n.decks ?? 0, 'deck')}, ${pluralise(n.cards ?? 0, 'card')}`;
-  const what = n.kind === 'bundle' ? 'Card file' : 'Backup file';
-  return `${what} ${n.status === 'new' ? 'added' : 'changed'}: ${name} (${counts}).`;
+  if (n.status === 'unreadable') {
+    return i18n.t('importExport:service.notice.unreadable', {
+      name,
+      problem: n.problem ?? i18n.t('importExport:service.notice.unknownProblem'),
+    });
+  }
+  const key =
+    `${n.kind === 'bundle' ? 'bundle' : 'backup'}${n.status === 'new' ? 'Added' : 'Changed'}` as const;
+  return i18n.t(`importExport:service.notice.${key}`, {
+    name,
+    decks: i18n.t('importExport:counts.deck', { count: n.decks ?? 0 }),
+    cards: i18n.t('importExport:counts.card', { count: n.cards ?? 0 }),
+  });
 }
 
 export interface ServiceNoticesProps {
@@ -68,6 +77,7 @@ export interface ServiceNoticesProps {
 
 /** Presentational part of the dev-service notices; `ServiceBanner` feeds it live data. */
 export function ServiceNotices(p: ServiceNoticesProps) {
+  const { t } = useTranslation('importExport');
   const { snapshot: s } = p;
   const restart = s.restart;
   const seconds = p.remainingMs === null ? null : Math.ceil(p.remainingMs / 1000);
@@ -79,65 +89,76 @@ export function ServiceNotices(p: ServiceNoticesProps) {
       {s.phase === 'failed' ? (
         <Notice
           tone="red"
-          label="Dev server problem"
+          label={t('service.failed.label')}
           testId="service-failed"
           role="alert"
           actions={
             <Button size="sm" variant="primary" onClick={p.onRestartNow}>
-              Try again
+              {t('service.failed.retry')}
             </Button>
           }
         >
-          <strong>The dev server is not running.</strong>{' '}
-          {s.lastError ?? 'See ./start-gizmo.sh logs.'}
+          <strong>{t('service.failed.title')}</strong> {s.lastError ?? t('service.failed.fallback')}
         </Notice>
       ) : s.phase === 'restarting' ? (
-        <Notice tone="amber" label="Restarting" testId="service-restarting">
-          <strong>Restarting the app server…</strong> This page reloads by itself when it is back.
+        <Notice tone="amber" label={t('service.restarting.label')} testId="service-restarting">
+          <strong>{t('service.restarting.title')}</strong> {t('service.restarting.body')}
         </Notice>
       ) : restart && !restart.skipped && seconds !== null ? (
         <Notice
           tone="amber"
-          label="Restart notice"
+          label={t('service.countdown.label')}
           testId="service-countdown"
           role="alert"
           actions={
             <>
               <Button size="sm" variant="primary" onClick={p.onRestartNow}>
-                Restart now
+                {t('service.countdown.restartNow')}
               </Button>
               <Button size="sm" onClick={p.onSkip}>
-                Skip
+                {t('service.countdown.skip')}
               </Button>
             </>
           }
         >
-          <strong>Update ready.</strong> {reasons}. The app server restarts in{' '}
-          <span data-testid="service-seconds">{seconds}</span> s and this page reloads. Your cards
-          and progress stay saved in this browser.
+          <Trans
+            t={t}
+            i18nKey="service.countdown.message"
+            values={{ reasons, seconds }}
+            components={{ strong: <strong />, seconds: <span data-testid="service-seconds" /> }}
+          />
         </Notice>
       ) : restart && !restart.skipped ? (
-        <Notice tone="amber" label="Update detected" testId="service-settling">
-          <strong>Update detected.</strong> {reasons}. A restart is offered once the files stop
-          changing.
+        <Notice tone="amber" label={t('service.settling.label')} testId="service-settling">
+          <Trans
+            t={t}
+            i18nKey="service.settling.message"
+            values={{ reasons }}
+            components={{ strong: <strong /> }}
+          />
         </Notice>
       ) : restart ? (
         <Notice
           tone="blue"
-          label="Restart skipped"
+          label={t('service.skipped.label')}
           testId="service-skipped"
           actions={
             <Button size="sm" onClick={p.onRestartNow}>
-              Restart now
+              {t('service.skipped.restartNow')}
             </Button>
           }
         >
-          <strong>Restart skipped.</strong> {reasons} will only apply after a restart.
+          <Trans
+            t={t}
+            i18nKey="service.skipped.message"
+            values={{ reasons }}
+            components={{ strong: <strong /> }}
+          />
         </Notice>
       ) : null}
 
       {s.service ? (
-        <Notice tone="blue" label="Service script changed" testId="service-note">
+        <Notice tone="blue" label={t('service.scriptChanged.label')} testId="service-note">
           {s.service}
         </Notice>
       ) : null}
@@ -146,25 +167,23 @@ export function ServiceNotices(p: ServiceNoticesProps) {
         <Notice
           key={n.id}
           tone={n.status === 'unreadable' ? 'red' : 'blue'}
-          label="New card data"
+          label={t('service.data.label')}
           testId="service-data"
           actions={
             <>
               {n.status !== 'unreadable' ? (
                 <Link to="/settings" className="self-center underline">
-                  Open Settings to import
+                  {t('service.data.openSettings')}
                 </Link>
               ) : null}
               <Button size="sm" onClick={() => p.onDismiss(n.id)}>
-                Dismiss
+                {t('service.data.dismiss')}
               </Button>
             </>
           }
         >
           <strong>{describeDataNotice(n)}</strong>
-          {n.status !== 'unreadable'
-            ? ' Nothing is imported until you confirm it in Settings.'
-            : ''}
+          {n.status !== 'unreadable' ? ` ${t('service.data.confirmNote')}` : ''}
         </Notice>
       ))}
     </>

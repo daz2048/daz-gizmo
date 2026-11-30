@@ -1,0 +1,129 @@
+{
+  "cardCount_one": "{{count}} fiszka",
+  "cardCount_few": "{{count}} fiszki",
+  "cardCount_many": "{{count}} fiszek",
+  "cardCount_other": "{{count}} fiszki",
+  "badge": {
+    "due_one": "{{count}} do powtórki",
+    "due_few": "{{count}} do powtórki",
+    "due_many": "{{count}} do powtórki",
+    "due_other": "{{count}} do powtórki",
+    "new_one": "{{count}} nowa",
+    "new_few": "{{count}} nowe",
+    "new_many": "{{count}} nowych",
+    "new_other": "{{count}} nowej"
+  },
+  "status": {
+    "archived": "zarchiwizowana"
+  },
+  "page": {
+    "heading": "Moje talie"
+  },
+  "list": {
+    "loading": "Wczytywanie talii…",
+    "heading": "Talie",
+    "newDeck": "Nowa talia",
+    "newFolder": "Nowy folder",
+    "empty": {
+      "title": "Nie ma jeszcze żadnych talii.",
+      "body": "Utwórz talię, przeglądaj wbudowane <publicDecks>publiczne talie</publicDecks> albo zaimportuj paczkę lub przywróć kopię zapasową w <settings>Ustawieniach</settings>."
+    },
+    "emptyFolder": "Pusty folder.",
+    "addDeck": "Dodaj talię",
+    "renameFolder": "Zmień nazwę",
+    "deleteFolder": "Usuń",
+    "showArchived": "Pokaż zarchiwizowane talie ({{total}})",
+    "toast": {
+      "error": "Coś poszło nie tak: {{message}}",
+      "archived": "Zarchiwizowano talię „{{title}}”",
+      "restored": "Przywrócono talię „{{title}}”",
+      "created": "Utworzono talię „{{title}}”",
+      "deleted": "Usunięto talię „{{title}}”",
+      "folderDeleted": "Usunięto folder „{{name}}”"
+    },
+    "deleteDeck": {
+      "title": "Usunąć talię?",
+      "confirm": "Usuń talię",
+      "body_one": "Talia <name/> zostanie usunięta razem ze swoimi fiszkami (liczba fiszek: {{count}}). Historia powtórek zostaje, więc seria dni i statystyki zachowują te dni, a zaimportowanie pliku, w którym nadal jest ta talia, nie przywróci jej, chyba że tak zdecydujesz. Jeśli może Ci się wkrótce przydać, lepiej ją zarchiwizuj.",
+      "body_few": "Talia <name/> zostanie usunięta razem ze swoimi fiszkami (liczba fiszek: {{count}}). Historia powtórek zostaje, więc seria dni i statystyki zachowują te dni, a zaimportowanie pliku, w którym nadal jest ta talia, nie przywróci jej, chyba że tak zdecydujesz. Jeśli może Ci się wkrótce przydać, lepiej ją zarchiwizuj.",
+      "body_many": "Talia <name/> zostanie usunięta razem ze swoimi fiszkami (liczba fiszek: {{count}}). Historia powtórek zostaje, więc seria dni i statystyki zachowują te dni, a zaimportowanie pliku, w którym nadal jest ta talia, nie przywróci jej, chyba że tak zdecydujesz. Jeśli może Ci się wkrótce przydać, lepiej ją zarchiwizuj.",
+      "body_other": "Talia <name/> zostanie usunięta razem ze swoimi fiszkami (liczba fiszek: {{count}}). Historia powtórek zostaje, więc seria dni i statystyki zachowują te dni, a zaimportowanie pliku, w którym nadal jest ta talia, nie przywróci jej, chyba że tak zdecydujesz. Jeśli może Ci się wkrótce przydać, lepiej ją zarchiwizuj."
+    },
+    "deleteFolderDialog": {
+      "title": "Usunąć folder?",
+      "confirm": "Usuń folder",
+      "body": "Folder <name/> zostanie usunięty. Talie w jego wnętrzu zostają i przechodzą o jeden poziom wyżej."
+    }
+  },
+  "row": {
+    "dueTitle": "Fiszki do powtórki teraz",
+    "retention": "Retencja: {{percent}}%",
+    "retentionTitle": "Odsetek powtórek nieoznaczonych jako „Jeszcze raz”, ostatnie 90 dni",
+    "archived": "Zarchiwizowana",
+    "study": "Ucz się",
+    "edit": "Edytuj",
+    "restore": "Przywróć",
+    "archive": "Archiwizuj",
+    "delete": "Usuń"
+  },
+  "dialog": {
+    "cancel": "Anuluj",
+    "deck": {
+      "titleNew": "Nowa talia",
+      "titleEdit": "Edytuj talię",
+      "title": "Tytuł",
+      "description": "Opis (opcjonalnie)",
+      "folder": "Folder",
+      "noFolder": "Bez folderu",
+      "create": "Utwórz talię",
+      "save": "Zapisz"
+    },
+    "folder": {
+      "titleNew": "Nowy folder",
+      "titleRename": "Zmień nazwę folderu",
+      "name": "Nazwa",
+      "inside": "Umieść w",
+      "topLevel": "Najwyższy poziom",
+      "create": "Utwórz folder",
+      "rename": "Zmień nazwę"
+    }
+  },
+  "deck": {
+    "loading": "Wczytywanie…",
+    "notFound": {
+      "title": "Nie znaleziono talii",
+      "body": "Mogła zostać usunięta. <back>Wróć do talii</back>"
+    },
+    "backToAll": "← Wszystkie talie",
+    "studyThis": "Ucz się z tej talii",
+    "addCard": "Dodaj fiszkę",
+    "searchLabel": "Szukaj w tej talii",
+    "searchPlaceholder": "Szukaj w tej talii",
+    "noCards": "Ta talia nie ma jeszcze fiszek. Użyj „Dodaj fiszkę”, aby napisać pierwszą.",
+    "noMatches": "Żadna fiszka nie pasuje do „{{query}}”.",
+    "showing_one": "Wyświetlone fiszki: {{shown}} z {{count}}",
+    "showing_few": "Wyświetlone fiszki: {{shown}} z {{count}}",
+    "showing_many": "Wyświetlone fiszki: {{shown}} z {{count}}",
+    "showing_other": "Wyświetlone fiszki: {{shown}} z {{count}}",
+    "showMore": "Pokaż więcej (pozostało: {{remaining}})",
+    "dialogAdd": "Dodaj fiszkę",
+    "dialogEdit": "Edytuj fiszkę ({{type}})",
+    "dialogView": "Podgląd fiszki ({{type}})",
+    "toast": {
+      "moved": "Fiszka przeniesiona",
+      "deleted": "Fiszka usunięta"
+    },
+    "deleteCard": {
+      "title": "Usunąć fiszkę?",
+      "confirm": "Usuń fiszkę",
+      "body": "Ta fiszka zostanie usunięta. Historia powtórek zostaje, więc seria dni i statystyki zachowują te dni, a zaimportowanie pliku, w którym nadal jest ta fiszka, nie przywróci jej, chyba że tak zdecydujesz."
+    },
+    "move": {
+      "title": "Przenieś fiszkę",
+      "cancel": "Anuluj",
+      "move": "Przenieś",
+      "noOther": "Nie ma innej talii, do której można przenieść tę fiszkę.",
+      "label": "Przenieś do talii"
+    }
+  }
+}

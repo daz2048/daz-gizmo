@@ -22,7 +22,7 @@
 ## Stack
 
 Vite 8, React 19, TypeScript 6 (strict), React Router, Tailwind 4, Dexie + `dexie-react-hooks`, `ts-fsrs` v6, zod 4, KaTeX,
-MiniSearch. Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e2e. npm workspaces. ESLint + Prettier.
+MiniSearch, i18next (interface languages: [10-i18n.md](10-i18n.md)). Tests: Vitest (+ `fake-indexeddb`, Testing Library) and Playwright e2e. npm workspaces. ESLint + Prettier.
 
 ## Packages
 

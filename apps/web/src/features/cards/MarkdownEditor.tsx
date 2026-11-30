@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { inputClass } from '../../components/Field.tsx';
@@ -36,6 +37,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 /** Markdown textarea with a Highlight button (Ctrl/Cmd+H), image paste/drop and a live preview. */
 export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(
   function MarkdownEditor({ label, value, onChange, rows = 4, placeholder, hint }, handle) {
+    const { t } = useTranslation('cards');
     const id = useId();
     const db = useDb();
     const toast = useToast();
@@ -80,7 +82,10 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
           insertText(latest.current, start, end, rows.map((r) => imageMarkdown(r.id)).join('\n')),
         );
       } catch (e) {
-        toast(`Could not store the image: ${e instanceof Error ? e.message : String(e)}`, 'error');
+        toast(
+          t('markdown.imageFailed', { message: e instanceof Error ? e.message : String(e) }),
+          'error',
+        );
       }
     };
 
@@ -117,12 +122,14 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
             <Button
               size="sm"
               onClick={highlight}
-              title={`Highlight selection (${isMac ? '⌘' : 'Ctrl'}+H)`}
+              title={t('markdown.highlightTitle', { shortcut: `${isMac ? '⌘' : 'Ctrl'}+H` })}
             >
-              <mark className="rounded bg-green-500/30 px-1 text-inherit">Highlight</mark>
+              <mark className="rounded bg-green-500/30 px-1 text-inherit">
+                {t('markdown.highlight')}
+              </mark>
             </Button>
             <Button size="sm" onClick={() => fileInput.current?.click()}>
-              Add image
+              {t('markdown.addImage')}
             </Button>
             <input
               ref={fileInput}
@@ -152,12 +159,12 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
         {hint && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
         <div
           className="mt-2 min-h-10 rounded-md border border-dashed border-slate-300 p-2 text-sm dark:border-slate-600"
-          aria-label={`${label} preview`}
+          aria-label={t('markdown.preview', { label })}
         >
           {preview.trim() ? (
             <Markdown md={preview} />
           ) : (
-            <span className="text-slate-400">Preview appears here</span>
+            <span className="text-slate-400">{t('markdown.previewEmpty')}</span>
           )}
         </div>
       </div>

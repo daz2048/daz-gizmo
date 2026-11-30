@@ -1,5 +1,6 @@
 import { MAX_MATCH_PAIRS } from '@julia-studyfox/core';
 import { useLayoutEffect, useRef, type Dispatch, type Ref, type SetStateAction } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { CheckboxField, SelectField } from '../../components/Field.tsx';
 import { itemRow, optionRow, pairRow, type Drafts, type EditableType } from './editorDrafts.ts';
@@ -18,6 +19,7 @@ export function NativeCardFields({
   setFields: Dispatch<SetStateAction<Drafts>>;
   firstField: Ref<MarkdownEditorHandle>;
 }) {
+  const { t } = useTranslation('cards');
   const container = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<number | 'add' | null>(null);
   useLayoutEffect(() => {
@@ -39,14 +41,14 @@ export function NativeCardFields({
       <>
         <MarkdownEditor
           ref={firstField}
-          label="Statement"
+          label={t('fields.statement')}
           value={fields.true_false.statement}
           onChange={(statement) =>
             setFields((f) => ({ ...f, true_false: { ...f.true_false, statement } }))
           }
         />
         <SelectField
-          label="Correct answer"
+          label={t('fields.correctAnswer')}
           value={fields.true_false.answer}
           onChange={(e) => {
             const answer = e.target.value;
@@ -56,9 +58,9 @@ export function NativeCardFields({
             }));
           }}
         >
-          <option value="">Choose an answer</option>
-          <option value="true">True</option>
-          <option value="false">False</option>
+          <option value="">{t('fields.chooseAnswer')}</option>
+          <option value="true">{t('fields.true')}</option>
+          <option value="false">{t('fields.false')}</option>
         </SelectField>
       </>
     );
@@ -70,7 +72,7 @@ export function NativeCardFields({
       <div ref={container} className="space-y-4">
         <MarkdownEditor
           ref={firstField}
-          label="Question"
+          label={t('fields.question')}
           value={question}
           onChange={(question) =>
             setFields((f) => ({ ...f, multi_select: { ...f.multi_select, question } }))
@@ -79,7 +81,7 @@ export function NativeCardFields({
         {options.map((option, index) => (
           <div key={option.id} data-row-id={option.id} className="space-y-2">
             <MarkdownEditor
-              label={`Option ${index + 1}`}
+              label={t('fields.option', { number: index + 1 })}
               value={option.text}
               onChange={(text) =>
                 setFields((f) => ({
@@ -94,7 +96,7 @@ export function NativeCardFields({
               }
             />
             <CheckboxField
-              label={`Option ${index + 1} is correct`}
+              label={t('fields.optionCorrect', { number: index + 1 })}
               checked={option.correct}
               onChange={(e) => {
                 const correct = e.target.checked;
@@ -124,7 +126,7 @@ export function NativeCardFields({
                 }));
               }}
             >
-              Remove option {index + 1}
+              {t('fields.removeOption', { number: index + 1 })}
             </Button>
           </div>
         ))}
@@ -140,7 +142,7 @@ export function NativeCardFields({
             }))
           }
         >
-          Add option
+          {t('fields.addOption')}
         </Button>
       </div>
     );
@@ -152,17 +154,17 @@ export function NativeCardFields({
       <div ref={container} className="space-y-4">
         <MarkdownEditor
           ref={firstField}
-          label="Prompt"
+          label={t('fields.prompt')}
           value={prompt}
           onChange={(prompt) =>
             setFields((f) => ({ ...f, order_items: { ...f.order_items, prompt } }))
           }
-          hint="Enter items in the correct order."
+          hint={t('fields.orderHint')}
         />
         {items.map((item, index) => (
           <div key={item.id} data-row-id={item.id} className="space-y-2">
             <MarkdownEditor
-              label={`Item ${index + 1}`}
+              label={t('fields.item', { number: index + 1 })}
               value={item.text}
               onChange={(text) =>
                 setFields((f) => ({
@@ -192,7 +194,9 @@ export function NativeCardFields({
                     })
                   }
                 >
-                  Move item {index + 1} {direction === -1 ? 'up' : 'down'}
+                  {t(direction === -1 ? 'fields.moveItemUp' : 'fields.moveItemDown', {
+                    number: index + 1,
+                  })}
                 </Button>
               ))}
               <Button
@@ -210,7 +214,7 @@ export function NativeCardFields({
                   }));
                 }}
               >
-                Remove item {index + 1}
+                {t('fields.removeItem', { number: index + 1 })}
               </Button>
             </div>
           </div>
@@ -224,7 +228,7 @@ export function NativeCardFields({
             }))
           }
         >
-          Add item
+          {t('fields.addItem')}
         </Button>
       </div>
     );
@@ -235,7 +239,7 @@ export function NativeCardFields({
     <div ref={container} className="space-y-4">
       <MarkdownEditor
         ref={firstField}
-        label="Prompt (optional)"
+        label={t('fields.promptOptional')}
         value={prompt}
         onChange={(prompt) =>
           setFields((f) => ({ ...f, match_pairs: { ...f.match_pairs, prompt } }))
@@ -246,7 +250,9 @@ export function NativeCardFields({
           {(['left', 'right'] as const).map((side) => (
             <MarkdownEditor
               key={side}
-              label={`Pair ${index + 1} ${side}`}
+              label={t(side === 'left' ? 'fields.pairLeft' : 'fields.pairRight', {
+                number: index + 1,
+              })}
               value={pair[side]}
               onChange={(value) =>
                 setFields((f) => ({
@@ -276,7 +282,7 @@ export function NativeCardFields({
               }));
             }}
           >
-            Remove pair {index + 1}
+            {t('fields.removePair', { number: index + 1 })}
           </Button>
         </div>
       ))}
@@ -290,9 +296,9 @@ export function NativeCardFields({
           }))
         }
       >
-        Add pair
+        {t('fields.addPair')}
       </Button>
-      <p className="text-xs text-slate-500">Up to {MAX_MATCH_PAIRS} pairs per card.</p>
+      <p className="text-xs text-slate-500">{t('fields.maxPairs', { count: MAX_MATCH_PAIRS })}</p>
     </div>
   );
 }

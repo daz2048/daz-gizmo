@@ -1,7 +1,10 @@
+import type { ParseKeys } from 'i18next';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { comingSoonPath, type ComingSoonSlug } from '../features/comingSoon/features.ts';
 import { BackupBanner } from '../features/importExport/BackupBanner.tsx';
+import { LanguageMenu } from '../features/language/LanguageMenu.tsx';
 import { ServiceBanner } from '../features/service/ServiceBanner.tsx';
 import { useHomeStats } from '../features/stats/StatsPanel.tsx';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
@@ -35,7 +38,7 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 interface NavItem {
-  label: string;
+  labelKey: ParseKeys<'shell'>;
   to: string;
   icon: (p: { size?: number }) => ReactNode;
   end?: boolean;
@@ -44,15 +47,16 @@ interface NavItem {
 const soon = (slug: ComingSoonSlug) => comingSoonPath(slug);
 
 const MAIN_NAV: NavItem[] = [
-  { label: 'Home', to: '/', icon: HomeIcon, end: true },
-  { label: 'Social', to: soon('social'), icon: SocialIcon },
-  { label: 'My decks', to: '/decks', icon: DecksIcon },
-  { label: 'Public decks', to: '/public-decks', icon: PublicIcon },
-  { label: 'Study groups', to: soon('study-groups'), icon: GroupsIcon },
-  { label: 'Profile', to: soon('profile'), icon: ProfileIcon },
+  { labelKey: 'nav.home', to: '/', icon: HomeIcon, end: true },
+  { labelKey: 'nav.social', to: soon('social'), icon: SocialIcon },
+  { labelKey: 'nav.myDecks', to: '/decks', icon: DecksIcon },
+  { labelKey: 'nav.publicDecks', to: '/public-decks', icon: PublicIcon },
+  { labelKey: 'nav.studyGroups', to: soon('study-groups'), icon: GroupsIcon },
+  { labelKey: 'nav.profile', to: soon('profile'), icon: ProfileIcon },
 ];
 
 function Sidebar({ onNavigate }: { onNavigate: () => void }) {
+  const { t } = useTranslation('shell');
   return (
     <div className="flex h-full flex-col">
       <Link
@@ -63,21 +67,21 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8" />
         <span>{APP_NAME}</span>
       </Link>
-      <nav aria-label="Main" className="space-y-1 px-3">
-        {MAIN_NAV.map(({ label, to, icon: Icon, end }) => (
-          <NavLink key={label} to={to} end={end} className={navClass} onClick={onNavigate}>
+      <nav aria-label={t('nav.label')} className="space-y-1 px-3">
+        {MAIN_NAV.map(({ labelKey, to, icon: Icon, end }) => (
+          <NavLink key={labelKey} to={to} end={end} className={navClass} onClick={onNavigate}>
             <Icon size={28} />
-            {label}
+            {t(labelKey)}
           </NavLink>
         ))}
         <div className="my-2 border-t border-slate-200 dark:border-slate-800" />
         <NavLink to="/search" className={navClass} onClick={onNavigate}>
           <SearchIcon size={24} className="mx-0.5 text-slate-500" />
-          Search
+          {t('nav.search')}
         </NavLink>
         <NavLink to="/settings" className={navClass} onClick={onNavigate}>
           <SettingsIcon size={24} className="mx-0.5 text-slate-500" />
-          Settings
+          {t('nav.settings')}
         </NavLink>
       </nav>
       <div className="space-y-2 px-3 py-4">
@@ -87,7 +91,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
           className="flex items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
         >
           <StudyIcon size={22} />
-          Study
+          {t('nav.study')}
         </Link>
         <Link
           to="/decks?add=deck"
@@ -95,16 +99,18 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
           className="flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
         >
           <PlusIcon size={16} />
-          Add
+          {t('nav.add')}
         </Link>
       </div>
       <div className="flex-1 overflow-y-auto border-t border-slate-200 px-3 py-4 dark:border-slate-800">
         <div className="mb-2 flex items-center justify-between px-2">
-          <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200">My decks</h2>
+          <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200">
+            {t('nav.myDecks')}
+          </h2>
           <Link
             to="/decks?add=deck"
             onClick={onNavigate}
-            aria-label="Add a deck"
+            aria-label={t('sidebar.addDeck')}
             className="grid size-7 place-items-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <PlusIcon size={16} />
@@ -122,13 +128,14 @@ const roundButton =
   'grid size-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
 function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void }) {
+  const { t } = useTranslation('shell');
   const stats = useHomeStats();
   return (
     <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-slate-200 bg-white/90 px-4 py-2 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
       <button
         type="button"
         onClick={onMenu}
-        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+        aria-label={menuOpen ? t('topBar.closeMenu') : t('topBar.openMenu')}
         aria-expanded={menuOpen}
         aria-controls="sidebar"
         className={`${roundButton} md:hidden`}
@@ -136,31 +143,41 @@ function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void })
         {menuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
       </button>
       <span className="flex-1" />
-      <Link to={soon('history')} aria-label="Study history" className={roundButton}>
+      <Link to={soon('history')} aria-label={t('topBar.studyHistory')} className={roundButton}>
         <HistoryIcon size={18} />
       </Link>
-      <Link to={soon('gems')} className={`${chip} hidden sm:flex`} aria-label="Gems: 0">
+      <Link
+        to={soon('gems')}
+        className={`${chip} hidden sm:flex`}
+        aria-label={t('topBar.gems', { count: 0 })}
+      >
         <GemIcon size={20} />0
       </Link>
       <Link to={soon('classmates')} className={`${chip} hidden lg:flex`}>
-        <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />0 classmates
+        <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+        {t('topBar.classmates', { count: 0 })}
       </Link>
       <span
         className={chip}
         role="status"
-        aria-label={`Day streak: ${stats?.streak ?? 0}`}
-        title="Day streak"
+        aria-label={t('topBar.streak', { count: stats?.streak ?? 0 })}
+        title={t('topBar.streakTitle')}
       >
         <FlameIcon size={20} />
         {stats?.streak ?? 0}
       </span>
-      <Link to={soon('notifications')} aria-label="Notifications" className={roundButton}>
+      <Link
+        to={soon('notifications')}
+        aria-label={t('topBar.notifications')}
+        className={roundButton}
+      >
         <BellIcon size={18} />
       </Link>
+      <LanguageMenu />
       <ThemeToggle />
       <Link
         to="/settings"
-        aria-label="Settings"
+        aria-label={t('nav.settings')}
         className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-orange-300 to-rose-400 text-sm font-bold text-white"
       >
         J
@@ -170,6 +187,7 @@ function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void })
 }
 
 export function AppShell() {
+  const { t } = useTranslation(['shell', 'common']);
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -186,7 +204,7 @@ export function AppShell() {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900"
       >
-        Skip to content
+        {t('common:skipToContent')}
       </a>
       {menuOpen && (
         <div

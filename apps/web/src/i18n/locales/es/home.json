@@ -1,0 +1,29 @@
+{
+  "title": "Inicio",
+  "hero": "¿Qué quieres<accent>estudiar?</accent>",
+  "studyPrompt": {
+    "addMaterial": "Añadir material para estudiar",
+    "searchLabel": "Buscar en tus mazos y tarjetas",
+    "placeholder": "Quiero estudiar…",
+    "file": "Archivo",
+    "paste": "Pegar",
+    "youtube": "YouTube",
+    "more": "Más"
+  },
+  "jumpBackIn": {
+    "title": "Sigue donde lo dejaste",
+    "viewAll": "Ver todo",
+    "resume": "Reanudar {{title}}",
+    "cards_one": "{{count}} tarjeta",
+    "cards_many": "{{count}} de tarjetas",
+    "cards_other": "{{count}} tarjetas",
+    "due_one": "{{count}} pendiente",
+    "due_many": "{{count}} pendientes",
+    "due_other": "{{count}} pendientes"
+  },
+  "challenge": {
+    "title": "Desafía a tus amigos",
+    "body": "Juega un mazo contra un amigo. Esto está en camino.",
+    "play": "Jugar"
+  }
+}

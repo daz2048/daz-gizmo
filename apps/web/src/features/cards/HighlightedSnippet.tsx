@@ -1,9 +1,11 @@
 import { parseHighlights, replaceMediaRefs } from '@julia-studyfox/core';
 import { Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
+import { i18n } from '../../i18n/index.ts';
 
-/** One line of text from card Markdown: images become "[image]", line breaks " · ", emphasis markers go. */
+/** One line of text from card Markdown: images become a placeholder, line breaks " · ", emphasis markers go. */
 export function flatten(md: string): string {
-  return replaceMediaRefs(md, () => '[image]')
+  return replaceMediaRefs(md, () => i18n.t('cards:snippet.image'))
     .replace(/\*\*|__|`/g, '')
     .replace(/\s*\n+\s*/g, ' · ')
     .replace(/\s+/g, ' ')
@@ -26,8 +28,9 @@ export function snippetSegments(md: string, max: number) {
 }
 
 export function HighlightedSnippet({ md, max = 160 }: { md: string; max?: number }) {
+  const { t } = useTranslation('cards');
   const segments = snippetSegments(md, max);
-  if (segments.length === 0) return <span className="text-slate-400">(empty)</span>;
+  if (segments.length === 0) return <span className="text-slate-400">{t('snippet.empty')}</span>;
   return (
     <>
       {segments.map((seg, i) => (

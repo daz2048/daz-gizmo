@@ -1,0 +1,41 @@
+{
+  "nav": {
+    "label": "Główna",
+    "home": "Start",
+    "social": "Społeczność",
+    "myDecks": "Moje talie",
+    "publicDecks": "Publiczne talie",
+    "studyGroups": "Grupy do nauki",
+    "profile": "Profil",
+    "search": "Wyszukiwanie",
+    "settings": "Ustawienia",
+    "study": "Ucz się",
+    "add": "Dodaj"
+  },
+  "sidebar": {
+    "addDeck": "Dodaj talię",
+    "empty": "Twoje talie pojawią się tutaj.",
+    "open": "Otwórz"
+  },
+  "topBar": {
+    "closeMenu": "Zamknij menu",
+    "openMenu": "Otwórz menu",
+    "studyHistory": "Historia nauki",
+    "gems": "Klejnoty: {{count}}",
+    "classmates_one": "{{count}} kolega z klasy",
+    "classmates_few": "{{count}} koledzy z klasy",
+    "classmates_many": "{{count}} kolegów z klasy",
+    "classmates_other": "{{count}} kolegów z klasy",
+    "streak": "Seria dni: {{count}}",
+    "streakTitle": "Seria dni",
+    "notifications": "Powiadomienia"
+  },
+  "errorBoundary": {
+    "title": "Na tej stronie coś poszło nie tak",
+    "body": "Twoje dane są przechowywane osobno i nie zostały zmienione. Spróbuj otworzyć inną stronę albo odśwież."
+  },
+  "notFound": {
+    "message": "Nie znaleziono strony.",
+    "back": "Wróć na stronę główną"
+  }
+}

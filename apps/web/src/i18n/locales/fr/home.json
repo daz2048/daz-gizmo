@@ -1,0 +1,29 @@
+{
+  "title": "Accueil",
+  "hero": "Que voulez-vous<accent>étudier ?</accent>",
+  "studyPrompt": {
+    "addMaterial": "Ajouter du contenu à étudier",
+    "searchLabel": "Rechercher dans vos paquets et vos cartes",
+    "placeholder": "Je veux étudier…",
+    "file": "Fichier",
+    "paste": "Coller",
+    "youtube": "YouTube",
+    "more": "Plus"
+  },
+  "jumpBackIn": {
+    "title": "Reprendre",
+    "viewAll": "Tout voir",
+    "resume": "Reprendre {{title}}",
+    "cards_one": "{{count}} carte",
+    "cards_many": "{{count}} de cartes",
+    "cards_other": "{{count}} cartes",
+    "due_one": "{{count}} à réviser",
+    "due_many": "{{count}} à réviser",
+    "due_other": "{{count}} à réviser"
+  },
+  "challenge": {
+    "title": "Défier des amis",
+    "body": "Jouez un paquet contre un ami. C'est en préparation.",
+    "play": "Jouer"
+  }
+}

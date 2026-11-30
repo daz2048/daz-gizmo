@@ -1,16 +1,18 @@
 import { cardFace, stripHighlights } from '@julia-studyfox/core';
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '../../components/Field.tsx';
 import { Button } from '../../components/Button.tsx';
 import type { CardRow, ScheduleRow } from '../../db/types.ts';
 import { formatInterval } from '../../lib/format.ts';
-import { isEditable, TYPE_LABELS } from './CardEditor.tsx';
+import { isEditable, typeLabel } from './CardEditor.tsx';
 import { flatten, HighlightedSnippet } from './HighlightedSnippet.tsx';
 
-function scheduleBadge(schedule: ScheduleRow | undefined, now: number) {
-  if (!schedule || schedule.state === 0) return <Badge tone="new">New</Badge>;
-  if (schedule.due <= now) return <Badge tone="due">Due</Badge>;
-  return <Badge>Due in {formatInterval(schedule.due - now)}</Badge>;
+function ScheduleBadge({ schedule, now }: { schedule: ScheduleRow | undefined; now: number }) {
+  const { t } = useTranslation('cards');
+  if (!schedule || schedule.state === 0) return <Badge tone="new">{t('list.new')}</Badge>;
+  if (schedule.due <= now) return <Badge tone="due">{t('list.due')}</Badge>;
+  return <Badge>{t('list.dueIn', { interval: formatInterval(schedule.due - now) })}</Badge>;
 }
 
 export interface CardListItemProps {
@@ -34,9 +36,10 @@ export const CardListItem = memo(function CardListItem({
   onMove,
   onDelete,
 }: CardListItemProps) {
+  const { t } = useTranslation('cards');
   const face = cardFace(card);
   const editable = isEditable(card);
-  const label = flatten(stripHighlights(face.front)).slice(0, 40) || 'card';
+  const label = flatten(stripHighlights(face.front)).slice(0, 40) || t('list.fallbackLabel');
   return (
     <li
       id={`card-${card.id}`}
@@ -50,7 +53,7 @@ export const CardListItem = memo(function CardListItem({
       <button
         type="button"
         aria-pressed={card.starred}
-        aria-label={card.starred ? `Unstar card: ${label}` : `Star card: ${label}`}
+        aria-label={t(card.starred ? 'list.unstar' : 'list.star', { label })}
         className="h-fit rounded p-1 text-lg leading-none text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800"
         onClick={() => onToggleStar(card)}
       >
@@ -58,8 +61,8 @@ export const CardListItem = memo(function CardListItem({
       </button>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex flex-wrap items-center gap-2">
-          <Badge>{TYPE_LABELS[card.type]}</Badge>
-          {scheduleBadge(schedule, now)}
+          <Badge>{typeLabel(card.type)}</Badge>
+          <ScheduleBadge schedule={schedule} now={now} />
         </div>
         <p className="text-sm font-medium">
           <HighlightedSnippet md={face.front} />
@@ -72,14 +75,16 @@ export const CardListItem = memo(function CardListItem({
       </div>
       <div className="flex flex-wrap items-start justify-end gap-1">
         <Button size="sm" variant="ghost" onClick={() => onOpen(card)}>
-          {editable ? 'Edit' : 'View'}
-          <span className="sr-only"> card: {label}</span>
+          {editable ? t('list.edit') : t('list.view')}
+          <span className="sr-only"> {t('list.cardSuffix', { label })}</span>
         </Button>
         <Button size="sm" variant="ghost" onClick={() => onMove(card)}>
-          Move<span className="sr-only"> card: {label}</span>
+          {t('list.move')}
+          <span className="sr-only"> {t('list.cardSuffix', { label })}</span>
         </Button>
         <Button size="sm" variant="ghost" onClick={() => onDelete(card)}>
-          Delete<span className="sr-only"> card: {label}</span>
+          {t('list.delete')}
+          <span className="sr-only"> {t('list.cardSuffix', { label })}</span>
         </Button>
       </div>
     </li>

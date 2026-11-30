@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { CheckboxField } from '../../components/Field.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import type { ImportCounts } from '../../db/types.ts';
-import { pluralise } from '../../lib/format.ts';
+import { i18n } from '../../i18n/index.ts';
+import { describeCounts } from './describeCounts.ts';
 import {
   hasStudySettings,
   importBundle,
@@ -24,36 +26,32 @@ type ImportSource =
   | { file: File; bundle?: never; sourceName?: never }
   | { file?: never; bundle: unknown; sourceName: string };
 
-const describeDeleted = ({ decks, cards }: NotRestored) =>
-  [decks ? pluralise(decks, 'deck') : '', cards ? pluralise(cards, 'card') : '']
-    .filter(Boolean)
-    .join(' and ');
-
-const ROWS: { key: keyof ImportCounts; label: string }[] = [
-  { key: 'folders', label: 'Folders' },
-  { key: 'decks', label: 'Decks' },
-  { key: 'cards', label: 'Cards' },
-  { key: 'schedule', label: 'Schedules' },
-  { key: 'reviewLogs', label: 'Review history' },
-  { key: 'media', label: 'Images' },
-];
+const ROWS = [
+  'folders',
+  'decks',
+  'cards',
+  'schedule',
+  'reviewLogs',
+  'media',
+] as const satisfies readonly (keyof ImportCounts)[];
 
 export function CountsTable({ counts }: { counts: ImportCounts }) {
+  const { t } = useTranslation('importExport');
   return (
     <table className="w-full text-sm" data-testid="import-counts">
       <thead>
         <tr className="text-left text-xs text-slate-500">
-          <th className="py-1 font-medium">Item</th>
-          <th className="py-1 text-right font-medium">New</th>
-          <th className="py-1 text-right font-medium">Updated</th>
-          <th className="py-1 text-right font-medium">Unchanged</th>
+          <th className="py-1 font-medium">{t('table.item')}</th>
+          <th className="py-1 text-right font-medium">{t('table.new')}</th>
+          <th className="py-1 text-right font-medium">{t('table.updated')}</th>
+          <th className="py-1 text-right font-medium">{t('table.unchanged')}</th>
         </tr>
       </thead>
       <tbody>
-        {ROWS.map(({ key, label }) => (
+        {ROWS.map((key) => (
           <tr key={key} className="border-t border-slate-200 dark:border-slate-800">
             <th scope="row" className="py-1 text-left font-normal">
-              {label}
+              {t(`table.rows.${key}`)}
             </th>
             <td className="py-1 text-right">{counts[key].added}</td>
             <td className="py-1 text-right">{counts[key].updated}</td>
@@ -76,6 +74,7 @@ export function ImportDialog({
   onClose: () => void;
   catalog?: boolean;
 } & ImportSource) {
+  const { t } = useTranslation('importExport');
   const db = useDb();
   const toast = useToast();
   const [prepared, setPrepared] = useState<PreparedBundle | null>(null);
@@ -98,7 +97,7 @@ export function ImportDialog({
     }
     const file = source.file;
     if (!file) {
-      setPrepared({ ok: false, errors: ['No bundle or file was selected.'] });
+      setPrepared({ ok: false, errors: [i18n.t('importExport:errors.noFile')] });
       return;
     }
     void readBundleFile(file).then((result) => !cancelled && setPrepared(result));
@@ -132,16 +131,27 @@ export function ImportDialog({
         bundleHash: prepared.bundleHash,
       });
       const c = result.counts;
-      const extra = result.warnings.length ? ` (${result.warnings.length} warnings)` : '';
-      const settings = result.settingsRestored ? ' and your study settings' : '';
       const leftOut = result.notRestored.cards + result.notRestored.decks;
-      const deleted = leftOut ? `; ${leftOut} deleted items left out` : '';
-      toast(
+      const message =
         mode === 'replace'
-          ? `Restored ${c.decks.added} decks and ${c.cards.added} cards${settings}${extra}`
-          : `Imported: ${c.cards.added} new, ${c.cards.updated} updated, ${c.cards.skipped} unchanged cards${deleted}${extra}`,
-        'success',
-      );
+          ? t(result.settingsRestored ? 'toast.restoredWithSettings' : 'toast.restored', {
+              decks: t('counts.deck', { count: c.decks.added }),
+              cards: t('counts.card', { count: c.cards.added }),
+            })
+          : leftOut
+            ? t('toast.importedLeftOut', {
+                count: leftOut,
+                added: c.cards.added,
+                updated: c.cards.updated,
+                skipped: c.cards.skipped,
+              })
+            : t('toast.imported', {
+                added: c.cards.added,
+                updated: c.cards.updated,
+                skipped: c.cards.skipped,
+              });
+      const warnings = result.warnings.length;
+      toast(warnings ? t('toast.withWarnings', { message, count: warnings }) : message, 'success');
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -152,12 +162,12 @@ export function ImportDialog({
 
   const title =
     purpose === 'restore'
-      ? 'Restore from backup'
+      ? t('dialog.title.restore')
       : catalog
-        ? 'Import public deck'
-        : 'Import bundle';
+        ? t('dialog.title.catalog')
+        : t('dialog.title.bundle');
   const ok = prepared?.ok === true;
-  const sourceName = source.sourceName ?? source.file?.name ?? 'Selected bundle';
+  const sourceName = source.sourceName ?? source.file?.name ?? t('dialog.defaultSourceName');
 
   return (
     <Dialog
@@ -167,35 +177,44 @@ export function ImportDialog({
       footer={
         <>
           <Button onClick={onClose} data-autofocus>
-            Cancel
+            {t('dialog.cancel')}
           </Button>
           <Button
             variant={mode === 'replace' ? 'danger' : 'primary'}
             disabled={!ok || busy || preview === null}
             onClick={() => void run()}
           >
-            {busy ? 'Working…' : mode === 'replace' ? 'Replace all data' : 'Import'}
+            {busy
+              ? t('dialog.working')
+              : mode === 'replace'
+                ? t('dialog.replaceAll')
+                : t('dialog.import')}
           </Button>
         </>
       }
     >
       <p className="text-sm text-slate-600 dark:text-slate-400">
-        {catalog ? 'Bundle' : 'File'}: <strong>{sourceName}</strong>
+        <Trans
+          t={t}
+          i18nKey={catalog ? 'dialog.sourceBundle' : 'dialog.sourceFile'}
+          values={{ name: sourceName }}
+          components={{ strong: <strong /> }}
+        />
       </p>
-      {prepared === null && <p aria-busy="true">Checking file…</p>}
+      {prepared === null && <p aria-busy="true">{t('dialog.checking')}</p>}
       {prepared && !prepared.ok && (
         <div
           role="alert"
           className="rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
         >
-          <p className="font-medium">This file cannot be imported. Nothing was changed.</p>
+          <p className="font-medium">{t('dialog.cannotImport')}</p>
           <ul className="mt-1 list-disc pl-5">
             {prepared.errors.slice(0, 8).map((e, i) => (
               <li key={i}>{e}</li>
             ))}
           </ul>
           {prepared.errors.length > 8 && (
-            <p className="mt-1">…and {prepared.errors.length - 8} more.</p>
+            <p className="mt-1">{t('dialog.moreErrors', { count: prepared.errors.length - 8 })}</p>
           )}
         </div>
       )}
@@ -203,7 +222,7 @@ export function ImportDialog({
         <>
           {purpose === 'import' ? (
             <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-medium">How to import</legend>
+              <legend className="mb-1 text-sm font-medium">{t('dialog.howToImport')}</legend>
               <label className="flex items-start gap-2 text-sm">
                 <input
                   type="radio"
@@ -213,18 +232,15 @@ export function ImportDialog({
                   onChange={() => setMode('merge')}
                 />
                 <span>
-                  Merge (recommended)
-                  <span className="block text-xs text-slate-500">
-                    Adds what is new; anything already here (matched by its Gizmo id) is left alone,
-                    so importing the same file twice changes nothing.
-                  </span>
+                  {t('dialog.merge.label')}
+                  <span className="block text-xs text-slate-500">{t('dialog.merge.hint')}</span>
                 </span>
               </label>
               {mode === 'merge' && (
                 <div className="pl-6">
                   <CheckboxField
-                    label="Overwrite matching decks and cards with the file’s version"
-                    hint="Replaces local edits and schedules for those items."
+                    label={t('dialog.merge.overwriteLabel')}
+                    hint={t('dialog.merge.overwriteHint')}
                     checked={overwrite}
                     onChange={(e) => setOverwrite(e.target.checked)}
                   />
@@ -240,10 +256,8 @@ export function ImportDialog({
                     onChange={() => setMode('replace')}
                   />
                   <span>
-                    Replace everything
-                    <span className="block text-xs text-slate-500">
-                      Wipes all decks, cards and history here, then loads the file.
-                    </span>
+                    {t('dialog.replace.label')}
+                    <span className="block text-xs text-slate-500">{t('dialog.replace.hint')}</span>
                   </span>
                 </label>
               )}
@@ -253,25 +267,29 @@ export function ImportDialog({
               role="alert"
               className="rounded-md bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
             >
-              Restoring <strong>replaces everything currently stored</strong> (decks, cards,
-              schedules, history) with the contents of this backup. Images the backup lists keep
-              their stored bytes.
+              <Trans t={t} i18nKey="dialog.restoreNotice" components={{ strong: <strong /> }} />
             </p>
           )}
           {preview ? (
             <CountsTable counts={preview.counts} />
           ) : (
-            <p aria-busy="true">Working out changes…</p>
+            <p aria-busy="true">{t('dialog.workingOutChanges')}</p>
           )}
           {mode === 'merge' && deletedInFile.decks + deletedInFile.cards > 0 && (
             <div className="space-y-2 text-sm" data-testid="deleted-in-file">
               <p>
-                This file has {describeDeleted(deletedInFile)} that you deleted here.{' '}
-                {restoreDeleted ? 'They will be brought back.' : 'They stay deleted.'}
+                {t(
+                  restoreDeleted
+                    ? 'dialog.deletedInFile.willReturn'
+                    : 'dialog.deletedInFile.stayDeleted',
+                  {
+                    items: describeCounts(deletedInFile, true),
+                  },
+                )}
               </p>
               <CheckboxField
-                label="Bring back what I deleted"
-                hint="Their past reviews still count in your stats. Their schedule comes from the file, so cards without one start as new."
+                label={t('dialog.deletedInFile.bringBack')}
+                hint={t('dialog.deletedInFile.bringBackHint')}
                 checked={restoreDeleted}
                 onChange={(e) => setRestoreDeleted(e.target.checked)}
               />
@@ -279,12 +297,14 @@ export function ImportDialog({
           )}
           {mode === 'replace' && hasStudySettings(prepared.bundle) && (
             <p className="text-sm" data-testid="restores-settings">
-              The study settings saved in this file are restored too.
+              {t('dialog.restoresSettings')}
             </p>
           )}
           {prepared.warnings.length > 0 && (
             <details className="text-sm">
-              <summary className="cursor-pointer">{prepared.warnings.length} warnings</summary>
+              <summary className="cursor-pointer">
+                {t('counts.warnings', { count: prepared.warnings.length })}
+              </summary>
               <ul className="mt-1 max-h-32 list-disc overflow-y-auto pl-5">
                 {prepared.warnings.slice(0, 50).map((w, i) => (
                   <li key={i}>{w}</li>
@@ -296,7 +316,7 @@ export function ImportDialog({
       )}
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          Import failed and nothing was changed: {error}
+          {t('dialog.importFailed', { message: error })}
         </p>
       )}
     </Dialog>

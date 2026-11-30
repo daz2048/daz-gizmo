@@ -1,0 +1,12 @@
+{
+  "title": "Langue",
+  "scope": "Seuls les boutons et les messages de l'application changent. Vos cartes restent exactement telles que vous les avez écrites.",
+  "keep": {
+    "title": "Conserver cette langue ?",
+    "body_one": "Dans {{count}} seconde, l'application reviendra à la langue précédente ({{previous}}) si vous ne conservez pas celle-ci ({{language}}).",
+    "body_many": "Dans {{count}} de secondes, l'application reviendra à la langue précédente ({{previous}}) si vous ne conservez pas celle-ci ({{language}}).",
+    "body_other": "Dans {{count}} secondes, l'application reviendra à la langue précédente ({{previous}}) si vous ne conservez pas celle-ci ({{language}}).",
+    "keep": "Conserver cette langue",
+    "revert": "Revenir à la langue précédente"
+  }
+}

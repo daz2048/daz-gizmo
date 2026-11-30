@@ -111,7 +111,17 @@ export const VERIFY_STAGES: Stage[] = [
   {
     id: 'contract.dexie-upgrade',
     title: 'every Dexie version upgrades from the one before it without losing data',
-    command: ['vitest', 'run', 'tests/contracts'],
+    command: ['vitest', 'run', 'tests/contracts/dexie-upgrade.test.ts'],
+    cwd: 'apps/web',
+    tier: 'contract',
+    estimateSec: 2,
+    ci: BOTH,
+  },
+  {
+    id: 'contract.i18n',
+    title:
+      'every language file is a subset of English with the same placeholders and plural forms; gaps are listed',
+    command: ['vitest', 'run', 'tests/contracts/i18n.test.ts'],
     cwd: 'apps/web',
     tier: 'contract',
     estimateSec: 2,
@@ -275,6 +285,12 @@ export const AREAS: Record<string, Area> = {
     ],
     unit: web('errorBoundary', 'theme', 'comingSoon', 'recentDecks'),
     e2e: ['roundtrip', 'first-run', 'shell'],
+  },
+  i18n: {
+    source: ['apps/web/src/i18n', 'apps/web/src/features/language'],
+    unit: web('language', 'contracts/i18n'),
+    alsoRun: ['*'],
+    e2e: ['i18n'],
   },
   pages: {
     source: ['apps/web/vite.config.ts', 'apps/web/index.html', 'apps/web/public', 'docs/deploy'],

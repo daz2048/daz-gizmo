@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { buttonClass } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { useTick } from '../../lib/hooks.ts';
-import { pluralise } from '../../lib/format.ts';
 import { loadHomeStats, type HomeStats } from './stats.ts';
 
 export function useHomeStats(): HomeStats | undefined {
@@ -43,50 +43,51 @@ const level = (count: number, max: number) => {
 };
 
 export function StatsPanel({ stats }: { stats: HomeStats | undefined }) {
-  if (!stats) return <p aria-busy="true">Loading stats…</p>;
+  const { t } = useTranslation('stats');
+  if (!stats) return <p aria-busy="true">{t('loading')}</p>;
   const max = Math.max(1, ...stats.heatmap.map((d) => d.count));
   const total = stats.heatmap.reduce((n, d) => n + d.count, 0);
   return (
     <section aria-labelledby="stats-heading" className="mb-8">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="stats-heading" className="text-xl font-semibold">
-          Today
+          {t('today')}
         </h2>
         <Link to="/study" className={buttonClass('primary')}>
-          Study all decks
+          {t('studyAll')}
         </Link>
       </div>
       <dl className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Tile label="Due today" value={stats.dueNow} testId="stat-due" />
+        <Tile label={t('dueToday')} value={stats.dueNow} testId="stat-due" />
         <Tile
-          label="New available"
+          label={t('newAvailable')}
           value={stats.newAvailable}
           testId="stat-new"
-          hint="within today’s limit"
+          hint={t('newHint')}
         />
         <Tile
-          label="Day streak"
+          label={t('dayStreak')}
           value={stats.streak}
           testId="stat-streak"
           hint={
             stats.reviewedToday
-              ? 'extended today'
+              ? t('streakExtended')
               : stats.streak > 0
-                ? 'review today to keep it'
+                ? t('streakKeep')
                 : undefined
           }
         />
       </dl>
       <figure>
         <figcaption className="mb-1 text-sm text-slate-600 dark:text-slate-400">
-          Reviews in the last 30 days ({pluralise(total, 'review')})
+          {t('reviewsHeading', { count: total })}
         </figcaption>
-        <ol className="flex flex-wrap gap-1" aria-label="Reviews per day, oldest first">
+        <ol className="flex flex-wrap gap-1" aria-label={t('heatmapLabel')}>
           {stats.heatmap.map((d) => (
             <li
               key={d.day}
-              title={`${d.day}: ${pluralise(d.count, 'review')}`}
-              aria-label={`${d.day}: ${pluralise(d.count, 'review')}`}
+              title={t('dayReviews', { day: d.day, count: d.count })}
+              aria-label={t('dayReviews', { day: d.day, count: d.count })}
               data-testid="heatmap-day"
               className={`size-4 rounded-sm ${level(d.count, max)}`}
             />

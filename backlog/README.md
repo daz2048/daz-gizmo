@@ -10,7 +10,7 @@ This folder replaces the old single `07-backlog.md`; every item kept its ID and 
   their complete plan, decisions and evidence; they are never deleted.
 - **The item file owns the facts:** its header line holds status, priority, size, dependencies and related items. This index mirrors them for
   scanning and is the only place that holds **rank** (pickup order). When they disagree, the item file wins and the index is stale.
-- **IDs are permanent.** `B1`–`B20` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B21**.
+- **IDs are permanent.** `B1`–`B22` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B23**.
 - **Moving an item:** when work starts landing, `git mv` the file to the right folder, update its `Status:` line, update its row here, and fix
   inbound links (`grep -rn "B12-" backlog README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
   `done/` with its last; its progress log records each slice.
@@ -43,20 +43,21 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | 7    | [B18](to-do/B18-offline-awareness.md)                    | Offline awareness: connection popups, pause option               | P2       | M    | none; planned, nothing built       |
 | 8    | [B13](to-do/B13-import-automation.md)                    | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                             |
 | 9    | [B4](to-do/B04-csv-tsv-import-and-export.md)             | CSV/TSV import (Quizlet/Anki text) and export                    | P2       | M    | none                               |
-| 10   | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                     | P3       | L    | rescued data decides               |
-| 11   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                         | P3       | M    | none                               |
-| 12   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                        | P3       | L    | B4                                 |
-| 13   | [B8](to-do/B08-notes.md)                                 | Notes                                                            | P3       | M    | real export contains notes         |
-| 14   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)     |
-| 15   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first |
-| 16   | [B19](to-do/B19-coming-soon-triage.md)                   | Turn "coming soon" requests into decisions                       | P3       | S    | none; fed by GitHub issues         |
+| 10   | [B22](to-do/B22-translation-review-and-completion.md)    | Translation review and completion (AI hand-off prompt)           | P2       | M    | none; B21 is built                 |
+| 11   | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                     | P3       | L    | rescued data decides               |
+| 12   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                         | P3       | M    | none                               |
+| 13   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                        | P3       | L    | B4                                 |
+| 14   | [B8](to-do/B08-notes.md)                                 | Notes                                                            | P3       | M    | real export contains notes         |
+| 15   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)     |
+| 16   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first |
+| 17   | [B19](to-do/B19-coming-soon-triage.md)                   | Turn "coming soon" requests into decisions                       | P3       | S    | none; fed by GitHub issues         |
 
 ### Partially done
 
 | Rank | ID                                                          | Item                                                | Priority | Size | Delivered here                                                                                                                                             | Remaining                 |
 | ---- | ----------------------------------------------------------- | --------------------------------------------------- | -------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md) | Test tiers and full smoke gate                      | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11), `study-keyboard` (PR #15) | T6 (4 specs), T7, T8, T10 |
-| 17   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR)                                                                                                                      | T2–T5                     |
+| 18   | [B15](partially-done/B15-themes-and-weather-scenery.md)     | Themes: weather scenery, motion control, auto theme | P3       | L    | T1 (light, dark, device; Studyfox PR)                                                                                                                      | T2–T5                     |
 
 Items arrive here with their first merged slice (B12, B13 and B14 are also sliced but have not landed yet).
 
@@ -67,6 +68,7 @@ Items arrive here with their first merged slice (B12, B13 and B14 are also slice
 | [B1](done/B01-editors-for-native-card-types.md) | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30           |
 | [B5](done/B05-data-integrity-gaps.md)           | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30 |
 | [B20](done/B20-choosable-mascots.md)            | Choosable home-page mascots, built-in and uploaded    | P3       | M    | awaiting PR, 2026-11-30     |
+| [B21](done/B21-interface-languages.md)          | Interface languages: en, fr, pl, es, de, uk           | P2       | L    | awaiting PR, 2026-11-30     |
 
 Also built, without a backlog item: native true/false, multi-select, order and match study questions; `ExportBundle` v4 (study settings in
 backups; deleted decks and cards stay deleted and keep their review history); remote images blocked; the in-session question-style switch

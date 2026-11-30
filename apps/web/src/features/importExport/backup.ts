@@ -8,6 +8,7 @@ import type { AppDb } from '../../db/dexie.ts';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { bytesToBase64, readBlob } from '../../lib/binary.ts';
 import { saveTextFile } from '../../lib/fileAccess.ts';
+import { i18n } from '../../i18n/index.ts';
 import { fileStamp } from '../../lib/format.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
 
@@ -108,10 +109,15 @@ export async function createBackup(db: AppDb, opts: BackupOptions = {}): Promise
   const text = serializeBundle(bundle);
 
   const check = parseBundle(JSON.parse(text));
-  if (!check.ok) throw new Error(`Backup failed its own validation: ${check.errors[0]}`);
+  if (!check.ok)
+    throw new Error(
+      i18n.t('importExport:backup.failedValidation', { detail: String(check.errors[0]) }),
+    );
   const integrity = checkBundleIntegrity(check.value);
   if (integrity.errors.length > 0) {
-    throw new Error(`Backup failed its own integrity check: ${integrity.errors[0]}`);
+    throw new Error(
+      i18n.t('importExport:backup.failedIntegrity', { detail: String(integrity.errors[0]) }),
+    );
   }
 
   const fileName = backupFileName(now);

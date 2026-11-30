@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { i18n } from '../i18n/index.ts';
 
 interface Props {
   children: ReactNode;
@@ -24,10 +25,8 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
         role="alert"
         className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
       >
-        <h1 className="mb-1 text-lg font-semibold">Something went wrong on this page</h1>
-        <p className="mb-2 text-sm">
-          Your data is stored separately and has not been changed. Try another page or reload.
-        </p>
+        <h1 className="mb-1 text-lg font-semibold">{i18n.t('shell:errorBoundary.title')}</h1>
+        <p className="mb-2 text-sm">{i18n.t('shell:errorBoundary.body')}</p>
         <pre className="overflow-x-auto text-xs">{error.message}</pre>
       </div>
     );

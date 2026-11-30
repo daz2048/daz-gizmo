@@ -1,0 +1,147 @@
+{
+  "counts": {
+    "deck_one": "{{count}} mazo",
+    "deck_many": "{{count}} de mazos",
+    "deck_other": "{{count}} mazos",
+    "card_one": "{{count}} tarjeta",
+    "card_many": "{{count}} de tarjetas",
+    "card_other": "{{count}} tarjetas",
+    "warnings_one": "{{count}} aviso",
+    "warnings_many": "{{count}} de avisos",
+    "warnings_other": "{{count}} avisos"
+  },
+  "backup": {
+    "banner": {
+      "label": "Recordatorio de copia de seguridad",
+      "never": "Nunca has hecho una copia de seguridad.",
+      "stale": "Tu última copia de seguridad tiene más de una semana.",
+      "body": "Tus tarjetas solo viven en este navegador; un archivo de copia de seguridad es tu red de seguridad.",
+      "backUpNow": "Hacer copia ahora",
+      "options": "Opciones de copia de seguridad"
+    },
+    "doneDownloaded": "Copia de seguridad hecha ({{items}}) en tus descargas como {{fileName}}",
+    "doneSaved": "Copia de seguridad hecha ({{items}}) como {{fileName}}",
+    "failed": "Error en la copia de seguridad: {{message}}",
+    "failedValidation": "La copia de seguridad no superó su propia validación: {{detail}}",
+    "failedIntegrity": "La copia de seguridad no superó su propia comprobación de integridad: {{detail}}"
+  },
+  "table": {
+    "item": "Elemento",
+    "new": "Nuevos",
+    "updated": "Actualizados",
+    "unchanged": "Sin cambios",
+    "rows": {
+      "folders": "Carpetas",
+      "decks": "Mazos",
+      "cards": "Tarjetas",
+      "schedule": "Programaciones",
+      "reviewLogs": "Historial de repasos",
+      "media": "Imágenes"
+    }
+  },
+  "dialog": {
+    "title": {
+      "restore": "Restaurar desde una copia de seguridad",
+      "catalog": "Importar mazo público",
+      "bundle": "Importar paquete"
+    },
+    "cancel": "Cancelar",
+    "working": "Trabajando…",
+    "replaceAll": "Reemplazar todos los datos",
+    "import": "Importar",
+    "sourceFile": "Archivo: <strong>{{name}}</strong>",
+    "sourceBundle": "Paquete: <strong>{{name}}</strong>",
+    "defaultSourceName": "Paquete seleccionado",
+    "checking": "Comprobando el archivo…",
+    "cannotImport": "Este archivo no se puede importar. No se ha cambiado nada.",
+    "moreErrors_one": "…y {{count}} más.",
+    "moreErrors_many": "…y {{count}} más.",
+    "moreErrors_other": "…y {{count}} más.",
+    "howToImport": "Cómo importar",
+    "merge": {
+      "label": "Combinar (recomendado)",
+      "hint": "Añade lo nuevo; lo que ya está aquí (reconocido por su identificador de Gizmo) se deja como está, así que importar el mismo archivo dos veces no cambia nada.",
+      "overwriteLabel": "Sobrescribir los mazos y las tarjetas coincidentes con la versión del archivo",
+      "overwriteHint": "Reemplaza las ediciones locales y las programaciones de esos elementos."
+    },
+    "replace": {
+      "label": "Reemplazar todo",
+      "hint": "Borra todos los mazos, tarjetas y el historial de aquí y luego carga el archivo."
+    },
+    "restoreNotice": "Al restaurar, <strong>se reemplaza todo lo que hay guardado ahora</strong> (mazos, tarjetas, programaciones, historial) por el contenido de esta copia de seguridad. Las imágenes que figuran en la copia conservan los bytes ya guardados.",
+    "workingOutChanges": "Calculando los cambios…",
+    "deletedInFile": {
+      "willReturn": "Elementos de este archivo que eliminaste aquí: {{items}}. Se recuperarán.",
+      "stayDeleted": "Elementos de este archivo que eliminaste aquí: {{items}}. Siguen eliminados.",
+      "bringBack": "Recuperar lo que eliminé",
+      "bringBackHint": "Sus repasos anteriores siguen contando en tus estadísticas. Su programación viene del archivo, así que las tarjetas que no la tengan empiezan como nuevas."
+    },
+    "restoresSettings": "Los ajustes de estudio guardados en este archivo también se restauran.",
+    "importFailed": "La importación falló y no se ha cambiado nada: {{message}}"
+  },
+  "toast": {
+    "restored": "Restauración hecha: {{decks}} y {{cards}}",
+    "restoredWithSettings": "Restauración hecha: {{decks}} y {{cards}}, además de tus ajustes de estudio",
+    "imported": "Importado: {{added}} nuevas, {{updated}} actualizadas, {{skipped}} tarjetas sin cambios",
+    "importedLeftOut_one": "Importado: {{added}} nuevas, {{updated}} actualizadas, {{skipped}} tarjetas sin cambios; {{count}} elemento eliminado omitido",
+    "importedLeftOut_many": "Importado: {{added}} nuevas, {{updated}} actualizadas, {{skipped}} tarjetas sin cambios; {{count}} de elementos eliminados omitidos",
+    "importedLeftOut_other": "Importado: {{added}} nuevas, {{updated}} actualizadas, {{skipped}} tarjetas sin cambios; {{count}} elementos eliminados omitidos",
+    "withWarnings_one": "{{message}} ({{count}} aviso)",
+    "withWarnings_many": "{{message}} ({{count}} de avisos)",
+    "withWarnings_other": "{{message}} ({{count}} avisos)"
+  },
+  "errors": {
+    "noFile": "No se seleccionó ningún paquete ni archivo.",
+    "notJson": "El archivo no es un JSON válido."
+  },
+  "warnings": {
+    "mediaBadBase64": "medio {{id}}: los datos incrustados no son base64 válido, bytes no importados",
+    "mediaHashMismatch": "medio {{id}}: los datos incrustados no coinciden con su SHA-256, bytes no importados",
+    "mascotImageMissing": "mascota «{{name}}»: su imagen no está en el archivo, no se restauró"
+  },
+  "service": {
+    "failed": {
+      "label": "Problema del servidor de desarrollo",
+      "title": "El servidor de desarrollo no está en marcha.",
+      "fallback": "Consulta los registros de ./start-gizmo.sh.",
+      "retry": "Reintentar"
+    },
+    "restarting": {
+      "label": "Reiniciando",
+      "title": "Reiniciando el servidor de la aplicación…",
+      "body": "Esta página se recarga sola cuando vuelva a estar disponible."
+    },
+    "countdown": {
+      "label": "Aviso de reinicio",
+      "message": "<strong>Actualización lista.</strong> {{reasons}}. El servidor de la aplicación se reinicia en <seconds>{{seconds}}</seconds> s y esta página se recarga. Tus tarjetas y tu progreso siguen guardados en este navegador.",
+      "restartNow": "Reiniciar ahora",
+      "skip": "Omitir"
+    },
+    "settling": {
+      "label": "Actualización detectada",
+      "message": "<strong>Actualización detectada.</strong> {{reasons}}. Se ofrecerá un reinicio cuando los archivos dejen de cambiar."
+    },
+    "skipped": {
+      "label": "Reinicio omitido",
+      "message": "<strong>Reinicio omitido.</strong> {{reasons}} solo se aplicará tras un reinicio.",
+      "restartNow": "Reiniciar ahora"
+    },
+    "scriptChanged": {
+      "label": "Script del servicio modificado"
+    },
+    "data": {
+      "label": "Datos de tarjetas nuevos",
+      "openSettings": "Abrir Ajustes para importar",
+      "dismiss": "Descartar",
+      "confirmNote": "No se importa nada hasta que lo confirmes en Ajustes."
+    },
+    "notice": {
+      "unreadable": "No se pudo leer {{name}}: {{problem}}.",
+      "unknownProblem": "problema desconocido",
+      "bundleAdded": "Archivo de tarjetas añadido: {{name}} ({{decks}}, {{cards}}).",
+      "bundleChanged": "Archivo de tarjetas modificado: {{name}} ({{decks}}, {{cards}}).",
+      "backupAdded": "Archivo de copia de seguridad añadido: {{name}} ({{decks}}, {{cards}}).",
+      "backupChanged": "Archivo de copia de seguridad modificado: {{name}} ({{decks}}, {{cards}})."
+    }
+  }
+}

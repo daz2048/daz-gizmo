@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ChevronDownIcon,
@@ -15,6 +16,7 @@ const pill =
 
 /** "What shall we study?": search your own cards, or pick a way to bring material in. */
 export function StudyPrompt() {
+  const { t } = useTranslation('home');
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -31,27 +33,27 @@ export function StudyPrompt() {
       <form onSubmit={submit} className="flex items-center gap-2" role="search">
         <Link
           to={comingSoonPath('add-material')}
-          aria-label="Add material to study"
+          aria-label={t('studyPrompt.addMaterial')}
           className="grid size-11 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           <PlusIcon size={18} />
         </Link>
         <label htmlFor="home-study-input" className="sr-only">
-          Search your decks and cards
+          {t('studyPrompt.searchLabel')}
         </label>
         <input
           id="home-study-input"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="I want to study…"
+          placeholder={t('studyPrompt.placeholder')}
           className="h-11 min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-5 text-[0.95rem] text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         />
       </form>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button type="button" className={pill} onClick={() => picker.current?.click()}>
           <UploadIcon size={20} />
-          File
+          {t('studyPrompt.file')}
         </button>
         <input
           ref={picker}
@@ -66,15 +68,15 @@ export function StudyPrompt() {
         />
         <Link to={comingSoonPath('paste')} className={pill}>
           <PasteIcon size={20} />
-          Paste
+          {t('studyPrompt.paste')}
         </Link>
         <Link to={comingSoonPath('youtube')} className={pill}>
           <VideoIcon size={20} />
-          YouTube
+          {t('studyPrompt.youtube')}
         </Link>
         <Link to={comingSoonPath('more')} className={pill}>
           <ChevronDownIcon size={18} />
-          More
+          {t('studyPrompt.more')}
         </Link>
       </div>
       {file && <ImportDialog file={file} purpose="import" onClose={() => setFile(null)} />}

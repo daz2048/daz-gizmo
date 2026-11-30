@@ -1,0 +1,100 @@
+{
+  "types": {
+    "qa": "Frage und Antwort",
+    "fill_blanks": "Lückentext",
+    "multi_select": "Mehrfachauswahl",
+    "order_items": "Reihenfolge",
+    "match_pairs": "Paare zuordnen",
+    "true_false": "Richtig / falsch",
+    "image_question": "Bildfrage"
+  },
+  "readOnly": {
+    "note": "Karten vom Typ „{{type}}“ lassen sich importieren, auflisten und lernen, der Editor dafür kommt aber erst später.",
+    "front": "Vorderseite",
+    "back": "Rückseite",
+    "close": "Schließen"
+  },
+  "editor": {
+    "cardType": "Kartentyp",
+    "question": "Frage",
+    "answer": "Antwort",
+    "answerHint": "Markiere die Schlüsselwörter in der Antwort: Sie werden beim Lernen verdeckt. Ohne Markierungen ist die Karte eine normale Lernkarte.",
+    "text": "Text",
+    "textHint": "Wähle Wörter aus und klicke auf Markieren, um sie in Lücken zu verwandeln.",
+    "helpNew": "Markdown und LaTeX ($x^2$) werden unterstützt. Füge ein Bild ein oder ziehe es hierher, um es anzuhängen. Strg/Cmd+Enter speichert und beginnt die nächste Karte. Strg/Cmd+H markiert.",
+    "helpEdit": "Markdown und LaTeX ($x^2$) werden unterstützt. Füge ein Bild ein oder ziehe es hierher, um es anzuhängen. Strg/Cmd+Enter speichert. Strg/Cmd+H markiert.",
+    "cancel": "Abbrechen",
+    "saveAnother": "Speichern und weitere hinzufügen",
+    "saveChanges": "Änderungen speichern",
+    "saveCard": "Karte speichern",
+    "cardAdded": "Karte hinzugefügt",
+    "saveFailed": "Speichern nicht möglich: {{message}}"
+  },
+  "markdown": {
+    "highlight": "Markieren",
+    "highlightTitle": "Auswahl markieren ({{shortcut}})",
+    "addImage": "Bild hinzufügen",
+    "preview": "Vorschau: {{label}}",
+    "previewEmpty": "Hier erscheint die Vorschau",
+    "imageFailed": "Das Bild konnte nicht gespeichert werden: {{message}}"
+  },
+  "fields": {
+    "statement": "Aussage",
+    "correctAnswer": "Richtige Antwort",
+    "chooseAnswer": "Wähle eine Antwort",
+    "true": "Richtig",
+    "false": "Falsch",
+    "question": "Frage",
+    "option": "Option {{number}}",
+    "optionCorrect": "Option {{number}} ist richtig",
+    "removeOption": "Option {{number}} entfernen",
+    "addOption": "Option hinzufügen",
+    "prompt": "Aufgabe",
+    "orderHint": "Gib die Elemente in der richtigen Reihenfolge ein.",
+    "item": "Element {{number}}",
+    "moveItemUp": "Element {{number}} nach oben",
+    "moveItemDown": "Element {{number}} nach unten",
+    "removeItem": "Element {{number}} entfernen",
+    "addItem": "Element hinzufügen",
+    "promptOptional": "Aufgabe (optional)",
+    "pairLeft": "Paar {{number}} links",
+    "pairRight": "Paar {{number}} rechts",
+    "removePair": "Paar {{number}} entfernen",
+    "addPair": "Paar hinzufügen",
+    "maxPairs_one": "Höchstens {{count}} Paar pro Karte.",
+    "maxPairs_other": "Höchstens {{count}} Paare pro Karte."
+  },
+  "validation": {
+    "enterQuestion": "Gib eine Frage ein.",
+    "enterText": "Gib den Text für diese Karte ein.",
+    "highlightOne": "Markiere mindestens ein Wort oder eine Wortgruppe: Die Markierungen werden zu den Lücken.",
+    "enterStatement": "Gib eine Aussage ein.",
+    "chooseTrueFalse": "Wähle richtig oder falsch.",
+    "twoOptions": "Gib mindestens zwei nicht leere Optionen ein.",
+    "markCorrect": "Markiere mindestens eine Option als richtig.",
+    "enterPrompt": "Gib eine Aufgabe ein.",
+    "twoItems": "Gib mindestens zwei nicht leere Elemente ein.",
+    "twoDistinctItems": "Gib mindestens zwei verschiedene Elemente ein.",
+    "maxPairs_one": "Verwende höchstens {{count}} Paar.",
+    "maxPairs_other": "Verwende höchstens {{count}} Paare.",
+    "twoPairs": "Gib mindestens zwei vollständige Paare ein.",
+    "twoDistinctRight": "Gib mindestens zwei verschiedene Antworten auf der rechten Seite ein."
+  },
+  "list": {
+    "new": "Neu",
+    "due": "Fällig",
+    "dueIn": "Fällig in {{interval}}",
+    "star": "Karte mit Stern markieren: {{label}}",
+    "unstar": "Stern von Karte entfernen: {{label}}",
+    "fallbackLabel": "Karte",
+    "cardSuffix": "Karte: {{label}}",
+    "edit": "Bearbeiten",
+    "view": "Ansehen",
+    "move": "Verschieben",
+    "delete": "Löschen"
+  },
+  "snippet": {
+    "image": "[Bild]",
+    "empty": "(leer)"
+  }
+}

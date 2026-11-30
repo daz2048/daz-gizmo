@@ -1,0 +1,25 @@
+{
+  "titles": {
+    "social": "Social",
+    "studyGroups": "Groupes d'étude",
+    "profile": "Profil",
+    "history": "Historique d'étude",
+    "classmates": "Camarades de classe",
+    "gems": "Gemmes",
+    "streak": "Récompenses",
+    "notifications": "Notifications",
+    "addMaterial": "Ajouter du contenu à étudier",
+    "paste": "Coller du texte à étudier",
+    "youtube": "Étudier à partir d'une vidéo YouTube",
+    "more": "Autres façons d'ajouter du contenu",
+    "challengeFriends": "Défier des amis",
+    "joinGame": "Rejoindre une partie"
+  },
+  "fallbackTitle": "Cette page",
+  "badge": "En cours",
+  "heading": "{{title}} : pas encore disponible",
+  "body": "Nous construisons encore cette partie. Revenez plus tard, ou laissez un commentaire dans les issues GitHub pour nous dire ce que vous aimeriez qu'elle fasse.",
+  "suggest": "Le suggérer sur GitHub",
+  "seeAll": "Voir toutes les issues",
+  "back": "Retour à l'accueil"
+}

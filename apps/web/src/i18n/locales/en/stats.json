@@ -1,0 +1,16 @@
+{
+  "loading": "Loading stats…",
+  "today": "Today",
+  "studyAll": "Study all decks",
+  "dueToday": "Due today",
+  "newAvailable": "New available",
+  "newHint": "within today’s limit",
+  "dayStreak": "Day streak",
+  "streakExtended": "extended today",
+  "streakKeep": "review today to keep it",
+  "reviewsHeading_one": "Reviews in the last 30 days ({{count}} review)",
+  "reviewsHeading_other": "Reviews in the last 30 days ({{count}} reviews)",
+  "heatmapLabel": "Reviews per day, oldest first",
+  "dayReviews_one": "{{day}}: {{count}} review",
+  "dayReviews_other": "{{day}}: {{count}} reviews"
+}

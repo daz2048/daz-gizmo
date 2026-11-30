@@ -1,0 +1,132 @@
+{
+  "title": "Einstellungen",
+  "appearance": {
+    "title": "Darstellung",
+    "themeHelp": "Hell ist voreingestellt. „Wie mein Gerät“ folgt der Einstellung deines Systems und wechselt mit ihr."
+  },
+  "theme": {
+    "legend": "Design",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "auto": "Wie mein Gerät",
+    "toggleLabel": "Design: {{label}}. Wechseln zu: {{next}}",
+    "toggleTitle": "Design: {{label}}"
+  },
+  "mascots": {
+    "legend": "Maskottchen",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "adding": "Wird hinzugefügt…",
+    "uploadOwn": "Eigenes hochladen",
+    "help": "PNG, GIF, WebP, JPEG oder SVG, mindestens {{min}}×{{min}}. Große Standbilder werden verkleinert, damit sie passen; animierte Bilder müssen kleiner als {{size}} und {{max}}×{{max}} sein. Hochgeladene Bilder bleiben in diesem Browser und sind in deinen Sicherungen enthalten.",
+    "full_one": "Du kannst bis zu {{count}} hochgeladenes Maskottchen behalten. Lösche zuerst eines.",
+    "full_other": "Du kannst bis zu {{count}} hochgeladene Maskottchen behalten. Lösche zuerst eines.",
+    "alreadyUploaded": "„{{name}}“ ist bereits hochgeladen; es ist jetzt dein Maskottchen.",
+    "addedResized": "Maskottchen hinzugefügt und auf {{width}}×{{height}} verkleinert.",
+    "added": "Maskottchen hinzugefügt.",
+    "saveFailed": "Das Maskottchen konnte nicht gespeichert werden.",
+    "deleteDialog": {
+      "title": "„{{name}}“ löschen?",
+      "body": "Das Bild wird aus diesem Browser entfernt. Wenn es dein Maskottchen ist, übernimmt Studyfox seinen Platz."
+    },
+    "deleted": "Maskottchen gelöscht.",
+    "renameDialog": {
+      "title": "Maskottchen umbenennen",
+      "name": "Name",
+      "save": "Speichern"
+    },
+    "errors": {
+      "fileTooLarge": "Diese Datei ist {{size}} groß; die größte Datei, die du hochladen kannst, hat {{limit}}.",
+      "notAnImage": "Das ist kein PNG-, GIF-, WebP-, JPEG- oder SVG-Bild.",
+      "svgUnreadable": "Diese SVG-Datei konnte nicht gelesen werden.",
+      "svgTooLarge": "Diese SVG-Datei ist {{size}} groß; das Limit liegt bei {{limit}}.",
+      "imageUnreadable": "Dieses Bild konnte nicht gelesen werden. Es ist möglicherweise beschädigt.",
+      "imageTooSmall": "Dieses Bild hat {{width}}×{{height}}; es muss mindestens {{min}}×{{min}} haben.",
+      "animatedTooLarge": "Dieses animierte Bild ist {{size}} groß und hat {{width}}×{{height}}; das Limit liegt bei {{limit}} und {{max}}×{{max}}. Versuche es mit einem kleineren GIF oder WebP.",
+      "resizeFailed": "Die Größe dieses Bildes konnte nicht geändert werden.",
+      "stillTooLarge": "Selbst nach dem Verkleinern ist dieses Bild größer als {{limit}}."
+    }
+  },
+  "storage": {
+    "title": "Speicher",
+    "checking": "Wird geprüft…",
+    "persistent": "Dauerhaft: Der Browser löscht diese Daten nicht, wenn der Platz knapp wird.",
+    "notPersistent": "Nicht dauerhaft: Der Browser kann diese Daten löschen, wenn der Speicherplatz knapp wird. Erstelle regelmäßig Sicherungen und nutze „Dauerhaften Speicher anfordern“.",
+    "unsupported": "Dieser Browser unterstützt keinen dauerhaften Speicher. Erstelle regelmäßig Sicherungen.",
+    "usage": "{{used}} von etwa {{quota}} verfügbarem Speicher belegt.",
+    "request": "Dauerhaften Speicher anfordern",
+    "nowPersistent": "Der Speicher ist jetzt dauerhaft",
+    "notGranted": "Der Browser hat keinen dauerhaften Speicher gewährt"
+  },
+  "backup": {
+    "title": "Sicherung und Wiederherstellung",
+    "last": "Letzte Sicherung: {{when}}",
+    "none": "Du hast noch keine Sicherung erstellt.",
+    "includeMedia": "Bilder in die Sicherungsdatei aufnehmen",
+    "includeMediaHint": "Macht die Datei größer. Ohne diese Option enthält die Datei nur Text, und die Bilder bleiben in diesem Browser (oder in deinem Medienordner).",
+    "backingUp": "Sicherung läuft…",
+    "export": "Sicherung exportieren",
+    "restore": "Aus Sicherung wiederherstellen…",
+    "help": "Sicherungen sind JSON-Dateien, die du in git oder in einem Cloud-Speicher aufbewahren kannst. Beim Wiederherstellen werden alle aktuellen Daten ersetzt."
+  },
+  "import": {
+    "title": "Import",
+    "intro": "Importiere ein aus Gizmo exportiertes Paket. Dieselbe Datei erneut zu importieren erzeugt nie Duplikate.",
+    "bundle": "Paket importieren…",
+    "loadFolder": "Medienordner laden…",
+    "loadFiles": "Mediendateien laden…",
+    "matchHelp": "Bilder werden anhand ihrer Dateinamen <0/> zugeordnet, z. B. aus <1/>.",
+    "checking": "Bilder werden geprüft… {{done}}/{{total}}",
+    "missing_one": "{{count}} Bild, auf das sich deine Karten beziehen, hat noch keine gespeicherten Daten.",
+    "missing_other": "{{count}} Bilder, auf die sich deine Karten beziehen, haben noch keine gespeicherten Daten.",
+    "mediaResult": "Medienordner: {{summary}}",
+    "loaded": "{{count}} geladen",
+    "alreadyStored": "{{count}} bereits gespeichert",
+    "mismatched": "{{count}} übersprungen (Inhalt passt nicht zum Dateinamen)",
+    "ignored": "{{count}} ignoriert (nicht benannt als <sha256>.<ext>)",
+    "loadFailed": "Bilder konnten nicht geladen werden: {{error}}",
+    "folderFailed": "Der Ordner konnte nicht gelesen werden: {{error}}"
+  },
+  "study": {
+    "title": "Lernen",
+    "newPerDay": "Neue Karten pro Tag",
+    "questionStyle": "Fragestil",
+    "questionStyleHint": "Wahr/Falsch-, Mehrfachauswahl-, Reihenfolge- und Zuordnungskarten werden in jedem Stil als solche abgefragt, außer bei „Nur Karten“.",
+    "desiredRetention": "Gewünschte Behaltensquote",
+    "desiredRetentionHint": "0,90 bedeutet: Ziel ist, sich an 90 % der Karten zu erinnern, wenn sie fällig sind.",
+    "save": "Lerneinstellungen speichern",
+    "saved": "Lerneinstellungen gespeichert",
+    "modes": {
+      "mixed": "Gemischt (Eintippen und Multiple Choice)",
+      "typing": "Eintippen",
+      "multiple_choice": "Multiple Choice",
+      "flashcard": "Nur Karten"
+    }
+  },
+  "data": {
+    "title": "Deine Daten",
+    "labels": {
+      "folders": "Ordner",
+      "decks": "Stapel",
+      "cards": "Karten",
+      "schedule": "Zeitpläne",
+      "reviewLogs": "Wiederholungen",
+      "media": "Bilder",
+      "deletions": "Gelöscht"
+    },
+    "recentImports": "Letzte Importe",
+    "recentRun": "{{when}} · {{source}} · {{mode}}: {{added}} neue, {{updated}} aktualisierte, {{skipped}} unveränderte Karten"
+  },
+  "danger": {
+    "title": "Gefahrenbereich",
+    "intro": "Löscht dauerhaft alle Stapel, Karten, Zeitpläne, Wiederholungen und gespeicherten Bilder in diesem Browser.",
+    "open": "Alle Daten löschen…",
+    "dialogTitle": "Alle Daten löschen?",
+    "cancel": "Abbrechen",
+    "confirmButton": "Alles löschen",
+    "warning": "Das lässt sich nicht rückgängig machen. Stelle sicher, dass du eine Sicherung hast, aus der du wiederherstellen kannst, und gib dann zur Bestätigung <0>DELETE</0> ein.",
+    "typeLabel": "Gib DELETE zur Bestätigung ein",
+    "deleted": "Alle Daten gelöscht"
+  }
+}

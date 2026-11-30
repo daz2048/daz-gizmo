@@ -1,0 +1,20 @@
+{
+  "loading": "Завантаження статистики…",
+  "today": "Сьогодні",
+  "studyAll": "Вчитися за всіма колодами",
+  "dueToday": "До повторення сьогодні",
+  "newAvailable": "Доступні нові",
+  "newHint": "у межах сьогоднішнього ліміту",
+  "dayStreak": "Серія днів",
+  "streakExtended": "продовжено сьогодні",
+  "streakKeep": "повторіть сьогодні, щоб її зберегти",
+  "reviewsHeading_one": "Повторення за останні 30 днів (усього: {{count}})",
+  "reviewsHeading_few": "Повторення за останні 30 днів (усього: {{count}})",
+  "reviewsHeading_many": "Повторення за останні 30 днів (усього: {{count}})",
+  "reviewsHeading_other": "Повторення за останні 30 днів (усього: {{count}})",
+  "heatmapLabel": "Повторення за днями, від найстаріших",
+  "dayReviews_one": "{{day}}: кількість повторень: {{count}}",
+  "dayReviews_few": "{{day}}: кількість повторень: {{count}}",
+  "dayReviews_many": "{{day}}: кількість повторень: {{count}}",
+  "dayReviews_other": "{{day}}: кількість повторень: {{count}}"
+}
