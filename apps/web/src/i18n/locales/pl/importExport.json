@@ -20,7 +20,9 @@
       "stale": "Twoja ostatnia kopia zapasowa ma ponad tydzień.",
       "body": "Twoje fiszki są tylko w tej przeglądarce; plik kopii zapasowej to twoja siatka bezpieczeństwa.",
       "backUpNow": "Utwórz kopię teraz",
-      "options": "Opcje kopii zapasowej"
+      "options": "Opcje kopii zapasowej",
+      "remindLater": "Przypomnij mi za 3 dni",
+      "remindFailed": "Nie udało się odłożyć przypomnienia o kopii zapasowej: {{message}}"
     },
     "doneDownloaded": "Kopia zapasowa gotowa ({{items}}), zapisana w pobranych plikach jako {{fileName}}",
     "doneSaved": "Kopia zapasowa gotowa ({{items}}), zapisana jako {{fileName}}",

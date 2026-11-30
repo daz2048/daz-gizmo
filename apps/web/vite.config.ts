@@ -1,5 +1,6 @@
-import { copyFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { copyFileSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vitest/config';
@@ -22,12 +23,64 @@ const spaFallback = (): Plugin => {
   };
 };
 
+const listFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? listFiles(join(dir, entry.name)) : [join(dir, entry.name)],
+  );
+
+/**
+ * Emits `sw.js` (from sw/sw.js) so the built app opens offline. The precache list is the app shell: every emitted file
+ * except the lazily loaded JSON data (the public deck catalogue, cached when first used) and the legacy KaTeX font formats, plus the files in public/. The cache name carries a hash of
+ * that list, so a new build installs a new worker and the old caches are dropped when it takes over.
+ */
+const offlineWorker = (): Plugin => {
+  let publicDir = '';
+  return {
+    name: 'offline-service-worker',
+    apply: 'build',
+    configResolved(config) {
+      publicDir = config.publicDir;
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        const emitted = Object.values(bundle);
+        const publicFiles = publicDir
+          ? listFiles(publicDir).map((f) => relative(publicDir, f))
+          : [];
+        const precache = [
+          ...emitted
+            .filter((file) => !(file.type === 'chunk' && file.facadeModuleId?.endsWith('.json')))
+            .map((file) => file.fileName)
+            .filter((name) => !/KaTeX_.*\.(woff|ttf)$/.test(name)),
+          ...publicFiles,
+        ].sort();
+        const assets = [...emitted.map((file) => file.fileName), ...publicFiles].sort();
+        const source = readFileSync(resolve(import.meta.dirname, 'sw/sw.js'), 'utf8');
+        const index = emitted.find((file) => file.fileName === 'index.html');
+        const indexSource = index?.type === 'asset' ? String(index.source) : '';
+        const version = createHash('sha256')
+          .update(JSON.stringify(precache))
+          .update(source)
+          .update(indexSource)
+          .digest('hex')
+          .slice(0, 12);
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sw.js',
+          source: `self.__BUILD__ = ${JSON.stringify({ version, precache, assets })};\n${source}`,
+        });
+      },
+    },
+  };
+};
+
 // "/" for local use; the Pages build sets VITE_BASE=/daz-gizmo/ (see docs/09-github-pages.md).
 const base = process.env['VITE_BASE'] ?? '/';
 
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss(), spaFallback()],
+  plugins: [react(), tailwindcss(), offlineWorker(), spaFallback()],
   server: {
     // IndexedDB is scoped to the origin, so a different port would silently open an empty
     // database. Fail loudly instead of falling back silently; ./start-gizmo.sh picks another port

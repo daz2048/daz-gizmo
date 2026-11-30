@@ -337,6 +337,7 @@ describe('study settings in backups', () => {
     const db = freshDb();
     await importBundle(db, await makeBundle());
     await setSetting(db, SETTING_KEYS.lastBackupAt, NOW);
+    await setSetting(db, SETTING_KEYS.backupReminderDismissedAt, NOW);
     expect((await buildBackupBundle(db, { now: NOW })).settings).toBeUndefined();
 
     await setSetting(db, SETTING_KEYS.newPerDay, 5);
@@ -348,6 +349,7 @@ describe('study settings in backups', () => {
     const text = serializeBundle(await buildBackupBundle(db, { now: NOW }));
     expect(JSON.parse(text).settings).toEqual({ study: SAVED });
     expect(text).not.toContain('lastBackupAt');
+    expect(text).not.toContain('backupReminderDismissedAt');
   });
 
   it('backup -> delete all data -> restore brings the study settings back', async () => {

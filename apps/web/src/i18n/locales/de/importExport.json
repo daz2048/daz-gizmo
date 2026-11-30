@@ -14,7 +14,9 @@
       "stale": "Deine letzte Sicherung ist über eine Woche alt.",
       "body": "Deine Karten liegen nur in diesem Browser; eine Sicherungsdatei ist dein Sicherheitsnetz.",
       "backUpNow": "Jetzt sichern",
-      "options": "Sicherungsoptionen"
+      "options": "Sicherungsoptionen",
+      "remindLater": "In 3 Tagen erneut erinnern",
+      "remindFailed": "Die Sicherungserinnerung konnte nicht verschoben werden: {{message}}"
     },
     "doneDownloaded": "Sicherung erstellt ({{items}}) in deinen Downloads als {{fileName}}",
     "doneSaved": "Sicherung erstellt ({{items}}) als {{fileName}}",

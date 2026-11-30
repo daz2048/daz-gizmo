@@ -19,6 +19,19 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+  /* Taps act at once; no double-tap-to-zoom delay on controls. */
+  :where(a, button, input, select, textarea, summary, label) {
+    touch-action: manipulation;
+  }
+}
+
+/* Unlayered on purpose: it must beat the `text-sm` utilities. Below 16px iOS Safari zooms the page when a field gets focus. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* Rendered card Markdown (see lib/markdown.ts). */

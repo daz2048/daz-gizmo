@@ -38,9 +38,12 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
 
 1. **Fixed origin**: Vite `server.port = 5173` with `strictPort` (a different port is a different, empty database).
    `./start-gizmo.sh` moves to another port only when 5173 belongs to another program, and warns that the data there is separate.
-2. `navigator.storage.persist()` is requested on first run; Settings shows the status.
+2. `navigator.storage.persist()` is requested on first run (and again when the app is installed); Settings shows the status. A phone is
+   the riskiest place for this: Safari may clear a website's data after weeks unused, so Settings also explains how to add the app to the
+   home screen.
 3. **Backups are first-class**: Settings → Export backup / Restore (schema-versioned JSON). The File System Access API writes into
-   `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when the last backup is > 7 days old.
+   `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when there is no backup or the last backup is
+   > 7 days old; "Remind me in 3 days" temporarily hides it on this device without marking a backup as made.
 4. Backups are committed to the private repo (text only). Working images stay in ignored
    `data/media/<sha256>.<ext>`. Reviewed public deck content is stored content-addressed under
    `imports_gizmo_ai/` and generated as lazy app chunks.
@@ -48,10 +51,20 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
 6. Dexie versioned migrations with a migration test that opens a fixture of each old version.
 7. Future AI (Phase 3): key stored locally, calls go browser → provider (BYOK); no proxy.
 
+## Phones: install and offline
+
+The layout is responsive; touch devices (`@media (pointer: coarse)`, Tailwind `pointer-coarse:`) get 44 px hit areas, 16 px form fields
+(iOS Safari zooms on smaller ones), no keyboard-shortcut hints, full-screen dialogs and, during a study session, a compact top bar, no
+banners and a sticky bottom action bar (`features/study/actionBar.ts`). A manifest and icons make the app installable, and a small
+service worker ([apps/web/sw/sw.js](../apps/web/sw/sw.js), emitted by `offlineWorker` in `vite.config.ts`) precaches the app shell so it opens
+without a connection. It touches only same-origin files, never your cards. Details and the update flow:
+[09-github-pages.md](09-github-pages.md#phones-install-and-offline).
+
 ## Security
 
 Card content originates from a third party and is rendered as HTML: output is always sanitised (DOMPurify) and covered by a test.
-The app makes no network requests, so no card can load anything remote: only `media:` images render (from stored blobs), and every
+The app makes no network requests (the offline service worker only answers same-origin requests from its cache and the network),
+so no card can load anything remote: only `media:` images render (from stored blobs), and every
 other image source, `srcset`, media element and SVG image is stripped and shown as a placeholder. A Content-Security-Policy in
 `apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
 The public-deck catalogue is shipped as static Vite chunks and imported into IndexedDB only after the

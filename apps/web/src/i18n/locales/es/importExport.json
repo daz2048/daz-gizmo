@@ -17,7 +17,9 @@
       "stale": "Tu última copia de seguridad tiene más de una semana.",
       "body": "Tus tarjetas solo viven en este navegador; un archivo de copia de seguridad es tu red de seguridad.",
       "backUpNow": "Hacer copia ahora",
-      "options": "Opciones de copia de seguridad"
+      "options": "Opciones de copia de seguridad",
+      "remindLater": "Recordármelo en 3 días",
+      "remindFailed": "No se pudo posponer el recordatorio de copia de seguridad: {{message}}"
     },
     "doneDownloaded": "Copia de seguridad hecha ({{items}}) en tus descargas como {{fileName}}",
     "doneSaved": "Copia de seguridad hecha ({{items}}) como {{fileName}}",

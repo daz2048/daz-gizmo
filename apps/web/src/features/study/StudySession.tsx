@@ -16,6 +16,7 @@ import { formatDateTime, formatInterval } from '../../lib/format.ts';
 import { isTextEntry, useWindowKeydown } from '../../lib/hooks.ts';
 import { QUESTION_MODES, type StudySettings } from '../settings/studySettings.ts';
 import { applyAnswer, commitAnswer, undoAnswer, type AppliedAnswer } from './answer.ts';
+import { actionBar, keyHint } from './actionBar.ts';
 import { QuestionPanel, judge, type AnswerResult, type Verdict } from './QuestionPanel.tsx';
 import type { QueueItem, StudyQueue } from './queue.ts';
 import {
@@ -214,9 +215,9 @@ export function StudySession({
   const done = view.session.index;
   return (
     <div className="mx-auto max-w-2xl">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-2 md:mb-4">
         <div>
-          <h1 className="text-lg font-semibold">{title}</h1>
+          <h1 className="text-base font-semibold md:text-lg">{title}</h1>
           <p className="text-sm text-slate-600 dark:text-slate-400" data-testid="study-progress">
             {t('header.progress', {
               done,
@@ -405,14 +406,14 @@ function FeedbackPanel({
       <div className="rounded-lg bg-white p-4 dark:bg-slate-900">
         <Markdown md={question.reveal} />
       </div>
-      <div className="flex items-center justify-between gap-2">
+      <div className={`flex items-center justify-between gap-2 ${actionBar}`}>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {t('feedback.nextReview', {
             interval: formatInterval(Math.max(0, feedback.nextDue - now)),
           })}
         </p>
         <Button ref={continueButton} variant="primary" onClick={onContinue}>
-          {t('feedback.continue')} <span className="text-xs opacity-80">(Enter)</span>
+          {t('feedback.continue')} <span className={keyHint}>(Enter)</span>
         </Button>
       </div>
     </div>

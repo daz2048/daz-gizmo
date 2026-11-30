@@ -40,7 +40,7 @@ function Node({ id, title, children }: NodeProps) {
         aria-expanded={open}
         aria-controls={panel}
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 pointer-coarse:py-3 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
       >
         <ChevronRightIcon size={14} className={open ? 'rotate-90' : ''} />
         <span aria-hidden="true" className={`size-3.5 shrink-0 rounded-[4px] ${swatchFor(id)}`} />
@@ -56,7 +56,7 @@ function Node({ id, title, children }: NodeProps) {
 }
 
 const sub =
-  'block truncate rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
+  'block truncate rounded-md px-2 py-1 pointer-coarse:py-2.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
 
 /** The "My decks" tree at the bottom of the sidebar: folders and loose decks, collapsed until opened. */
 export function SidebarDecks({ onNavigate }: { onNavigate?: () => void }) {

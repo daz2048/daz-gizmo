@@ -14,7 +14,9 @@
       "stale": "Your last backup is over a week old.",
       "body": "Your cards live only in this browser; a backup file is your safety net.",
       "backUpNow": "Back up now",
-      "options": "Backup options"
+      "options": "Backup options",
+      "remindLater": "Remind me in 3 days",
+      "remindFailed": "Could not postpone the backup reminder: {{message}}"
     },
     "doneDownloaded": "Backed up {{items}} to your downloads as {{fileName}}",
     "doneSaved": "Backed up {{items}} as {{fileName}}",

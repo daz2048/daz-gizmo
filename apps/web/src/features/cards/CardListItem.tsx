@@ -44,7 +44,7 @@ export const CardListItem = memo(function CardListItem({
     <li
       id={`card-${card.id}`}
       data-testid="card-row"
-      className={`flex gap-3 rounded-lg border bg-white p-3 dark:bg-slate-900 ${
+      className={`flex flex-wrap gap-3 rounded-lg border bg-white p-3 sm:flex-nowrap dark:bg-slate-900 ${
         focused
           ? 'border-indigo-500 ring-2 ring-indigo-400'
           : 'border-slate-200 dark:border-slate-800'
@@ -54,12 +54,12 @@ export const CardListItem = memo(function CardListItem({
         type="button"
         aria-pressed={card.starred}
         aria-label={t(card.starred ? 'list.unstar' : 'list.star', { label })}
-        className="h-fit rounded p-1 text-lg leading-none text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+        className="h-fit rounded p-1 text-lg leading-none text-amber-500 hover:bg-slate-100 pointer-coarse:grid pointer-coarse:size-11 pointer-coarse:place-items-center dark:hover:bg-slate-800"
         onClick={() => onToggleStar(card)}
       >
         {card.starred ? '★' : '☆'}
       </button>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.5rem)]">
         <div className="mb-1 flex flex-wrap items-center gap-2">
           <Badge>{typeLabel(card.type)}</Badge>
           <ScheduleBadge schedule={schedule} now={now} />
@@ -73,7 +73,7 @@ export const CardListItem = memo(function CardListItem({
           </p>
         )}
       </div>
-      <div className="flex flex-wrap items-start justify-end gap-1">
+      <div className="flex flex-wrap items-start justify-end gap-1 max-sm:basis-full">
         <Button size="sm" variant="ghost" onClick={() => onOpen(card)}>
           {editable ? t('list.edit') : t('list.view')}
           <span className="sr-only"> {t('list.cardSuffix', { label })}</span>

@@ -73,6 +73,19 @@ describe('theme preference', () => {
     expect(applyTheme('light')).toBe('light');
     expect(document.documentElement.dataset['theme']).toBe('light');
   });
+
+  it('keeps the browser theme-color in step with the theme', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = '#ffffff';
+    document.head.append(meta);
+    stubDevice(false);
+    applyTheme('dark');
+    expect(meta.content).toBe('#020617');
+    applyTheme('light');
+    expect(meta.content).toBe('#ffffff');
+    meta.remove();
+  });
 });
 
 describe('theme controls', () => {

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { useToast } from '../../components/Toast.tsx';
-import { getSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
+import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useTick } from '../../lib/hooks.ts';
 import { backupStatus, createBackup } from './backup.ts';
@@ -47,19 +47,50 @@ export function useBackupAction() {
   return { run, busy };
 }
 
-/** Stays visible until a backup exists that is less than a week old. */
+const REMIND_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** Reminds about missing or old backups unless temporarily snoozed on this device. */
 export function BackupBanner() {
   const { t } = useTranslation('importExport');
   const db = useDb();
+  const toast = useToast();
   const tick = useTick(60_000);
   const last = useLastBackup();
+  const dismissedAt = useLiveQuery(
+    () => getSetting<number | null>(db, SETTING_KEYS.backupReminderDismissedAt, null),
+    [db],
+  );
   const hasData = useLiveQuery(async () => (await db.decks.count()) > 0, [db]);
   const { run, busy } = useBackupAction();
+  const [snoozing, setSnoozing] = useState(false);
   void tick;
 
-  if (last === undefined || !hasData) return null;
-  const status = backupStatus(last, Date.now());
+  const snooze = async () => {
+    if (snoozing) return;
+    setSnoozing(true);
+    try {
+      await setSetting(db, SETTING_KEYS.backupReminderDismissedAt, Date.now());
+    } catch (e) {
+      toast(
+        t('backup.banner.remindFailed', { message: e instanceof Error ? e.message : String(e) }),
+        'error',
+      );
+    } finally {
+      setSnoozing(false);
+    }
+  };
+
+  if (last === undefined || dismissedAt === undefined || !hasData) return null;
+  const now = Date.now();
+  const status = backupStatus(last, now);
   if (status === 'fresh') return null;
+  if (
+    typeof dismissedAt === 'number' &&
+    Number.isFinite(dismissedAt) &&
+    dismissedAt <= now &&
+    now - dismissedAt < REMIND_AFTER_MS
+  )
+    return null;
 
   return (
     <aside
@@ -75,11 +106,14 @@ export function BackupBanner() {
           {status === 'stale' && last !== null ? `(${formatDateTime(last)}) ` : ''}
           {t('backup.banner.body')}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="primary" disabled={busy} onClick={() => void run()}>
             {t('backup.banner.backUpNow')}
           </Button>
-          <Link to="/settings" className="self-center underline">
+          <Button size="sm" disabled={snoozing} onClick={() => void snooze()}>
+            {t('backup.banner.remindLater')}
+          </Button>
+          <Link to="/settings" className="self-center py-1 underline pointer-coarse:py-3">
             {t('backup.banner.options')}
           </Link>
         </div>

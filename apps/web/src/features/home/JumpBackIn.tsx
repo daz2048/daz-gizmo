@@ -20,7 +20,7 @@ export function JumpBackIn() {
         </h2>
         <Link
           to="/decks"
-          className="text-sm font-medium text-slate-600 hover:underline dark:text-slate-300"
+          className="inline-flex items-center text-sm font-medium text-slate-600 hover:underline pointer-coarse:min-h-11 dark:text-slate-300"
         >
           {t('jumpBackIn.viewAll')}
         </Link>

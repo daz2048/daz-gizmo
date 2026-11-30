@@ -7,18 +7,19 @@ cards** that cannot otherwise be exported.
 
 ## Decisions
 
-| Topic        | Decision                                                                                                    |
-| ------------ | ----------------------------------------------------------------------------------------------------------- |
-| Architecture | Browser-only: React + IndexedDB, no server                                                                  |
-| AI features  | Deferred. MVP is manual cards + import + spaced repetition                                                  |
-| Scraper      | Playwright tool the user runs with their own login (read-only, own decks, throttled) + an official request  |
-| Private data | `data/bundles` and `data/backups` are committed; raw/media/profile/session data are not                     |
-| Gizmo import | Dated, lossless deck-owned snapshots in `imports_gizmo_ai`; `ExportBundle v5` remains the app import format |
-| Scope        | PC web only, no accounts/friends/social; an offline, bundled public-deck catalogue is allowed               |
+| Topic        | Decision                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture | Browser-only: React + IndexedDB, no server                                                                                                  |
+| AI features  | Deferred. MVP is manual cards + import + spaced repetition                                                                                  |
+| Scraper      | Playwright tool the user runs with their own login (read-only, own decks, throttled) + an official request                                  |
+| Private data | `data/bundles` and `data/backups` are committed; raw/media/profile/session data are not                                                     |
+| Gizmo import | Dated, lossless deck-owned snapshots in `imports_gizmo_ai`; `ExportBundle v5` remains the app import format                                 |
+| Scope        | PC first, and usable on a phone as an installable web app; no accounts/friends/social; an offline, bundled public-deck catalogue is allowed |
 
 ## Non-goals
 
-Friends, leagues, XP, Monster Hunt, Gizmo Live (multiplayer), mobile apps, accounts/auth/multi-user, payments, public deck
+Friends, leagues, XP, Monster Hunt, Gizmo Live (multiplayer), native mobile apps (the installable web app is in scope, see
+[09-github-pages.md](09-github-pages.md#phones-install-and-offline)), accounts/auth/multi-user, payments, public deck
 publishing/marketplace, any server-side component, cross-device sync. The bundled public-deck catalogue is local static
 content, not sharing or a network-backed service.
 

@@ -4,6 +4,8 @@ import { assertPlaywrightBrowsers } from './playwright.preflight.ts';
 /**
  * `E2E_TARGET=preview` serves the production build with `vite preview` on port 4173, the artifact that ships.
  * The default is the dev server on port 5173, the fixed origin the app uses day to day.
+ * Specs tagged `@mobile` run only in the `mobile` project (a Pixel 7: small touch screen, coarse pointer); every other
+ * spec runs in the desktop `chromium` project.
  * `E2E_BROWSERS=cross` adds Firefox and WebKit, which run only specs tagged `@core` (install them first with
  * `./bootstrap --cross`); they exercise the download fallback, since neither has the
  * File System Access API.
@@ -42,7 +44,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', grepInvert: /@mobile/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', grep: /@mobile/, use: { ...devices['Pixel 7'] } },
     ...(cross
       ? [
           { name: 'firefox', grep: /@core/, use: { ...devices['Desktop Firefox'] } },
