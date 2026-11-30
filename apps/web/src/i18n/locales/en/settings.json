@@ -71,10 +71,15 @@
     "restore": "Restore from backup…",
     "help": "Backups are JSON files you can keep in git or cloud storage. Restoring replaces all current data."
   },
+  "export": {
+    "title": "Export for other apps",
+    "intro": "Copy your cards to an Anki package, Anki text or a CSV file. This is not a backup: schedules and review history stay here. Use Back up above for a complete copy.",
+    "open": "Export cards…"
+  },
   "import": {
     "title": "Import",
-    "intro": "Import a bundle exported from Gizmo. Importing the same file again never creates duplicates.",
-    "bundle": "Import bundle…",
+    "intro": "Import a bundle exported from Gizmo, a CSV, TSV or Anki text file, or an Anki deck package (.apkg). Importing the same file again never creates duplicates.",
+    "bundle": "Import file…",
     "loadFolder": "Load media folder…",
     "loadFiles": "Load media files…",
     "matchHelp": "Images are matched by their <0/> file names, e.g. from <1/>.",

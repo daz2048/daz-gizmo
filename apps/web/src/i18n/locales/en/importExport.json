@@ -42,8 +42,10 @@
     "title": {
       "restore": "Restore from backup",
       "catalog": "Import public deck",
-      "bundle": "Import bundle"
+      "bundle": "Import bundle",
+      "unsupported": "Cannot import this file"
     },
+    "close": "Close",
     "cancel": "Cancel",
     "working": "Working…",
     "replaceAll": "Replace all data",
@@ -88,7 +90,117 @@
   },
   "errors": {
     "noFile": "No bundle or file was selected.",
-    "notJson": "The file is not valid JSON."
+    "notJson": "The file is not valid JSON.",
+    "unsupported": {
+      "colpkg": "This is a whole Anki collection (.colpkg). Importing it would replace everything in Anki, so it is not supported. In Anki, export a single deck as an Anki deck package (.apkg) instead.",
+      "sqlite": "This is an Anki collection database. Export a deck as an Anki deck package (.apkg) or as Notes in Plain Text instead.",
+      "binary": "This file is not a bundle, an Anki package or a text file, so it cannot be read."
+    },
+    "apkg": {
+      "notApkg": "This file is not a readable Anki package.",
+      "modern": "This package uses Anki\u2019s newer format. In Anki, export the deck again with \u201cSupport older Anki versions\u201d ticked.",
+      "noCollection": "This package has no Anki collection inside, so there is nothing to import.",
+      "tooBig": "This package is too large to read here (over 1 GB unpacked).",
+      "unreadable": "The collection inside this package could not be read. Export the deck again with \u201cSupport older Anki versions\u201d ticked."
+    }
+  },
+  "text": {
+    "title": "Import cards from text",
+    "separator": {
+      "label": "Separator between columns",
+      "auto": "Detect automatically",
+      "tab": "Tab",
+      "comma": "Comma",
+      "semicolon": "Semicolon",
+      "pipe": "Vertical bar",
+      "custom": "Custom text",
+      "customLabel": "Separator text"
+    },
+    "header": "First row holds column names",
+    "html": "Fields contain HTML",
+    "choice": {
+      "auto": "Detect automatically",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "columns": {
+      "question": "Question column",
+      "answer": "Answer column",
+      "deck": "Deck column",
+      "none": "None",
+      "column": "column {{n}}"
+    },
+    "deckName": "Deck for rows without a deck",
+    "deckNameHint": "Use A::B in a deck column for a deck inside a folder.",
+    "preview": "First cards",
+    "noCards": "No cards were found. Check the separator and the question column.",
+    "error": "This text could not be read: {{message}}",
+    "newCardsNote": "Cards start as new. Schedules and review history are not part of a text file."
+  },
+  "paste": {
+    "title": "Paste cards",
+    "label": "Cards, one per line",
+    "hint": "A question and its answer on each line, separated by a tab, comma or semicolon. A spreadsheet selection, a Quizlet export or an Anki text export all work.",
+    "continue": "Continue",
+    "sourceName": "Pasted text",
+    "defaultDeck": "Pasted cards"
+  },
+  "apkg": {
+    "title": "Import Anki package",
+    "newCardsNote": "Cards start as new: Anki\u2019s due dates and review history are not imported.",
+    "noCards": "This package has {{n}} notes, but none of a type that can be imported."
+  },
+  "notes": {
+    "heading": "Left out or changed",
+    "hintsDropped": "{{n}} cloze hints were dropped (blanks here have no hints).",
+    "soundsDropped": "{{n}} sound clips were dropped.",
+    "imagesMissing": "{{n}} images were left out because their files are not available.",
+    "tablesFlattened": "{{n}} tables were turned into lines of text.",
+    "emptyRows": "{{n}} rows or notes without a question were skipped.",
+    "reversedOneWay": "{{n}} reversed notes were read as one card, front to back.",
+    "skippedNoteType": "{{n}} notes of type \u201c{{type}}\u201d were skipped (not supported)."
+  },
+  "export": {
+    "title": "Export cards for other apps",
+    "open": "Export…",
+    "button": "Export",
+    "counting": "Counting cards…",
+    "done": "Exported {{cards}} as {{name}}",
+    "failed": "Export failed: {{message}}",
+    "scope": {
+      "label": "What to export",
+      "all": "Everything"
+    },
+    "format": {
+      "label": "Format",
+      "apkg": {
+        "label": "Anki deck package (.apkg)",
+        "hint": "Opens in Anki with your decks, folders and images. Cards start as new."
+      },
+      "anki-text": {
+        "label": "Anki notes in plain text (.txt)",
+        "hint": "Tab separated, with headers Anki reads. No images."
+      },
+      "csv": {
+        "label": "CSV (.csv)",
+        "hint": "For spreadsheets and other flashcard apps. Importable here too. No images."
+      }
+    },
+    "summary": "{{cards}} in {{decks}} will be exported.",
+    "degraded": "These cards have no Anki equivalent and leave as plain question and answer notes:",
+    "types": {
+      "true_false": "{{n}} true/false",
+      "multi_select": "{{n}} multi-select",
+      "order_items": "{{n}} put-in-order",
+      "match_pairs": "{{n}} matching",
+      "image_question": "{{n}} image questions"
+    },
+    "images": {
+      "included": "Images included: {{n}} of {{total}}.",
+      "notInText": "{{total}} images are not included in a text file. Use the Anki package to keep them."
+    },
+    "archivedLeftOut": "{{n}} archived decks are left out.",
+    "notCarried": "Schedules and review history are not exported. For a complete copy use Back up in Settings."
   },
   "warnings": {
     "mediaBadBase64": "media {{id}}: embedded data is not valid base64, bytes not imported",

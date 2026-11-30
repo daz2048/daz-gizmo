@@ -3,6 +3,18 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.27.0 — Import from Anki, CSV and pasted text; export for other apps
+
+_2026-11-30 · PR #27_
+
+- Import a CSV, TSV, Anki "Notes in Plain Text" or Quizlet text file, or paste lines on Home. The separator, columns and header are detected and can be
+  changed, and a preview shows the first cards and anything left out.
+- Import an Anki deck package (`.apkg`, exported with "Support older Anki versions") with its decks, folders and images. Cards start as new.
+- Anki cloze deletions become fill-in cards with every blank highlighted. Importing the same file again changes nothing.
+- Export all cards, a folder or a deck as an Anki package, Anki text or CSV from Settings or the deck and folder pages. The preview says which cards
+  are simplified. Schedules and history are not exported; a backup is still the complete copy.
+- The new labels fall back to English in the other five languages until they are translated (B22).
+
 ## 0.26.0 — Palettes, animated scenery and optional weather
 
 _2026-11-30 · PR #26_

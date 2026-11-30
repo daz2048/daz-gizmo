@@ -20,7 +20,7 @@ function renderMath(tex: string, displayMode: boolean): string {
 }
 
 /** `==text==`, using the same rule as core's parser: no whitespace just inside the markers. */
-const highlight: TokenizerAndRendererExtension = {
+export const highlight: TokenizerAndRendererExtension = {
   name: 'highlight',
   level: 'inline',
   start: (src) => src.indexOf('=='),
@@ -39,7 +39,7 @@ const highlight: TokenizerAndRendererExtension = {
   },
 };
 
-const mathDisplay: TokenizerAndRendererExtension = {
+export const mathDisplay: TokenizerAndRendererExtension = {
   name: 'mathDisplay',
   level: 'inline',
   start: (src) => src.indexOf('$$'),
@@ -51,7 +51,7 @@ const mathDisplay: TokenizerAndRendererExtension = {
 };
 
 // Pandoc's rule keeps prices like "$5 and $6" out of math: no space inside the dollars, no digit after.
-const mathInline: TokenizerAndRendererExtension = {
+export const mathInline: TokenizerAndRendererExtension = {
   name: 'mathInline',
   level: 'inline',
   start: (src) => src.indexOf('$'),

@@ -1,6 +1,6 @@
 # B13 — Import automation: find new exports, load images, restore from a folder
 
-**Status:** To do · **Priority:** P2 · **Size:** M · **Depends on:** [B12](B12-automatic-backups-and-restore-safety.md) S3 (linked folder) for I1 and I2; I3 is independent · **Related:** [B4](B04-csv-tsv-import-and-export.md), [B12](B12-automatic-backups-and-restore-safety.md) S6 (restore from folder)
+**Status:** To do · **Priority:** P2 · **Size:** M · **Depends on:** [B12](B12-automatic-backups-and-restore-safety.md) S3 (linked folder) for I1 and I2; I3 is independent · **Related:** [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B12](B12-automatic-backups-and-restore-safety.md) S6 (restore from folder)
 
 **Pick-up contract.** Same as [B12](B12-automatic-backups-and-restore-safety.md): read [AGENTS.md](../../AGENTS.md) and
 [03-data-model.md](../../docs/03-data-model.md), one slice per PR, no commit or push without approval, `npm run verify` green. No `ExportBundle` or Dexie
@@ -62,7 +62,7 @@ silently). Re-running anything is harmless because import is already idempotent 
 ## Not in scope
 
 Importing from a URL or any network source; scheduling the Gizmo exporter; auto-overwrite of local edits (`overwrite` stays a deliberate
-choice in the dialog); `.apkg`, CSV and Anki text import ([B4](B04-csv-tsv-import-and-export.md), [B14](B14-anki-package-apkg.md)).
+choice in the dialog); `.apkg`, CSV and Anki text import ([B4](../partially-done/B04-csv-tsv-import-and-export.md), [B14](../partially-done/B14-anki-package-apkg.md)).
 
 ## Progress log
 

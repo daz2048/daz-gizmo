@@ -18,6 +18,7 @@ import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
 import { getSearchIndex, searchIndex } from '../search/searchIndex.ts';
 import { DeckActions } from './DeckActions.tsx';
+import { ExportButton } from '../importExport/ExportDialog.tsx';
 import { DeckTrail, StudyDeckButton } from './DeckNavigation.tsx';
 import { buildDeckTree, folderTrail } from './tree.ts';
 
@@ -164,6 +165,7 @@ export function DeckPage() {
         </div>
         <div className="flex gap-2">
           <Button onClick={() => setDialog({ kind: 'edit' })}>{t('deck.addCard')}</Button>
+          <ExportButton scope={{ kind: 'deck', id: deck.id }} />
           <StudyDeckButton to={`/study/${deck.id}`} cards={cards.length} />
         </div>
       </header>

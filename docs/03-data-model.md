@@ -122,3 +122,25 @@ Version history (a change to the contract needs a bump and a migration in `parse
 
 Files written before a bump (v1 to v5 backups and exports) stay importable. Everything written now is v6, so an older build of the app
 cannot read a new backup.
+
+## Importing from other formats
+
+CSV/TSV, Anki "Notes in Plain Text", pasted lines and Anki `.apkg` packages are **not** new bundle sources. Each is converted in the browser to an
+in-memory `ExportBundle` (content only: no schedules, so every card starts as new) and goes through `validateBundle`, the import preview and
+`importBundle`, so merge, overwrite, "deleted here" handling, images and the import-run record all work as for a bundle. The run's `source` is `text` or
+`anki-apkg`. Nothing in the schema or Dexie changed.
+
+- **Ids and re-import.** Foreign items have no `origin` (it only allows `gizmo`), so ids are deterministic instead (`importId` in
+  `packages/core/src/importing/ids.ts`): a card from an Anki GUID (or a `guid` column) gets `hash(guid)`, any other card
+  `hash(deck path, question text)` plus its repeat number, and decks and folders `hash(path)`. Importing the same file again matches by id and
+  leaves everything alone; **Overwrite** updates; cards deleted here stay deleted. Editing a question text in the file creates a new card unless a GUID is present.
+- **Decks.** `A::B::C` becomes folders `A` and `B` with deck `C`; a path that is both a folder and holds cards gets a deck of the same name inside the folder.
+  Rows without a deck go to the file name, or the name typed in the dialog.
+- **Mapping.** Basic notes (two fields, or Front and Back) become `qa`; cloze notes become `fill_blanks` with every `{{cN::x::hint}}` as one `==x==`
+  highlight (nested clozes keep the outer one, hints are dropped and counted); Anki's `marked` tag becomes `starred`. HTML fields become Markdown by a
+  tokenizer that never emits HTML (scripts, handlers and unknown tags are dropped; MathJax `\(…\)` becomes `$…$`; sounds and unavailable images are dropped
+  and counted). Other note types are skipped and listed by name, never guessed; the modern `.anki21b` package is refused.
+- **Export** (`planAnkiExport` in `packages/core/src/importing/export.ts`) is the reverse: `qa` and `fill_blanks` map cleanly (highlights become
+  `{{c1::…}}`, all on one number, so the card stays the unit); true/false, multi-select, order, match and image questions leave as Basic notes of their
+  question and solution and are counted in the preview; `starred` becomes `marked`; the card id (or Gizmo id) is the note GUID. Schedules, history and
+  deletions are never exported; it is interchange, not a backup.

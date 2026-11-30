@@ -235,10 +235,15 @@ export const AREAS: Record<string, Area> = {
     e2e: ['deletion-safety', 'migration'],
   },
   'import-export': {
-    source: ['apps/web/src/features/importExport', 'apps/web/src/features/publicDecks'],
-    unit: web('importExport', 'backupBanner', 'publicDecks'),
+    source: [
+      'apps/web/src/features/importExport',
+      'apps/web/src/features/publicDecks',
+      'packages/core/src/importing',
+      'apps/web/src/lib/ankiHtml.ts',
+    ],
+    unit: web('importExport', 'backupBanner', 'publicDecks', 'importFormats', 'exportFormats'),
     alsoRun: ['mascots'],
-    e2e: ['roundtrip', 'import-edge', 'local-images', 'public-catalog'],
+    e2e: ['roundtrip', 'import-edge', 'local-images', 'public-catalog', 'import-formats'],
   },
   study: {
     source: ['apps/web/src/features/study'],

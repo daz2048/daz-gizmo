@@ -43,8 +43,8 @@ Appearance: palettes (four light, four dark), a plain, gradient or animated scen
 ([B15](../backlog/partially-done/B15-themes-and-weather-scenery.md)); following the sun for light/dark and the polish pass remain.
 
 Remaining: automatic, verified backups with restore safety and import automation (B12, B13; ahead of importing real data); image-question
-editor and study kind (label editor); print/PDF; offline awareness popups (B18);
-CSV/TSV import (Quizlet/Anki text) and Anki-friendly CSV export, optional `.apkg` (B14); notes; star/move/bulk edit.
+editor and study kind (label editor); print/PDF; offline awareness popups (B18); notes; star/move/bulk edit.
+Built: CSV/TSV, Anki text, pasted-line and Anki `.apkg` import, and Anki text, CSV and `.apkg` export (B4, B14; a real-Anki check is yours).
 
 ## Phase 3 — Optional AI (BYOK, browser → provider)
 
