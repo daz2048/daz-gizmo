@@ -16,7 +16,8 @@ import type { CardRow } from '../../db/types.ts';
 import { useDebounced, useTick } from '../../lib/hooks.ts';
 import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
-import { getSearchIndex, searchIndex } from '../search/searchIndex.ts';
+import { matchingCardIds } from '../search/searchIndex.ts';
+import { useSearchIndex } from '../search/useSearchIndex.ts';
 import { DeckActions } from './DeckActions.tsx';
 import { ExportButton } from '../importExport/ExportDialog.tsx';
 import { DeckTrail, StudyDeckButton } from './DeckNavigation.tsx';
@@ -67,22 +68,16 @@ export function DeckPage() {
     [db, deckId],
   );
 
+  // The index is only watched and built while there is something to filter by.
+  const index = useSearchIndex(debounced.trim() !== '');
   useEffect(() => {
     const q = debounced.trim();
     if (!q) {
       setMatches(null);
       return;
     }
-    let cancelled = false;
-    void getSearchIndex(db).then((index) => {
-      if (cancelled) return;
-      const hits = searchIndex(index, q, { deckId, limit: 10_000 });
-      setMatches(new Set(hits.flatMap((h) => (h.cardId ? [h.cardId] : []))));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [db, debounced, deckId, cards]);
+    if (index) setMatches(matchingCardIds(index, q, deckId));
+  }, [index, debounced, deckId]);
 
   const filtered = useMemo(
     () => (cards && matches ? cards.filter((c) => matches.has(c.id)) : cards),

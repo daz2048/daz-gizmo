@@ -1,7 +1,7 @@
 import { emptyBundle, type ExportBundle } from '@julia-studyfox/core';
 import { describe, expect, it } from 'vitest';
 import { countsPerDeck } from '../src/db/index.ts';
-import { getSearchIndex, searchIndex } from '../src/features/search/searchIndex.ts';
+import { getSearchIndex, searchGrouped } from '../src/features/search/searchIndex.ts';
 import { loadHomeStats } from '../src/features/stats/stats.ts';
 import { importBundle } from '../src/features/importExport/importBundle.ts';
 import { buildBackupBundle } from '../src/features/importExport/backup.ts';
@@ -75,7 +75,7 @@ describe('2000+ cards', () => {
     expect(stats.dueNow).toBe(queue.dueCount);
 
     const index = await timed('search index', () => getSearchIndex(db), 5_000);
-    expect(searchIndex(index, 'term7x12')[0]?.cardId).toBe('c7-12');
+    expect(searchGrouped(index, 'term7x12').cards[0]?.cardId).toBe('c7-12');
 
     const backup = await timed('backup', () => buildBackupBundle(db, { now: NOW }), 5_000);
     expect(backup.cards).toHaveLength(2200);

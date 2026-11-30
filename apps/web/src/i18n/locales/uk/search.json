@@ -3,7 +3,9 @@
   "label": "Шукати серед карток і колод",
   "placeholder": "Шукати серед карток і колод",
   "hint": "Введіть запит, щоб шукати серед усіх карток і колод.",
+  "hintIn": "Введіть запит, щоб шукати в: {{deck}}.",
   "noResults": "Немає результатів для «{{query}}».",
+  "noResultsIn": "Немає результатів для «{{query}}» у: {{deck}}.",
   "resultCount_one": "{{count}} результат",
   "resultCount_few": "{{count}} результати",
   "resultCount_many": "{{count}} результатів",
@@ -12,6 +14,18 @@
     "deck": "Колода",
     "card": "Картка"
   },
-  "inDeck": "у: {{deck}}",
-  "inUnknownDeck": "у колоді"
+  "section": {
+    "decks": "Колоди ({{n}})",
+    "cards": "Картки ({{n}})"
+  },
+  "showMore": "Показати більше (залишилося: {{remaining}})",
+  "badge": {
+    "archived": "В архіві",
+    "image": "Зображення"
+  },
+  "inPath": "у: {{path}}",
+  "scope": {
+    "in": "Пошук у: {{deck}}",
+    "everywhere": "Шукати всюди"
+  }
 }

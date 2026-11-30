@@ -1,171 +1,375 @@
-import { cardFace, cardSearchText, stripHighlights } from '@julia-studyfox/core';
-import MiniSearch from 'minisearch';
+import Dexie, { liveQuery } from 'dexie';
+import {
+  cardFace,
+  cardMarkdown,
+  cardSearchText,
+  extractMediaIds,
+  plainText,
+} from '@julia-studyfox/core';
+import MiniSearch, { type SearchResult } from 'minisearch';
 import type { AppDb } from '../../db/dexie.ts';
+import type { CardRow, DeckRow, FolderRow } from '../../db/types.ts';
+import { buildDeckTree, type FolderNode, type TreeNode } from '../decks/tree.ts';
+import { flatten, matchSnippet, shorten, termOf, tokenize } from './searchText.ts';
+
+/** A folder's key, as used in a result's `within` list and in a search address's `?in=`. */
+export const folderKey = (id: string) => `folder:${id}`;
+export const deckKey = (id: string) => `deck:${id}`;
+
+/** Where a result lives, worked out once per index from the tree the deck pages show. */
+export interface Place {
+  /** The page it opens: a folder page, or a deck page. */
+  href: string;
+  /** Titles from the top level down to this place, itself last. */
+  trail: string[];
+  /** This place and every folder above it, so a scope matches everything beneath it. */
+  within: string[];
+  archived: boolean;
+}
 
 export interface SearchDoc {
   id: string;
-  kind: 'card' | 'deck';
-  deckId: string;
+  kind: 'deck' | 'card';
+  /** Key of the place the result lives in. */
+  place: string;
+  deckId?: string;
   cardId?: string;
   title: string;
+  /** Searched along with the title. */
   text: string;
+  /** What the snippet is cut from. */
+  body: string;
+  image?: boolean;
 }
 
-export type SearchIndex = MiniSearch<SearchDoc>;
+export interface SearchIndex {
+  mini: MiniSearch<SearchDoc>;
+  places: ReadonlyMap<string, Place>;
+}
 
 export interface SearchHit {
   id: string;
-  kind: 'card' | 'deck';
-  deckId: string;
+  kind: 'deck' | 'card';
+  href: string;
+  deckId?: string;
   cardId?: string;
   title: string;
   snippet: string;
-  /** Indexed words the query matched (lower case); `highlightSegments` marks them. */
+  /** Titles above the result, top level first: the ancestors of a deck, the deck (and folders) holding a card. */
+  path: string[];
+  hasImage: boolean;
+  archived: boolean;
+  /** Indexed words the query matched (folded); `highlightSegments` marks them. */
   terms: string[];
   score: number;
 }
 
-export interface Segment {
-  text: string;
-  match: boolean;
+export interface GroupedHits {
+  decks: SearchHit[];
+  cards: SearchHit[];
+  /** How many matched in all, whatever the limits cut. */
+  deckTotal: number;
+  cardTotal: number;
 }
 
-const SNIPPET_LENGTH = 140;
-/** How much text a snippet keeps before the first match when it has to start mid-text. */
-const SNIPPET_LEAD = 40;
+const TITLE_LENGTH = 100;
+export const DECK_LIMIT = 20;
+export const CARD_LIMIT = 50;
 
-const flatten = (s: string) => s.replace(/\s+/g, ' ').trim();
-
-const shorten = (s: string, n: number) => {
-  const flat = flatten(s);
-  return flat.length > n ? `${flat.slice(0, n - 1)}…` : flat;
-};
-
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** Whole-word matcher for indexed terms; word edges follow MiniSearch's tokenizer (spaces and punctuation). */
-function termPattern(terms: readonly string[]): RegExp | null {
-  const words = [...new Set(terms.filter(Boolean))].sort((a, b) => b.length - a.length);
-  if (words.length === 0) return null;
-  const edge = '\\s\\p{Z}\\p{P}';
-  return new RegExp(
-    `(?<=^|[${edge}])(?:${words.map(escapeRegExp).join('|')})(?=$|[${edge}])`,
-    'giu',
-  );
-}
-
-/** Splits text into plain and matched parts so the UI can mark matches without injecting HTML. */
-export function highlightSegments(text: string, terms: readonly string[]): Segment[] {
-  const pattern = termPattern(terms);
-  if (!pattern || !text) return text ? [{ text, match: false }] : [];
-  const segments: Segment[] = [];
-  let last = 0;
-  for (const m of text.matchAll(pattern)) {
-    if (m.index > last) segments.push({ text: text.slice(last, m.index), match: false });
-    segments.push({ text: m[0], match: true });
-    last = m.index + m[0].length;
-  }
-  if (last < text.length) segments.push({ text: text.slice(last), match: false });
-  return segments;
-}
-
-/** A snippet of at most `length` characters that shows the first matched term, cut at word edges. */
-export function matchSnippet(
-  text: string,
-  terms: readonly string[],
-  length: number = SNIPPET_LENGTH,
-): string {
-  const flat = flatten(text);
-  if (flat.length <= length) return flat;
-  const pattern = termPattern(terms);
-  const first = pattern ? pattern.exec(flat) : null;
-  if (!first || first.index + first[0].length <= length - 1) return shorten(flat, length);
-  let start = Math.max(0, first.index - SNIPPET_LEAD);
-  const space = flat.lastIndexOf(' ', start);
-  if (space > 0 && first.index - space <= SNIPPET_LEAD * 2) start = space + 1;
-  if (start === 0) return shorten(flat, length);
-  const room = length - 1;
-  if (start + room >= flat.length) return `…${flat.slice(start)}`;
-  return `…${flat.slice(start, start + room - 1)}…`;
-}
-
-export function createIndex(): SearchIndex {
+function createMini(): MiniSearch<SearchDoc> {
   return new MiniSearch<SearchDoc>({
     fields: ['title', 'text'],
-    storeFields: ['kind', 'deckId', 'cardId', 'title', 'text'],
-    searchOptions: { prefix: true, fuzzy: 0.2, combineWith: 'AND', boost: { title: 2 } },
+    storeFields: ['kind', 'place', 'deckId', 'cardId', 'title', 'body', 'image'],
+    tokenize,
+    processTerm: termOf,
+    searchOptions: {
+      combineWith: 'AND',
+      boost: { title: 2 },
+      // The word being typed may be unfinished; earlier words only if they are not tiny ("a", "of").
+      prefix: (term, i, terms) => i === terms.length - 1 || term.length > 2,
+      fuzzy: (term) => (term.length >= 8 ? 2 : term.length >= 5 ? 1 : false),
+    },
   });
 }
 
-export async function buildSearchIndex(db: AppDb): Promise<SearchIndex> {
-  const [decks, cards] = await Promise.all([db.decks.toArray(), db.cards.toArray()]);
-  const index = createIndex();
-  const docs: SearchDoc[] = [
-    ...decks.map((d) => ({
-      id: `deck:${d.id}`,
-      kind: 'deck' as const,
-      deckId: d.id,
-      title: d.title,
-      text: d.description ?? '',
-    })),
-    ...cards.map((c) => ({
-      id: `card:${c.id}`,
-      kind: 'card' as const,
-      deckId: c.deckId,
-      cardId: c.id,
-      title: shorten(stripHighlights(cardFace(c).front), 100),
-      text: cardSearchText(c),
-    })),
-  ];
-  await index.addAllAsync(docs, { chunkSize: 500 });
-  return index;
+function cardDoc(card: CardRow, place: string): SearchDoc {
+  const front = flatten(plainText(cardFace(card).front));
+  const text = cardSearchText(card);
+  const flatText = flatten(text);
+  // When the title shows the whole front, the snippet carries only the rest, so nothing is said twice.
+  const frontIsTitle = front !== '' && front.length <= TITLE_LENGTH && flatText.startsWith(front);
+  const image =
+    card.type === 'image_question' ||
+    cardMarkdown(card).some((md) => extractMediaIds(md).length > 0);
+  return {
+    id: `card:${card.id}`,
+    kind: 'card',
+    place,
+    deckId: card.deckId,
+    cardId: card.id,
+    title: shorten(front, TITLE_LENGTH),
+    text,
+    body: frontIsTitle ? flatText.slice(front.length).trim() : flatText,
+    ...(image ? { image: true } : {}),
+  };
 }
 
-interface Cached {
-  index?: Promise<SearchIndex>;
-}
-const caches = new WeakMap<AppDb, Cached>();
+/** The index of what the deck pages show, built from rows already read (so it never holds a transaction open). */
+async function indexRows(
+  folders: readonly FolderRow[],
+  decks: readonly DeckRow[],
+  cards: readonly CardRow[],
+): Promise<SearchIndex> {
+  const tree = buildDeckTree(
+    folders,
+    decks.filter((d) => d.archivedAt === undefined),
+  );
+  const places = new Map<string, Place>();
+  const docs: SearchDoc[] = [];
 
-function cacheFor(db: AppDb): Cached {
-  let cache = caches.get(db);
-  if (!cache) {
-    cache = {};
-    caches.set(db, cache);
-    const dirty = () => {
-      delete cache?.index;
+  const addDeck = (deck: DeckRow, parent: Place | undefined, archived: boolean) => {
+    const key = deckKey(deck.id);
+    places.set(key, {
+      href: `/decks/${deck.id}`,
+      trail: [...(parent?.trail ?? []), deck.title],
+      within: [...(parent?.within ?? []), key],
+      archived,
+    });
+    const description = deck.description ?? '';
+    docs.push({
+      id: key,
+      kind: 'deck',
+      place: key,
+      title: deck.title,
+      text: description,
+      body: description,
+    });
+  };
+
+  const addFolder = (node: FolderNode, parent: Place | undefined) => {
+    const key = folderKey(node.id);
+    const place: Place = {
+      href: `/folders/${node.id}`,
+      trail: [...(parent?.trail ?? []), node.title],
+      within: [...(parent?.within ?? []), key],
+      archived: false,
     };
-    for (const table of [db.cards, db.decks]) {
-      table.hook('creating', dirty);
-      table.hook('updating', dirty);
-      table.hook('deleting', dirty);
+    places.set(key, place);
+    const own = node.ownDeck;
+    if (own) {
+      // The folder's own cards belong to it: they share its trail, and its title (which can be edited
+      // separately) is searchable too.
+      places.set(deckKey(own.id), {
+        href: `/decks/${own.id}`,
+        trail: place.trail,
+        within: [...place.within, deckKey(own.id)],
+        archived: false,
+      });
     }
+    const description = own?.description ?? '';
+    docs.push({
+      id: key,
+      kind: 'deck',
+      place: key,
+      title: node.title,
+      text: [own && own.title !== node.title ? own.title : '', description]
+        .filter(Boolean)
+        .join('\n'),
+      body: description,
+    });
+    for (const child of node.children) visit(child, place);
+  };
+
+  const visit = (node: TreeNode, parent: Place | undefined) =>
+    node.kind === 'folder' ? addFolder(node, parent) : addDeck(node.deck, parent, false);
+
+  for (const root of tree.roots) visit(root, undefined);
+  // Archived decks stay searchable, marked as such; the tree leaves them out like every page does.
+  for (const deck of decks) {
+    if (deck.archivedAt === undefined) continue;
+    addDeck(deck, deck.folderId ? places.get(folderKey(deck.folderId)) : undefined, true);
   }
-  return cache;
+
+  for (const card of cards) {
+    const place = deckKey(card.deckId);
+    // A card whose deck is gone cannot be opened from anywhere.
+    if (places.has(place)) docs.push(cardDoc(card, place));
+  }
+
+  const mini = createMini();
+  await mini.addAllAsync(docs, { chunkSize: 500 });
+  return { mini, places };
 }
 
-/** Built on first use and reused until a card or deck changes. */
+export async function buildSearchIndex(db: AppDb): Promise<SearchIndex> {
+  const [folders, decks, cards] = await db.transaction('r', db.folders, db.decks, db.cards, () =>
+    Promise.all([db.folders.toArray(), db.decks.toArray(), db.cards.toArray()]),
+  );
+  return indexRows(folders, decks, cards);
+}
+
+interface Store {
+  /** The index, or the build in flight. Dropped as soon as a folder, deck or card changes. */
+  index?: Promise<SearchIndex>;
+  /** Raised when the database reports a change, so screens showing results refresh. */
+  version: number;
+  listeners: Set<() => void>;
+  /** Watches the three tables while a screen is subscribed; `ready` is its first reading. */
+  watcher?: { ready: Promise<void>; stop: () => void };
+}
+
+const stores = new WeakMap<AppDb, Store>();
+
+function storeFor(db: AppDb): Store {
+  const known = stores.get(db);
+  if (known) return known;
+  const store: Store = { version: 0, listeners: new Set() };
+  stores.set(db, store);
+  // Same-tab writes drop the index at once, so a search right after a write never sees old data. The
+  // callbacks return nothing on purpose: Dexie would read a value as a new key or as extra changes.
+  const drop = () => {
+    store.index = undefined;
+  };
+  for (const table of [db.folders, db.decks, db.cards]) {
+    table.hook('creating', drop);
+    table.hook('updating', drop);
+    table.hook('deleting', drop);
+  }
+  db.on('close', () => {
+    store.watcher?.stop();
+    drop();
+  });
+  return store;
+}
+
+/**
+ * Hooks only see this tab's writes. While a screen is subscribed, a live query on the three tables also reports
+ * writes from other tabs, once they are committed. Its first reading marks the moment from which no change can
+ * be missed, so a build waits for it.
+ */
+function watch(db: AppDb, store: Store): NonNullable<Store['watcher']> {
+  if (store.watcher) return store.watcher;
+  let ready!: () => void;
+  const first = new Promise<void>((resolve) => {
+    ready = resolve;
+  });
+  let reading = true;
+  const subscription = liveQuery(() =>
+    Promise.all([db.folders.count(), db.decks.count(), db.cards.count()]),
+  ).subscribe({
+    next: () => {
+      if (reading) {
+        reading = false;
+        ready();
+        return;
+      }
+      store.index = undefined;
+      store.version += 1;
+      for (const listener of store.listeners) listener();
+    },
+    // A watcher that cannot read must not hold builds back; this tab's writes still arrive through the hooks.
+    error: () => ready(),
+  });
+  const watcher = {
+    ready: first,
+    stop: () => {
+      subscription.unsubscribe();
+      // Changes are no longer being watched, so what was built may be out of date by the next visit.
+      store.index = undefined;
+      store.watcher = undefined;
+    },
+  };
+  store.watcher = watcher;
+  return watcher;
+}
+
+/** Built on first use and reused until a card, deck or folder changes. */
 export function getSearchIndex(db: AppDb): Promise<SearchIndex> {
-  const cache = cacheFor(db);
-  cache.index ??= buildSearchIndex(db);
-  return cache.index;
+  // Rows read inside a write transaction can still be rolled back, so such an index is never kept.
+  if (Dexie.currentTransaction?.mode === 'readwrite') return buildSearchIndex(db);
+  const store = storeFor(db);
+  if (!store.index) {
+    const build = (store.watcher?.ready ?? Promise.resolve()).then(() => buildSearchIndex(db));
+    store.index = build;
+    build.catch(() => {
+      if (store.index === build) store.index = undefined;
+    });
+  }
+  return store.index;
 }
 
-export function searchIndex(
-  index: SearchIndex,
-  query: string,
-  opts: { deckId?: string; limit?: number } = {},
-): SearchHit[] {
+/** For `useSyncExternalStore`: `listener` runs whenever the stored data changed under a held index. */
+export function subscribeSearchIndex(db: AppDb, listener: () => void): () => void {
+  const store = storeFor(db);
+  store.listeners.add(listener);
+  watch(db, store);
+  return () => {
+    store.listeners.delete(listener);
+    if (store.listeners.size === 0) store.watcher?.stop();
+  };
+}
+
+export const searchIndexVersion = (db: AppDb): number => storeFor(db).version;
+
+function run(index: SearchIndex, query: string, within?: string): SearchResult[] {
   const q = query.trim();
   if (!q) return [];
-  const results = index.search(q, opts.deckId ? { filter: (r) => r.deckId === opts.deckId } : {});
-  return results.slice(0, opts.limit ?? 50).map((r) => ({
+  const { places } = index;
+  return index.mini.search(
+    q,
+    within
+      ? // The scope itself is not a result of searching inside it.
+        { filter: (r) => r.place !== within && !!places.get(r.place)?.within.includes(within) }
+      : {},
+  );
+}
+
+function toHit(index: SearchIndex, r: SearchResult): SearchHit {
+  const place = index.places.get(r.place);
+  const trail = place?.trail ?? [];
+  const isCard = r.kind === 'card';
+  return {
     id: r.id,
-    kind: r.kind as 'card' | 'deck',
-    deckId: r.deckId as string,
+    kind: isCard ? 'card' : 'deck',
+    href: isCard ? `${place?.href ?? ''}?card=${r.cardId}` : (place?.href ?? ''),
+    ...(r.deckId ? { deckId: r.deckId as string } : {}),
     ...(r.cardId ? { cardId: r.cardId as string } : {}),
-    title: r.title as string,
-    snippet: matchSnippet((r.text as string) ?? '', r.terms),
+    title: r.title,
+    snippet: matchSnippet(r.body ?? '', r.terms),
+    path: isCard ? trail : trail.slice(0, -1),
+    hasImage: r.image === true,
+    archived: place?.archived ?? false,
     terms: r.terms,
     score: r.score,
-  }));
+  };
+}
+
+/**
+ * Decks and cards that match, best first within each kind. `within` is a place key (`folderKey(id)`): only what lies
+ * beneath it is searched.
+ */
+export function searchGrouped(
+  index: SearchIndex,
+  query: string,
+  opts: { within?: string; deckLimit?: number; cardLimit?: number } = {},
+): GroupedHits {
+  const results = run(index, query, opts.within);
+  const decks = results.filter((r) => r.kind === 'deck');
+  const cards = results.filter((r) => r.kind === 'card');
+  return {
+    decks: decks.slice(0, opts.deckLimit ?? DECK_LIMIT).map((r) => toHit(index, r)),
+    cards: cards.slice(0, opts.cardLimit ?? CARD_LIMIT).map((r) => toHit(index, r)),
+    deckTotal: decks.length,
+    cardTotal: cards.length,
+  };
+}
+
+/** Ids of the cards in one deck that match: all that a deck page needs to filter its own list. */
+export function matchingCardIds(index: SearchIndex, query: string, deckId: string): Set<string> {
+  const q = query.trim();
+  if (!q) return new Set();
+  const results = index.mini.search(q, {
+    filter: (r) => r.kind === 'card' && r.deckId === deckId,
+  });
+  return new Set(results.map((r) => r.cardId as string));
 }

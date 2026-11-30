@@ -14,6 +14,7 @@ const PAGES = [
   '/profile',
   '/profile/decks',
   '/search',
+  '/search?q=fact',
   '/settings',
   '/public-decks',
   '/study/deck-alpha',

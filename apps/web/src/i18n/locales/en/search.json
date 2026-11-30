@@ -3,13 +3,27 @@
   "label": "Search cards and decks",
   "placeholder": "Search cards and decks",
   "hint": "Type to search all cards and decks.",
+  "hintIn": "Type to search in {{deck}}.",
   "noResults": "No results for “{{query}}”.",
+  "noResultsIn": "No results for “{{query}}” in {{deck}}.",
   "resultCount_one": "{{count}} result",
   "resultCount_other": "{{count}} results",
   "kind": {
     "deck": "Deck",
     "card": "Card"
   },
-  "inDeck": "in {{deck}}",
-  "inUnknownDeck": "in deck"
+  "section": {
+    "decks": "Decks ({{n}})",
+    "cards": "Cards ({{n}})"
+  },
+  "showMore": "Show more ({{remaining}} remaining)",
+  "badge": {
+    "archived": "Archived",
+    "image": "Image"
+  },
+  "inPath": "in {{path}}",
+  "scope": {
+    "in": "Searching in {{deck}}",
+    "everywhere": "Search everywhere"
+  }
 }

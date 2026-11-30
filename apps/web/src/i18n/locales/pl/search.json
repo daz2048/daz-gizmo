@@ -3,7 +3,9 @@
   "label": "Szukaj w fiszkach i taliach",
   "placeholder": "Szukaj w fiszkach i taliach",
   "hint": "Wpisz frazę, aby przeszukać wszystkie fiszki i talie.",
+  "hintIn": "Wpisz frazę, aby szukać w: {{deck}}.",
   "noResults": "Brak wyników dla „{{query}}”.",
+  "noResultsIn": "Brak wyników dla „{{query}}” w: {{deck}}.",
   "resultCount_one": "{{count}} wynik",
   "resultCount_few": "{{count}} wyniki",
   "resultCount_many": "{{count}} wyników",
@@ -12,6 +14,18 @@
     "deck": "Talia",
     "card": "Fiszka"
   },
-  "inDeck": "w: {{deck}}",
-  "inUnknownDeck": "w talii"
+  "section": {
+    "decks": "Talie ({{n}})",
+    "cards": "Fiszki ({{n}})"
+  },
+  "showMore": "Pokaż więcej (pozostało: {{remaining}})",
+  "badge": {
+    "archived": "Zarchiwizowana",
+    "image": "Obraz"
+  },
+  "inPath": "w: {{path}}",
+  "scope": {
+    "in": "Szukasz w: {{deck}}",
+    "everywhere": "Szukaj wszędzie"
+  }
 }

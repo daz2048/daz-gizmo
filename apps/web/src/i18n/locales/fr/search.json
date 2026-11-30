@@ -3,7 +3,9 @@
   "label": "Rechercher dans les cartes et les paquets",
   "placeholder": "Rechercher dans les cartes et les paquets",
   "hint": "Saisissez un terme pour chercher dans toutes les cartes et tous les paquets.",
+  "hintIn": "Saisissez un terme pour chercher dans {{deck}}.",
   "noResults": "Aucun résultat pour « {{query}} ».",
+  "noResultsIn": "Aucun résultat pour « {{query}} » dans {{deck}}.",
   "resultCount_one": "{{count}} résultat",
   "resultCount_many": "{{count}} de résultats",
   "resultCount_other": "{{count}} résultats",
@@ -11,6 +13,18 @@
     "deck": "Paquet",
     "card": "Carte"
   },
-  "inDeck": "dans {{deck}}",
-  "inUnknownDeck": "dans un paquet"
+  "section": {
+    "decks": "Paquets ({{n}})",
+    "cards": "Cartes ({{n}})"
+  },
+  "showMore": "Afficher plus (restantes : {{remaining}})",
+  "badge": {
+    "archived": "Archivé",
+    "image": "Image"
+  },
+  "inPath": "dans {{path}}",
+  "scope": {
+    "in": "Recherche dans {{deck}}",
+    "everywhere": "Rechercher partout"
+  }
 }
