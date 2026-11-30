@@ -304,7 +304,8 @@ export const AREAS: Record<string, Area> = {
       'recentDecks',
       'releaseNotes',
     ),
-    e2e: ['roundtrip', 'first-run', 'shell', 'mobile', 'weather'],
+    alsoRun: ['search'],
+    e2e: ['roundtrip', 'first-run', 'shell', 'mobile', 'weather', 'search'],
   },
   i18n: {
     source: ['apps/web/src/i18n', 'apps/web/src/features/language'],
