@@ -125,5 +125,26 @@
       "noOther": "Немає іншої колоди, у яку можна перемістити цю картку.",
       "label": "Перемістити до колоди"
     }
+  },
+  "nav": {
+    "breadcrumb": "Навігаційний ланцюжок",
+    "myDecks": "Мої колоди",
+    "studyDeck": "Вчити колоду",
+    "studyDeckNamed": "Вчити колоду <hidden>{{title}}</hidden>",
+    "nothingToStudy": "Поки немає карток для навчання"
+  },
+  "folder": {
+    "summary_one": "{{count}} картка · {{due}} до повторення · {{unseen}} нових",
+    "summary_few": "{{count}} картки · {{due}} до повторення · {{unseen}} нових",
+    "summary_many": "{{count}} карток · {{due}} до повторення · {{unseen}} нових",
+    "summary_other": "{{count}} картки · {{due}} до повторення · {{unseen}} нових",
+    "subdecks": "Підколоди ({{n}})",
+    "ownCards": "Картки ({{n}})",
+    "openOwn_one": "Відкрити {{count}} картку в {{title}}",
+    "openOwn_few": "Відкрити {{count}} картки в {{title}}",
+    "openOwn_many": "Відкрити {{count}} карток в {{title}}",
+    "openOwn_other": "Відкрити {{count}} картки в {{title}}",
+    "empty": "Ця колода порожня.",
+    "notFoundBody": "Можливо, її видалено. <back>Назад до Моїх колод</back>"
   }
 }

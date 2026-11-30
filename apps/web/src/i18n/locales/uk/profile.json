@@ -1,0 +1,33 @@
+{
+  "title": "Профіль",
+  "intro": "Ваш прогрес у цьому браузері. Ніщо звідси не залишає ваш пристрій.",
+  "tabs": {
+    "label": "Профіль",
+    "stats": "Статистика",
+    "decks": "Колоди"
+  },
+  "stats": {
+    "loading": "Завантаження статистики…",
+    "streak": "Серія днів",
+    "bestStreak": "Найкраща серія",
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дні",
+    "days_many": "{{count}} днів",
+    "days_other": "{{count}} дня",
+    "cards": "Картки",
+    "studied": "Вивчені картки",
+    "reviews": "Повторення",
+    "retention": "Запам’ятовування (90 днів)",
+    "percent": "{{percent}}%",
+    "none": "–"
+  },
+  "decks": {
+    "loading": "Завантаження колод…",
+    "empty": "Поки немає колод. Перегляньте <publicDecks>публічні колоди</publicDecks> або створіть власну в <myDecks>Моїх колодах</myDecks>.",
+    "summary_one": "{{count}} картка · {{percent}}% вивчено",
+    "summary_few": "{{count}} картки · {{percent}}% вивчено",
+    "summary_many": "{{count}} карток · {{percent}}% вивчено",
+    "summary_other": "{{count}} картки · {{percent}}% вивчено",
+    "manage": "Керувати колодами"
+  }
+}

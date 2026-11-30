@@ -94,7 +94,7 @@
     "title": "Estudiar",
     "newPerDay": "Tarjetas nuevas por día",
     "questionStyle": "Estilo de pregunta",
-    "questionStyleHint": "Las tarjetas de verdadero/falso, de selección múltiple, de ordenar y de emparejar se plantean tal cual en todos los estilos, excepto en «Solo tarjetas».",
+    "questionStyleHint": "Las tarjetas de verdadero/falso, de selección múltiple, de ordenar y de emparejar se plantean tal cual en todos los estilos, excepto en «Tarjetas».",
     "desiredRetention": "Retención deseada",
     "desiredRetentionHint": "0,90 significa que buscas recordar el 90 % de las tarjetas cuando les toque el repaso.",
     "save": "Guardar ajustes de estudio",
@@ -103,7 +103,7 @@
       "mixed": "Mixto (escribir y opción múltiple)",
       "typing": "Escribir",
       "multiple_choice": "Opción múltiple",
-      "flashcard": "Solo tarjetas"
+      "flashcard": "Tarjetas"
     }
   },
   "data": {

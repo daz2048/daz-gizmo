@@ -1,0 +1,29 @@
+{
+  "title": "Profile",
+  "intro": "Your progress in this browser. Nothing here leaves your device.",
+  "tabs": {
+    "label": "Profile",
+    "stats": "Stats",
+    "decks": "Decks"
+  },
+  "stats": {
+    "loading": "Loading stats…",
+    "streak": "Day streak",
+    "bestStreak": "Best streak",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "cards": "Cards",
+    "studied": "Cards studied",
+    "reviews": "Reviews",
+    "retention": "Retention (90 days)",
+    "percent": "{{percent}}%",
+    "none": "–"
+  },
+  "decks": {
+    "loading": "Loading decks…",
+    "empty": "No decks yet. Browse the <publicDecks>Public decks</publicDecks> or create one in <myDecks>My decks</myDecks>.",
+    "summary_one": "{{count}} card · {{percent}}% studied",
+    "summary_other": "{{count}} cards · {{percent}}% studied",
+    "manage": "Manage decks"
+  }
+}

@@ -249,7 +249,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/features/cards', 'apps/web/src/features/decks'],
     unit: web('editing', 'cardEditor', 'deckPages'),
     alsoRun: ['search'],
-    e2e: ['roundtrip', 'first-run'],
+    e2e: ['roundtrip', 'first-run', 'deck-tree'],
   },
   mascots: {
     source: ['apps/web/src/features/mascots', 'mascots'],
@@ -262,9 +262,9 @@ export const AREAS: Record<string, Area> = {
     e2e: [],
   },
   stats: {
-    source: ['apps/web/src/features/stats'],
+    source: ['apps/web/src/features/stats', 'apps/web/src/features/profile'],
     unit: web('stats'),
-    e2e: ['study-keyboard'],
+    e2e: ['study-keyboard', 'deck-tree'],
   },
   content: {
     source: ['apps/web/src/lib/markdown.ts', 'apps/web/src/components/Markdown.tsx'],
@@ -342,6 +342,7 @@ export const AREAS: Record<string, Area> = {
       'mobile',
       'deletion-safety',
       'local-images',
+      'deck-tree',
     ],
   },
 };

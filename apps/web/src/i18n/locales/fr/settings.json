@@ -2,15 +2,15 @@
   "title": "Paramètres",
   "appearance": {
     "title": "Apparence",
-    "themeHelp": "Le thème clair est celui par défaut. «\u00a0Comme mon appareil\u00a0» suit le réglage de votre système et change avec lui."
+    "themeHelp": "Le thème clair est celui par défaut. « Comme mon appareil » suit le réglage de votre système et change avec lui."
   },
   "theme": {
     "legend": "Thème",
     "light": "Clair",
     "dark": "Sombre",
     "auto": "Comme mon appareil",
-    "toggleLabel": "Thème\u00a0: {{label}}. Passer à\u00a0: {{next}}",
-    "toggleTitle": "Thème\u00a0: {{label}}"
+    "toggleLabel": "Thème : {{label}}. Passer à : {{next}}",
+    "toggleTitle": "Thème : {{label}}"
   },
   "mascots": {
     "legend": "Mascotte",
@@ -19,16 +19,16 @@
     "cancel": "Annuler",
     "adding": "Ajout…",
     "uploadOwn": "Importer la vôtre",
-    "help": "PNG, GIF, WebP, JPEG ou SVG, d’au moins {{min}}×{{min}}. Les grandes images fixes sont redimensionnées pour s’adapter\u00a0; les images animées doivent faire moins de {{size}} et {{max}}×{{max}}. Les images importées restent dans ce navigateur et sont incluses dans vos sauvegardes.",
+    "help": "PNG, GIF, WebP, JPEG ou SVG, d’au moins {{min}}×{{min}}. Les grandes images fixes sont redimensionnées pour s’adapter ; les images animées doivent faire moins de {{size}} et {{max}}×{{max}}. Les images importées restent dans ce navigateur et sont incluses dans vos sauvegardes.",
     "full_one": "Vous pouvez conserver jusqu’à {{count}} mascotte importée. Supprimez-en une d’abord.",
     "full_many": "Vous pouvez conserver jusqu’à {{count}} de mascottes importées. Supprimez-en une d’abord.",
     "full_other": "Vous pouvez conserver jusqu’à {{count}} mascottes importées. Supprimez-en une d’abord.",
-    "alreadyUploaded": "«\u00a0{{name}}\u00a0» a déjà été importée\u00a0; c’est maintenant votre mascotte.",
+    "alreadyUploaded": "« {{name}} » a déjà été importée ; c’est maintenant votre mascotte.",
     "addedResized": "Mascotte ajoutée et redimensionnée à {{width}}×{{height}}.",
     "added": "Mascotte ajoutée.",
     "saveFailed": "La mascotte n’a pas pu être enregistrée.",
     "deleteDialog": {
-      "title": "Supprimer «\u00a0{{name}}\u00a0»\u00a0?",
+      "title": "Supprimer « {{name}} » ?",
       "body": "L’image est retirée de ce navigateur. Si c’est votre mascotte, Studyfox prend sa place."
     },
     "deleted": "Mascotte supprimée.",
@@ -38,13 +38,13 @@
       "save": "Enregistrer"
     },
     "errors": {
-      "fileTooLarge": "Ce fichier fait {{size}}\u00a0; la taille maximale d’un fichier importé est de {{limit}}.",
+      "fileTooLarge": "Ce fichier fait {{size}} ; la taille maximale d’un fichier importé est de {{limit}}.",
       "notAnImage": "Ce n’est pas une image PNG, GIF, WebP, JPEG ou SVG.",
       "svgUnreadable": "Ce SVG n’a pas pu être lu.",
-      "svgTooLarge": "Ce SVG fait {{size}}\u00a0; la limite est de {{limit}}.",
+      "svgTooLarge": "Ce SVG fait {{size}} ; la limite est de {{limit}}.",
       "imageUnreadable": "Cette image n’a pas pu être lue. Elle est peut-être endommagée.",
-      "imageTooSmall": "Cette image fait {{width}}×{{height}}\u00a0; elle doit faire au moins {{min}}×{{min}}.",
-      "animatedTooLarge": "Cette image animée fait {{size}} et {{width}}×{{height}}\u00a0; la limite est de {{limit}} et {{max}}×{{max}}. Essayez un GIF ou un WebP plus petit.",
+      "imageTooSmall": "Cette image fait {{width}}×{{height}} ; elle doit faire au moins {{min}}×{{min}}.",
+      "animatedTooLarge": "Cette image animée fait {{size}} et {{width}}×{{height}} ; la limite est de {{limit}} et {{max}}×{{max}}. Essayez un GIF ou un WebP plus petit.",
       "resizeFailed": "Cette image n’a pas pu être redimensionnée.",
       "stillTooLarge": "Même après redimensionnement, cette image dépasse {{limit}}."
     }
@@ -52,8 +52,8 @@
   "storage": {
     "title": "Stockage",
     "checking": "Vérification…",
-    "persistent": "Persistant\u00a0: le navigateur n’effacera pas ces données lorsque l’espace vient à manquer.",
-    "notPersistent": "Non persistant\u00a0: le navigateur peut effacer ces données en cas de manque d’espace. Faites des sauvegardes régulières et utilisez «\u00a0Demander le stockage persistant\u00a0».",
+    "persistent": "Persistant : le navigateur n’effacera pas ces données lorsque l’espace vient à manquer.",
+    "notPersistent": "Non persistant : le navigateur peut effacer ces données en cas de manque d’espace. Faites des sauvegardes régulières et utilisez « Demander le stockage persistant ».",
     "unsupported": "Ce navigateur ne prend pas en charge le stockage persistant. Faites des sauvegardes régulières.",
     "usage": "{{used}} utilisés sur environ {{quota}} disponibles.",
     "request": "Demander le stockage persistant",
@@ -62,7 +62,7 @@
   },
   "backup": {
     "title": "Sauvegarde et restauration",
-    "last": "Dernière sauvegarde\u00a0: {{when}}",
+    "last": "Dernière sauvegarde : {{when}}",
     "none": "Vous n’avez pas encore fait de sauvegarde.",
     "includeMedia": "Inclure les images dans le fichier de sauvegarde",
     "includeMediaHint": "Le fichier sera plus volumineux. Sans cette option, le fichier ne contient que du texte et les images restent dans ce navigateur (ou dans votre dossier de médias).",
@@ -82,28 +82,28 @@
     "missing_one": "{{count}} image référencée par vos cartes n’a pas encore de données enregistrées.",
     "missing_many": "{{count}} d’images référencées par vos cartes n’ont pas encore de données enregistrées.",
     "missing_other": "{{count}} images référencées par vos cartes n’ont pas encore de données enregistrées.",
-    "mediaResult": "Dossier de médias\u00a0: {{summary}}",
-    "loaded": "chargées\u00a0: {{count}}",
-    "alreadyStored": "déjà enregistrées\u00a0: {{count}}",
-    "mismatched": "ignorées (le contenu ne correspond pas au nom du fichier)\u00a0: {{count}}",
-    "ignored": "écartées (nom différent de <sha256>.<ext>)\u00a0: {{count}}",
-    "loadFailed": "Impossible de charger les images\u00a0: {{error}}",
-    "folderFailed": "Impossible de lire le dossier\u00a0: {{error}}"
+    "mediaResult": "Dossier de médias : {{summary}}",
+    "loaded": "chargées : {{count}}",
+    "alreadyStored": "déjà enregistrées : {{count}}",
+    "mismatched": "ignorées (le contenu ne correspond pas au nom du fichier) : {{count}}",
+    "ignored": "écartées (nom différent de <sha256>.<ext>) : {{count}}",
+    "loadFailed": "Impossible de charger les images : {{error}}",
+    "folderFailed": "Impossible de lire le dossier : {{error}}"
   },
   "study": {
     "title": "Étude",
     "newPerDay": "Nouvelles cartes par jour",
     "questionStyle": "Style de question",
-    "questionStyleHint": "Les cartes vrai/faux, à choix multiples, d’ordre et d’association sont posées telles quelles dans tous les styles, sauf «\u00a0Cartes seulement\u00a0».",
+    "questionStyleHint": "Les cartes vrai/faux, à choix multiples, d’ordre et d’association sont posées telles quelles dans tous les styles, sauf « Cartes mémoire ».",
     "desiredRetention": "Rétention souhaitée",
-    "desiredRetentionHint": "0,90 signifie viser à se souvenir de 90\u00a0% des cartes lorsqu’elles sont à réviser.",
+    "desiredRetentionHint": "0,90 signifie viser à se souvenir de 90 % des cartes lorsqu’elles sont à réviser.",
     "save": "Enregistrer les paramètres d’étude",
     "saved": "Paramètres d’étude enregistrés",
     "modes": {
       "mixed": "Mixte (saisie et choix multiple)",
       "typing": "Saisie",
       "multiple_choice": "Choix multiple",
-      "flashcard": "Cartes seulement"
+      "flashcard": "Cartes mémoire"
     }
   },
   "data": {
@@ -118,13 +118,13 @@
       "deletions": "Supprimés"
     },
     "recentImports": "Importations récentes",
-    "recentRun": "{{when}} · {{source}} · {{mode}}\u00a0: {{added}} nouvelles, {{updated}} mises à jour, {{skipped}} cartes inchangées"
+    "recentRun": "{{when}} · {{source}} · {{mode}} : {{added}} nouvelles, {{updated}} mises à jour, {{skipped}} cartes inchangées"
   },
   "danger": {
     "title": "Zone dangereuse",
     "intro": "Supprime définitivement tous les paquets, cartes, planifications, révisions et images stockées dans ce navigateur.",
     "open": "Supprimer toutes les données…",
-    "dialogTitle": "Supprimer toutes les données\u00a0?",
+    "dialogTitle": "Supprimer toutes les données ?",
     "cancel": "Annuler",
     "confirmButton": "Tout supprimer",
     "warning": "Cette action est irréversible. Assurez-vous d’avoir une sauvegarde à partir de laquelle restaurer, puis saisissez <0>DELETE</0> pour confirmer.",

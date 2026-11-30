@@ -26,6 +26,11 @@ a new card blanks one highlight; the number grows with stability until every hig
 
 Fallbacks: no highlights → flashcard; multiple choice without distractors → typing.
 
+`flashcard` is the default style (Settings → Question style changes it; Style in a session changes it for that session only).
+
+**Study deck** is on every deck page, at any level, as on Gizmo: on a deck with subdecks it studies the deck's own cards and every
+subdeck below it, in Gizmo's order; it stays in place but is disabled while there is nothing to study.
+
 True/false, multi-select, order and match cards have no highlights, so they get their own question in every mode except
 `flashcard` (Gizmo only does this in Mixed; the deviation keeps their options and items from staying hidden behind a flip).
 A card too small to quiz (multi-select with fewer than 2 options or no right answer; order or match with fewer than 2 distinct

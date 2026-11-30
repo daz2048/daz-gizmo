@@ -1,6 +1,6 @@
 # @julia-studyfox/gizmo-export
 
-Backs up **your own** flashcards from gizmo.ai into an `ExportBundle v4` JSON (`@julia-studyfox/core`), because Gizmo
+Backs up **your own** flashcards from gizmo.ai into an `ExportBundle v6` JSON (`@julia-studyfox/core`), because Gizmo
 has no data export. You run it yourself, logged in as yourself; the tool never sees your password.
 
 > **Terms-of-service caveat.** Gizmo's terms forbid "robot, spider or other automatic device" copying of the

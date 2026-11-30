@@ -1,6 +1,7 @@
 import { highlightPool } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import { listDecks } from '../../db/repositories/decks.ts';
+import { listFolders } from '../../db/repositories/folders.ts';
 import {
   countIntroducedSince,
   listDueSchedules,
@@ -8,6 +9,7 @@ import {
 } from '../../db/repositories/schedule.ts';
 import type { CardRow, ScheduleRow } from '../../db/types.ts';
 import { dayKey, startOfDay } from '../../lib/time.ts';
+import { buildDeckTree } from '../decks/tree.ts';
 
 export interface QueueItem {
   card: CardRow;
@@ -48,6 +50,8 @@ export interface StudyQueue extends QueueSelection {
 export interface BuildQueueOptions {
   /** One deck, or every active deck when omitted. */
   deckId?: string;
+  /** Several decks in study order (a folder and its subdecks); wins over `deckId`. */
+  deckIds?: readonly string[];
   newPerDay: number;
   now: number;
   timeZone?: string;
@@ -56,13 +60,15 @@ export interface BuildQueueOptions {
 /** The daily new-card allowance is global: cards introduced today in any deck count against it. */
 export async function loadQueueInputs(
   db: AppDb,
-  opts: Pick<BuildQueueOptions, 'deckId' | 'now' | 'timeZone'>,
+  opts: Pick<BuildQueueOptions, 'deckId' | 'deckIds' | 'now' | 'timeZone'>,
 ): Promise<{ inputs: QueueInputs; cardsByDeck: Map<string, CardRow[]> }> {
-  const deckIds = opts.deckId
-    ? (await db.decks.get(opts.deckId))
-      ? [opts.deckId]
-      : []
-    : (await listDecks(db)).map((d) => d.id);
+  const deckIds = opts.deckIds
+    ? [...opts.deckIds]
+    : opts.deckId
+      ? (await db.decks.get(opts.deckId))
+        ? [opts.deckId]
+        : []
+      : buildDeckTree(await listFolders(db), await listDecks(db)).orderedDecks.map((d) => d.id);
   const deckOrder = new Map(deckIds.map((id, i) => [id, i]));
 
   const cards = await db.cards.where('deckId').anyOf(deckIds).toArray();
