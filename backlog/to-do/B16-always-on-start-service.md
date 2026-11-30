@@ -32,7 +32,7 @@ start, and nothing told you when a new Gizmo export landed in `data/`. Make `./s
 ## How it works
 
 - **Process model.** `./start` (Bash) selects Node, runs `npm install` when needed, then `node scripts/dev-service/main.ts launch`, which spawns
-  `run` detached. `run` is the supervisor: it owns a local HTTP endpoint, the file watchers and one child (`npm run dev -w @daz-gizmo/web`, own
+  `run` detached. `run` is the supervisor: it owns a local HTTP endpoint, the file watchers and one child (`npm run dev -w @julia-studyfox/web`, own
   process group so npm, the shell and Vite stop together). State lives in `data/.run/service/service.json` (pid, endpoint, start args).
 - **Why a supervisor and not Vite itself.** A restart kills Vite, so the notice and its buttons must live in a process that survives it. The
   browser connects to the supervisor with Server-Sent Events; Vite's own client reloads the page when the new server is up.

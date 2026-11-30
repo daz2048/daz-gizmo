@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { parseBundle, type ExportBundle } from '@daz-gizmo/core';
+import { parseBundle, type ExportBundle } from '@julia-studyfox/core';
 import { createDeck, deleteAllData, getSetting, tableCounts } from '../src/db/index.ts';
 import { createCard, deleteCard, deleteDeck, moveCard } from '../src/db/index.ts';
-import { checkBundleIntegrity } from '@daz-gizmo/core';
+import { checkBundleIntegrity } from '@julia-studyfox/core';
 import {
   buildBackupBundle,
   backupStatus,
@@ -324,7 +324,7 @@ describe('importBundle (replace) and backup round trip', () => {
 
     save.mockResolvedValueOnce('saved');
     const result = await createBackup(db, { now: NOW });
-    expect(result.fileName).toMatch(/^daz-gizmo-backup-\d{8}-\d{4}\.json$/);
+    expect(result.fileName).toMatch(/^julia-studyfox-backup-\d{8}-\d{4}\.json$/);
     expect(result.counts.cards).toBe(8);
     expect(await getSetting(db, 'lastBackupAt', null)).toBe(NOW);
   });

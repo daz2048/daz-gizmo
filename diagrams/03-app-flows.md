@@ -139,7 +139,7 @@ sequenceDiagram
   alt backup fails its own checks
     Bk-->>UI: throw, nothing written
   else valid
-    Bk->>Fa: saveTextFile(daz-gizmo-backup-stamp.json)
+    Bk->>Fa: saveTextFile(julia-studyfox-backup-stamp.json)
     alt File System Access available
       Fa-->>Bk: saved (or cancelled on AbortError)
     else picker blocked or unsupported

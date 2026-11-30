@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 
-const RUN = 'npm run cli -w @daz-gizmo/gizmo-export --';
+const RUN = 'npm run cli -w @julia-studyfox/gizmo-export --';
 
 interface Topic {
   title: string;

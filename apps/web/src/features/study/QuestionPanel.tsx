@@ -10,7 +10,7 @@ import {
   type CardScheduler,
   type Question,
   type RatingValue,
-} from '@daz-gizmo/core';
+} from '@julia-studyfox/core';
 import { useMemo, useState } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { Markdown } from '../../components/Markdown.tsx';

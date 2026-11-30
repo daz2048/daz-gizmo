@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseBundle, type ExportBundle } from '@daz-gizmo/core';
+import { parseBundle, type ExportBundle } from '@julia-studyfox/core';
 import { expect, type Page } from '@playwright/test';
 
 /** Synthetic bundle with every card type: Alpha facts (12), Beta blanks (8), Zeta mixed types (10). */

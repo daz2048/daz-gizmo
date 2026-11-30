@@ -13,7 +13,7 @@
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
         ▲ import bundle (file picker)                                │ export backup JSON
         │                                                            ▼
- tools/gizmo-export (Node + Playwright, run locally)          data/backups/*.json (committed)
+ tools/gizmo-export (Node + Playwright, run locally)          data/backups/*.json (not committed)
 ```
 
 ## Stack
@@ -37,7 +37,7 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
 2. `navigator.storage.persist()` is requested on first run; Settings shows the status.
 3. **Backups are first-class**: Settings → Export backup / Restore (schema-versioned JSON). The File System Access API writes into
    `data/backups/` (Chromium on PC), with a normal-download fallback. A banner appears when the last backup is > 7 days old.
-4. Backups are committed to the private repo (text only). Images are **not** in git: they are Blobs in IndexedDB and files in
+4. Backups are **not** committed (the repository is public; keep your own copy). Images are **not** in git either: they are Blobs in IndexedDB and files in
    `data/media/<sha256>.<ext>` (gitignored; covered by your normal machine backup).
 5. Import is **idempotent** (upsert by `origin.gizmoId`) so re-importing a newer scrape never duplicates.
 6. Dexie versioned migrations with a migration test that opens a fixture of each old version.

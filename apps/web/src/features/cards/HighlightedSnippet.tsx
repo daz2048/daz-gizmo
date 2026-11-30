@@ -1,4 +1,4 @@
-import { parseHighlights, replaceMediaRefs } from '@daz-gizmo/core';
+import { parseHighlights, replaceMediaRefs } from '@julia-studyfox/core';
 import { Fragment } from 'react';
 
 /** One line of text from card Markdown: images become "[image]", line breaks " · ", emphasis markers go. */

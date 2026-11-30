@@ -81,7 +81,7 @@ What it does well, and what it does not:
 | **Export saves first, and aborts if the save fails** instead of downloading an older state                                                                                                                                        | **Borrow** for S5: flush pending study writes (the review in progress) before building a set; a failed flush blocks the backup rather than backing up stale data              |
 | **`previous:<id>` recovery generation in the same transaction**, optimistic concurrency by `revision` (`SaveConflictError`), load status `current / recovery / corrupt / empty`, corrupt records never overwritten without a flag | Same idea as our safety snapshots (S2) and Web Locks (S5). **Its own README says** an IndexedDB recovery copy "is not an independent backup", so we keep S2 outside IndexedDB |
 | **Reads the persistence state** (`navigator.storage.persisted()` → "persistent" / "evictable") and shows it with the data size                                                                                                    | We have `getPersistenceStatus` and `storageEstimate` in [persist.ts](../../apps/web/src/db/persist.ts); show them next to the backup status                                   |
-| **Per-release storage isolation** and a migration that opens the legacy database read-only (`onupgradeneeded` aborts) so it can never create or alter it                                                                          | Relevant to the restore drill: the throwaway database must be opened by name and never touch `daz-gizmo`; reuse the "abort on upgrade" trick for read-only opens              |
+| **Per-release storage isolation** and a migration that opens the legacy database read-only (`onupgradeneeded` aborts) so it can never create or alter it                                                                          | Relevant to the restore drill: the throwaway database must be opened by name and never touch `julia-studyfox`; reuse the "abort on upgrade" trick for read-only opens         |
 | **Filename sanitising** (`backupFileName`: NFKD, only `[A-Za-z0-9_-]`, 40 chars, never a path; test with `../My / world:?`)                                                                                                       | **Borrow** if a file name ever includes a deck or folder name (S8 Markdown mirror, B4 CSV, B14 `.apkg`)                                                                       |
 | **Honest scope in the docs:** what is and is not in a backup, typical size (5.33 MiB), and "SHA-256 detects accidental damage, not who created the file"                                                                          | **Borrow the wording** for the Settings help text and [03-data-model.md](../../docs/03-data-model.md)                                                                         |
 | **Manual only:** export is a button, import is a file pick; no folder, no schedule, no rotation, no verified read-back, no restore drill                                                                                          | Same gap we have today; this is exactly what B12 adds                                                                                                                         |
@@ -139,8 +139,8 @@ layout matches [data/README.md](../../data/README.md) exactly:
 
 ```text
 <linked folder>/
-  backups/daz-gizmo-backup-20261130-0900.json            ExportBundle v4 (text only, git-tracked)
-  backups/daz-gizmo-backup-20261130-0900.manifest.json   sidecar, written last (the commit marker)
+  backups/julia-studyfox-backup-20261130-0900.json            ExportBundle v4 (text only, git-tracked)
+  backups/julia-studyfox-backup-20261130-0900.manifest.json   sidecar, written last (the commit marker)
   media/<sha256>.<ext>                                   images, content-addressed, incremental, gitignored
   readable/<deck>.md                                     optional mirror (S8)
 ```
@@ -148,21 +148,21 @@ layout matches [data/README.md](../../data/README.md) exactly:
 Any other folder gets the same `backups/` and `media/` subfolders created inside it. Safety copies are separate and live outside it
 ([Safety snapshots](#safety-snapshots)). If two files would share a minute stamp, the second gets `-2`.
 
-### Manifest (`daz-gizmo/backup-manifest`, version 1)
+### Manifest (`julia-studyfox/backup-manifest`, version 1)
 
 A zod schema in `packages/core/src/schema/` with tests. Sidecar rather than a bundle field, so **no `ExportBundle` bump**. It holds no card
 text, no URLs and no tokens.
 
 ```json
 {
-  "schema": "daz-gizmo/backup-manifest",
+  "schema": "julia-studyfox/backup-manifest",
   "version": 1,
   "installId": "<random id kept in settings, so two profiles never prune each other>",
   "createdAt": 1796000000000,
   "reason": "auto",
   "appVersion": "0.1.0",
   "bundle": {
-    "file": "daz-gizmo-backup-20261130-0900.json",
+    "file": "julia-studyfox-backup-20261130-0900.json",
     "bytes": 1843201,
     "sha256": "…",
     "bundleVersion": 4
@@ -290,7 +290,7 @@ app keeps today's manual flow, plus OPFS safety copies, and says clearly that au
 Read-only by default, for you, for B11's `guard.data-valid`, and for a cron or launchd entry that only _reports_. Never commits, pushes or
 schedules itself.
 
-- For each set in `data/backups/`: manifest ↔ bundle sha256, `parseBundle` plus `checkBundleIntegrity` (from `@daz-gizmo/core`), images referenced
+- For each set in `data/backups/`: manifest ↔ bundle sha256, `parseBundle` plus `checkBundleIntegrity` (from `@julia-studyfox/core`), images referenced
   versus present in `data/media/`, orphans (bundle without manifest, manifest without bundle), age of the newest verified set.
 - `--max-age-days N` exits 1 when the newest verified set is older; `--apply --yes` prunes per `selectBackupsToKeep` after printing the list.
 - Prints the `git add data/backups` line you would run, and does not run it.

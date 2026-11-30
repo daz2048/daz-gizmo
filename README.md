@@ -1,10 +1,18 @@
-# daz-gizmo
+# Julia Studyfox
 
-A **private, single-user, PC-web-only** flashcard app that reproduces the useful core of
-[gizmo.ai](https://gizmo.ai) (highlight-driven quizzing + spaced repetition), plus a tool to **rescue the
-2000+ custom cards** currently locked inside Gizmo, which has no data export.
+A free, **private, single-user** flashcard app that runs in your browser: highlight-driven quizzing and spaced repetition,
+with your cards kept on your own device. **Use it online: https://daz2048.github.io/julia-studyfox/** (see
+[docs/09-github-pages.md](docs/09-github-pages.md)).
+
+It started as a way to rescue a few thousand custom cards from [gizmo.ai](https://gizmo.ai), which has no data export, and
+the repository still contains that rescue tool. Julia Studyfox is an independent project and is **not affiliated with, or
+endorsed by, Gizmo**; "Gizmo" is the name of that third-party product. Its look is inspired by the Gizmo home screen, but all
+artwork (the fox, the icons) is original.
 
 - Browser-only: React + IndexedDB, **no server, no accounts, no sync, no friends**.
+- Light by default, with dark and "match my device" themes (Settings, or the button in the top bar).
+- Screens that are not built yet (Social, Public decks, Study groups and so on) lead to an "in progress" page that links to
+  GitHub issues, so you can say what you would like to see.
 - Your cards live in your browser profile, so **backups are a first-class feature** (see [Backups](#backups)).
 - Everything is plain TypeScript in an npm-workspaces monorepo.
 
@@ -16,7 +24,7 @@ packages/core/         framework-free domain logic shared by app and tools (sche
 tools/gizmo-export/    Node + Playwright CLI that backs up YOUR cards from gizmo.ai into an ExportBundle JSON
 docs/                  plan, architecture, data model, ADRs, recon notes
 diagrams/              Mermaid diagrams: architecture, imports, app and study flows, data model, export workflow
-data/                  your private content (bundles + backups tracked as text; raw/media/profile ignored)
+data/                  your private content (all ignored by git; the repository is public)
 scripts/test/          verify and quick-loop runner, contract and privacy guards
 ```
 
@@ -79,7 +87,7 @@ Also send Gizmo the data-access request in [docs/gizmo-data-request.md](docs/giz
 
 IndexedDB can be wiped by "clear site data", a profile reset or a different origin. The app therefore has
 **Settings → Export backup / Restore** (schema-versioned JSON, same format as the Gizmo bundle) and warns when
-the last backup is older than 7 days. Keep backups in `data/backups/` (committed to this private repo, text only).
+the last backup is older than 7 days. Keep backups in `data/backups/` (ignored by git, because the repository is public: keep your own copy somewhere safe).
 Images are not in git: they live in IndexedDB and in `data/media/` (gitignored), so include that folder in your
 normal machine backup.
 

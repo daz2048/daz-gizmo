@@ -1,5 +1,5 @@
 {
-  "name": "@daz-gizmo/web",
+  "name": "@julia-studyfox/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@daz-gizmo/core": "*",
+    "@julia-studyfox/core": "*",
     "dexie": "^4.4.7",
     "dexie-export-import": "^4.4.2",
     "dexie-react-hooks": "^4.4.0",

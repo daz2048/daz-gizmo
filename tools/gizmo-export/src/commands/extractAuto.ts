@@ -114,8 +114,8 @@ export async function runExtractAuto(
     throw new CliError(
       [
         'Auto mode needs deckListUrl and deckLinkPattern in the config (discover them with recon):',
-        '  npm run cli -w @daz-gizmo/gizmo-export -- config set deckListUrl <your My Decks page URL>',
-        '  npm run cli -w @daz-gizmo/gizmo-export -- config set deckLinkPattern <regex matching deck links>',
+        '  npm run cli -w @julia-studyfox/gizmo-export -- config set deckListUrl <your My Decks page URL>',
+        '  npm run cli -w @julia-studyfox/gizmo-export -- config set deckLinkPattern <regex matching deck links>',
         'Or use the default assisted mode, which needs neither.',
       ].join('\n'),
     );

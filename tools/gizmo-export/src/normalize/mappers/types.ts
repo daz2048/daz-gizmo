@@ -1,4 +1,4 @@
-import type { ExportBundle } from '@daz-gizmo/core';
+import type { ExportBundle } from '@julia-studyfox/core';
 import type { RawResponse } from '../../capture.ts';
 import type { Shape } from '../../redact.ts';
 import type { MediaEntry } from '../../media/download.ts';

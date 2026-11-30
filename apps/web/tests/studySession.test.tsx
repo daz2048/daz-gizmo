@@ -1,4 +1,9 @@
-import { createScheduler, seededRng, type CardScheduler, type Question } from '@daz-gizmo/core';
+import {
+  createScheduler,
+  seededRng,
+  type CardScheduler,
+  type Question,
+} from '@julia-studyfox/core';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createCard, createDeck } from '../src/db/index.ts';

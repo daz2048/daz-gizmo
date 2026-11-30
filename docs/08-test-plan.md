@@ -169,19 +169,21 @@ trimming coverage silently.
 Each spec uses the shared fixtures from T5: a console/page-error guard, a **network guard** that aborts and fails on any non-same-origin
 request, and helpers for UI import and reading the Settings counts. Each test gets a fresh browser context, so IndexedDB is isolated.
 
-| Spec                            | Proves                                                                                                                                                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `roundtrip.spec.ts` (exists)    | Import, idempotent re-import, study every native kind, backup, wipe, restore, counts identical. Move onto the shared fixtures; keep the v1 fixture on purpose (exercises `migrateBundle`)                          |
-| `first-run.spec.ts` (done)      | Empty state has no errors; create folder, deck and a card of every editable type (Q&A, fill-the-blanks with the highlight editor, and the B1 types); reload and everything is still there                          |
-| `study-keyboard.spec.ts`        | A whole session by keyboard only (Space, 1–4, Enter, Escape), switching question style mid-session, summary, stats and streak update                                                                               |
-| `search.spec.ts`                | Search across decks finds cards, shows highlighted snippets, opens the card                                                                                                                                        |
-| `import-edge.spec.ts` (done)    | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                              |
-| `security.spec.ts` (done)       | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes |
-| `persistence.spec.ts`           | Settings shows the persistence status; with `page.clock` the backup banner appears after 7 days and clears after a backup; the app is served on the fixed origin                                                   |
-| `migration.spec.ts` (done)      | A pre-existing v1 IndexedDB database, seeded with the raw IndexedDB API before the app loads, opens with its data intact (stays valid as versions are added)                                                       |
-| `rescue-to-app.spec.ts`         | The exporter CLI normalises and verifies `tools/gizmo-export/fixtures/raw-run` into a temp directory (never `data/`), the app imports that bundle, counts match                                                    |
-| `a11y.spec.ts`                  | axe-core finds no serious or critical issue on every route in empty and populated states; dialogs trap focus and close on Escape                                                                                   |
-| `scale.spec.ts` (Chromium only) | 2,200 synthetic cards import, list, search, back up and restore within budgets set at about 3× the measured baseline so they catch regressions without flaking                                                     |
+| Spec                            | Proves                                                                                                                                                                                                                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `roundtrip.spec.ts` (exists)    | Import, idempotent re-import, study every native kind, backup, wipe, restore, counts identical. Move onto the shared fixtures; keep the v1 fixture on purpose (exercises `migrateBundle`)                                                                                                 |
+| `first-run.spec.ts` (done)      | Empty state has no errors; create folder, deck and a card of every editable type (Q&A, fill-the-blanks with the highlight editor, and the B1 types); reload and everything is still there                                                                                                 |
+| `study-keyboard.spec.ts`        | A whole session by keyboard only (Space, 1–4, Enter, Escape), switching question style mid-session, summary, stats and streak update                                                                                                                                                      |
+| `search.spec.ts`                | Search across decks finds cards, shows highlighted snippets, opens the card                                                                                                                                                                                                               |
+| `import-edge.spec.ts` (done)    | Invalid or truncated bundle is rejected with a readable message and writes nothing; v1 bundle migrates; merge import never duplicates                                                                                                                                                     |
+| `security.spec.ts` (done)       | A synthetic bundle full of XSS payloads (`<img onerror>`, `<script>`, `javascript:` links, SVG script, KaTeX `\href`) renders in lists, study and search with no script run, no dialog, no live handler attributes                                                                        |
+| `persistence.spec.ts`           | Settings shows the persistence status; with `page.clock` the backup banner appears after 7 days and clears after a backup; the app is served on the fixed origin                                                                                                                          |
+| `migration.spec.ts` (done)      | A pre-existing v1 IndexedDB database, seeded with the raw IndexedDB API before the app loads, opens with its data intact (stays valid as versions are added)                                                                                                                              |
+| `shell.spec.ts` (done)          | Studyfox shell: light is the default, dark and Match my device persist and follow the device; every unbuilt item (sidebar, top bar, Home) leads to the in-progress page with GitHub links; Add opens New deck; Home file import, Jump back in, search prompt and sidebar tree; phone menu |
+| `pages.spec.ts` (done)          | Builds with `VITE_BASE=/julia-studyfox/` and serves it like GitHub Pages (404 fallback): opens under the sub-address, keeps links inside it, deep link and reload work, logo loads                                                                                                        |
+| `rescue-to-app.spec.ts`         | The exporter CLI normalises and verifies `tools/gizmo-export/fixtures/raw-run` into a temp directory (never `data/`), the app imports that bundle, counts match                                                                                                                           |
+| `a11y.spec.ts`                  | axe-core finds no serious or critical issue on every route in empty and populated states; dialogs trap focus and close on Escape                                                                                                                                                          |
+| `scale.spec.ts` (Chromium only) | 2,200 synthetic cards import, list, search, back up and restore within budgets set at about 3× the measured baseline so they catch regressions without flaking                                                                                                                            |
 
 Remote `https` images are blocked ([B5d](../backlog/done/B05-data-integrity-gaps.md), done): only `media:` images render and the page policy
 (`img-src 'self' blob:`) backs it up. [local-images.spec.ts](../apps/web/e2e/local-images.spec.ts) already asserts that a remote image is
@@ -504,3 +506,18 @@ Branch `test/b11-t6-migration` (own worktree off `origin/main`), PR #11. Remaini
   `cards` table made it fail with 0 cards instead of 3. This complements the unit-level `contract.dexie-upgrade` stage: that one checks each version
   step on seeded rows, this one checks the shipped app on a database it did not write. When a new Dexie version is added, extend `OLD_ROWS` only if the
   old tables change; the version 1 fixture should stay.
+
+### 2026-11-30: Studyfox shell, themes, Pages and rename
+
+Branch `feat/studyfox-shell-themes-pages`. Not a T6 slice, but it adds browser coverage the new screens need.
+
+- [shell.spec.ts](../apps/web/e2e/shell.spec.ts): 20 tests: theme default and persistence (also a device that prefers dark still starts light), one test per
+  unbuilt item proving it reaches the in-progress page with a GitHub "Suggest" link, the Add buttons, Home (file import, Jump back in, search prompt,
+  sidebar tree) and the phone menu. The unit tests are `theme`, `comingSoon` and `recentDecks`.
+- [pages.spec.ts](../apps/web/e2e/pages.spec.ts): builds for a sub-address and serves it like GitHub Pages. It found a real defect on its first run: the
+  404.html copy ignored a custom output folder. The 404 status itself is logged by the browser as a console error, so the spec allows exactly that message
+  and checks separately that no asset fails to load.
+- New area `pages`; `shell` now also covers `features/theme`, `features/comingSoon`, `features/home` and `HomePage`.
+- `guard.privacy-paths` now also rejects tracked files in `data/bundles/`, `data/backups/` and `imports_gizmo_ai/` (except placeholders), because the
+  repository is public.
+- Run these specs with `E2E_TARGET=preview` while `./start` is running in another checkout (port 5173 is taken).

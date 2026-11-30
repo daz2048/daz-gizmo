@@ -121,7 +121,7 @@ flowchart LR
   subgraph tracked["Tracked in the private repo (text only)"]
     src["apps/ · packages/ · tools/ · docs/ · diagrams/"]
     bundles["data/bundles/<br/>gizmo-export-date.json + .report.json"]
-    backups["data/backups/<br/>daz-gizmo-backup-stamp.json"]
+    backups["data/backups/<br/>julia-studyfox-backup-stamp.json"]
     shapes["docs/recon/network-shapes.md<br/>(shapes only, no content or tokens)"]
   end
 

@@ -1,4 +1,4 @@
-import { parseBundle, checkBundleIntegrity } from '@daz-gizmo/core';
+import { parseBundle, checkBundleIntegrity } from '@julia-studyfox/core';
 import { scanForLeaks } from '../../../tools/gizmo-export/src/redact.ts';
 import { gitFiles, readText, type Check } from './common.ts';
 

@@ -7,13 +7,13 @@ cards** that cannot otherwise be exported.
 
 ## Decisions
 
-| Topic        | Decision                                                                                                   |
-| ------------ | ---------------------------------------------------------------------------------------------------------- |
-| Architecture | Browser-only: React + IndexedDB, no server                                                                 |
-| AI features  | Deferred. MVP is manual cards + import + spaced repetition                                                 |
-| Scraper      | Playwright tool the user runs with their own login (read-only, own decks, throttled) + an official request |
-| Private data | `data/bundles` and `data/backups` (text-only JSON) are committed to this private repo; raw/media are not   |
-| Scope        | PC web only, no friends, no social, private only                                                           |
+| Topic        | Decision                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Architecture | Browser-only: React + IndexedDB, no server                                                                    |
+| AI features  | Deferred. MVP is manual cards + import + spaced repetition                                                    |
+| Scraper      | Playwright tool the user runs with their own login (read-only, own decks, throttled) + an official request    |
+| Private data | `data/` (bundles, backups, raw, media) stays on your machine and is never committed: the repository is public |
+| Scope        | PC web only, no friends, no social, private only                                                              |
 
 ## Non-goals
 

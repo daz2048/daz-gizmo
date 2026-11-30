@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { emptyBundle, parseBundle, checkBundleIntegrity, type Card } from '@daz-gizmo/core';
+import { emptyBundle, parseBundle, checkBundleIntegrity, type Card } from '@julia-studyfox/core';
 
 const T = Date.UTC(2026, 0, 1);
 const PNG_1X1 = Buffer.from(

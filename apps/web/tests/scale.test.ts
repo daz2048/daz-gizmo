@@ -1,4 +1,4 @@
-import { emptyBundle, type ExportBundle } from '@daz-gizmo/core';
+import { emptyBundle, type ExportBundle } from '@julia-studyfox/core';
 import { describe, expect, it } from 'vitest';
 import { countsPerDeck } from '../src/db/index.ts';
 import { getSearchIndex, searchIndex } from '../src/features/search/searchIndex.ts';

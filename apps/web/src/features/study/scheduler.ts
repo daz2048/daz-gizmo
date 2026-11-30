@@ -1,4 +1,4 @@
-import { createScheduler, type CardScheduler } from '@daz-gizmo/core';
+import { createScheduler, type CardScheduler } from '@julia-studyfox/core';
 
 const cache = new Map<number, Promise<CardScheduler>>();
 

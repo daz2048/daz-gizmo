@@ -45,7 +45,7 @@ export function scanDataFile(absPath: string, name: string): DataFileInfo {
   }
   const bundle = parsed as Record<string, unknown>;
   if (bundle['schema'] !== BUNDLE_SCHEMA_ID) {
-    info.problem = 'not a daz-gizmo bundle';
+    info.problem = 'not a julia-studyfox bundle';
     return info;
   }
   info.readable = true;

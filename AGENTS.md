@@ -2,7 +2,7 @@
 
 ## Project
 
-Private, single-user, browser-only flashcard app + Gizmo rescue tool. See `README.md` and `docs/`.
+Julia Studyfox: a private, single-user, browser-only flashcard app (published on GitHub Pages, see `docs/09-github-pages.md`) plus a Gizmo rescue tool. The name "Gizmo" always means the third-party product. See `README.md` and `docs/`.
 
 ## Stack and commands
 
@@ -25,11 +25,15 @@ Private, single-user, browser-only flashcard app + Gizmo rescue tool. See `READM
 - The app is browser-only. No server, no network calls except the optional future BYOK AI provider. One dev-only exception: under `./start` the
   app listens to the local `127.0.0.1` dev service (restart notices, new card files); it is absent from production builds and tests.
 - Rich text is Markdown with `==highlight==` spans, `$LaTeX$` and `![](media:<sha256>)` images. Content comes from a third party: always sanitise rendered HTML.
+- Appearance: `<html data-theme>` is set by `features/theme` (default light; dark; match my device). Tailwind's `dark:` variant follows that attribute, never `prefers-color-scheme` directly, so do not add a `@media (prefers-color-scheme)` rule.
+- Anything the UI shows that is not built links to `/coming-soon/<slug>` through `features/comingSoon/features.ts`; do not add dead buttons, and delete the entry when the feature is built.
+- Hosting is static (GitHub Pages under `/julia-studyfox/`): use `import.meta.env.BASE_URL` for asset URLs, never a root-relative path in code, and keep `VITE_BASE` working (`e2e/pages.spec.ts`).
+- Names kept on purpose from before the rename, because they are data contracts: the IndexedDB database `daz-gizmo`, the bundle schema id `daz-gizmo/bundle`, the id-hash prefix `daz-gizmo/` in the exporter and the `daz-gizmo.dismissedDataNotices` key. Renaming any of them would orphan existing data.
 - IndexedDB schema changes need a new Dexie `version(n)` plus a migration test (`contract.dexie-upgrade` checks every version generically; a new table needs a sample row there).
 
 ## Privacy and safety
 
-- `data/raw/`, `data/media/`, `data/.browser-profile/` are **never committed** (the browser profile contains live Gizmo session cookies).
+- The repository is **public**. `data/` (raw, media, bundles, backups, browser profile), `.env` files and `imports_gizmo_ai/` content (except its README) are **never committed**; `guard.privacy-paths` enforces it. The browser profile in `data/.browser-profile/` contains live Gizmo session cookies.
 - Never write or print tokens, cookies, auth headers or personal data to files, logs or docs. `tools/gizmo-export/src/redact.ts` is mandatory for anything persisted.
 - Never commit or push without explicit user authorisation.
 

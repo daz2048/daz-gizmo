@@ -1,6 +1,6 @@
 # Diagrams
 
-Mermaid diagrams of how daz-gizmo is put together. They reflect the source as it is today; the prose docs live in
+Mermaid diagrams of how julia-studyfox is put together. They reflect the source as it is today; the prose docs live in
 [../docs/](../docs/README.md).
 
 | File                                                       | What it shows                                                                             |

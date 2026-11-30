@@ -1,6 +1,6 @@
-# @daz-gizmo/gizmo-export
+# @julia-studyfox/gizmo-export
 
-Backs up **your own** flashcards from gizmo.ai into an `ExportBundle v1` JSON (`@daz-gizmo/core`), because Gizmo
+Backs up **your own** flashcards from gizmo.ai into an `ExportBundle v1` JSON (`@julia-studyfox/core`), because Gizmo
 has no data export. You run it yourself, logged in as yourself; the tool never sees your password.
 
 > **Terms-of-service caveat.** Gizmo's terms forbid "robot, spider or other automatic device" copying of the
@@ -20,16 +20,16 @@ has no data export. You run it yourself, logged in as yourself; the tool never s
 
 All commands run from the repo root. Each has a root alias; extra flags go after `--`:
 
-| Step | Command                                                      |
-| ---- | ------------------------------------------------------------ |
-| 1    | `npm run export:login`                                       |
-| 2    | `npm run export:recon`                                       |
-| 3    | `npm run cli -w @daz-gizmo/gizmo-export -- config set ...`   |
-| 4    | `npm run export:run` (extract)                               |
-| 5    | `npm run export:media`                                       |
-| 6    | `npm run export:normalize`                                   |
-| 7    | `npm run export:verify -- --bundle latest --min-cards 2000`  |
-| 8    | review, then `git add data/bundles` and commit (you do this) |
+| Step | Command                                                         |
+| ---- | --------------------------------------------------------------- |
+| 1    | `npm run export:login`                                          |
+| 2    | `npm run export:recon`                                          |
+| 3    | `npm run cli -w @julia-studyfox/gizmo-export -- config set ...` |
+| 4    | `npm run export:run` (extract)                                  |
+| 5    | `npm run export:media`                                          |
+| 6    | `npm run export:normalize`                                      |
+| 7    | `npm run export:verify -- --bundle latest --min-cards 2000`     |
+| 8    | review, then `git add data/bundles` and commit (you do this)    |
 
 `-h` on any command shows a compact help page, `-h --full` the full guide. `-debug` writes timings, paths and a
 log tail to stderr (never card text or secrets).
@@ -53,12 +53,12 @@ log tail to stderr (never card text or secrets).
 3. **config**: persist what recon found (stored in `data/.run/config.json`, gitignored):
 
    ```bash
-   npm run cli -w @daz-gizmo/gizmo-export -- config set apiHosts api.example.com        # required
-   npm run cli -w @daz-gizmo/gizmo-export -- config set mediaHosts cdn.example.com      # image host(s)
-   npm run cli -w @daz-gizmo/gizmo-export -- config show
+   npm run cli -w @julia-studyfox/gizmo-export -- config set apiHosts api.example.com        # required
+   npm run cli -w @julia-studyfox/gizmo-export -- config set mediaHosts cdn.example.com      # image host(s)
+   npm run cli -w @julia-studyfox/gizmo-export -- config show
    # auto mode only:
-   npm run cli -w @daz-gizmo/gizmo-export -- config set deckListUrl https://app.gizmo.ai/<your My Decks page>
-   npm run cli -w @daz-gizmo/gizmo-export -- config set deckLinkPattern '<regex matching deck links>'
+   npm run cli -w @julia-studyfox/gizmo-export -- config set deckListUrl https://app.gizmo.ai/<your My Decks page>
+   npm run cli -w @julia-studyfox/gizmo-export -- config set deckLinkPattern '<regex matching deck links>'
    ```
 
    If the API is same-origin, use `app.gizmo.ai` as the API host. Hosts are never guessed by the tool.
@@ -175,7 +175,7 @@ validation and the report.
 
 ```bash
 npx tsc --noEmit -p tools/gizmo-export/tsconfig.json
-npm run test -w @daz-gizmo/gizmo-export        # offline: no browser, no network, synthetic fixtures only
+npm run test -w @julia-studyfox/gizmo-export        # offline: no browser, no network, synthetic fixtures only
 npx eslint tools/gizmo-export && npx prettier --check tools/gizmo-export
 ```
 

@@ -1,4 +1,9 @@
-import type { CardScheduler, IntervalPreview, QuestionKind, RatingValue } from '@daz-gizmo/core';
+import type {
+  CardScheduler,
+  IntervalPreview,
+  QuestionKind,
+  RatingValue,
+} from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import type { CardRow, ReviewLogRow, ScheduleRow } from '../../db/types.ts';
 import { newId } from '../../lib/ids.ts';

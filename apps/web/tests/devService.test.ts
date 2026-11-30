@@ -26,7 +26,7 @@ describe('classifyPath', () => {
     ['apps/web/src/features/cards/CardEditor.tsx', 'hmr'],
     ['packages/core/src/schema/card.ts', 'hmr'],
     ['data/bundles/gizmo-export-20261130.json', 'data'],
-    ['data/backups/daz-gizmo-backup-20261130-0900.json', 'data'],
+    ['data/backups/julia-studyfox-backup-20261130-0900.json', 'data'],
     ['data/bundles/gizmo-export-20261130.report.json', 'ignore'],
     ['data/raw/deck-1.json', 'ignore'],
     ['data/.browser-profile/Cookies', 'ignore'],
@@ -71,7 +71,9 @@ describe('scanDataFile', () => {
     writeFileSync(join(dir, 'empty.json'), '');
     writeFileSync(join(dir, 'other.json'), '{"schema":"x"}');
     expect(scanDataFile(join(dir, 'empty.json'), 'empty.json').problem).toMatch(/empty/);
-    expect(scanDataFile(join(dir, 'other.json'), 'other.json').problem).toMatch(/not a daz-gizmo/);
+    expect(scanDataFile(join(dir, 'other.json'), 'other.json').problem).toMatch(
+      /not a julia-studyfox/,
+    );
   });
 });
 

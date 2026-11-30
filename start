@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command start for the daz-gizmo web app (macOS and Linux, Bash 3.2+).
+# One-command start for the julia-studyfox web app (macOS and Linux, Bash 3.2+).
 # Runs the app as a background service that survives closing the terminal; see ./start -h.
 set -euo pipefail
 
@@ -29,7 +29,7 @@ dev_args=()
 
 print_help() {
   printf 'Usage: ./start [command] [options] [-- vite-options]\n\n'
-  printf '%sdaz-gizmo start %s: bootstrap when needed, then run the web app as a background service%s\n\n' \
+  printf '%sjulia-studyfox start %s: bootstrap when needed, then run the web app as a background service%s\n\n' \
     "$c_cyan" "$START_VERSION" "$c_reset"
   printf '%sQUICK START%s\n' "$c_bold" "$c_reset"
   printf '  ./start                   # check tools, install deps if they changed, run in the background, open %s\n' "$APP_URL"
@@ -77,7 +77,7 @@ print_help() {
   printf '  HTTP requests and state changes. Failures say to re-run with -debug.\n'
   printf '\n%sTROUBLESHOOTING%s\n' "$c_bold" "$c_reset"
   printf '  "Node 26.x is required": install nvm (https://github.com/nvm-sh/nvm), then re-run.\n'
-  printf '  "port %s is in use": the URL opens, but its owner may not be daz-gizmo.\n' "$APP_PORT"
+  printf '  "port %s is in use": the URL opens, but its owner may not be julia-studyfox.\n' "$APP_PORT"
   printf '  Set BROWSER=none to skip opening a browser; check ./start logs for launch errors.\n'
   printf '  Broken dependencies: ./start stop, then ./start --install, or delete node_modules and re-run.\n'
   printf '  Dev server keeps crashing: ./start logs -n 100; the service retries with backoff, then waits\n'
@@ -108,7 +108,7 @@ while [[ $# -gt 0 ]]; do
       fi
       ;;
     -v | --version)
-      printf 'daz-gizmo start %s\n' "$START_VERSION"
+      printf 'julia-studyfox start %s\n' "$START_VERSION"
       exit 0
       ;;
     --)
@@ -143,7 +143,7 @@ if [[ -n "$subcommand" ]]; then
   exit $?
 fi
 
-printf '%s%s daz-gizmo start %s%s %s(%s)%s\n' \
+printf '%s%s julia-studyfox start %s%s %s(%s)%s\n' \
   "$c_bold" "$c_cyan" "$START_VERSION" "$c_reset" "$c_dim" "$repo_root" "$c_reset"
 
 heading "Repository"
@@ -312,7 +312,7 @@ server.once("error", () => process.exit(1));
 server.listen(Number(process.argv[1]), "localhost", () => server.close(() => process.exit(0)));
 ' "$APP_PORT"; then
     open_browser
-    die "port $APP_PORT is in use; its owner may not be daz-gizmo ($APP_URL)"
+    die "port $APP_PORT is in use; its owner may not be julia-studyfox ($APP_URL)"
   fi
   info "URL" "${c_bold}${c_cyan}${APP_URL}${c_reset}"
 else

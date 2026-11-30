@@ -51,7 +51,7 @@ Magic Import (paste/PDF → cards), AI distractors, AI tutor. Only after a decis
 | ----------------------------------- | --------------------------------------------------------------------------------- |
 | Gizmo ToS vs automation             | Track A first; read-only, throttled, own content, assisted mode; your call to run |
 | Gizmo changes UI/API mid-extraction | Raw capture is lossless; normaliser re-runnable                                   |
-| IndexedDB data loss                 | persist(), fixed origin, committed JSON backups, backup nag, restore e2e test     |
+| IndexedDB data loss                 | persist(), fixed origin, JSON backups outside git, backup nag, restore e2e test   |
 | Unknown payload format              | Recon before the content mapper (ADR 0003)                                        |
 | Review history not obtainable       | Accept a fresh FSRS schedule; the content is what matters                         |
 | Images are large                    | Not in git: hashed files + IndexedDB Blobs                                        |
