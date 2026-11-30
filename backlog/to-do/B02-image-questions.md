@@ -9,7 +9,7 @@ Gated on the rescued data: re-rank after `typeHistogram()` shows how many image 
   Gizmo too.
 - **Already in place:** the schema (`ImageQuestionContentSchema`, boxes in normalised 0–1 coordinates), import and listing; image
   questions currently study as flashcards through `cardFace`.
-- **Where:** media in [media.ts](../../../apps/web/src/db/repositories/media.ts); a new editor (draw, move, resize and label boxes, with a
+- **Where:** media in [media.ts](../../apps/web/src/db/repositories/media.ts); a new editor (draw, move, resize and label boxes, with a
   keyboard alternative) and a new `image_question` study kind (core builder, grader, panel).
 - **Accept:** add an image, draw labelled boxes, study reveals one label at a time (self-rated or typed), coordinates survive
   backup → wipe → restore.

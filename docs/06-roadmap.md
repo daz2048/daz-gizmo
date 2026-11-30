@@ -4,14 +4,14 @@ Status legend: ✅ done · 🟡 built, needs your input/verification · ⏳ not 
 
 ## Phase 0 — Bootstrap + data rescue
 
-| Item                                                                                 | Status                                                                                                              |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Repo scaffold, tooling, docs, verify script                                          | ✅ (CI workflow skipped: blocked by org content policy; pickup item: [B17](backlog/to-do/B17-github-actions-ci.md)) |
-| `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                                                                                  |
-| `gizmo-export` login/recon/extract/media/normalize/verify (135 offline tests)        | 🟡 built; never run against real Gizmo yet                                                                          |
-| Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                                                                              |
-| Run login → recon, then implement the real `gizmo-v1` mapper from redacted fixtures  | ⏳ you + Copilot                                                                                                    |
-| Run the export, verify, commit `data/bundles/gizmo-export-<date>.json`               | ⏳ you (commit needs your approval)                                                                                 |
+| Item                                                                                 | Status                                                                                                                 |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Repo scaffold, tooling, docs, verify script                                          | ✅ (CI workflow skipped: blocked by org content policy; pickup item: [B17](../backlog/to-do/B17-github-actions-ci.md)) |
+| `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                                                                                     |
+| `gizmo-export` login/recon/extract/media/normalize/verify (135 offline tests)        | 🟡 built; never run against real Gizmo yet                                                                             |
+| Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                                                                                 |
+| Run login → recon, then implement the real `gizmo-v1` mapper from redacted fixtures  | ⏳ you + Copilot                                                                                                       |
+| Run the export, verify, commit `data/bundles/gizmo-export-<date>.json`               | ⏳ you (commit needs your approval)                                                                                    |
 
 **Accept:** every deck you own is in the bundle; card counts match the UI per deck; zod-valid; 0 silently dropped fields; PDF cross-check
 passes; `npm run verify` green.
@@ -35,10 +35,10 @@ Known gaps (accepted for now):
 Status: true/false, multi-select, order and match have native study questions and editors, alongside `ExportBundle` v4 (study settings
 in backups; deleted decks and cards stay deleted and keep their review history) and an
 in-session question-style switch. Each remaining item is written up with its Gizmo reference, code
-pointers and acceptance criteria in [backlog/](backlog/README.md), one file per item.
+pointers and acceptance criteria in [backlog/](../backlog/README.md), one file per item.
 
 Remaining: automatic, verified backups with restore safety and import automation (B12, B13; ahead of importing real data); image-question
-editor and study kind (label editor); print/PDF;
+editor and study kind (label editor); print/PDF; offline awareness popups (B18);
 CSV/TSV import (Quizlet/Anki text) and Anki-friendly CSV export, optional `.apkg` (B14); notes; star/move/bulk edit.
 
 ## Phase 3 — Optional AI (BYOK, browser → provider)

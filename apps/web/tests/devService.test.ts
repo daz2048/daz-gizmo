@@ -33,7 +33,7 @@ describe('classifyPath', () => {
     ['node_modules/vite/package.json', 'ignore'],
     ['apps/web/node_modules/.vite/deps/a.js', 'ignore'],
     ['.git/index.lock', 'ignore'],
-    ['docs/07-backlog.md', 'ignore'],
+    ['backlog/README.md', 'ignore'],
     ['package.json~', 'ignore'],
   ])('%s -> %s', (path, kind) => {
     expect(classifyPath(path).kind).toBe(kind);

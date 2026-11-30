@@ -8,7 +8,7 @@
 | [04-study-engine.md](04-study-engine.md)       | FSRS scheduling, progressive blanking, question generation, grading                                     |
 | [05-gizmo-rescue.md](05-gizmo-rescue.md)       | How the 2000+ Gizmo cards are rescued: tracks, guardrails, verification                                 |
 | [06-roadmap.md](06-roadmap.md)                 | Phases, acceptance criteria and current status                                                          |
-| [backlog/](backlog/README.md)                  | Backlog index (priority, rank, status) and one pick-up-ready file per item: to-do, partially done, done |
+| [backlog/](../backlog/README.md)               | Backlog index (priority, rank, status) and one pick-up-ready file per item: to-do, partially done, done |
 | [08-test-plan.md](08-test-plan.md)             | Test tiers, quick dev loop, full pre-PR smoke gate and GitHub Actions                                   |
 | [gizmo-data-request.md](gizmo-data-request.md) | Ready-to-send data-access request to Gizmo                                                              |
 | [adr/](adr)                                    | Architecture decision records                                                                           |

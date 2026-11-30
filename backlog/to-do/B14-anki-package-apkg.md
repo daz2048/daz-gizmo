@@ -7,8 +7,8 @@
 [B12](B12-automatic-backups-and-restore-safety.md#decision-which-formats)). Build [B4](B04-csv-tsv-import-and-export.md)'s Anki plain text first; this
 item only earns its cost if you want images and Anki's own deck structure, or scheduling carried over.
 
-**Pick-up contract.** Read [AGENTS.md](../../../AGENTS.md), [03-data-model.md](../../03-data-model.md) and
-[04-study-engine.md](../../04-study-engine.md). No commit or push without approval; `npm run verify` green. This item adds dependencies: record
+**Pick-up contract.** Read [AGENTS.md](../../AGENTS.md), [03-data-model.md](../../docs/03-data-model.md) and
+[04-study-engine.md](../../docs/04-study-engine.md). No commit or push without approval; `npm run verify` green. This item adds dependencies: record
 them in an ADR (size, licence, why) before adding them.
 
 ## Format facts (Anki manual, checked 2026-11-30; re-check before building)
@@ -46,7 +46,7 @@ HTML: our Markdown renders to HTML for Anki fields (sanitised, no remote images,
   a **Export for Anki** action on the deck menu and in Settings; a preview that counts degraded cards.
 - **Dependencies to add (ADR first):** a zip writer (for example `fflate`, MIT, a few KB) and a SQLite writer in WebAssembly (for example
   `sql.js`, MIT, hundreds of KB), both **lazy-loaded** so the main bundle and B11's `guard.bundle-size` stay put. The CSP in
-  [index.html](../../../apps/web/index.html) restricts only images, media and objects today; a future `script-src` must allow
+  [index.html](../../apps/web/index.html) restricts only images, media and objects today; a future `script-src` must allow
   `'wasm-unsafe-eval'`.
 - **Accept:** the file opens in a current Anki with the expected note, card and media counts; re-exporting after an edit and importing again updates
   the notes instead of duplicating; images display; degraded cards are listed before the file is written; no network.

@@ -2,7 +2,7 @@
 
 **Status:** To do · **Priority:** P3 · **Size:** L (five slices, T1–T5) · **Depends on:** none to start; T3 needs a small ADR (the first network calls the app ever makes) · **Related:** [B9](B09-optional-ai-byok.md) (also needs `connect-src`), [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) (browser specs)
 
-**Pick-up contract.** Read this file, [AGENTS.md](../../../AGENTS.md) and [02-architecture.md](../../02-architecture.md) (Security). Check the branch and worktree and keep
+**Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [02-architecture.md](../../docs/02-architecture.md) (Security). Check the branch and worktree and keep
 unrelated changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
 explicit approval. Run `npm run verify` before calling a slice done. This item needs **no** `ExportBundle` bump and **no** Dexie `version(n)`: appearance is a
 device preference stored in `localStorage`, not in the backup (see [Decision 1](#decisions-recommended-unless-you-object)). If you find you need one, stop and say so.
@@ -22,20 +22,20 @@ and flashing is an accessibility risk).
 
 ## Where we are (verified in code, 2026-11-30)
 
-- **Dark mode is already half there, but only "follow the OS".** [index.css](../../../apps/web/src/styles/index.css) sets `color-scheme: light dark`; the markup uses
+- **Dark mode is already half there, but only "follow the OS".** [index.css](../../apps/web/src/styles/index.css) sets `color-scheme: light dark`; the markup uses
   Tailwind `dark:` utilities (82 uses in 19 files under `apps/web/src`). Tailwind 4's default `dark:` variant is the `prefers-color-scheme` media query, so a
   **forced** theme cannot work until the variant is redefined (T1). There is also a hand-written `@media (prefers-color-scheme: dark)` block for `.md` links and
   highlights at the end of `index.css` that must move to the same switch, or Markdown would ignore a forced theme.
-- **No network, by design, and tested.** [02-architecture.md](../../02-architecture.md) says "the app makes no network requests"; the CSP in
-  [index.html](../../../apps/web/index.html) is `img-src 'self' blob:; media-src 'none'; object-src 'none'` (no `connect-src`, so `fetch` to other origins is allowed
-  today only because `default-src` is unset; T3 must make that explicit). [local-images.spec.ts](../../../apps/web/e2e/local-images.spec.ts) asserts remote images are never
+- **No network, by design, and tested.** [02-architecture.md](../../docs/02-architecture.md) says "the app makes no network requests"; the CSP in
+  [index.html](../../apps/web/index.html) is `img-src 'self' blob:; media-src 'none'; object-src 'none'` (no `connect-src`, so `fetch` to other origins is allowed
+  today only because `default-src` is unset; T3 must make that explicit). [local-images.spec.ts](../../apps/web/e2e/local-images.spec.ts) asserts remote images are never
   requested. Weather is therefore the **first feature that talks to the internet**; it must be opt-in and visibly bounded.
 - **Settings in IndexedDB are part of the backup.** `settings` rows (`study.*`, `lastBackupAt`; see
-  [settings.ts](../../../apps/web/src/db/repositories/settings.ts)) travel in `ExportBundle` v4, and backups are committed to the private repo. A location must not end up there.
-- **Surfaces are opaque.** [AppShell.tsx](../../../apps/web/src/components/AppShell.tsx) and pages use `bg-white dark:bg-slate-900` panels on a `bg-slate-50 dark:bg-slate-950`
+  [settings.ts](../../apps/web/src/db/repositories/settings.ts)) travel in `ExportBundle` v4, and backups are committed to the private repo. A location must not end up there.
+- **Surfaces are opaque.** [AppShell.tsx](../../apps/web/src/components/AppShell.tsx) and pages use `bg-white dark:bg-slate-900` panels on a `bg-slate-50 dark:bg-slate-950`
   body. A background scene would be invisible, or fight the text, until surfaces become translucent (T2).
 - **Nothing for weather or location exists.** No geolocation, no scene, no theme toggle, no appearance section in
-  [SettingsPage.tsx](../../../apps/web/src/features/settings/SettingsPage.tsx).
+  [SettingsPage.tsx](../../apps/web/src/features/settings/SettingsPage.tsx).
 
 ## What we built in the games site (assessed 2026-11-30)
 
@@ -138,7 +138,7 @@ No network, no scenery. Valuable alone.
 
 Still no network.
 
-- Port `weather.css` to `styles/scenery.css` and the markup to `components/Scenery.tsx`, mounted once in [AppShell.tsx](../../../apps/web/src/components/AppShell.tsx)
+- Port `weather.css` to `styles/scenery.css` and the markup to `components/Scenery.tsx`, mounted once in [AppShell.tsx](../../apps/web/src/components/AppShell.tsx)
   as `position: fixed; inset: 0; z-index: -1`, rendered only when `scenery !== 'off'`.
 - Pure `sky.ts`: `computeSky(now, periods, isDay)` ported from `updateSky`, plus the **fixed time** mapping (day, dusk, night, dawn → fixed `light/twilight/stage`).
   `weatherCode.ts` with the code→scene map (used by T3).
@@ -157,7 +157,7 @@ Still no network.
 ### T3 — Location and live weather (M)
 
 The only slice with network calls. Write **ADR 0006 — Optional weather requests** first (amends ADR 0001 and the "no network requests" sentence in
-[02-architecture.md](../../02-architecture.md); records Decisions 2–4; lists exactly the two hosts).
+[02-architecture.md](../../docs/02-architecture.md); records Decisions 2–4; lists exactly the two hosts).
 
 - `openMeteo.ts`: `fetchWeather(location, signal)` and `searchCities(name, signal)` with zod schemas, 6.5 s abort, `credentials: 'omit'`,
   `referrerPolicy: 'no-referrer'`, rounded coordinates, 2-hour staleness rejection, throw on unknown code. Cache the last good result (`code`, sun periods, `fetchedAt`)
@@ -197,9 +197,9 @@ Depends on T1 and T3 (T2 not required).
   (the games CSS already animates only `transform` and `opacity`). Verify motion Off and hidden tab reach about zero.
 - **Accessibility:** the scene is `aria-hidden`; settings are labelled controls; the live-weather status is `role="status"`; keyboard focus rings stay visible on
   translucent surfaces.
-- **Docs:** README "Appearance" section, [02-architecture.md](../../02-architecture.md) (Security: the only network calls, how to turn them off), a new
-  [03-data-model.md](../../03-data-model.md) note that appearance is **not** in the bundle, [04-study-engine.md](../../04-study-engine.md) mention of "calm while
-  studying", the area map in [08-test-plan.md](../../08-test-plan.md), and the Phase 2 line in [06-roadmap.md](../../06-roadmap.md).
+- **Docs:** README "Appearance" section, [02-architecture.md](../../docs/02-architecture.md) (Security: the only network calls, how to turn them off), a new
+  [03-data-model.md](../../docs/03-data-model.md) note that appearance is **not** in the bundle, [04-study-engine.md](../../docs/04-study-engine.md) mention of "calm while
+  studying", the area map in [08-test-plan.md](../../docs/08-test-plan.md), and the Phase 2 line in [06-roadmap.md](../../docs/06-roadmap.md).
 - **Done when:** the contrast and performance checks pass and docs match behaviour.
 
 ## Risks and how the plan handles them
@@ -229,9 +229,9 @@ theme-colour editor (accent colours, custom palettes); lightning or other flashi
 
 ## Docs to update as slices land
 
-[README.md](../../../README.md), [02-architecture.md](../../02-architecture.md), [03-data-model.md](../../03-data-model.md),
-[04-study-engine.md](../../04-study-engine.md), [08-test-plan.md](../../08-test-plan.md), [06-roadmap.md](../../06-roadmap.md), a new
-`docs/adr/0006-optional-weather-requests.md`, and the [backlog index](../README.md) (move this file to `partially-done/` with the first merged slice, to `done/` with the last).
+[README.md](../../README.md), [02-architecture.md](../../docs/02-architecture.md), [03-data-model.md](../../docs/03-data-model.md),
+[04-study-engine.md](../../docs/04-study-engine.md), [08-test-plan.md](../../docs/08-test-plan.md), [06-roadmap.md](../../docs/06-roadmap.md), a new
+`../../docs/adr/0006-optional-weather-requests.md`, and the [backlog index](../README.md) (move this file to `partially-done/` with the first merged slice, to `done/` with the last).
 
 ## Progress log
 

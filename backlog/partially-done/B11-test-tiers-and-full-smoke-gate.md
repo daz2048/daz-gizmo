@@ -4,7 +4,7 @@
 
 - **Goal:** a quick test loop while developing and a full smoke gate run once before a PR (the `daz-dariamin` `smoke` pattern: named
   stages, profiles and a result marker tied to the exact worktree). GitHub Actions consume the same inventory in
-  [B17](../to-do/B17-github-actions-ci.md). Full design, stage inventory and area map: [08-test-plan.md](../../08-test-plan.md). Read it
+  [B17](../to-do/B17-github-actions-ci.md). Full design, stage inventory and area map: [08-test-plan.md](../../docs/08-test-plan.md). Read it
   before starting; this entry is the pick-up summary.
 - **Why:** as of 2026-11-29 there are 299 unit tests, one Chromium e2e on the dev server, no CI, no pre-PR gate, and nothing that automatically
   enforces the AGENTS.md rules (bundle version bump, no network, privacy paths, sanitised content). `npm run verify` is about 25 s, but the web
@@ -13,8 +13,8 @@
   run by B17 on every PR), `smoke` (`npm run smoke`, about 3 min: production build in Chromium, Firefox and WebKit, scale, a11y, guards,
   `./start`; **only before a PR, on the final tree**), weekly CI (smoke plus `npm audit`).
 - **Where:** a Node/TS runner and inventory under `scripts/test/` (the retired `scripts/verify-all.sh`), contract tests in
-  [packages/core/tests](../../../packages/core/tests) and [apps/web/tests](../../../apps/web/tests), the Playwright specs and harness in
-  [apps/web/e2e](../../../apps/web/e2e) and [playwright.config.ts](../../../apps/web/playwright.config.ts). Workflow YAML belongs to B17.
+  [packages/core/tests](../../packages/core/tests) and [apps/web/tests](../../apps/web/tests), the Playwright specs and harness in
+  [apps/web/e2e](../../apps/web/e2e) and [playwright.config.ts](../../apps/web/playwright.config.ts). Workflow YAML belongs to B17.
 - **Slices (details, exit evidence and order in the plan):**
   - **T0** baseline flake check (S; done, no flake in 10 runs) · **T2** runner, inventory, logs (M; PR #6, merged) · **T3** fast and area loops (M; PR #6, merged) · **T4**
     contracts and guards (M; PR #6, merged) · **T5** browser harness (M; done) · **T6** nine browser specs, one PR each (L) · **T7** scale and

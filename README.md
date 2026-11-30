@@ -40,7 +40,7 @@ The app runs as a background service, so closing the terminal does not stop it. 
 hot-reload, while a changed `package.json`, lockfile or Vite/TypeScript config restarts the dev server (running `npm install` first when
 needed) after a 60 second notice in the web UI with **Restart now** and **Skip**. New or changed files in `data/bundles` and
 `data/backups` are announced in the app with their deck and card counts; nothing is imported without your confirmation. Logs are in
-`data/.run/service/service.log` (`./start logs -f`); add `--verbose` or `-debug` for more. Details: [B16](docs/backlog/to-do/B16-always-on-start-service.md).
+`data/.run/service/service.log` (`./start logs -f`); add `--verbose` or `-debug` for more. Details: [B16](backlog/to-do/B16-always-on-start-service.md).
 
 For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
 `./start` never downloads browsers: when the versioned bootstrap marker is missing or stale, it offers to run `./bootstrap` interactively.
@@ -84,7 +84,7 @@ Images are not in git: they live in IndexedDB and in `data/media/` (gitignored),
 normal machine backup.
 
 Backups are manual today. Automatic, verified backups to a folder, a safety copy before every restore, and a restore assistant are planned as
-[B12](docs/backlog/to-do/B12-automatic-backups-and-restore-safety.md); do that before relying on the app for real data.
+[B12](backlog/to-do/B12-automatic-backups-and-restore-safety.md); do that before relying on the app for real data.
 
 ## Status
 

@@ -2,7 +2,7 @@
 
 **Status:** To do · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](B13-import-automation.md), [B4](B04-csv-tsv-import-and-export.md), [B3](B03-print-pdf.md), [B14](B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
-**Pick-up contract.** Read this file, [AGENTS.md](../../../AGENTS.md) and [03-data-model.md](../../03-data-model.md). Check the branch and worktree and keep unrelated
+**Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
 explicit approval. Run `npm run verify` before calling a slice done. Slices S1–S6 need **no** `ExportBundle` bump and **no** Dexie `version(n)`;
 if you find you need one, stop and say so (AGENTS.md rules apply).
@@ -18,21 +18,21 @@ Also answers: _"do we only use the Anki format, or others too?"_ See [Decision: 
 ## Where we are (verified in code, 2026-11-30)
 
 - **Manual only.** Settings → Export backup and the banner call `createBackup` in
-  [backup.ts](../../../apps/web/src/features/importExport/backup.ts), which saves through `saveTextFile` in
-  [fileAccess.ts](../../../apps/web/src/lib/fileAccess.ts): a fresh `showSaveFilePicker` every time (Chromium) or a plain download (Firefox, Safari).
+  [backup.ts](../../apps/web/src/features/importExport/backup.ts), which saves through `saveTextFile` in
+  [fileAccess.ts](../../apps/web/src/lib/fileAccess.ts): a fresh `showSaveFilePicker` every time (Chromium) or a plain download (Firefox, Safari).
   Nothing is remembered between backups.
 - **`lastBackupAt` is a claim, not evidence.** It is written as soon as the picker "saved" or the browser "downloaded"; the file is never read
   back, and a download can be blocked or land anywhere. The banner (`BACKUP_STALE_DAYS = 7`,
-  [BackupBanner.tsx](../../../apps/web/src/features/importExport/BackupBanner.tsx)) trusts it.
+  [BackupBanner.tsx](../../apps/web/src/features/importExport/BackupBanner.tsx)) trusts it.
 - **Good already:** the bundle is built in one read transaction, self-validated with `parseBundle` and `checkBundleIntegrity` before writing, and
   serialised one record per line so it diffs well in git. Restore (replace mode) is a single Dexie transaction, so a failed restore leaves the
-  database untouched ([importBundle.ts](../../../apps/web/src/features/importExport/importBundle.ts)).
+  database untouched ([importBundle.ts](../../apps/web/src/features/importExport/importBundle.ts)).
 - **Images are not in the default backup.** They are IndexedDB Blobs; `includeMedia` embeds base64 (off by default). A restore therefore brings
   back cards with image placeholders unless `data/media/` is loaded separately through
-  [mediaFolder.ts](../../../apps/web/src/features/importExport/mediaFolder.ts) (hash-checked, but a manual pick: a folder in Chromium, a multi-file
+  [mediaFolder.ts](../../apps/web/src/features/importExport/mediaFolder.ts) (hash-checked, but a manual pick: a folder in Chromium, a multi-file
   selection elsewhere). No backup path writes image files.
 - **Destructive paths have no safety copy.** Restore → Replace wipes first; Settings → Delete all data (`deleteAllData` in
-  [counts.ts](../../../apps/web/src/db/repositories/counts.ts)) clears every table including settings. The dialogs say "make sure you have a backup".
+  [counts.ts](../../apps/web/src/db/repositories/counts.ts)) clears every table including settings. The dialogs say "make sure you have a backup".
 - **No retention, no change detection, no tab coordination.** Every backup is a new timestamped file you manage; two identical backups are
   written twice; two tabs could back up at once.
 - **No Node-side check** of the backup files. B11's planned `guard.data-valid` would validate tracked ones, nothing prunes or reports age.
@@ -80,10 +80,10 @@ What it does well, and what it does not:
 | **Never overwrite on import:** a backup always becomes a new world with a new id; world limit (10) enforced                                                                                                                       | Principle adopted differently: merge is our default and replace is gated behind a safety snapshot (S2), because one library cannot hold two copies of itself                  |
 | **Export saves first, and aborts if the save fails** instead of downloading an older state                                                                                                                                        | **Borrow** for S5: flush pending study writes (the review in progress) before building a set; a failed flush blocks the backup rather than backing up stale data              |
 | **`previous:<id>` recovery generation in the same transaction**, optimistic concurrency by `revision` (`SaveConflictError`), load status `current / recovery / corrupt / empty`, corrupt records never overwritten without a flag | Same idea as our safety snapshots (S2) and Web Locks (S5). **Its own README says** an IndexedDB recovery copy "is not an independent backup", so we keep S2 outside IndexedDB |
-| **Reads the persistence state** (`navigator.storage.persisted()` → "persistent" / "evictable") and shows it with the data size                                                                                                    | We have `getPersistenceStatus` and `storageEstimate` in [persist.ts](../../../apps/web/src/db/persist.ts); show them next to the backup status                                |
+| **Reads the persistence state** (`navigator.storage.persisted()` → "persistent" / "evictable") and shows it with the data size                                                                                                    | We have `getPersistenceStatus` and `storageEstimate` in [persist.ts](../../apps/web/src/db/persist.ts); show them next to the backup status                                   |
 | **Per-release storage isolation** and a migration that opens the legacy database read-only (`onupgradeneeded` aborts) so it can never create or alter it                                                                          | Relevant to the restore drill: the throwaway database must be opened by name and never touch `daz-gizmo`; reuse the "abort on upgrade" trick for read-only opens              |
 | **Filename sanitising** (`backupFileName`: NFKD, only `[A-Za-z0-9_-]`, 40 chars, never a path; test with `../My / world:?`)                                                                                                       | **Borrow** if a file name ever includes a deck or folder name (S8 Markdown mirror, B4 CSV, B14 `.apkg`)                                                                       |
-| **Honest scope in the docs:** what is and is not in a backup, typical size (5.33 MiB), and "SHA-256 detects accidental damage, not who created the file"                                                                          | **Borrow the wording** for the Settings help text and [03-data-model.md](../../03-data-model.md)                                                                              |
+| **Honest scope in the docs:** what is and is not in a backup, typical size (5.33 MiB), and "SHA-256 detects accidental damage, not who created the file"                                                                          | **Borrow the wording** for the Settings help text and [03-data-model.md](../../docs/03-data-model.md)                                                                         |
 | **Manual only:** export is a button, import is a file pick; no folder, no schedule, no rotation, no verified read-back, no restore drill                                                                                          | Same gap we have today; this is exactly what B12 adds                                                                                                                         |
 
 **`tools-daz/minecraft/scripts/backup.sh`.** A timestamped `tar.gz` per world, a `_latest` symlink, keep the newest N (default 5) per world by mtime,
@@ -115,7 +115,7 @@ negative tests: tampered bytes, tampered metadata, wrong checksum, oversized fil
 **Why Anki cannot be the backup format**
 
 1. **Different unit of scheduling.** Ours is the card, with blanks chosen per review by progressive blanking
-   ([04-study-engine.md](../../04-study-engine.md)). Anki makes one card per cloze number (`c1`, `c2`, …); there is no equivalent of
+   ([04-study-engine.md](../../docs/04-study-engine.md)). Anki makes one card per cloze number (`c1`, `c2`, …); there is no equivalent of
    progressive blanking, so schedule mapping is approximate.
 2. **No native home for five of our seven types.** True/false, multi-select, order, match and image-question cards have no Anki note type;
    they would become custom note types that Anki cannot grade, or degrade to Basic.
@@ -135,7 +135,7 @@ commit, your push) and your normal machine backup for `data/media/`. The app wri
 ### Backup set and folder layout
 
 A **set** is one bundle file, its manifest, and the images it references. Point the linked folder at the repo's `data/` directory and the
-layout matches [data/README.md](../../../data/README.md) exactly:
+layout matches [data/README.md](../../data/README.md) exactly:
 
 ```text
 <linked folder>/
@@ -294,7 +294,7 @@ schedules itself.
   versus present in `data/media/`, orphans (bundle without manifest, manifest without bundle), age of the newest verified set.
 - `--max-age-days N` exits 1 when the newest verified set is older; `--apply --yes` prunes per `selectBackupsToKeep` after printing the list.
 - Prints the `git add data/backups` line you would run, and does not run it.
-- Follows the repo's help conventions ([help.ts](../../../tools/gizmo-export/src/help.ts)): compact `-h` with QUICK START, `-h --full`,
+- Follows the repo's help conventions ([help.ts](../../tools/gizmo-export/src/help.ts)): compact `-h` with QUICK START, `-h --full`,
   `NO_COLOR`, a `-debug` flag that writes timings and paths to stderr and never card text; failures say to re-run with `-debug`. Exit
   codes: 0 ok · 1 a problem was found · 2 usage error.
 - **Placement:** a new command group in `tools/gizmo-export` reuses `help.ts`, `debug.ts`, `redact.ts` and the existing `verify` command, which
@@ -306,7 +306,7 @@ schedules itself.
 - Backups hold your cards and review history: private repo only, `data/media/` stays gitignored, nothing is ever pushed by the app or the CLI.
 - Backups never contain the directory handle or any install-local setting; a test asserts the bundle's `settings` holds only `study`.
 - **`media.sourceUrl` can carry signed query parameters** copied from Gizmo's image CDN. S1 decides: drop the query string on write, or apply the
-  `redactUrl` rules in [redact.ts](../../../tools/gizmo-export/src/redact.ts). `guard.data-valid` covers tracked files.
+  `redactUrl` rules in [redact.ts](../../tools/gizmo-export/src/redact.ts). `guard.data-valid` covers tracked files.
 - Optional passphrase encryption (AES-GCM) is **not** in this item: it matters only if the folder syncs to a third-party cloud, and a lost
   passphrase makes every backup unreadable. Revisit on request.
 
@@ -317,10 +317,10 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 ### S1 — Verified backup core (M, P1)
 
 - **Depends on:** none.
-- **Where:** split `createBackup` in [backup.ts](../../../apps/web/src/features/importExport/backup.ts) into a pure `buildBackupSet` (text, sha256,
+- **Where:** split `createBackup` in [backup.ts](../../apps/web/src/features/importExport/backup.ts) into a pure `buildBackupSet` (text, sha256,
   `contentHash`, manifest) and a `BackupSink` interface (`write`, `read`, `list`, `remove`, `exists`) with the existing manual save and download
   behaviour as two sinks. Add the manifest schema and `selectBackupsToKeep` to `packages/core` with tests; add the health keys to `SETTING_KEYS` in
-  [settings.ts](../../../apps/web/src/db/repositories/settings.ts); decide the `sourceUrl` question; record **ADR 0006 "Backup and interchange
+  [settings.ts](../../apps/web/src/db/repositories/settings.ts); decide the `sourceUrl` question; record **ADR 0006 "Backup and interchange
   formats"** from the [decision](#decision-which-formats) above (proposed until you accept it). **Port from the Minecraft game**
   ([findings](#what-the-minecraft-game-does-reviewed-2026-11-30)): a `BackupError` with a `code` (`size`, `invalid`, `incompatible`, `checksum`, `crypto`),
   a size cap checked before `file.text()` in `readBundleFile`, and the sha-256 helper, with the negative cases from its `backups.test.js`.
@@ -334,8 +334,8 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 ### S2 — Safety snapshots before destructive actions (S–M, P1: the quickest risk reduction)
 
 - **Depends on:** S1. **Can ship before S3.**
-- **Where:** an OPFS sink; hook the replace branch in [ImportDialog.tsx](../../../apps/web/src/features/importExport/ImportDialog.tsx) and the Delete all
-  data flow in [SettingsPage.tsx](../../../apps/web/src/features/settings/SettingsPage.tsx); a Safety copies list with Restore in Settings.
+- **Where:** an OPFS sink; hook the replace branch in [ImportDialog.tsx](../../apps/web/src/features/importExport/ImportDialog.tsx) and the Delete all
+  data flow in [SettingsPage.tsx](../../apps/web/src/features/settings/SettingsPage.tsx); a Safety copies list with Restore in Settings.
 - **Accept:** replace-restore and Delete all data first write and verify a snapshot; a snapshot failure blocks the action unless you override; "Undo
   restore" returns counts to exactly what they were; at most 3 are kept; the UI copy says OPFS does not survive "Clear site data".
 - **Tests:** unit with fake-indexeddb and an in-memory sink; extend the Chromium round-trip spec with restore → undo → counts identical.
@@ -343,7 +343,7 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 ### S3 — Linked backup folder (M, P1)
 
 - **Depends on:** S1.
-- **Where:** extend `DirectoryHandleLike` in [fileAccess.ts](../../../apps/web/src/lib/fileAccess.ts) with the write-side methods and
+- **Where:** extend `DirectoryHandleLike` in [fileAccess.ts](../../apps/web/src/lib/fileAccess.ts) with the write-side methods and
   `queryPermission`/`requestPermission`; new `features/importExport/backupFolder.ts` (link, unlink, permission state, handle stored in `settings`);
   a **Backup folder** card in Settings; banner states from the diagram above; keep the folder link when Delete all data clears the other settings.
 - **Accept:** choose folder → Back up now writes a verified set without a picker; the link survives a reload; a simulated `prompt` permission shows
@@ -355,7 +355,7 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 
 - **Depends on:** S3.
 - **Where:** content-addressed `media/<sha256>.<ext>` writer (incremental: skip a name that exists with the same size), written before the bundle;
-  manifest `media` block; generalise `importMediaFiles` in [mediaFolder.ts](../../../apps/web/src/features/importExport/mediaFolder.ts) to read from
+  manifest `media` block; generalise `importMediaFiles` in [mediaFolder.ts](../../apps/web/src/features/importExport/mediaFolder.ts) to read from
   a handle as well as from `File[]`; report missing images on restore.
 - **Accept:** paste an image, back up, delete all data, restore: the image renders; a second backup writes zero image files; a corrupted image
   file is refused by hash; missing images are listed, not silent.
@@ -364,7 +364,7 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 ### S5 — Automatic triggers (M, P1)
 
 - **Depends on:** S3 (and S4 so an automatic set is complete).
-- **Where:** a `useAutoBackup()` hook mounted next to `ensurePersistenceRequested` in [App.tsx](../../../apps/web/src/App.tsx); a hook point at the
+- **Where:** a `useAutoBackup()` hook mounted next to `ensurePersistenceRequested` in [App.tsx](../../apps/web/src/App.tsx); a hook point at the
   study summary; Web Locks single flight; backoff; Settings: automatic on/off and interval (1 h, 1 day default, 1 week).
 - **Accept:** with a fake clock, start-up after 25 h writes exactly one set; two tabs write one; unchanged data writes nothing and only moves
   "last checked"; failures back off and show the reason; finishing a session triggers a backup; a `needs-permission` state pauses it and shows the banner.
@@ -420,10 +420,10 @@ the Gizmo scraper (AGENTS.md: it runs at your discretion, read-only, never unatt
 
 ## Docs to update as slices land
 
-[README.md](../../../README.md) Backups section, [02-architecture.md](../../02-architecture.md) (data-loss mitigations),
-[03-data-model.md](../../03-data-model.md) (manifest, settings keys), [data/README.md](../../../data/README.md) (layout), the Phase 2 line in
-[06-roadmap.md](../../06-roadmap.md), the backup flows in [diagrams/03-app-flows.md](../../../diagrams/03-app-flows.md), the area map in
-[08-test-plan.md](../../08-test-plan.md), and the [backlog index](../README.md) (move this file to `partially-done/` with the first merged slice,
+[README.md](../../README.md) Backups section, [02-architecture.md](../../docs/02-architecture.md) (data-loss mitigations),
+[03-data-model.md](../../docs/03-data-model.md) (manifest, settings keys), [data/README.md](../../data/README.md) (layout), the Phase 2 line in
+[06-roadmap.md](../../docs/06-roadmap.md), the backup flows in [diagrams/03-app-flows.md](../../diagrams/03-app-flows.md), the area map in
+[08-test-plan.md](../../docs/08-test-plan.md), and the [backlog index](../README.md) (move this file to `partially-done/` with the first merged slice,
 to `done/` with the last).
 
 ## Progress log

@@ -8,7 +8,7 @@
   privacy guards that local development uses, while keeping the live Gizmo workflows manual.
 - **Where:** `.github/workflows/ci.yml`, `.github/workflows/nightly.yml` and optional `.github/dependabot.yml`. The commands, stage
   inventory, workflow hardening rules and pinned action SHAs live in the
-  [GitHub Actions section of 08-test-plan.md](../../08-test-plan.md#github-actions-plan).
+  [GitHub Actions section of 08-test-plan.md](../../docs/08-test-plan.md#github-actions-plan).
 - **Slices:**
   - **A1 / test-plan T1: minimal PR CI (S).** Add `ci.yml` with a `verify` job (`npm ci`, `npm run verify`) and a Chromium `e2e` job
     (`npm ci`, install Chromium, build, `npm run test:e2e -- --project=chromium` with `CI=true`). Upload the Playwright report only on failure.

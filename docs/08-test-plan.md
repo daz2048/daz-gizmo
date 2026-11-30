@@ -2,8 +2,8 @@
 
 Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
 T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6–T8 and T10 are still plan only. Written 2026-11-29.
-Backlog items: [B11](backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
-[B17](backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
+Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
+[B17](../backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
 repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
 
 ## Resume contract
@@ -183,7 +183,7 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `a11y.spec.ts`                  | axe-core finds no serious or critical issue on every route in empty and populated states; dialogs trap focus and close on Escape                                                                                   |
 | `scale.spec.ts` (Chromium only) | 2,200 synthetic cards import, list, search, back up and restore within budgets set at about 3× the measured baseline so they catch regressions without flaking                                                     |
 
-Remote `https` images are blocked ([B5d](backlog/done/B05-data-integrity-gaps.md), done): only `media:` images render and the page policy
+Remote `https` images are blocked ([B5d](../backlog/done/B05-data-integrity-gaps.md), done): only `media:` images render and the page policy
 (`img-src 'self' blob:`) backs it up. [local-images.spec.ts](../apps/web/e2e/local-images.spec.ts) already asserts that a remote image is
 replaced by a placeholder and never requested, and that the policy blocks one injected into the DOM. The network guard stays strict (any
 non-same-origin request fails the test), so this spec and the guard agree.
@@ -207,7 +207,7 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 ## Runner design
 
 - **Node/TypeScript** run with `tsx` (already a dev dependency), arguments via `node:util` `parseArgs`: no new dependency, and it makes
-  `verify` Bash-free, which is part of [B10](backlog/to-do/B10-native-windows-support.md). Retire
+  `verify` Bash-free, which is part of [B10](../backlog/to-do/B10-native-windows-support.md). Retire
   `scripts/verify-all.sh` once `npm run verify` runs through it (update [README.md](../README.md), [AGENTS.md](../AGENTS.md)).
 - **Inventory:** one declarative file (for example `scripts/test/inventory.ts`) is the source for profiles, areas and CI selection. Each
   stage has: ID, command and cwd, area(s), tier, source globs it depends on, profiles, CI membership, estimate, `slow`/`local-only` flags,
@@ -230,7 +230,7 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 
 > **Blocked for Copilot:** creating or editing `.github/workflows/**` is denied by org content policy (see the Phase 0 note in
 > [06-roadmap.md](06-roadmap.md)). The workflow files below must be added by you; copy the skeletons, or get the policy relaxed first.
-> Pick up the workflow-only work from [B17](backlog/to-do/B17-github-actions-ci.md); B11 now owns the local runner and smoke gate only.
+> Pick up the workflow-only work from [B17](../backlog/to-do/B17-github-actions-ci.md); B11 now owns the local runner and smoke gate only.
 
 ### What runs where
 
@@ -409,7 +409,7 @@ Add one dated entry per slice: owner, start, blocker, next action, evidence.
 Branch `feat/test-tiers-b11`. Next action: you add `.github/workflows/ci.yml` from the skeleton above, then T0 (flake runs) and T5.
 
 - **B17 A1 / T1:** the skeleton above is pinned and matches today's commands. Pick-up details now live in
-  [B17](backlog/to-do/B17-github-actions-ci.md). Not added: Copilot cannot create `.github/workflows/**`.
+  [B17](../backlog/to-do/B17-github-actions-ci.md). Not added: Copilot cannot create `.github/workflows/**`.
   [playwright.config.ts](../apps/web/playwright.config.ts) now retries once and writes the HTML report when `CI` is set (this was planned for T5).
   `CI=true` e2e passes (6 specs, 14 s) on a spare port. Evidence still owed by you: a PR with both checks green, and one deliberately red run.
 - **T2:** [scripts/test/](../scripts/test) holds the inventory ([inventory.ts](../scripts/test/inventory.ts)), runner and `npm run verify`

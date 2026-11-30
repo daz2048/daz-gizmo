@@ -2,8 +2,8 @@
 
 **Status:** To do · **Priority:** P2 · **Size:** M · **Depends on:** [B12](B12-automatic-backups-and-restore-safety.md) S3 (linked folder) for I1 and I2; I3 is independent · **Related:** [B4](B04-csv-tsv-import-and-export.md), [B12](B12-automatic-backups-and-restore-safety.md) S6 (restore from folder)
 
-**Pick-up contract.** Same as [B12](B12-automatic-backups-and-restore-safety.md): read [AGENTS.md](../../../AGENTS.md) and
-[03-data-model.md](../../03-data-model.md), one slice per PR, no commit or push without approval, `npm run verify` green. No `ExportBundle` or Dexie
+**Pick-up contract.** Same as [B12](B12-automatic-backups-and-restore-safety.md): read [AGENTS.md](../../AGENTS.md) and
+[03-data-model.md](../../docs/03-data-model.md), one slice per PR, no commit or push without approval, `npm run verify` green. No `ExportBundle` or Dexie
 change is expected.
 
 ## Goal
@@ -15,12 +15,12 @@ silently). Re-running anything is harmless because import is already idempotent 
 ## Where we are (verified in code, 2026-11-30)
 
 - Import is a manual file pick: Settings → Import bundle, then the dialog previews counts and offers merge or replace
-  ([ImportDialog.tsx](../../../apps/web/src/features/importExport/ImportDialog.tsx)). Merge is idempotent and respects deletions
-  ([importBundle.ts](../../../apps/web/src/features/importExport/importBundle.ts)).
+  ([ImportDialog.tsx](../../apps/web/src/features/importExport/ImportDialog.tsx)). Merge is idempotent and respects deletions
+  ([importBundle.ts](../../apps/web/src/features/importExport/importBundle.ts)).
 - The Gizmo exporter writes `data/bundles/gizmo-export-<date>.json` and `data/media/<sha256>.<ext>`; nothing in the app looks there.
 - Images load through Settings → **Load media folder…** (`showDirectoryPicker`, Chromium only:
-  [mediaFolder.ts](../../../apps/web/src/features/importExport/mediaFolder.ts), `pickDirectoryFiles` in
-  [fileAccess.ts](../../../apps/web/src/lib/fileAccess.ts)); where the picker is missing (Firefox, Safari) the button becomes **Load media files…**, a
+  [mediaFolder.ts](../../apps/web/src/features/importExport/mediaFolder.ts), `pickDirectoryFiles` in
+  [fileAccess.ts](../../apps/web/src/lib/fileAccess.ts)); where the picker is missing (Firefox, Safari) the button becomes **Load media files…**, a
   multi-file selection. Both hash-check each file against its name. `tableCounts` already reports `mediaMissingBlob`, and Settings shows how many
   images have no bytes yet, but nothing loads them on its own.
 - **Gizmo scraping stays manual.** AGENTS.md: read-only, throttled, own decks, run at your discretion, stop on 429/403/captcha. Automating or
@@ -51,8 +51,8 @@ silently). Re-running anything is harmless because import is already idempotent 
 
 ### I3 — Folder pick for browsers without the directory picker (S, P3, optional)
 
-- **Where:** [SettingsPage.tsx](../../../apps/web/src/features/settings/SettingsPage.tsx) and `pickDirectoryFiles` in
-  [fileAccess.ts](../../../apps/web/src/lib/fileAccess.ts): where `showDirectoryPicker` is missing, offer a hidden
+- **Where:** [SettingsPage.tsx](../../apps/web/src/features/settings/SettingsPage.tsx) and `pickDirectoryFiles` in
+  [fileAccess.ts](../../apps/web/src/lib/fileAccess.ts): where `showDirectoryPicker` is missing, offer a hidden
   `<input type="file" webkitdirectory multiple>` next to **Load media files…**, so a whole `data/media` folder loads with one pick instead of
   selecting hundreds of files.
 - **Accept:** the same hash checks and counts as the picker path; keyboard accessible; the label stays honest ("your browser will ask to upload

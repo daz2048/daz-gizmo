@@ -10,11 +10,11 @@ This folder replaces the old single `07-backlog.md`; every item kept its ID and 
   their complete plan, decisions and evidence; they are never deleted.
 - **The item file owns the facts:** its header line holds status, priority, size, dependencies and related items. This index mirrors them for
   scanning and is the only place that holds **rank** (pickup order). When they disagree, the item file wins and the index is stale.
-- **IDs are permanent.** `B1`–`B17` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B18**.
+- **IDs are permanent.** `B1`–`B18` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B19**.
 - **Moving an item:** when work starts landing, `git mv` the file to the right folder, update its `Status:` line, update its row here, and fix
-  inbound links (`grep -rn "B12-" docs README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
+  inbound links (`grep -rn "B12-" backlog README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
   `done/` with its last; its progress log records each slice.
-- **Pick-up contract for every item:** read [AGENTS.md](../../AGENTS.md); anything touching the `ExportBundle` contract or the Dexie schema follows its rules
+- **Pick-up contract for every item:** read [AGENTS.md](../AGENTS.md); anything touching the `ExportBundle` contract or the Dexie schema follows its rules
   (version bump plus migration; new `version(n)` plus a migration test); `npm run verify` stays green; never commit or push without explicit approval.
 
 ### Priorities
@@ -40,15 +40,16 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | 4    | [B16](to-do/B16-always-on-start-service.md)              | Always-on start service: survives terminal, restarts with notice | P2       | M    | none; V1–V6 built, V7–V10 open     |
 | 5    | [B3](to-do/B03-print-pdf.md)                             | Print / save as PDF                                              | P2       | S    | none                               |
 | 6    | [B7](to-do/B07-study-polish.md)                          | Study polish: hints, hide options, study scope                   | P2       | S–M  | none                               |
-| 7    | [B13](to-do/B13-import-automation.md)                    | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                             |
-| 8    | [B4](to-do/B04-csv-tsv-import-and-export.md)             | CSV/TSV import (Quizlet/Anki text) and export                    | P2       | M    | none                               |
-| 9    | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                     | P3       | L    | rescued data decides               |
-| 10   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                         | P3       | M    | none                               |
-| 11   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                        | P3       | L    | B4                                 |
-| 12   | [B8](to-do/B08-notes.md)                                 | Notes                                                            | P3       | M    | real export contains notes         |
-| 13   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)     |
-| 14   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first |
-| 15   | [B15](to-do/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme              | P3       | L    | none; T3 needs ADR 0006            |
+| 7    | [B18](to-do/B18-offline-awareness.md)                    | Offline awareness: connection popups, pause option               | P2       | M    | none; planned, nothing built       |
+| 8    | [B13](to-do/B13-import-automation.md)                    | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                             |
+| 9    | [B4](to-do/B04-csv-tsv-import-and-export.md)             | CSV/TSV import (Quizlet/Anki text) and export                    | P2       | M    | none                               |
+| 10   | [B2](to-do/B02-image-questions.md)                       | Image questions: label editor and study kind                     | P3       | L    | rescued data decides               |
+| 11   | [B6](to-do/B06-practice-test-without-ai.md)              | Practice test without AI                                         | P3       | M    | none                               |
+| 12   | [B14](to-do/B14-anki-package-apkg.md)                    | Anki package (.apkg) export, later import                        | P3       | L    | B4                                 |
+| 13   | [B8](to-do/B08-notes.md)                                 | Notes                                                            | P3       | M    | real export contains notes         |
+| 14   | [B9](to-do/B09-optional-ai-byok.md)                      | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)     |
+| 15   | [B10](to-do/B10-native-windows-support.md)               | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first |
+| 16   | [B15](to-do/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme              | P3       | L    | none; T3 needs ADR 0006            |
 
 ### Partially done
 
@@ -67,7 +68,7 @@ Items arrive here with their first merged slice (B12, B13, B14 and B15 are also 
 
 Also built, without a backlog item: native true/false, multi-select, order and match study questions; `ExportBundle` v4 (study settings in
 backups; deleted decks and cards stay deleted and keep their review history); remote images blocked; the in-session question-style switch
-([04-study-engine.md](../04-study-engine.md)).
+([04-study-engine.md](../docs/04-study-engine.md)).
 
 ## Suggested order
 
@@ -79,10 +80,12 @@ backups; deleted decks and cards stay deleted and keep their review history); re
    one destructive path with no undo. Then S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check).
 4. **B3** print / PDF: small, and doubles as a human-readable copy.
 5. **B7** hints and study scope: small study-quality wins that need no AI.
-6. **B13**, then **B4**, **B2**, **B6**, then **B14**, **B8**, **B9** as the rescued data and your needs dictate.
+6. **B18** offline awareness: popups for lost and restored connection with a continue-or-pause choice. Editing offline is safe (all data is local,
+   nothing to sync), so it adds awareness, not a limited mode; it also gives B9 and B15 their shared online signal.
+7. **B13**, then **B4**, **B2**, **B6**, then **B14**, **B8**, **B9** as the rescued data and your needs dictate.
 
 Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in
-[bundleStats.ts](../../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or
+[bundleStats.ts](../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or
 fill-the-blanks, B2 drops and B3/B7 rise.
 
 B10 is independent of feature-parity work; prioritise it when native Windows support is a goal. B11 slice T2 overlaps with it (a Bash-free `verify`
@@ -102,7 +105,7 @@ Native `ExportBundle` JSON is the backup and restore format; Anki is interchange
 
 ## Not code: your actions
 
-- Send the Gizmo data request ([gizmo-data-request.md](../gizmo-data-request.md)).
+- Send the Gizmo data request ([gizmo-data-request.md](../docs/gizmo-data-request.md)).
 - Run `login` → `recon`, then implement the real `gizmo-v1` mapper from the redacted fixtures (needs your run).
 - Run the export, `verify`, and commit `data/bundles/gizmo-export-<date>.json` (a commit needs your explicit approval).
 - Import the real bundle into the app and study a session to confirm the Phase 1 acceptance criteria on real data.
@@ -111,4 +114,4 @@ Native `ExportBundle` JSON is the backup and restore format; Anki is interchange
 ## Not planned
 
 Friends, leagues, XP, Monster Hunt, Gizmo Live, the Shop, public decks and sharing, mobile apps, accounts and sync; scheduled or unattended Gizmo
-scraping; anything that commits or pushes on its own. See [01-product-scope.md](../01-product-scope.md).
+scraping; anything that commits or pushes on its own. See [01-product-scope.md](../docs/01-product-scope.md).

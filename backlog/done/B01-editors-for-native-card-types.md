@@ -6,10 +6,10 @@
 
 - **Gizmo:** "What types of flashcards can I make?" (16527223). You pick the type from the button under the answer box.
 - **Why:** complete authoring for cards that already study natively.
-- **Where:** [CardEditor.tsx](../../../apps/web/src/features/cards/CardEditor.tsx) (`EditableType`, `isEditable`, `ReadOnlyCard`; split into one
-  small form per type), [editing.ts](../../../apps/web/src/features/cards/editing.ts), `CardDraft` in
-  [cards.ts](../../../apps/web/src/db/repositories/cards.ts), [cardEditor.test.tsx](../../../apps/web/tests/cardEditor.test.tsx). The content schemas
-  already exist in [card.ts](../../../packages/core/src/schema/card.ts). Search already covers them through `cardMarkdown`.
+- **Where:** [CardEditor.tsx](../../apps/web/src/features/cards/CardEditor.tsx) (`EditableType`, `isEditable`, `ReadOnlyCard`; split into one
+  small form per type), [editing.ts](../../apps/web/src/features/cards/editing.ts), `CardDraft` in
+  [cards.ts](../../apps/web/src/db/repositories/cards.ts), [cardEditor.test.tsx](../../apps/web/tests/cardEditor.test.tsx). The content schemas
+  already exist in [card.ts](../../packages/core/src/schema/card.ts). Search already covers them through `cardMarkdown`.
 - **Accept:**
   - Create and edit round trip for each type.
   - Validation: multi-select needs at least 2 options and 1 right answer; order needs at least 2 distinct items; match needs at least

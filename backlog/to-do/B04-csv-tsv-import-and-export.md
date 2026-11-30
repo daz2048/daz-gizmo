@@ -8,9 +8,9 @@ restores everything (decision and reasons: [B12](B12-automatic-backups-and-resto
 - **Gizmo:** "How do I import from Quizlet?" (15647629). Gizmo's import takes a Quizlet **URL**, which needs a server and is out of scope.
   The browser-only equivalent is Quizlet's text export or an Anki "notes as text" export.
 - **Where:** a parser in `packages/core` (candidate to share with
-  [csv.ts](../../../tools/gizmo-export/src/normalize/csv.ts)), a new tab in
-  [ImportDialog.tsx](../../../apps/web/src/features/importExport/ImportDialog.tsx), a writer next to
-  [backup.ts](../../../apps/web/src/features/importExport/backup.ts). `.apkg` (zip plus SQLite) is [B14](B14-anki-package-apkg.md).
+  [csv.ts](../../tools/gizmo-export/src/normalize/csv.ts)), a new tab in
+  [ImportDialog.tsx](../../apps/web/src/features/importExport/ImportDialog.tsx), a writer next to
+  [backup.ts](../../apps/web/src/features/importExport/backup.ts). `.apkg` (zip plus SQLite) is [B14](B14-anki-package-apkg.md).
 - **Accept:** configurable separators, header detection, preview before committing, idempotent re-import (via `origin`), HTML fields
   converted to Markdown and sanitised, and an export that round-trips with the import.
 - **Open:** Gizmo highlights key words automatically on import. The simplest equivalent is to highlight the whole answer when it is
