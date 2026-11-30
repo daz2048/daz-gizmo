@@ -350,10 +350,11 @@ function DataSection() {
     { key: 'schedule', label: 'Schedules' },
     { key: 'reviewLogs', label: 'Reviews' },
     { key: 'media', label: 'Images' },
+    { key: 'deletions', label: 'Deleted' },
   ];
   return (
     <Section id="data-heading" title="Your data">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-6" data-testid="data-summary">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-7" data-testid="data-summary">
         {items.map(({ key, label }) => (
           <div key={key}>
             <dt className="text-xs text-slate-500">{label}</dt>

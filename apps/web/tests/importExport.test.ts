@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parseBundle, type ExportBundle } from '@daz-gizmo/core';
 import { createDeck, deleteAllData, getSetting, tableCounts } from '../src/db/index.ts';
+import { createCard, deleteCard, deleteDeck, moveCard } from '../src/db/index.ts';
+import { checkBundleIntegrity } from '@daz-gizmo/core';
 import {
   buildBackupBundle,
   backupStatus,
@@ -195,8 +197,9 @@ describe('importBundle (merge)', () => {
   it('previews counts without writing anything', async () => {
     const db = freshDb();
     const bundle = await makeBundle();
-    const counts = await previewImport(db, bundle);
+    const { counts, notRestored } = await previewImport(db, bundle);
     expect(counts.cards.added).toBe(8);
+    expect(notRestored).toEqual({ decks: 0, cards: 0 });
     expect(await tableCounts(db)).toMatchObject({ cards: 0, decks: 0 });
   });
 
@@ -393,6 +396,112 @@ describe('study settings in backups', () => {
       questionMode: 'mixed',
       desiredRetention: 0.8,
     });
+  });
+});
+
+describe('deleted decks and cards', () => {
+  const T = NOW + 1000;
+
+  it('a merge leaves out what was deleted here and keeps its review history', async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    await deleteCard(db, 'c1', T); // has review log r1
+    await deleteDeck(db, 'd2', T); // c4 to c8
+    expect(await tableCounts(db)).toMatchObject({ decks: 1, cards: 2, reviewLogs: 2 });
+
+    const bundle = await makeBundle();
+    expect((await previewImport(db, bundle)).notRestored).toEqual({ decks: 1, cards: 6 });
+    const result = await importBundle(db, bundle);
+    expect(result.notRestored).toEqual({ decks: 1, cards: 6 });
+    expect(result.counts.cards).toEqual({ added: 0, updated: 0, skipped: 2 });
+    expect(result.counts.reviewLogs).toMatchObject({ added: 0 });
+    expect(await tableCounts(db)).toMatchObject({
+      decks: 1,
+      cards: 2,
+      schedule: 1,
+      reviewLogs: 2,
+      deletions: 7,
+    });
+    expect((await db.reviewLogs.get('r1'))?.cardId).toBe('c1');
+  });
+
+  it('brings deleted items back on request, with their ids and history', async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    const before = await dumpDb(db);
+    await deleteCard(db, 'c1', T);
+    await deleteDeck(db, 'd2', T);
+
+    const result = await importBundle(db, await makeBundle(), { restoreDeleted: true });
+    expect(result.notRestored).toEqual({ decks: 0, cards: 0 });
+    expect(result.counts.cards.added).toBe(6);
+    // same ids, so the kept review history lines up again and nothing is left over
+    expect(await dumpDb(db)).toEqual(before);
+  });
+
+  it('a local card without a Gizmo id stays deleted when an older backup is merged', async () => {
+    const db = freshDb();
+    const deck = await createDeck(db, { title: 'Mine' });
+    const card = await createCard(db, deck.id, { type: 'qa', content: { question: { md: 'Q' } } });
+    const older = roundTrip(await buildBackupBundle(db, { now: NOW }));
+    await deleteCard(db, card.id, T);
+
+    const result = await importBundle(db, older);
+    expect(result.notRestored).toEqual({ decks: 0, cards: 1 });
+    expect(await db.cards.count()).toBe(0);
+  });
+
+  it('an overwrite never moves a card that lives on into a deck deleted here', async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    await moveCard(db, 'c4', 'd1');
+    await deleteDeck(db, 'd2', T);
+
+    await importBundle(db, await makeBundle(), { overwrite: true });
+    expect((await db.cards.get('c4'))?.deckId).toBe('d1');
+    expect(await db.decks.get('d2')).toBeUndefined();
+    expect(await db.cards.where('deckId').equals('d2').count()).toBe(0);
+  });
+
+  it('backup -> wipe -> restore keeps deletions and the history of deleted cards', async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    await deleteCard(db, 'c1', T);
+    const before = await dumpDb(db);
+
+    const backup = roundTrip(await buildBackupBundle(db, { includeMedia: true, now: NOW }));
+    expect(backup.deletions).toEqual([{ kind: 'card', id: 'c1', gizmoId: 'g-c1', deletedAt: T }]);
+    expect(backup.reviewLogs.map((l) => l.id)).toContain('r1');
+    expect(checkBundleIntegrity(backup).errors).toEqual([]);
+
+    await deleteAllData(db);
+    await importBundle(db, backup, { mode: 'replace' });
+    expect(await dumpDb(db)).toEqual(before);
+
+    // ...and the restored deletion still keeps a later Gizmo import from bringing the card back
+    expect((await importBundle(db, await makeBundle())).notRestored.cards).toBe(1);
+    expect(await db.cards.get('c1')).toBeUndefined();
+  });
+
+  it('a merged backup records its deletions, except for items that are live here', async () => {
+    const source = freshDb();
+    await importBundle(source, await makeBundle());
+    await deleteCard(source, 'c1', T);
+    const backup = roundTrip(await buildBackupBundle(source, { now: NOW }));
+
+    const empty = freshDb();
+    await importBundle(empty, backup);
+    expect(await empty.deletions.count()).toBe(1);
+    expect((await empty.reviewLogs.get('r1'))?.cardId).toBe('c1');
+    // the merged history stays valid: a backup of this install passes its own integrity check
+    const again = roundTrip(await buildBackupBundle(empty, { now: NOW }));
+    expect(checkBundleIntegrity(again).errors).toEqual([]);
+
+    const live = freshDb();
+    await importBundle(live, await makeBundle());
+    await importBundle(live, backup);
+    expect(await live.deletions.count()).toBe(0);
+    expect(await live.cards.get('c1')).toBeDefined();
   });
 });
 

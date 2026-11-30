@@ -57,11 +57,20 @@ export const archiveDeck = (db: AppDb, id: string, now = Date.now()) =>
 export const restoreDeck = (db: AppDb, id: string, now = Date.now()) =>
   db.decks.update(id, { archivedAt: undefined, updatedAt: now });
 
-/** Deletes the deck with its cards, schedules and review history. */
-export async function deleteDeck(db: AppDb, id: string): Promise<void> {
-  await db.transaction('rw', [db.decks, db.cards, db.schedule, db.reviewLogs], async () => {
+/** Deletes the deck with its cards and schedules; review history stays and imports will not bring them back. */
+export async function deleteDeck(db: AppDb, id: string, now = Date.now()): Promise<void> {
+  await db.transaction('rw', [db.decks, db.cards, db.schedule, db.deletions], async () => {
+    const deck = await db.decks.get(id);
     const cardIds = (await db.cards.where('deckId').equals(id).primaryKeys()) as string[];
-    await deleteCardsByIds(db, cardIds);
+    await deleteCardsByIds(db, cardIds, now);
+    if (deck) {
+      await db.deletions.put({
+        kind: 'deck',
+        id,
+        ...(deck.origin ? { gizmoId: deck.origin.gizmoId } : {}),
+        deletedAt: now,
+      });
+    }
     await db.decks.delete(id);
   });
 }

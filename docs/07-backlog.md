@@ -7,20 +7,19 @@ Sizes are relative: **S** a few files, **M** a feature with UI and tests, **L** 
 `npm run verify` green, and anything touching the `ExportBundle` contract or the Dexie schema follows the rules in
 [AGENTS.md](../AGENTS.md) (version bump plus migration; new `version(n)` plus a migration test).
 
-Already built: native true/false, multi-select, order and match questions and editors; `ExportBundle` v3 with study settings in backups;
-remote images blocked; the in-session question-style switch
+Already built: native true/false, multi-select, order and match questions and editors; `ExportBundle` v4 with study settings in backups
+and deleted decks and cards that stay deleted and keep their review history; remote images blocked; the in-session question-style switch
 ([04-study-engine.md](04-study-engine.md)).
 
 ## Suggested order
 
 1. **B3** print / PDF: small, and doubles as a human-readable backup.
-2. **B5 (b) and (c)** deletion safety (tombstones, kept review history): do these before the app is the only copy of your 2000+ cards.
-3. **B7** hints and study scope: small study-quality wins that need no AI.
-4. **B4**, **B2**, **B6**, then **B8**/**B9** as the rescued data and your needs dictate.
+2. **B7** hints and study scope: small study-quality wins that need no AI.
+3. **B4**, **B2**, **B6**, then **B8**/**B9** as the rescued data and your needs dictate.
 
 Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in
 [bundleStats.ts](../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or
-fill-the-blanks, B2 drops and B3/B5/B7 rise.
+fill-the-blanks, B2 drops and B3/B7 rise.
 
 B10 is independent of feature-parity work; prioritize it when native Windows support is a goal.
 
@@ -52,7 +51,7 @@ B10 is independent of feature-parity work; prioritize it when native Windows sup
   new `image_question` study kind (core builder, grader, panel). Image questions currently study as flashcards through `cardFace`.
 - **Accept:** add an image, draw labelled boxes, study reveals one label at a time (self-rated or typed), coordinates survive
   backup → wipe → restore.
-- **Note:** a new `questionKind` is another `ExportBundle` bump (v3) with a migration; fold it into whichever PR needs it first.
+- **Note:** a new `questionKind` is another `ExportBundle` bump (v5) with a migration; fold it into whichever PR needs it first.
 
 ## B3 — Print / save as PDF (S)
 
@@ -78,19 +77,22 @@ B10 is independent of feature-parity work; prioritize it when native Windows sup
 - **Open:** Gizmo highlights key words automatically on import. The simplest equivalent is to highlight the whole answer when it is
   short; anything smarter needs AI (B9).
 
-## B5 — Data-integrity gaps (M, (a) and (d) done)
+## B5 — Data-integrity gaps (done)
 
-From the "Known gaps" in [06-roadmap.md](06-roadmap.md). Do these before relying on the app as the only copy of your data.
+From the "Known gaps" in [06-roadmap.md](06-roadmap.md), closed before relying on the app as the only copy of your data.
 
-- **(a) Settings in backups (done).** `ExportBundle` v3 has an optional `settings.study` section; a restore brings the saved study
+- **(a) Settings in backups (done).** `ExportBundle` v3 added an optional `settings.study` section; a restore brings the saved study
   preferences back, a merge import leaves local ones alone ([03-data-model.md](03-data-model.md)).
-- **(b) Tombstones.** A card deleted locally comes back on the next merge import of the same bundle. Record deleted `origin.gizmoId`s
-  (new Dexie `version(n)` plus a migration test) and make [importBundle.ts](../apps/web/src/features/importExport/importBundle.ts) skip them.
-- **(c) Review history.** Deleting a card or deck also deletes its review logs, so the streak loses those days. Keep the logs (or soft
-  delete), and make sure stats ignore logs of cards that no longer exist where needed.
+- **(b) Deleted items stay deleted (done).** Deleting a deck or card records it in a `deletions` table (Dexie version 2). A merge import
+  leaves matching items out (by Gizmo id, or by id for local items), including every card of a deleted deck, and the dialog offers
+  "Bring back what I deleted". `ExportBundle` v4 carries the deletions, so a restore keeps them.
+- **(c) Review history (done).** Deleting keeps the review logs, so the streak, heatmap and retention keep those days; stats never look
+  up a log's card. Logs of a deleted card stay valid in a backup because its deletion travels with it. A card deleted the day it was
+  introduced still counts towards that day's new-card limit.
 - **(d) Remote images (done).** Only `media:` images render; any other image source, `srcset`, media element or SVG image is stripped
   and shown as a placeholder, and a CSP in `index.html` (`img-src 'self' blob:`) backs it up ([02-architecture.md](02-architecture.md)).
-- **Accept:** each gap gets a test that fails before and passes after; backup → wipe → restore stays identical in the Playwright e2e.
+- **Not done:** a brought-back card's schedule comes from the file (a Gizmo export has none, so it starts as new); deleting keeps no
+  copy of the schedule. Folders are not tracked: deleting one only moves its decks up a level.
 
 ## B6 — Practice test without AI (M)
 

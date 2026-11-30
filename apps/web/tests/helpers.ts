@@ -213,6 +213,7 @@ export async function dumpDb(db: AppDb) {
     cards: sorted(await db.cards.toArray(), (r) => r.id),
     schedule: sorted(await db.schedule.toArray(), (r) => r.cardId),
     reviewLogs: sorted(await db.reviewLogs.toArray(), (r) => r.id),
+    deletions: sorted(await db.deletions.toArray(), (r) => `${r.kind}:${r.id}`),
     media: sorted(
       media.map(({ blob, ...rest }) => ({
         ...rest,

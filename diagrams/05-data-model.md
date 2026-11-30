@@ -1,10 +1,10 @@
 # 05 — Data model
 
-IndexedDB tables, the `ExportBundle v3` contract and the card types. Sources: [db/migrations.ts](../apps/web/src/db/migrations.ts),
+IndexedDB tables, the `ExportBundle v4` contract and the card types. Sources: [db/migrations.ts](../apps/web/src/db/migrations.ts),
 [db/types.ts](../apps/web/src/db/types.ts) and [packages/core/src/schema](../packages/core/src/schema). Prose version:
 [docs/03-data-model.md](../docs/03-data-model.md).
 
-## IndexedDB tables (Dexie, version 1)
+## IndexedDB tables (Dexie, version 2)
 
 Ids are ULIDs for local items; imported items keep a deterministic id derived from the Gizmo id. Timestamps are epoch
 milliseconds. References between tables are plain ids (IndexedDB has no foreign keys), enforced by the import and by
@@ -18,6 +18,7 @@ erDiagram
   cards ||--o| schedule : "cardId"
   cards ||--o{ reviewLogs : "cardId"
   decks ||--o{ reviewLogs : "deckId"
+  deletions ||--o{ reviewLogs : "cardId of a deleted card"
   cards }o--o{ media : "media:SHA256 in Markdown, or image_question.mediaId"
 
   folders {
@@ -86,6 +87,12 @@ erDiagram
     blob blob "optional until loaded"
     string sourceUrl "optional"
   }
+  deletions {
+    string kind PK "deck or card, [kind+id]"
+    string id PK "the deleted deck or card id"
+    string gizmoId "optional"
+    int deletedAt
+  }
   settings {
     string key PK
     json value
@@ -108,7 +115,8 @@ Notes:
 - `schedule` is the flat, JSON-friendly FSRS state, one row per card (primary key `cardId`), so the algorithm stays swappable.
 - `contentHash` is added on write by `withContentHash` and stripped from backups.
 - The `notes` table in the docs is Phase 2/3 and does not exist yet.
-- Deleting a card removes its `schedule` and `reviewLogs` rows too (`deleteCardsByIds`).
+- Deleting a deck or card removes it and its `schedule` rows but keeps its `reviewLogs`, and records a `deletions` row
+  (`deleteCardsByIds`, `deleteDeck`). Merge imports leave matching items out unless you choose to bring them back.
 
 ## What a backup contains
 
@@ -127,6 +135,7 @@ flowchart LR
       schedule["schedule"]
       logs["reviewLogs"]
       media["media"]
+      deletions["deletions"]
     end
     subgraph local["install-local"]
       settings["settings<br/>study prefs · lastBackupAt · persistAskedAt"]
@@ -134,7 +143,7 @@ flowchart LR
     end
   end
 
-  bundle["ExportBundle v3 JSON<br/>(backup, or Gizmo export)"]
+  bundle["ExportBundle v4 JSON<br/>(backup, or Gizmo export)"]
   content -- "buildBackupBundle" --> bundle
   bundle -- "importBundle" --> content
   media -. "bytes only if 'include images'<br/>otherwise metadata only" .-> bundle
@@ -149,24 +158,30 @@ flowchart LR
 
   classDef keep fill:#dcfce7,stroke:#15803d,color:#14532d
   classDef loc fill:#fef3c7,stroke:#b45309,color:#78350f
-  class folders,decks,cards,schedule,logs,media,bundle keep
+  class folders,decks,cards,schedule,logs,media,deletions,bundle keep
   class settings,runs loc
 ```
 
-## `ExportBundle v3`
+## `ExportBundle v4`
 
 The single contract between the exporter and the app, and also the app's backup format. It is a zod schema in
 `packages/core`, so both sides validate with the same code (`parseBundle`, then `checkBundleIntegrity`). Changing it needs a
-version bump and a migration. v2 widened `ReviewLog.questionKind` and v3 added the optional `settings` section; `parseBundle`
-upgrades a v1 or v2 bundle by changing only its version.
+version bump and a migration. v2 widened `ReviewLog.questionKind`, v3 added the optional `settings` section and v4 added
+`deletions`; `parseBundle` upgrades a v1, v2 or v3 bundle by changing only its version.
 
 ```mermaid
 classDiagram
   class ExportBundle {
     schema : daz-gizmo/bundle
-    version : 3
+    version : 4
     exportedAt : Timestamp
     source : gizmo or app-backup
+  }
+  class Deletion {
+    kind : deck or card
+    id
+    gizmoId?
+    deletedAt
   }
   class BundleSettings {
     study.newPerDay?
@@ -233,6 +248,8 @@ classDiagram
   ExportBundle *-- Media : media
   ExportBundle *-- Schedule : schedule
   ExportBundle *-- ReviewLog : reviewLogs
+  ExportBundle *-- Deletion : deletions
+  ReviewLog ..> Deletion : cardId may name a deleted card
   ExportBundle o-- BundleSettings : settings (optional)
   Folder o-- Origin
   Deck o-- Origin

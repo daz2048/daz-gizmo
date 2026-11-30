@@ -71,6 +71,8 @@ flowchart LR
 Importing a Gizmo export and restoring a backup are the same code path. The only difference is the dialog's default:
 `purpose="restore"` starts in **replace** mode, `purpose="import"` in **merge** mode.
 Merging is idempotent: items are matched by `origin.gizmoId` first, then by id, so importing the same file twice changes nothing.
+Decks and cards deleted here are left out (with every card of a deleted deck) unless the dialog's "Bring back what I deleted" is
+ticked; their review history was kept, and a brought-back item takes its old id so the history lines up again.
 
 ```mermaid
 sequenceDiagram
@@ -99,9 +101,9 @@ sequenceDiagram
     Dlg->>Imp: importBundle(db, bundle, options)
     Imp->>Imp: decodeMedia: base64 to Blob, verify sha-256
     Imp->>Db: ONE rw transaction over all tables
-    Note over Imp,Db: planImport resolves folders, decks, cards by origin.gizmoId then id,<br/>keeps bundle ids unless taken (then new ULID), pulls schedules along with written cards
+    Note over Imp,Db: planImport resolves folders, decks, cards by origin.gizmoId then id,<br/>keeps bundle ids unless taken (then new ULID), leaves out items in deletions,<br/>pulls schedules along with written cards
     opt replace mode
-      Imp->>Db: clear folders, decks, cards, schedule, reviewLogs<br/>delete media not listed in the bundle
+      Imp->>Db: clear folders, decks, cards, schedule, reviewLogs, deletions<br/>delete media not listed in the bundle
     end
     Imp->>Db: bulkPut folders, decks, cards (+contentHash), schedule, reviewLogs, media
     Imp->>Db: importRuns.add (source, bundleHash, mode, counts)

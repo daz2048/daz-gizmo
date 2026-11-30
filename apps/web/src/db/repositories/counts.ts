@@ -36,21 +36,30 @@ export async function countsPerDeck(db: AppDb, now: number): Promise<Map<string,
 }
 
 export type TableCounts = Record<
-  'folders' | 'decks' | 'cards' | 'schedule' | 'reviewLogs' | 'media' | 'mediaMissingBlob',
+  | 'folders'
+  | 'decks'
+  | 'cards'
+  | 'schedule'
+  | 'reviewLogs'
+  | 'media'
+  | 'mediaMissingBlob'
+  | 'deletions',
   number
 >;
 
 export async function tableCounts(db: AppDb): Promise<TableCounts> {
-  const [folders, decks, cards, schedule, reviewLogs, media, mediaMissingBlob] = await Promise.all([
-    db.folders.count(),
-    db.decks.count(),
-    db.cards.count(),
-    db.schedule.count(),
-    db.reviewLogs.count(),
-    db.media.count(),
-    db.media.filter((m) => !m.blob).count(),
-  ]);
-  return { folders, decks, cards, schedule, reviewLogs, media, mediaMissingBlob };
+  const [folders, decks, cards, schedule, reviewLogs, media, mediaMissingBlob, deletions] =
+    await Promise.all([
+      db.folders.count(),
+      db.decks.count(),
+      db.cards.count(),
+      db.schedule.count(),
+      db.reviewLogs.count(),
+      db.media.count(),
+      db.media.filter((m) => !m.blob).count(),
+      db.deletions.count(),
+    ]);
+  return { folders, decks, cards, schedule, reviewLogs, media, mediaMissingBlob, deletions };
 }
 
 /** Wipes every table, including settings and import history. */

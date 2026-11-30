@@ -5,16 +5,24 @@ import { Dialog } from '../../components/Dialog.tsx';
 import { CheckboxField } from '../../components/Field.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import type { ImportCounts } from '../../db/types.ts';
+import { pluralise } from '../../lib/format.ts';
 import {
   hasStudySettings,
   importBundle,
   previewImport,
   readBundleFile,
   type ImportMode,
+  type ImportPreview,
+  type NotRestored,
   type PreparedBundle,
 } from './importBundle.ts';
 
 export type ImportPurpose = 'import' | 'restore';
+
+const describeDeleted = ({ decks, cards }: NotRestored) =>
+  [decks ? pluralise(decks, 'deck') : '', cards ? pluralise(cards, 'card') : '']
+    .filter(Boolean)
+    .join(' and ');
 
 const ROWS: { key: keyof ImportCounts; label: string }[] = [
   { key: 'folders', label: 'Folders' },
@@ -67,7 +75,10 @@ export function ImportDialog({
   const [prepared, setPrepared] = useState<PreparedBundle | null>(null);
   const [mode, setMode] = useState<ImportMode>(purpose === 'restore' ? 'replace' : 'merge');
   const [overwrite, setOverwrite] = useState(false);
-  const [preview, setPreview] = useState<ImportCounts | null>(null);
+  const [restoreDeleted, setRestoreDeleted] = useState(false);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  // What the file holds that was deleted here, as counted while those items are being left out.
+  const [deletedInFile, setDeletedInFile] = useState<NotRestored>({ decks: 0, cards: 0 });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,13 +93,15 @@ export function ImportDialog({
   useEffect(() => {
     if (!prepared?.ok) return;
     let cancelled = false;
-    void previewImport(db, prepared.bundle, { mode, overwrite }).then(
-      (c) => !cancelled && setPreview(c),
-    );
+    void previewImport(db, prepared.bundle, { mode, overwrite, restoreDeleted }).then((p) => {
+      if (cancelled) return;
+      setPreview(p);
+      if (!restoreDeleted) setDeletedInFile(p.notRestored);
+    });
     return () => {
       cancelled = true;
     };
-  }, [db, prepared, mode, overwrite]);
+  }, [db, prepared, mode, overwrite, restoreDeleted]);
 
   const run = async () => {
     if (!prepared?.ok || busy) return;
@@ -98,15 +111,18 @@ export function ImportDialog({
       const result = await importBundle(db, prepared.bundle, {
         mode,
         overwrite,
+        restoreDeleted: mode === 'merge' && restoreDeleted,
         bundleHash: prepared.bundleHash,
       });
       const c = result.counts;
       const extra = result.warnings.length ? ` (${result.warnings.length} warnings)` : '';
       const settings = result.settingsRestored ? ' and your study settings' : '';
+      const leftOut = result.notRestored.cards + result.notRestored.decks;
+      const deleted = leftOut ? `; ${leftOut} deleted items left out` : '';
       toast(
         mode === 'replace'
           ? `Restored ${c.decks.added} decks and ${c.cards.added} cards${settings}${extra}`
-          : `Imported: ${c.cards.added} new, ${c.cards.updated} updated, ${c.cards.skipped} unchanged cards${extra}`,
+          : `Imported: ${c.cards.added} new, ${c.cards.updated} updated, ${c.cards.skipped} unchanged cards${deleted}${extra}`,
         'success',
       );
       onClose();
@@ -218,9 +234,23 @@ export function ImportDialog({
             </p>
           )}
           {preview ? (
-            <CountsTable counts={preview} />
+            <CountsTable counts={preview.counts} />
           ) : (
             <p aria-busy="true">Working out changes…</p>
+          )}
+          {mode === 'merge' && deletedInFile.decks + deletedInFile.cards > 0 && (
+            <div className="space-y-2 text-sm" data-testid="deleted-in-file">
+              <p>
+                This file has {describeDeleted(deletedInFile)} that you deleted here.{' '}
+                {restoreDeleted ? 'They will be brought back.' : 'They stay deleted.'}
+              </p>
+              <CheckboxField
+                label="Bring back what I deleted"
+                hint="Their past reviews still count in your stats. Their schedule comes from the file, so cards without one start as new."
+                checked={restoreDeleted}
+                onChange={(e) => setRestoreDeleted(e.target.checked)}
+              />
+            </div>
           )}
           {mode === 'replace' && hasStudySettings(prepared.bundle) && (
             <p className="text-sm" data-testid="restores-settings">

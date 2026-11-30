@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { cardMarkdown } from '../content/face.ts';
 import { extractMediaIds } from '../content/media.ts';
 import { CardSchema } from './card.ts';
-import { TimestampSchema } from './common.ts';
+import { IdSchema, TimestampSchema } from './common.ts';
 import { DeckSchema, FolderSchema, MediaSchema } from './deck.ts';
 import { ReviewLogSchema, ScheduleSchema } from './schedule.ts';
 
@@ -10,9 +10,22 @@ export const BUNDLE_SCHEMA_ID = 'daz-gizmo/bundle';
 /**
  * 2: `ReviewLog.questionKind` gained true_false, multi_select, order_items and match_pairs.
  * 3: optional `settings` section, so a restore can bring back the study preferences.
+ * 4: `deletions`, so deleted decks and cards stay deleted across a restore and keep their review history.
  * Older bundles are upgraded on parse; their data is unchanged.
  */
-export const BUNDLE_VERSION = 3;
+export const BUNDLE_VERSION = 4;
+
+/**
+ * A deck or card the user deleted. Imports skip items that match it (by Gizmo id or by id) unless asked
+ * to bring them back, and review logs may still point at a deleted card so the history survives.
+ */
+export const DeletionSchema = z.object({
+  kind: z.enum(['deck', 'card']),
+  id: IdSchema,
+  gizmoId: z.string().min(1).optional(),
+  deletedAt: TimestampSchema,
+});
+export type Deletion = z.infer<typeof DeletionSchema>;
 
 /** Only preferences the user explicitly saved. Values are validated by the app when applied. */
 export const StudyPrefsSchema = z.object({
@@ -38,6 +51,7 @@ export const ExportBundleSchema = z.object({
   media: z.array(MediaSchema).default([]),
   schedule: z.array(ScheduleSchema).default([]),
   reviewLogs: z.array(ReviewLogSchema).default([]),
+  deletions: z.array(DeletionSchema).default([]),
   settings: BundleSettingsSchema.optional(),
 });
 export type ExportBundle = z.infer<typeof ExportBundleSchema>;
@@ -51,6 +65,7 @@ function migrateBundle(input: unknown): unknown {
   // Each step so far only added something the schema accepts, so upgrading changes nothing else.
   if (bundle.version === 1) bundle = { ...bundle, version: 2 };
   if (bundle.version === 2) bundle = { ...bundle, version: 3 };
+  if (bundle.version === 3) bundle = { ...bundle, version: 4 };
   return bundle;
 }
 
@@ -75,6 +90,7 @@ export function emptyBundle(source: ExportBundle['source'], exportedAt: number):
     media: [],
     schedule: [],
     reviewLogs: [],
+    deletions: [],
   };
 }
 
@@ -102,6 +118,7 @@ export function checkBundleIntegrity(bundle: ExportBundle): IntegrityReport {
     ['media', bundle.media.map((m) => m.id)],
     ['schedule', bundle.schedule.map((s) => s.cardId)],
     ['reviewLog', bundle.reviewLogs.map((r) => r.id)],
+    ['deletion', bundle.deletions.map((d) => `${d.kind}:${d.id}`)],
   ];
   for (const [name, ids] of collections) {
     for (const id of duplicates(ids)) errors.push(`duplicate ${name} id: ${id}`);
@@ -111,6 +128,9 @@ export function checkBundleIntegrity(bundle: ExportBundle): IntegrityReport {
   const deckIds = new Set(bundle.decks.map((d) => d.id));
   const cardIds = new Set(bundle.cards.map((c) => c.id));
   const mediaIds = new Set(bundle.media.map((m) => m.id));
+  const deletedCardIds = new Set(
+    bundle.deletions.filter((d) => d.kind === 'card').map((d) => d.id),
+  );
 
   for (const f of bundle.folders) {
     if (f.parentId && !folderIds.has(f.parentId))
@@ -132,7 +152,13 @@ export function checkBundleIntegrity(bundle: ExportBundle): IntegrityReport {
     if (!cardIds.has(s.cardId)) errors.push(`schedule for unknown card ${s.cardId}`);
   }
   for (const r of bundle.reviewLogs) {
-    if (!cardIds.has(r.cardId)) errors.push(`reviewLog ${r.id}: unknown card ${r.cardId}`);
+    // A deleted card keeps its review history, so its logs are valid without the card.
+    if (!cardIds.has(r.cardId) && !deletedCardIds.has(r.cardId))
+      errors.push(`reviewLog ${r.id}: unknown card ${r.cardId}`);
+  }
+  for (const d of bundle.deletions) {
+    const live = d.kind === 'card' ? cardIds : deckIds;
+    if (live.has(d.id)) errors.push(`${d.kind} ${d.id} is listed and also marked deleted`);
   }
   for (const d of bundle.decks) {
     if (!bundle.cards.some((c) => c.deckId === d.id))

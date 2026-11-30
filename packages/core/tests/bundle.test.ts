@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BUNDLE_VERSION, checkBundleIntegrity, parseBundle } from '../src/index.ts';
+import {
+  BUNDLE_VERSION,
+  checkBundleIntegrity,
+  parseBundle,
+  type ExportBundle,
+  type ReviewLog,
+} from '../src/index.ts';
 import { SHA_A, sampleBundle } from './fixtures.ts';
 
 describe('bundle schema', () => {
@@ -19,11 +25,13 @@ describe('bundle schema', () => {
     expect(parsed.ok && parsed.value).toEqual(bundle);
   });
 
-  it('upgrades version 1 and 2 bundles and accepts what later versions added', () => {
-    for (const version of [1, 2]) {
-      const parsed = parseBundle({ ...sampleBundle(), version });
+  it('upgrades version 1, 2 and 3 bundles and accepts what later versions added', () => {
+    for (const version of [1, 2, 3]) {
+      const { deletions: _d, ...older } = sampleBundle();
+      const parsed = parseBundle({ ...older, version });
       expect(parsed.ok && parsed.value.version).toBe(BUNDLE_VERSION);
       expect(parsed.ok && parsed.value.settings).toBeUndefined();
+      expect(parsed.ok && parsed.value.deletions).toEqual([]);
     }
 
     const log = {
@@ -94,5 +102,46 @@ describe('checkBundleIntegrity', () => {
     expect(report.errors).toContain('card c3: missing deck nope');
     expect(report.warnings).toContain(`card c4: media ${SHA_A} not listed in bundle`);
     expect(report.warnings.some((w) => w.includes('deck d2'))).toBe(true);
+  });
+
+  it('accepts review history of deleted cards and rejects contradictory deletions', () => {
+    const log: ReviewLog = {
+      id: 'r9',
+      cardId: 'gone',
+      deckId: 'd1',
+      rating: 3,
+      state: 2,
+      reviewedAt: 1,
+      due: 2,
+      scheduledDays: 1,
+      stability: 1,
+      difficulty: 5,
+      questionKind: 'typing',
+      correct: true,
+      durationMs: 10,
+    };
+    const orphan: ExportBundle = { ...sampleBundle(), reviewLogs: [log] };
+    expect(checkBundleIntegrity(orphan).errors).toContain('reviewLog r9: unknown card gone');
+
+    const kept: ExportBundle = {
+      ...orphan,
+      deletions: [{ kind: 'card', id: 'gone', gizmoId: 'g-gone', deletedAt: 5 }],
+    };
+    expect(checkBundleIntegrity(kept).errors).toEqual([]);
+    const parsed = parseBundle(JSON.parse(JSON.stringify(kept)));
+    expect(parsed.ok && parsed.value.deletions).toEqual(kept.deletions);
+
+    const contradictory: ExportBundle = {
+      ...sampleBundle(),
+      deletions: [
+        { kind: 'card', id: 'c1', deletedAt: 5 },
+        { kind: 'deck', id: 'd1', deletedAt: 5 },
+        { kind: 'deck', id: 'd1', deletedAt: 6 },
+      ],
+    };
+    const report = checkBundleIntegrity(contradictory);
+    expect(report.errors).toContain('card c1 is listed and also marked deleted');
+    expect(report.errors).toContain('deck d1 is listed and also marked deleted');
+    expect(report.errors).toContain('duplicate deletion id: deck:d1');
   });
 });

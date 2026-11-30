@@ -3,6 +3,7 @@ import { applyVersions, DB_VERSIONS, type DbVersion } from './migrations.ts';
 import type {
   CardRow,
   DeckRow,
+  DeletionRow,
   FolderRow,
   ImportRunRow,
   MediaRow,
@@ -20,6 +21,7 @@ export class AppDb extends Dexie {
   schedule!: Table<ScheduleRow, string>;
   reviewLogs!: Table<ReviewLogRow, string>;
   media!: Table<MediaRow, string>;
+  deletions!: Table<DeletionRow, [DeletionRow['kind'], string]>;
   settings!: Table<SettingRow, string>;
   importRuns!: Table<ImportRunRow, string>;
 
@@ -30,7 +32,15 @@ export class AppDb extends Dexie {
 
   /** Tables that a backup contains; `settings` and `importRuns` stay local to this install. */
   get contentTables() {
-    return [this.folders, this.decks, this.cards, this.schedule, this.reviewLogs, this.media];
+    return [
+      this.folders,
+      this.decks,
+      this.cards,
+      this.schedule,
+      this.reviewLogs,
+      this.media,
+      this.deletions,
+    ];
   }
 
   get allTables() {
