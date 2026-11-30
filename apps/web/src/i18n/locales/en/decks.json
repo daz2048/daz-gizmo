@@ -1,0 +1,119 @@
+{
+  "cardCount_one": "{{count}} card",
+  "cardCount_other": "{{count}} cards",
+  "badge": {
+    "due_one": "{{count}} due",
+    "due_other": "{{count}} due",
+    "new_one": "{{count}} new",
+    "new_other": "{{count}} new"
+  },
+  "status": {
+    "archived": "archived"
+  },
+  "page": {
+    "heading": "My decks"
+  },
+  "list": {
+    "loading": "Loading decks…",
+    "heading": "Decks",
+    "newDeck": "New deck",
+    "newFolder": "New folder",
+    "empty": {
+      "title": "No decks yet.",
+      "body": "Create a deck, browse the bundled <publicDecks>Public decks</publicDecks>, or import a bundle or restore a backup in <settings>Settings</settings>."
+    },
+    "emptyFolder": "Empty folder.",
+    "addDeck": "Add deck",
+    "renameFolder": "Rename",
+    "deleteFolder": "Delete",
+    "showArchived": "Show archived decks ({{total}})",
+    "toast": {
+      "error": "Something went wrong: {{message}}",
+      "archived": "Archived “{{title}}”",
+      "restored": "Restored “{{title}}”",
+      "created": "Created “{{title}}”",
+      "deleted": "Deleted “{{title}}”",
+      "folderDeleted": "Deleted folder “{{name}}”"
+    },
+    "deleteDeck": {
+      "title": "Delete deck?",
+      "confirm": "Delete deck",
+      "body_one": "<name/> and its {{count}} card will be deleted. Your review history stays, so your streak and stats keep those days, and importing a file that still has this deck will not bring it back unless you choose to. Archive it instead if you might want it back soon.",
+      "body_other": "<name/> and its {{count}} cards will be deleted. Your review history stays, so your streak and stats keep those days, and importing a file that still has this deck will not bring it back unless you choose to. Archive it instead if you might want it back soon."
+    },
+    "deleteFolderDialog": {
+      "title": "Delete folder?",
+      "confirm": "Delete folder",
+      "body": "The folder <name/> will be deleted. Decks inside it are kept and move up one level."
+    }
+  },
+  "row": {
+    "dueTitle": "Cards due for review now",
+    "retention": "{{percent}}% retention",
+    "retentionTitle": "Share of reviews not marked Again, last 90 days",
+    "archived": "Archived",
+    "study": "Study",
+    "edit": "Edit",
+    "restore": "Restore",
+    "archive": "Archive",
+    "delete": "Delete"
+  },
+  "dialog": {
+    "cancel": "Cancel",
+    "deck": {
+      "titleNew": "New deck",
+      "titleEdit": "Edit deck",
+      "title": "Title",
+      "description": "Description (optional)",
+      "folder": "Folder",
+      "noFolder": "No folder",
+      "create": "Create deck",
+      "save": "Save"
+    },
+    "folder": {
+      "titleNew": "New folder",
+      "titleRename": "Rename folder",
+      "name": "Name",
+      "inside": "Inside",
+      "topLevel": "Top level",
+      "create": "Create folder",
+      "rename": "Rename"
+    }
+  },
+  "deck": {
+    "loading": "Loading…",
+    "notFound": {
+      "title": "Deck not found",
+      "body": "It may have been deleted. <back>Back to decks</back>"
+    },
+    "backToAll": "← All decks",
+    "studyThis": "Study this deck",
+    "addCard": "Add card",
+    "searchLabel": "Search in this deck",
+    "searchPlaceholder": "Search in this deck",
+    "noCards": "This deck has no cards yet. Use “Add card” to write one.",
+    "noMatches": "No cards match “{{query}}”.",
+    "showing_one": "Showing {{shown}} of {{count}} cards",
+    "showing_other": "Showing {{shown}} of {{count}} cards",
+    "showMore": "Show more ({{remaining}} remaining)",
+    "dialogAdd": "Add card",
+    "dialogEdit": "Edit card ({{type}})",
+    "dialogView": "View card ({{type}})",
+    "toast": {
+      "moved": "Card moved",
+      "deleted": "Card deleted"
+    },
+    "deleteCard": {
+      "title": "Delete card?",
+      "confirm": "Delete card",
+      "body": "This card will be deleted. Your review history stays, so your streak and stats keep those days, and importing a file that still has the card will not bring it back unless you choose to."
+    },
+    "move": {
+      "title": "Move card",
+      "cancel": "Cancel",
+      "move": "Move",
+      "noOther": "There is no other deck to move this card to.",
+      "label": "Move to deck"
+    }
+  }
+}

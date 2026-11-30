@@ -1,0 +1,25 @@
+{
+  "titles": {
+    "social": "Social",
+    "studyGroups": "Study groups",
+    "profile": "Profile",
+    "history": "Study history",
+    "classmates": "Classmates",
+    "gems": "Gems",
+    "streak": "Rewards",
+    "notifications": "Notifications",
+    "addMaterial": "Adding material to study",
+    "paste": "Paste text to study",
+    "youtube": "Study from a YouTube video",
+    "more": "More ways to add material",
+    "challengeFriends": "Challenge friends",
+    "joinGame": "Join a game"
+  },
+  "fallbackTitle": "This page",
+  "badge": "In progress",
+  "heading": "{{title}} is not ready yet",
+  "body": "We are still building this part. Please come back later, or leave a comment on GitHub issues to tell us what you would like it to do.",
+  "suggest": "Suggest this on GitHub",
+  "seeAll": "See all issues",
+  "back": "Back to Home"
+}

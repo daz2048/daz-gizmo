@@ -1,0 +1,22 @@
+{
+  "title": "Mazos públicos",
+  "intro": "Instantáneas seleccionadas de mazos de Gizmo incluidas con esta aplicación. Revisa primero la importación; no se añade nada hasta que lo confirmes. Al volver a importar, por defecto solo se añaden elementos nuevos y nunca se duplica una tarjeta de Gizmo coincidente.",
+  "listLabel": "Mazos públicos disponibles",
+  "status": {
+    "update": "Actualización disponible",
+    "imported": "Importado"
+  },
+  "cardLine_one": "{{count}} tarjeta · instantánea {{snapshotId}}",
+  "cardLine_many": "{{count}} de tarjetas · instantánea {{snapshotId}}",
+  "cardLine_other": "{{count}} tarjetas · instantánea {{snapshotId}}",
+  "includesImages_one": "Incluye {{count}} imagen incrustada.",
+  "includesImages_many": "Incluye {{count}} de imágenes incrustadas.",
+  "includesImages_other": "Incluye {{count}} imágenes incrustadas.",
+  "action": {
+    "preparing": "Preparando…",
+    "update": "Revisar actualización",
+    "imported": "Revisar de nuevo",
+    "available": "Revisar importación"
+  },
+  "openFailed": "No se pudo abrir {{title}}: {{message}}"
+}

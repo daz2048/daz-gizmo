@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { listDecks } from '../db/repositories/decks.ts';
 import { folderPaths, listFolders } from '../db/repositories/folders.ts';
@@ -59,6 +60,7 @@ const sub =
 
 /** The "My decks" tree at the bottom of the sidebar: folders and loose decks, collapsed until opened. */
 export function SidebarDecks({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useTranslation('shell');
   const db = useDb();
   const decks = useLiveQuery(() => listDecks(db), [db]);
   const folders = useLiveQuery(() => listFolders(db), [db]);
@@ -70,11 +72,7 @@ export function SidebarDecks({ onNavigate }: { onNavigate?: () => void }) {
     ...loose.map((d) => ({ id: d.id, title: d.title, deck: d })),
   ];
   if (rows.length === 0) {
-    return (
-      <p className="px-2 text-xs text-slate-500 dark:text-slate-400">
-        Your decks will appear here.
-      </p>
-    );
+    return <p className="px-2 text-xs text-slate-500 dark:text-slate-400">{t('sidebar.empty')}</p>;
   }
   return (
     <ul className="space-y-0.5">
@@ -94,12 +92,12 @@ export function SidebarDecks({ onNavigate }: { onNavigate?: () => void }) {
             <>
               <li>
                 <Link className={sub} to={`/decks/${row.deck.id}`} onClick={onNavigate}>
-                  Open
+                  {t('sidebar.open')}
                 </Link>
               </li>
               <li>
                 <Link className={sub} to={`/study/${row.deck.id}`} onClick={onNavigate}>
-                  Study
+                  {t('nav.study')}
                 </Link>
               </li>
             </>

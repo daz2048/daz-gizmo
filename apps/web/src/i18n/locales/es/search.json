@@ -1,0 +1,16 @@
+{
+  "title": "Búsqueda",
+  "label": "Buscar tarjetas y mazos",
+  "placeholder": "Buscar tarjetas y mazos",
+  "hint": "Escribe para buscar en todas las tarjetas y mazos.",
+  "noResults": "Sin resultados para “{{query}}”.",
+  "resultCount_one": "{{count}} resultado",
+  "resultCount_many": "{{count}} de resultados",
+  "resultCount_other": "{{count}} resultados",
+  "kind": {
+    "deck": "Mazo",
+    "card": "Tarjeta"
+  },
+  "inDeck": "en {{deck}}",
+  "inUnknownDeck": "en un mazo"
+}

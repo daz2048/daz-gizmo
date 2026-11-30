@@ -1,0 +1,141 @@
+{
+  "counts": {
+    "deck_one": "{{count}} deck",
+    "deck_other": "{{count}} decks",
+    "card_one": "{{count}} card",
+    "card_other": "{{count}} cards",
+    "warnings_one": "{{count}} warning",
+    "warnings_other": "{{count}} warnings"
+  },
+  "backup": {
+    "banner": {
+      "label": "Backup reminder",
+      "never": "You have never backed up.",
+      "stale": "Your last backup is over a week old.",
+      "body": "Your cards live only in this browser; a backup file is your safety net.",
+      "backUpNow": "Back up now",
+      "options": "Backup options"
+    },
+    "doneDownloaded": "Backed up {{items}} to your downloads as {{fileName}}",
+    "doneSaved": "Backed up {{items}} as {{fileName}}",
+    "failed": "Backup failed: {{message}}",
+    "failedValidation": "Backup failed its own validation: {{detail}}",
+    "failedIntegrity": "Backup failed its own integrity check: {{detail}}"
+  },
+  "table": {
+    "item": "Item",
+    "new": "New",
+    "updated": "Updated",
+    "unchanged": "Unchanged",
+    "rows": {
+      "folders": "Folders",
+      "decks": "Decks",
+      "cards": "Cards",
+      "schedule": "Schedules",
+      "reviewLogs": "Review history",
+      "media": "Images"
+    }
+  },
+  "dialog": {
+    "title": {
+      "restore": "Restore from backup",
+      "catalog": "Import public deck",
+      "bundle": "Import bundle"
+    },
+    "cancel": "Cancel",
+    "working": "Working…",
+    "replaceAll": "Replace all data",
+    "import": "Import",
+    "sourceFile": "File: <strong>{{name}}</strong>",
+    "sourceBundle": "Bundle: <strong>{{name}}</strong>",
+    "defaultSourceName": "Selected bundle",
+    "checking": "Checking file…",
+    "cannotImport": "This file cannot be imported. Nothing was changed.",
+    "moreErrors_one": "…and {{count}} more.",
+    "moreErrors_other": "…and {{count}} more.",
+    "howToImport": "How to import",
+    "merge": {
+      "label": "Merge (recommended)",
+      "hint": "Adds what is new; anything already here (matched by its Gizmo id) is left alone, so importing the same file twice changes nothing.",
+      "overwriteLabel": "Overwrite matching decks and cards with the file’s version",
+      "overwriteHint": "Replaces local edits and schedules for those items."
+    },
+    "replace": {
+      "label": "Replace everything",
+      "hint": "Wipes all decks, cards and history here, then loads the file."
+    },
+    "restoreNotice": "Restoring <strong>replaces everything currently stored</strong> (decks, cards, schedules, history) with the contents of this backup. Images the backup lists keep their stored bytes.",
+    "workingOutChanges": "Working out changes…",
+    "deletedInFile": {
+      "willReturn": "This file has {{items}} that you deleted here. They will be brought back.",
+      "stayDeleted": "This file has {{items}} that you deleted here. They stay deleted.",
+      "bringBack": "Bring back what I deleted",
+      "bringBackHint": "Their past reviews still count in your stats. Their schedule comes from the file, so cards without one start as new."
+    },
+    "restoresSettings": "The study settings saved in this file are restored too.",
+    "importFailed": "Import failed and nothing was changed: {{message}}"
+  },
+  "toast": {
+    "restored": "Restored {{decks}} and {{cards}}",
+    "restoredWithSettings": "Restored {{decks}} and {{cards}} and your study settings",
+    "imported": "Imported: {{added}} new, {{updated}} updated, {{skipped}} unchanged cards",
+    "importedLeftOut_one": "Imported: {{added}} new, {{updated}} updated, {{skipped}} unchanged cards; {{count}} deleted items left out",
+    "importedLeftOut_other": "Imported: {{added}} new, {{updated}} updated, {{skipped}} unchanged cards; {{count}} deleted items left out",
+    "withWarnings_one": "{{message}} ({{count}} warnings)",
+    "withWarnings_other": "{{message}} ({{count}} warnings)"
+  },
+  "errors": {
+    "noFile": "No bundle or file was selected.",
+    "notJson": "The file is not valid JSON."
+  },
+  "warnings": {
+    "mediaBadBase64": "media {{id}}: embedded data is not valid base64, bytes not imported",
+    "mediaHashMismatch": "media {{id}}: embedded data does not match its sha-256, bytes not imported",
+    "mascotImageMissing": "mascot \"{{name}}\": its image is not in the file, not restored"
+  },
+  "service": {
+    "failed": {
+      "label": "Dev server problem",
+      "title": "The dev server is not running.",
+      "fallback": "See ./start-gizmo.sh logs.",
+      "retry": "Try again"
+    },
+    "restarting": {
+      "label": "Restarting",
+      "title": "Restarting the app server…",
+      "body": "This page reloads by itself when it is back."
+    },
+    "countdown": {
+      "label": "Restart notice",
+      "message": "<strong>Update ready.</strong> {{reasons}}. The app server restarts in <seconds>{{seconds}}</seconds> s and this page reloads. Your cards and progress stay saved in this browser.",
+      "restartNow": "Restart now",
+      "skip": "Skip"
+    },
+    "settling": {
+      "label": "Update detected",
+      "message": "<strong>Update detected.</strong> {{reasons}}. A restart is offered once the files stop changing."
+    },
+    "skipped": {
+      "label": "Restart skipped",
+      "message": "<strong>Restart skipped.</strong> {{reasons}} will only apply after a restart.",
+      "restartNow": "Restart now"
+    },
+    "scriptChanged": {
+      "label": "Service script changed"
+    },
+    "data": {
+      "label": "New card data",
+      "openSettings": "Open Settings to import",
+      "dismiss": "Dismiss",
+      "confirmNote": "Nothing is imported until you confirm it in Settings."
+    },
+    "notice": {
+      "unreadable": "{{name}} could not be read: {{problem}}.",
+      "unknownProblem": "unknown problem",
+      "bundleAdded": "Card file added: {{name}} ({{decks}}, {{cards}}).",
+      "bundleChanged": "Card file changed: {{name}} ({{decks}}, {{cards}}).",
+      "backupAdded": "Backup file added: {{name}} ({{decks}}, {{cards}}).",
+      "backupChanged": "Backup file changed: {{name}} ({{decks}}, {{cards}})."
+    }
+  }
+}

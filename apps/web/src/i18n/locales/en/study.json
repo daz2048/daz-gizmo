@@ -1,0 +1,94 @@
+{
+  "page": {
+    "allDecks": "All decks",
+    "preparing": "Preparing your session…",
+    "startError": "Could not start the session: {{message}}",
+    "missing": "That deck does not exist.",
+    "backToDecks": "Back to decks",
+    "settings": "Settings",
+    "caughtUp": {
+      "title": "All caught up",
+      "body": "{{title}}: nothing is due and there are no new cards left for today (limit {{limit}} a day). Come back later, or raise the limit in Settings."
+    }
+  },
+  "header": {
+    "progress": "{{done}} of {{total}} · {{remaining}} left ({{dueCount}} due, {{newCount}} new)",
+    "style": "Style",
+    "undo": "Undo",
+    "endSession": "End session",
+    "progressBar": "Session progress"
+  },
+  "style": {
+    "label": "Question style",
+    "hint": "Applies to the rest of this session. Change the default in Settings. Escape closes this panel.",
+    "modes": {
+      "mixed": "Mixed (typing and multiple choice)",
+      "typing": "Typing",
+      "multiple_choice": "Multiple choice",
+      "flashcard": "Flashcards only"
+    }
+  },
+  "toast": {
+    "saveFailed": "Could not save your answer: {{message}}",
+    "undone": "Undid your last answer",
+    "undoFailed": "Could not undo: {{message}}"
+  },
+  "question": {
+    "check": "Check",
+    "dontKnow": "I don’t know",
+    "fillInTheBlank": "Fill in the blank",
+    "blank": "Blank {{number}}",
+    "answerOptions": "Answer options",
+    "trueOrFalse": "True or false?",
+    "yourAnswer": "Your answer",
+    "true": "True",
+    "false": "False",
+    "selectAll": "Select all that apply.",
+    "putInOrder": "Put the items in the right order.",
+    "itemsInOrder": "Items in your order",
+    "moveUp": "Move item {{number}} up",
+    "moveDown": "Move item {{number}} down",
+    "pairsToMatch": "Pairs to match",
+    "choose": "Choose…",
+    "showAnswer": "Show answer",
+    "noAnswer": "(no answer on this card)",
+    "howWell": "How well did you remember?"
+  },
+  "ratings": {
+    "again": "Again",
+    "hard": "Hard",
+    "good": "Good",
+    "easy": "Easy"
+  },
+  "feedback": {
+    "correct": "Correct",
+    "correctTypo": "Correct (typo accepted)",
+    "partly": "Partly correct",
+    "incorrect": "Incorrect",
+    "blankPrefix": "Blank {{number}}: ",
+    "youTyped": "you typed <strong>{{expected}}</strong>",
+    "expected": "expected <strong>{{expected}}</strong>",
+    "expectedTyped": "expected <strong>{{expected}}</strong> (you typed “{{typed}}”)",
+    "correctAnswer": "Correct answer: <strong>{{answer}}</strong>",
+    "statementTrue": "The statement is <strong>true</strong>.",
+    "statementFalse": "The statement is <strong>false</strong>.",
+    "selectedNothing": "You selected nothing.",
+    "selectedSome": "You selected {{chosen}} of {{total}}; the right answers are marked below.",
+    "scoreOrder": "{{right}} of {{total}} in the right place",
+    "scoreMatch": "{{right}} of {{total}} pairs matched",
+    "nextReview": "Next review in {{interval}}",
+    "continue": "Continue"
+  },
+  "summary": {
+    "ended": "Session ended",
+    "complete": "Session complete",
+    "answered": "Answered",
+    "accuracy": "Accuracy",
+    "cards": "Cards",
+    "nothingReviewed": "Nothing was reviewed.",
+    "alreadyDue": "Your next review is already due.",
+    "nextReview": "Next review: {{date}} (in {{interval}})",
+    "studyMore": "Study more",
+    "undoLast": "Undo last answer"
+  }
+}

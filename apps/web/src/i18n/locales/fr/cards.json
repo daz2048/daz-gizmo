@@ -1,0 +1,102 @@
+{
+  "types": {
+    "qa": "Question et réponse",
+    "fill_blanks": "Texte à trous",
+    "multi_select": "Choix multiple",
+    "order_items": "Mise en ordre",
+    "match_pairs": "Association de paires",
+    "true_false": "Vrai / faux",
+    "image_question": "Question avec image"
+  },
+  "readOnly": {
+    "note": "Les cartes de type « {{type}} » peuvent être importées, listées et étudiées, mais leur éditeur arrivera plus tard.",
+    "front": "Recto",
+    "back": "Verso",
+    "close": "Fermer"
+  },
+  "editor": {
+    "cardType": "Type de carte",
+    "question": "Question",
+    "answer": "Réponse",
+    "answerHint": "Surlignez les mots clés de la réponse : ils sont masqués pendant l’étude. Sans surlignage, la carte est une carte simple.",
+    "text": "Texte",
+    "textHint": "Sélectionnez des mots et appuyez sur Surligner pour en faire des trous.",
+    "helpNew": "Markdown et LaTeX ($x^2$) sont pris en charge. Collez ou déposez une image pour la joindre. Ctrl/Cmd+Entrée enregistre et passe à la carte suivante. Ctrl/Cmd+H surligne.",
+    "helpEdit": "Markdown et LaTeX ($x^2$) sont pris en charge. Collez ou déposez une image pour la joindre. Ctrl/Cmd+Entrée enregistre. Ctrl/Cmd+H surligne.",
+    "cancel": "Annuler",
+    "saveAnother": "Enregistrer et ajouter une autre",
+    "saveChanges": "Enregistrer les modifications",
+    "saveCard": "Enregistrer la carte",
+    "cardAdded": "Carte ajoutée",
+    "saveFailed": "Enregistrement impossible : {{message}}"
+  },
+  "markdown": {
+    "highlight": "Surligner",
+    "highlightTitle": "Surligner la sélection ({{shortcut}})",
+    "addImage": "Ajouter une image",
+    "preview": "Aperçu : {{label}}",
+    "previewEmpty": "L’aperçu s’affiche ici",
+    "imageFailed": "Impossible d’enregistrer l’image : {{message}}"
+  },
+  "fields": {
+    "statement": "Affirmation",
+    "correctAnswer": "Bonne réponse",
+    "chooseAnswer": "Choisissez une réponse",
+    "true": "Vrai",
+    "false": "Faux",
+    "question": "Question",
+    "option": "Option {{number}}",
+    "optionCorrect": "L’option {{number}} est correcte",
+    "removeOption": "Supprimer l’option {{number}}",
+    "addOption": "Ajouter une option",
+    "prompt": "Consigne",
+    "orderHint": "Saisissez les éléments dans le bon ordre.",
+    "item": "Élément {{number}}",
+    "moveItemUp": "Monter l’élément {{number}}",
+    "moveItemDown": "Descendre l’élément {{number}}",
+    "removeItem": "Supprimer l’élément {{number}}",
+    "addItem": "Ajouter un élément",
+    "promptOptional": "Consigne (facultative)",
+    "pairLeft": "Paire {{number}}, gauche",
+    "pairRight": "Paire {{number}}, droite",
+    "removePair": "Supprimer la paire {{number}}",
+    "addPair": "Ajouter une paire",
+    "maxPairs_one": "Maximum : {{count}} paire par carte.",
+    "maxPairs_many": "Maximum : {{count}} de paires par carte.",
+    "maxPairs_other": "Maximum : {{count}} paires par carte."
+  },
+  "validation": {
+    "enterQuestion": "Saisissez une question.",
+    "enterText": "Saisissez le texte de cette carte.",
+    "highlightOne": "Surlignez au moins un mot ou une expression : les passages surlignés deviennent les trous.",
+    "enterStatement": "Saisissez une affirmation.",
+    "chooseTrueFalse": "Choisissez vrai ou faux.",
+    "twoOptions": "Saisissez au moins deux options non vides.",
+    "markCorrect": "Marquez au moins une option comme correcte.",
+    "enterPrompt": "Saisissez une consigne.",
+    "twoItems": "Saisissez au moins deux éléments non vides.",
+    "twoDistinctItems": "Saisissez au moins deux éléments distincts.",
+    "maxPairs_one": "Utilisez au maximum {{count}} paire.",
+    "maxPairs_many": "Utilisez au maximum {{count}} de paires.",
+    "maxPairs_other": "Utilisez au maximum {{count}} paires.",
+    "twoPairs": "Saisissez au moins deux paires complètes.",
+    "twoDistinctRight": "Saisissez au moins deux réponses de droite distinctes."
+  },
+  "list": {
+    "new": "Nouvelle",
+    "due": "À réviser",
+    "dueIn": "À réviser dans {{interval}}",
+    "star": "Ajouter la carte aux favoris : {{label}}",
+    "unstar": "Retirer la carte des favoris : {{label}}",
+    "fallbackLabel": "carte",
+    "cardSuffix": "carte : {{label}}",
+    "edit": "Modifier",
+    "view": "Voir",
+    "move": "Déplacer",
+    "delete": "Supprimer"
+  },
+  "snippet": {
+    "image": "[image]",
+    "empty": "(vide)"
+  }
+}

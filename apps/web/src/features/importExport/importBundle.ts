@@ -19,6 +19,7 @@ import type {
   ReviewLogRow,
   ScheduleRow,
 } from '../../db/types.ts';
+import { i18n } from '../../i18n/index.ts';
 import { base64ToBytes, sha256Hex } from '../../lib/binary.ts';
 import { newId } from '../../lib/ids.ts';
 import { mascotChoiceExists, setMascotChoice } from '../mascots/store.ts';
@@ -97,7 +98,7 @@ export async function readBundleFile(file: Blob): Promise<PreparedBundle> {
   try {
     json = JSON.parse(text);
   } catch {
-    return { ok: false, errors: ['The file is not valid JSON.'] };
+    return { ok: false, errors: [i18n.t('importExport:errors.notJson')] };
   }
   return validateBundle(json, await sha256Hex(text));
 }
@@ -483,11 +484,11 @@ async function decodeMedia(
     try {
       bytes = base64ToBytes(m.dataBase64);
     } catch {
-      warnings.push(`media ${m.id}: embedded data is not valid base64, bytes not imported`);
+      warnings.push(i18n.t('importExport:warnings.mediaBadBase64', { id: m.id }));
       continue;
     }
     if ((await sha256Hex(bytes)) !== m.id) {
-      warnings.push(`media ${m.id}: embedded data does not match its sha-256, bytes not imported`);
+      warnings.push(i18n.t('importExport:warnings.mediaHashMismatch', { id: m.id }));
       continue;
     }
     blobs.set(m.id, new Blob([bytes], { type: m.mime }));
@@ -579,7 +580,7 @@ async function writeMascots(db: AppDb, bundle: ExportBundle, warnings: string[])
   const fresh = bundle.mascots.filter((m, i) => {
     if (existing[i]) return false;
     if (media[i]?.blob) return true;
-    warnings.push(`mascot "${m.name}": its image is not in the file, not restored`);
+    warnings.push(i18n.t('importExport:warnings.mascotImageMissing', { name: m.name }));
     return false;
   });
   await db.mascots.bulkPut(fresh);

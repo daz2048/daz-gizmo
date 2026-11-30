@@ -1,0 +1,11 @@
+{
+  "title": "Language",
+  "scope": "Only the app's buttons and messages change. Your cards stay exactly as you wrote them.",
+  "keep": {
+    "title": "Keep this language?",
+    "body_one": "In {{count}} second the app goes back to the previous language ({{previous}}) unless you keep this one ({{language}}).",
+    "body_other": "In {{count}} seconds the app goes back to the previous language ({{previous}}) unless you keep this one ({{language}}).",
+    "keep": "Keep this language",
+    "revert": "Go back to the previous language"
+  }
+}

@@ -1,3 +1,4 @@
+import { i18n } from '../../i18n/index.ts';
 import { formatBytes } from '../../lib/format.ts';
 import { sniffImage, svgSize, type MascotMime } from './imageFormat.ts';
 import { sanitiseSvg } from './sanitiseSvg.ts';
@@ -43,20 +44,26 @@ export async function prepareMascotUpload(
   const { uploadBytes, storedBytes, maxSide, minSide, shrinkTo } = MASCOT_LIMITS;
   if (file.size > uploadBytes) {
     return fail(
-      `This file is ${formatBytes(file.size)}; the largest file you can upload is ${formatBytes(uploadBytes)}.`,
+      i18n.t('settings:mascots.errors.fileTooLarge', {
+        size: formatBytes(file.size),
+        limit: formatBytes(uploadBytes),
+      }),
     );
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const sniffed = sniffImage(bytes);
-  if (!sniffed) return fail('This is not a PNG, GIF, WebP, JPEG or SVG image.');
+  if (!sniffed) return fail(i18n.t('settings:mascots.errors.notAnImage'));
 
   if (sniffed.mime === 'image/svg+xml') {
     const clean = env.sanitiseSvg(new TextDecoder().decode(bytes));
-    if (!clean) return fail('This SVG could not be read.');
+    if (!clean) return fail(i18n.t('settings:mascots.errors.svgUnreadable'));
     const blob = new Blob([clean], { type: sniffed.mime });
     if (blob.size > storedBytes) {
       return fail(
-        `This SVG is ${formatBytes(blob.size)}; the limit is ${formatBytes(storedBytes)}.`,
+        i18n.t('settings:mascots.errors.svgTooLarge', {
+          size: formatBytes(blob.size),
+          limit: formatBytes(storedBytes),
+        }),
       );
     }
     const root = new DOMParser().parseFromString(clean, sniffed.mime).documentElement;
@@ -77,11 +84,15 @@ export async function prepareMascotUpload(
   try {
     size = await env.measure(original);
   } catch {
-    return fail('This image could not be read. It may be damaged.');
+    return fail(i18n.t('settings:mascots.errors.imageUnreadable'));
   }
   if (Math.min(size.width, size.height) < minSide) {
     return fail(
-      `This image is ${size.width}×${size.height}; it needs to be at least ${minSide}×${minSide}.`,
+      i18n.t('settings:mascots.errors.imageTooSmall', {
+        width: size.width,
+        height: size.height,
+        min: minSide,
+      }),
     );
   }
   const fits = original.size <= storedBytes && Math.max(size.width, size.height) <= maxSide;
@@ -89,19 +100,26 @@ export async function prepareMascotUpload(
 
   if (sniffed.animated) {
     return fail(
-      `This animated image is ${formatBytes(original.size)} and ${size.width}×${size.height}; ` +
-        `the limit is ${formatBytes(storedBytes)} and ${maxSide}×${maxSide}. Try a smaller GIF or WebP.`,
+      i18n.t('settings:mascots.errors.animatedTooLarge', {
+        size: formatBytes(original.size),
+        width: size.width,
+        height: size.height,
+        limit: formatBytes(storedBytes),
+        max: maxSide,
+      }),
     );
   }
   let shrunk: Blob;
   try {
     shrunk = await env.shrink(original, shrinkTo);
   } catch {
-    return fail('This image could not be resized.');
+    return fail(i18n.t('settings:mascots.errors.resizeFailed'));
   }
   const mime = shrunk.type === 'image/webp' ? 'image/webp' : 'image/png';
   if (shrunk.size > storedBytes) {
-    return fail(`Even after resizing, this image is over ${formatBytes(storedBytes)}.`);
+    return fail(
+      i18n.t('settings:mascots.errors.stillTooLarge', { limit: formatBytes(storedBytes) }),
+    );
   }
   const scale = shrinkTo / Math.max(size.width, size.height);
   return {

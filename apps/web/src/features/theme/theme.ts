@@ -1,11 +1,29 @@
+import { i18n } from '../../i18n/index.ts';
+
 export type ThemePreference = 'light' | 'dark' | 'auto';
 export type ResolvedTheme = 'light' | 'dark';
 
 export const THEME_KEY = 'julia-studyfox.theme';
-export const THEME_PREFERENCES: readonly { value: ThemePreference; label: string }[] = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'auto', label: 'Match my device' },
+/** `label` is looked up when read, so it follows the active language. */
+export const THEME_PREFERENCES: readonly { value: ThemePreference; readonly label: string }[] = [
+  {
+    value: 'light',
+    get label() {
+      return i18n.t('settings:theme.light');
+    },
+  },
+  {
+    value: 'dark',
+    get label() {
+      return i18n.t('settings:theme.dark');
+    },
+  },
+  {
+    value: 'auto',
+    get label() {
+      return i18n.t('settings:theme.auto');
+    },
+  },
 ];
 /** The default is the light look; a device that prefers dark only matters once "Match my device" is chosen. */
 export const DEFAULT_THEME: ThemePreference = 'light';

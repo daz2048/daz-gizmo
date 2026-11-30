@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "label": "Principal",
+    "home": "Inicio",
+    "social": "Social",
+    "myDecks": "Mis mazos",
+    "publicDecks": "Mazos públicos",
+    "studyGroups": "Grupos de estudio",
+    "profile": "Perfil",
+    "search": "Búsqueda",
+    "settings": "Ajustes",
+    "study": "Estudiar",
+    "add": "Añadir"
+  },
+  "sidebar": {
+    "addDeck": "Añadir un mazo",
+    "empty": "Tus mazos aparecerán aquí.",
+    "open": "Abrir"
+  },
+  "topBar": {
+    "closeMenu": "Cerrar el menú",
+    "openMenu": "Abrir el menú",
+    "studyHistory": "Historial de estudio",
+    "gems": "Gemas: {{count}}",
+    "classmates_one": "{{count}} compañero de clase",
+    "classmates_many": "{{count}} de compañeros de clase",
+    "classmates_other": "{{count}} compañeros de clase",
+    "streak": "Racha de días: {{count}}",
+    "streakTitle": "Racha de días",
+    "notifications": "Notificaciones"
+  },
+  "errorBoundary": {
+    "title": "Algo ha salido mal en esta página",
+    "body": "Tus datos se guardan por separado y no se han modificado. Prueba con otra página o vuelve a cargar."
+  },
+  "notFound": {
+    "message": "Página no encontrada.",
+    "back": "Volver al inicio"
+  }
+}

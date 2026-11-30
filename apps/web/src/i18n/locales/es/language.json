@@ -1,0 +1,12 @@
+{
+  "title": "Idioma",
+  "scope": "Solo cambian los botones y los mensajes de la aplicación. Tus tarjetas se quedan exactamente como las escribiste.",
+  "keep": {
+    "title": "¿Mantener este idioma?",
+    "body_one": "En {{count}} segundo la aplicación volverá al idioma anterior ({{previous}}) si no mantienes este ({{language}}).",
+    "body_many": "En {{count}} de segundos la aplicación volverá al idioma anterior ({{previous}}) si no mantienes este ({{language}}).",
+    "body_other": "En {{count}} segundos la aplicación volverá al idioma anterior ({{previous}}) si no mantienes este ({{language}}).",
+    "keep": "Mantener este idioma",
+    "revert": "Volver al idioma anterior"
+  }
+}

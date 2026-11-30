@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Julia Studyfox : des cartes mémoire qui restent sur votre appareil",
+    "description": "Julia Studyfox est une application de cartes mémoire gratuite et privée qui fonctionne dans votre navigateur. Vos cartes restent sur votre appareil."
+  },
+  "interval": {
+    "lessThanMinute": "<1 min",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "days": "{{count}} j",
+    "months": "{{count}} mois",
+    "years": "{{value}} ans"
+  },
+  "cancel": "Annuler",
+  "skipToContent": "Aller au contenu",
+  "dismissNotification": "Fermer la notification",
+  "imageNotLoaded": "image non chargée",
+  "imageNotLoadedNamed": "{{alt}} (image non chargée)"
+}

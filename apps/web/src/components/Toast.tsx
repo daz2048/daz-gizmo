@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type Kind = 'info' | 'success' | 'error';
 interface ToastItem {
@@ -34,6 +35,7 @@ const styles: Record<Kind, string> = {
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t: translate } = useTranslation();
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
 
@@ -67,7 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <span className="flex-1">{t.message}</span>
             <button
               type="button"
-              aria-label="Dismiss notification"
+              aria-label={translate('dismissNotification')}
               className="opacity-80 hover:opacity-100"
               onClick={() => dismiss(t.id)}
             >

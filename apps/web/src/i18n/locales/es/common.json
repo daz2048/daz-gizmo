@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Julia Studyfox: tarjetas de estudio que se quedan en tu dispositivo",
+    "description": "Julia Studyfox es una aplicación gratuita y privada de tarjetas de estudio que funciona en tu navegador. Tus tarjetas se quedan en tu dispositivo."
+  },
+  "interval": {
+    "lessThanMinute": "<1 min",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "days": "{{count}} d",
+    "months": "{{count}} mes.",
+    "years": "{{value}} a"
+  },
+  "cancel": "Cancelar",
+  "skipToContent": "Saltar al contenido",
+  "dismissNotification": "Descartar la notificación",
+  "imageNotLoaded": "imagen no cargada",
+  "imageNotLoadedNamed": "{{alt}} (imagen no cargada)"
+}

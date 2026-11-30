@@ -1,13 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useDb } from '../../components/DbContext.tsx';
 import { Badge, inputClass } from '../../components/Field.tsx';
 import { useDebounced } from '../../lib/hooks.ts';
-import { pluralise } from '../../lib/format.ts';
 import { getSearchIndex, searchIndex, type SearchHit } from './searchIndex.ts';
 
 export function SearchPage() {
+  const { t } = useTranslation('search');
   const db = useDb();
   const [params, setParams] = useSearchParams();
   const urlQuery = params.get('q') ?? '';
@@ -39,28 +40,28 @@ export function SearchPage() {
 
   return (
     <div>
-      <h1 className="mb-3 text-2xl font-semibold">Search</h1>
+      <h1 className="mb-3 text-2xl font-semibold">{t('title')}</h1>
       <label htmlFor="global-search" className="sr-only">
-        Search cards and decks
+        {t('label')}
       </label>
       <input
         id="global-search"
         type="search"
         autoFocus
         className={inputClass}
-        placeholder="Search cards and decks"
+        placeholder={t('placeholder')}
         value={input}
         onChange={(e) => setInput(e.target.value)}
       />
       <div className="mt-4" aria-live="polite">
         {hits === null ? (
-          <p className="text-sm text-slate-500">Type to search all cards and decks.</p>
+          <p className="text-sm text-slate-500">{t('hint')}</p>
         ) : hits.length === 0 ? (
-          <p>No results for “{debounced.trim()}”.</p>
+          <p>{t('noResults', { query: debounced.trim() })}</p>
         ) : (
           <>
             <p className="mb-2 text-sm text-slate-600 dark:text-slate-400">
-              {pluralise(hits.length, 'result')}
+              {t('resultCount', { count: hits.length })}
             </p>
             <ul className="space-y-2">
               {hits.map((hit) => (
@@ -75,11 +76,13 @@ export function SearchPage() {
                   >
                     <div className="mb-0.5 flex items-center gap-2">
                       <Badge tone={hit.kind === 'deck' ? 'new' : 'neutral'}>
-                        {hit.kind === 'deck' ? 'Deck' : 'Card'}
+                        {hit.kind === 'deck' ? t('kind.deck') : t('kind.card')}
                       </Badge>
                       {hit.kind === 'card' && (
                         <span className="text-xs text-slate-500">
-                          in {decks?.get(hit.deckId) ?? 'deck'}
+                          {decks?.get(hit.deckId)
+                            ? t('inDeck', { deck: decks.get(hit.deckId) })
+                            : t('inUnknownDeck')}
                         </span>
                       )}
                     </div>

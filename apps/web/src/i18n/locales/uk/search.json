@@ -1,0 +1,17 @@
+{
+  "title": "Пошук",
+  "label": "Шукати серед карток і колод",
+  "placeholder": "Шукати серед карток і колод",
+  "hint": "Введіть запит, щоб шукати серед усіх карток і колод.",
+  "noResults": "Немає результатів для «{{query}}».",
+  "resultCount_one": "{{count}} результат",
+  "resultCount_few": "{{count}} результати",
+  "resultCount_many": "{{count}} результатів",
+  "resultCount_other": "{{count}} результату",
+  "kind": {
+    "deck": "Колода",
+    "card": "Картка"
+  },
+  "inDeck": "у: {{deck}}",
+  "inUnknownDeck": "у колоді"
+}

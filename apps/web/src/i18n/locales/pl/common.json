@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Julia Studyfox: fiszki, które zostają na Twoim urządzeniu",
+    "description": "Julia Studyfox to darmowa, prywatna aplikacja do fiszek, która działa w przeglądarce. Twoje fiszki zostają na Twoim urządzeniu."
+  },
+  "interval": {
+    "lessThanMinute": "<1 min",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} godz.",
+    "days": "{{count}} d.",
+    "months": "{{count}} mies.",
+    "years": "{{value}} l."
+  },
+  "cancel": "Anuluj",
+  "skipToContent": "Przejdź do treści",
+  "dismissNotification": "Zamknij powiadomienie",
+  "imageNotLoaded": "obraz nie został wczytany",
+  "imageNotLoadedNamed": "{{alt}} (obraz nie został wczytany)"
+}

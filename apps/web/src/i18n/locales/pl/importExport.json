@@ -1,0 +1,153 @@
+{
+  "counts": {
+    "deck_one": "{{count}} talia",
+    "deck_few": "{{count}} talie",
+    "deck_many": "{{count}} talii",
+    "deck_other": "{{count}} talii",
+    "card_one": "{{count}} fiszka",
+    "card_few": "{{count}} fiszki",
+    "card_many": "{{count}} fiszek",
+    "card_other": "{{count}} fiszki",
+    "warnings_one": "{{count}} ostrzeżenie",
+    "warnings_few": "{{count}} ostrzeżenia",
+    "warnings_many": "{{count}} ostrzeżeń",
+    "warnings_other": "{{count}} ostrzeżenia"
+  },
+  "backup": {
+    "banner": {
+      "label": "Przypomnienie o kopii zapasowej",
+      "never": "Nie utworzono jeszcze żadnej kopii zapasowej.",
+      "stale": "Twoja ostatnia kopia zapasowa ma ponad tydzień.",
+      "body": "Twoje fiszki są tylko w tej przeglądarce; plik kopii zapasowej to twoja siatka bezpieczeństwa.",
+      "backUpNow": "Utwórz kopię teraz",
+      "options": "Opcje kopii zapasowej"
+    },
+    "doneDownloaded": "Kopia zapasowa gotowa ({{items}}), zapisana w pobranych plikach jako {{fileName}}",
+    "doneSaved": "Kopia zapasowa gotowa ({{items}}), zapisana jako {{fileName}}",
+    "failed": "Nie udało się utworzyć kopii zapasowej: {{message}}",
+    "failedValidation": "Kopia zapasowa nie przeszła własnej walidacji: {{detail}}",
+    "failedIntegrity": "Kopia zapasowa nie przeszła własnej kontroli spójności: {{detail}}"
+  },
+  "table": {
+    "item": "Element",
+    "new": "Nowe",
+    "updated": "Zaktualizowane",
+    "unchanged": "Bez zmian",
+    "rows": {
+      "folders": "Foldery",
+      "decks": "Talie",
+      "cards": "Fiszki",
+      "schedule": "Harmonogramy",
+      "reviewLogs": "Historia powtórek",
+      "media": "Obrazy"
+    }
+  },
+  "dialog": {
+    "title": {
+      "restore": "Przywróć z kopii zapasowej",
+      "catalog": "Importuj publiczną talię",
+      "bundle": "Importuj pakiet"
+    },
+    "cancel": "Anuluj",
+    "working": "Pracuję…",
+    "replaceAll": "Zastąp wszystkie dane",
+    "import": "Importuj",
+    "sourceFile": "Plik: <strong>{{name}}</strong>",
+    "sourceBundle": "Pakiet: <strong>{{name}}</strong>",
+    "defaultSourceName": "Wybrany pakiet",
+    "checking": "Sprawdzanie pliku…",
+    "cannotImport": "Tego pliku nie można zaimportować. Nic nie zostało zmienione.",
+    "moreErrors_one": "…i jeszcze {{count}}.",
+    "moreErrors_few": "…i jeszcze {{count}}.",
+    "moreErrors_many": "…i jeszcze {{count}}.",
+    "moreErrors_other": "…i jeszcze {{count}}.",
+    "howToImport": "Sposób importu",
+    "merge": {
+      "label": "Scal (zalecane)",
+      "hint": "Dodaje to, co nowe; wszystko, co już tu jest (rozpoznane po identyfikatorze Gizmo), zostaje bez zmian, więc dwukrotny import tego samego pliku niczego nie zmienia.",
+      "overwriteLabel": "Nadpisz pasujące talie i fiszki wersją z pliku",
+      "overwriteHint": "Zastępuje lokalne zmiany i harmonogramy tych elementów."
+    },
+    "replace": {
+      "label": "Zastąp wszystko",
+      "hint": "Usuwa stąd wszystkie talie, fiszki i historię, a potem wczytuje plik."
+    },
+    "restoreNotice": "Przywracanie <strong>zastępuje wszystko, co jest teraz zapisane</strong> (talie, fiszki, harmonogramy, historię) zawartością tej kopii zapasowej. Obrazy wymienione w kopii zachowują swoje zapisane dane.",
+    "workingOutChanges": "Ustalanie zmian…",
+    "deletedInFile": {
+      "willReturn": "Elementy z tego pliku, które tu usunięto: {{items}}. Zostaną przywrócone.",
+      "stayDeleted": "Elementy z tego pliku, które tu usunięto: {{items}}. Pozostaną usunięte.",
+      "bringBack": "Przywróć to, co usunięto",
+      "bringBackHint": "Ich dotychczasowe powtórki nadal liczą się w statystykach. Ich harmonogram pochodzi z pliku, więc fiszki bez harmonogramu zaczynają jako nowe."
+    },
+    "restoresSettings": "Ustawienia nauki zapisane w tym pliku też zostaną przywrócone.",
+    "importFailed": "Import się nie udał i nic nie zostało zmienione: {{message}}"
+  },
+  "toast": {
+    "restored": "Przywrócono: {{decks}} i {{cards}}",
+    "restoredWithSettings": "Przywrócono: {{decks}} i {{cards}} oraz twoje ustawienia nauki",
+    "imported": "Zaimportowano: {{added}} nowych, {{updated}} zaktualizowanych, fiszek bez zmian: {{skipped}}",
+    "importedLeftOut_one": "Zaimportowano: {{added}} nowych, {{updated}} zaktualizowanych, fiszek bez zmian: {{skipped}}; pominięte usunięte elementy: {{count}}",
+    "importedLeftOut_few": "Zaimportowano: {{added}} nowych, {{updated}} zaktualizowanych, fiszek bez zmian: {{skipped}}; pominięte usunięte elementy: {{count}}",
+    "importedLeftOut_many": "Zaimportowano: {{added}} nowych, {{updated}} zaktualizowanych, fiszek bez zmian: {{skipped}}; pominięte usunięte elementy: {{count}}",
+    "importedLeftOut_other": "Zaimportowano: {{added}} nowych, {{updated}} zaktualizowanych, fiszek bez zmian: {{skipped}}; pominięte usunięte elementy: {{count}}",
+    "withWarnings_one": "{{message}} (ostrzeżenia: {{count}})",
+    "withWarnings_few": "{{message}} (ostrzeżenia: {{count}})",
+    "withWarnings_many": "{{message}} (ostrzeżenia: {{count}})",
+    "withWarnings_other": "{{message}} (ostrzeżenia: {{count}})"
+  },
+  "errors": {
+    "noFile": "Nie wybrano pakietu ani pliku.",
+    "notJson": "Plik nie jest prawidłowym JSON-em."
+  },
+  "warnings": {
+    "mediaBadBase64": "multimedia {{id}}: osadzone dane nie są prawidłowym base64, bajty nie zostały zaimportowane",
+    "mediaHashMismatch": "multimedia {{id}}: osadzone dane nie pasują do swojego SHA-256, bajty nie zostały zaimportowane",
+    "mascotImageMissing": "maskotka „{{name}}”: jej obrazu nie ma w pliku, nie została przywrócona"
+  },
+  "service": {
+    "failed": {
+      "label": "Problem z serwerem deweloperskim",
+      "title": "Serwer deweloperski nie działa.",
+      "fallback": "Zajrzyj do logów ./start-gizmo.sh.",
+      "retry": "Spróbuj ponownie"
+    },
+    "restarting": {
+      "label": "Ponowne uruchamianie",
+      "title": "Ponowne uruchamianie serwera aplikacji…",
+      "body": "Ta strona odświeży się sama, gdy serwer znów zacznie działać."
+    },
+    "countdown": {
+      "label": "Powiadomienie o ponownym uruchomieniu",
+      "message": "<strong>Aktualizacja gotowa.</strong> {{reasons}}. Serwer aplikacji uruchomi się ponownie za <seconds>{{seconds}}</seconds> s, a ta strona się odświeży. Twoje fiszki i postępy pozostają zapisane w tej przeglądarce.",
+      "restartNow": "Uruchom ponownie teraz",
+      "skip": "Pomiń"
+    },
+    "settling": {
+      "label": "Wykryto aktualizację",
+      "message": "<strong>Wykryto aktualizację.</strong> {{reasons}}. Ponowne uruchomienie zostanie zaproponowane, gdy pliki przestaną się zmieniać."
+    },
+    "skipped": {
+      "label": "Pominięto ponowne uruchomienie",
+      "message": "<strong>Pominięto ponowne uruchomienie.</strong> Zmiany ({{reasons}}) zaczną działać dopiero po ponownym uruchomieniu.",
+      "restartNow": "Uruchom ponownie teraz"
+    },
+    "scriptChanged": {
+      "label": "Zmieniono skrypt usługi"
+    },
+    "data": {
+      "label": "Nowe dane fiszek",
+      "openSettings": "Otwórz Ustawienia, aby zaimportować",
+      "dismiss": "Zamknij",
+      "confirmNote": "Nic nie zostanie zaimportowane, dopóki nie potwierdzisz tego w Ustawieniach."
+    },
+    "notice": {
+      "unreadable": "Nie udało się odczytać {{name}}: {{problem}}.",
+      "unknownProblem": "nieznany problem",
+      "bundleAdded": "Dodano plik z fiszkami: {{name}} ({{decks}}, {{cards}}).",
+      "bundleChanged": "Zmieniono plik z fiszkami: {{name}} ({{decks}}, {{cards}}).",
+      "backupAdded": "Dodano plik kopii zapasowej: {{name}} ({{decks}}, {{cards}}).",
+      "backupChanged": "Zmieniono plik kopii zapasowej: {{name}} ({{decks}}, {{cards}})."
+    }
+  }
+}

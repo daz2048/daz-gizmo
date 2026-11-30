@@ -1,0 +1,102 @@
+{
+  "types": {
+    "qa": "Pregunta y respuesta",
+    "fill_blanks": "Rellenar huecos",
+    "multi_select": "Selección múltiple",
+    "order_items": "Ordenar elementos",
+    "match_pairs": "Emparejar",
+    "true_false": "Verdadero / falso",
+    "image_question": "Pregunta con imagen"
+  },
+  "readOnly": {
+    "note": "Las tarjetas de tipo «{{type}}» se pueden importar, listar y estudiar, pero su editor llegará más adelante.",
+    "front": "Anverso",
+    "back": "Reverso",
+    "close": "Cerrar"
+  },
+  "editor": {
+    "cardType": "Tipo de tarjeta",
+    "question": "Pregunta",
+    "answer": "Respuesta",
+    "answerHint": "Resalta las palabras clave de la respuesta: se ocultan al estudiar. Sin resaltados, la tarjeta es una tarjeta normal.",
+    "text": "Texto",
+    "textHint": "Selecciona palabras y pulsa Resaltar para convertirlas en huecos.",
+    "helpNew": "Se admiten Markdown y LaTeX ($x^2$). Pega o suelta una imagen para adjuntarla. Ctrl/Cmd+Enter guarda y empieza la siguiente tarjeta. Ctrl/Cmd+H resalta.",
+    "helpEdit": "Se admiten Markdown y LaTeX ($x^2$). Pega o suelta una imagen para adjuntarla. Ctrl/Cmd+Enter guarda. Ctrl/Cmd+H resalta.",
+    "cancel": "Cancelar",
+    "saveAnother": "Guardar y añadir otra",
+    "saveChanges": "Guardar cambios",
+    "saveCard": "Guardar tarjeta",
+    "cardAdded": "Tarjeta añadida",
+    "saveFailed": "No se pudo guardar: {{message}}"
+  },
+  "markdown": {
+    "highlight": "Resaltar",
+    "highlightTitle": "Resaltar la selección ({{shortcut}})",
+    "addImage": "Añadir imagen",
+    "preview": "Vista previa: {{label}}",
+    "previewEmpty": "Aquí aparece la vista previa",
+    "imageFailed": "No se pudo guardar la imagen: {{message}}"
+  },
+  "fields": {
+    "statement": "Afirmación",
+    "correctAnswer": "Respuesta correcta",
+    "chooseAnswer": "Elige una respuesta",
+    "true": "Verdadero",
+    "false": "Falso",
+    "question": "Pregunta",
+    "option": "Opción {{number}}",
+    "optionCorrect": "La opción {{number}} es correcta",
+    "removeOption": "Quitar la opción {{number}}",
+    "addOption": "Añadir opción",
+    "prompt": "Enunciado",
+    "orderHint": "Escribe los elementos en el orden correcto.",
+    "item": "Elemento {{number}}",
+    "moveItemUp": "Subir el elemento {{number}}",
+    "moveItemDown": "Bajar el elemento {{number}}",
+    "removeItem": "Quitar el elemento {{number}}",
+    "addItem": "Añadir elemento",
+    "promptOptional": "Enunciado (opcional)",
+    "pairLeft": "Par {{number}}, izquierda",
+    "pairRight": "Par {{number}}, derecha",
+    "removePair": "Quitar el par {{number}}",
+    "addPair": "Añadir par",
+    "maxPairs_one": "Máximo de pares por tarjeta: {{count}}.",
+    "maxPairs_many": "Máximo de pares por tarjeta: {{count}}.",
+    "maxPairs_other": "Máximo de pares por tarjeta: {{count}}."
+  },
+  "validation": {
+    "enterQuestion": "Escribe una pregunta.",
+    "enterText": "Escribe el texto de esta tarjeta.",
+    "highlightOne": "Resalta al menos una palabra o frase: los resaltados se convierten en los huecos.",
+    "enterStatement": "Escribe una afirmación.",
+    "chooseTrueFalse": "Elige verdadero o falso.",
+    "twoOptions": "Escribe al menos dos opciones no vacías.",
+    "markCorrect": "Marca al menos una opción como correcta.",
+    "enterPrompt": "Escribe un enunciado.",
+    "twoItems": "Escribe al menos dos elementos no vacíos.",
+    "twoDistinctItems": "Escribe al menos dos elementos distintos.",
+    "maxPairs_one": "Máximo de pares: {{count}}.",
+    "maxPairs_many": "Máximo de pares: {{count}}.",
+    "maxPairs_other": "Máximo de pares: {{count}}.",
+    "twoPairs": "Escribe al menos dos pares completos.",
+    "twoDistinctRight": "Escribe al menos dos respuestas distintas en el lado derecho."
+  },
+  "list": {
+    "new": "Nueva",
+    "due": "Pendiente",
+    "dueIn": "Pendiente en {{interval}}",
+    "star": "Destacar tarjeta: {{label}}",
+    "unstar": "Quitar destacado de la tarjeta: {{label}}",
+    "fallbackLabel": "tarjeta",
+    "cardSuffix": "tarjeta: {{label}}",
+    "edit": "Editar",
+    "view": "Ver",
+    "move": "Mover",
+    "delete": "Eliminar"
+  },
+  "snippet": {
+    "image": "[imagen]",
+    "empty": "(vacía)"
+  }
+}

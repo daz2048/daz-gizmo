@@ -1,0 +1,141 @@
+{
+  "counts": {
+    "deck_one": "{{count}} Stapel",
+    "deck_other": "{{count}} Stapel",
+    "card_one": "{{count}} Karte",
+    "card_other": "{{count}} Karten",
+    "warnings_one": "{{count}} Warnung",
+    "warnings_other": "{{count}} Warnungen"
+  },
+  "backup": {
+    "banner": {
+      "label": "Erinnerung an die Sicherung",
+      "never": "Du hast noch nie eine Sicherung erstellt.",
+      "stale": "Deine letzte Sicherung ist über eine Woche alt.",
+      "body": "Deine Karten liegen nur in diesem Browser; eine Sicherungsdatei ist dein Sicherheitsnetz.",
+      "backUpNow": "Jetzt sichern",
+      "options": "Sicherungsoptionen"
+    },
+    "doneDownloaded": "Sicherung erstellt ({{items}}) in deinen Downloads als {{fileName}}",
+    "doneSaved": "Sicherung erstellt ({{items}}) als {{fileName}}",
+    "failed": "Sicherung fehlgeschlagen: {{message}}",
+    "failedValidation": "Die Sicherung hat ihre eigene Validierung nicht bestanden: {{detail}}",
+    "failedIntegrity": "Die Sicherung hat ihre eigene Integritätsprüfung nicht bestanden: {{detail}}"
+  },
+  "table": {
+    "item": "Element",
+    "new": "Neu",
+    "updated": "Aktualisiert",
+    "unchanged": "Unverändert",
+    "rows": {
+      "folders": "Ordner",
+      "decks": "Stapel",
+      "cards": "Karten",
+      "schedule": "Zeitpläne",
+      "reviewLogs": "Wiederholungsverlauf",
+      "media": "Bilder"
+    }
+  },
+  "dialog": {
+    "title": {
+      "restore": "Aus Sicherung wiederherstellen",
+      "catalog": "Öffentlichen Stapel importieren",
+      "bundle": "Paket importieren"
+    },
+    "cancel": "Abbrechen",
+    "working": "Wird bearbeitet…",
+    "replaceAll": "Alle Daten ersetzen",
+    "import": "Importieren",
+    "sourceFile": "Datei: <strong>{{name}}</strong>",
+    "sourceBundle": "Paket: <strong>{{name}}</strong>",
+    "defaultSourceName": "Ausgewähltes Paket",
+    "checking": "Datei wird geprüft…",
+    "cannotImport": "Diese Datei kann nicht importiert werden. Es wurde nichts geändert.",
+    "moreErrors_one": "…und {{count}} weiterer.",
+    "moreErrors_other": "…und {{count}} weitere.",
+    "howToImport": "Importart",
+    "merge": {
+      "label": "Zusammenführen (empfohlen)",
+      "hint": "Fügt hinzu, was neu ist; was schon hier ist (erkannt an der Gizmo-ID), bleibt unberührt – wenn du dieselbe Datei zweimal importierst, ändert sich also nichts.",
+      "overwriteLabel": "Passende Stapel und Karten mit der Version aus der Datei überschreiben",
+      "overwriteHint": "Ersetzt lokale Änderungen und Zeitpläne für diese Elemente."
+    },
+    "replace": {
+      "label": "Alles ersetzen",
+      "hint": "Löscht alle Stapel, Karten und den Verlauf hier und lädt dann die Datei."
+    },
+    "restoreNotice": "Beim Wiederherstellen wird <strong>alles, was gerade gespeichert ist, ersetzt</strong> (Stapel, Karten, Zeitpläne, Verlauf), und zwar durch den Inhalt dieser Sicherung. Bilder, die in der Sicherung aufgeführt sind, behalten ihre gespeicherten Daten.",
+    "workingOutChanges": "Änderungen werden ermittelt…",
+    "deletedInFile": {
+      "willReturn": "Elemente in dieser Datei, die du hier gelöscht hast: {{items}}. Sie werden zurückgeholt.",
+      "stayDeleted": "Elemente in dieser Datei, die du hier gelöscht hast: {{items}}. Sie bleiben gelöscht.",
+      "bringBack": "Von mir Gelöschtes zurückholen",
+      "bringBackHint": "Ihre bisherigen Wiederholungen zählen weiterhin in deiner Statistik. Ihr Zeitplan stammt aus der Datei, Karten ohne Zeitplan starten also als neu."
+    },
+    "restoresSettings": "Die in dieser Datei gespeicherten Lerneinstellungen werden ebenfalls wiederhergestellt.",
+    "importFailed": "Der Import ist fehlgeschlagen und es wurde nichts geändert: {{message}}"
+  },
+  "toast": {
+    "restored": "Wiederhergestellt: {{decks}} und {{cards}}",
+    "restoredWithSettings": "Wiederhergestellt: {{decks}} und {{cards}} sowie deine Lerneinstellungen",
+    "imported": "Importiert: {{added}} neu, {{updated}} aktualisiert, {{skipped}} Karten unverändert",
+    "importedLeftOut_one": "Importiert: {{added}} neu, {{updated}} aktualisiert, {{skipped}} Karten unverändert; {{count}} gelöschtes Element ausgelassen",
+    "importedLeftOut_other": "Importiert: {{added}} neu, {{updated}} aktualisiert, {{skipped}} Karten unverändert; {{count}} gelöschte Elemente ausgelassen",
+    "withWarnings_one": "{{message}} ({{count}} Warnung)",
+    "withWarnings_other": "{{message}} ({{count}} Warnungen)"
+  },
+  "errors": {
+    "noFile": "Es wurde kein Paket und keine Datei ausgewählt.",
+    "notJson": "Die Datei ist kein gültiges JSON."
+  },
+  "warnings": {
+    "mediaBadBase64": "Medium {{id}}: Die eingebetteten Daten sind kein gültiges Base64, Bytes nicht importiert",
+    "mediaHashMismatch": "Medium {{id}}: Die eingebetteten Daten passen nicht zu ihrem SHA-256, Bytes nicht importiert",
+    "mascotImageMissing": "Maskottchen „{{name}}“: Sein Bild ist nicht in der Datei, nicht wiederhergestellt"
+  },
+  "service": {
+    "failed": {
+      "label": "Problem mit dem Entwicklungsserver",
+      "title": "Der Entwicklungsserver läuft nicht.",
+      "fallback": "Siehe die Protokolle von ./start-gizmo.sh.",
+      "retry": "Erneut versuchen"
+    },
+    "restarting": {
+      "label": "Neustart",
+      "title": "Der App-Server wird neu gestartet…",
+      "body": "Diese Seite lädt sich von selbst neu, sobald er wieder da ist."
+    },
+    "countdown": {
+      "label": "Hinweis zum Neustart",
+      "message": "<strong>Update bereit.</strong> {{reasons}}. Der App-Server startet in <seconds>{{seconds}}</seconds> s neu und diese Seite lädt neu. Deine Karten und dein Fortschritt bleiben in diesem Browser gespeichert.",
+      "restartNow": "Jetzt neu starten",
+      "skip": "Überspringen"
+    },
+    "settling": {
+      "label": "Update erkannt",
+      "message": "<strong>Update erkannt.</strong> {{reasons}}. Ein Neustart wird angeboten, sobald sich die Dateien nicht mehr ändern."
+    },
+    "skipped": {
+      "label": "Neustart übersprungen",
+      "message": "<strong>Neustart übersprungen.</strong> {{reasons}} wird erst nach einem Neustart wirksam.",
+      "restartNow": "Jetzt neu starten"
+    },
+    "scriptChanged": {
+      "label": "Dienstskript geändert"
+    },
+    "data": {
+      "label": "Neue Kartendaten",
+      "openSettings": "Einstellungen öffnen, um zu importieren",
+      "dismiss": "Schließen",
+      "confirmNote": "Es wird nichts importiert, bis du es in den Einstellungen bestätigst."
+    },
+    "notice": {
+      "unreadable": "{{name}} konnte nicht gelesen werden: {{problem}}.",
+      "unknownProblem": "unbekanntes Problem",
+      "bundleAdded": "Kartendatei hinzugefügt: {{name}} ({{decks}}, {{cards}}).",
+      "bundleChanged": "Kartendatei geändert: {{name}} ({{decks}}, {{cards}}).",
+      "backupAdded": "Sicherungsdatei hinzugefügt: {{name}} ({{decks}}, {{cards}}).",
+      "backupChanged": "Sicherungsdatei geändert: {{name}} ({{decks}}, {{cards}})."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "loading": "Statistiken werden geladen…",
+  "today": "Heute",
+  "studyAll": "Alle Stapel lernen",
+  "dueToday": "Heute fällig",
+  "newAvailable": "Neue verfügbar",
+  "newHint": "innerhalb des heutigen Limits",
+  "dayStreak": "Serie (Tage in Folge)",
+  "streakExtended": "heute verlängert",
+  "streakKeep": "wiederhole heute, um sie zu behalten",
+  "reviewsHeading_one": "Wiederholungen der letzten 30 Tage ({{count}} Wiederholung)",
+  "reviewsHeading_other": "Wiederholungen der letzten 30 Tage ({{count}} Wiederholungen)",
+  "heatmapLabel": "Wiederholungen pro Tag, älteste zuerst",
+  "dayReviews_one": "{{day}}: {{count}} Wiederholung",
+  "dayReviews_other": "{{day}}: {{count}} Wiederholungen"
+}

@@ -1,0 +1,132 @@
+{
+  "title": "Settings",
+  "appearance": {
+    "title": "Appearance",
+    "themeHelp": "Light is the default. “Match my device” follows your system setting and changes with it."
+  },
+  "theme": {
+    "legend": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "auto": "Match my device",
+    "toggleLabel": "Theme: {{label}}. Switch to {{next}}",
+    "toggleTitle": "Theme: {{label}}"
+  },
+  "mascots": {
+    "legend": "Mascot",
+    "rename": "Rename",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "adding": "Adding…",
+    "uploadOwn": "Upload your own",
+    "help": "PNG, GIF, WebP, JPEG or SVG, at least {{min}}×{{min}}. Big still images are resized to fit; animated ones must be under {{size}} and {{max}}×{{max}}. Uploads stay in this browser and are included in your backups.",
+    "full_one": "You can keep up to {{count}} uploaded mascot. Delete one first.",
+    "full_other": "You can keep up to {{count}} uploaded mascots. Delete one first.",
+    "alreadyUploaded": "“{{name}}” is already uploaded; it is now your mascot.",
+    "addedResized": "Mascot added and resized to {{width}}×{{height}}.",
+    "added": "Mascot added.",
+    "saveFailed": "The mascot could not be saved.",
+    "deleteDialog": {
+      "title": "Delete “{{name}}”?",
+      "body": "The image is removed from this browser. If it is your mascot, Studyfox takes its place."
+    },
+    "deleted": "Mascot deleted.",
+    "renameDialog": {
+      "title": "Rename mascot",
+      "name": "Name",
+      "save": "Save"
+    },
+    "errors": {
+      "fileTooLarge": "This file is {{size}}; the largest file you can upload is {{limit}}.",
+      "notAnImage": "This is not a PNG, GIF, WebP, JPEG or SVG image.",
+      "svgUnreadable": "This SVG could not be read.",
+      "svgTooLarge": "This SVG is {{size}}; the limit is {{limit}}.",
+      "imageUnreadable": "This image could not be read. It may be damaged.",
+      "imageTooSmall": "This image is {{width}}×{{height}}; it needs to be at least {{min}}×{{min}}.",
+      "animatedTooLarge": "This animated image is {{size}} and {{width}}×{{height}}; the limit is {{limit}} and {{max}}×{{max}}. Try a smaller GIF or WebP.",
+      "resizeFailed": "This image could not be resized.",
+      "stillTooLarge": "Even after resizing, this image is over {{limit}}."
+    }
+  },
+  "storage": {
+    "title": "Storage",
+    "checking": "Checking…",
+    "persistent": "Persistent: the browser will not clear this data when space runs low.",
+    "notPersistent": "Not persistent: the browser may clear this data under storage pressure. Back up regularly, and use “Request persistent storage”.",
+    "unsupported": "This browser does not support persistent storage. Back up regularly.",
+    "usage": "Using {{used}} of roughly {{quota}} available.",
+    "request": "Request persistent storage",
+    "nowPersistent": "Storage is now persistent",
+    "notGranted": "The browser did not grant persistent storage"
+  },
+  "backup": {
+    "title": "Backup and restore",
+    "last": "Last backup: {{when}}",
+    "none": "You have not made a backup yet.",
+    "includeMedia": "Include images in the backup file",
+    "includeMediaHint": "Makes the file larger. Without it the file is text-only and images stay in this browser (or in your media folder).",
+    "backingUp": "Backing up…",
+    "export": "Export backup",
+    "restore": "Restore from backup…",
+    "help": "Backups are JSON files you can keep in git or cloud storage. Restoring replaces all current data."
+  },
+  "import": {
+    "title": "Import",
+    "intro": "Import a bundle exported from Gizmo. Importing the same file again never creates duplicates.",
+    "bundle": "Import bundle…",
+    "loadFolder": "Load media folder…",
+    "loadFiles": "Load media files…",
+    "matchHelp": "Images are matched by their <0/> file names, e.g. from <1/>.",
+    "checking": "Checking images… {{done}}/{{total}}",
+    "missing_one": "{{count}} image referenced by your cards has no stored bytes yet.",
+    "missing_other": "{{count}} images referenced by your cards have no stored bytes yet.",
+    "mediaResult": "Media folder: {{summary}}",
+    "loaded": "{{count}} loaded",
+    "alreadyStored": "{{count}} already stored",
+    "mismatched": "{{count}} skipped (contents do not match the file name)",
+    "ignored": "{{count}} ignored (not named <sha256>.<ext>)",
+    "loadFailed": "Could not load images: {{error}}",
+    "folderFailed": "Could not read the folder: {{error}}"
+  },
+  "study": {
+    "title": "Study",
+    "newPerDay": "New cards per day",
+    "questionStyle": "Question style",
+    "questionStyleHint": "True/false, multi-select, order and match cards are asked as themselves in every style except flashcards only.",
+    "desiredRetention": "Desired retention",
+    "desiredRetentionHint": "0.90 means aim to remember 90% of cards when they come due.",
+    "save": "Save study settings",
+    "saved": "Study settings saved",
+    "modes": {
+      "mixed": "Mixed (typing and multiple choice)",
+      "typing": "Typing",
+      "multiple_choice": "Multiple choice",
+      "flashcard": "Flashcards only"
+    }
+  },
+  "data": {
+    "title": "Your data",
+    "labels": {
+      "folders": "Folders",
+      "decks": "Decks",
+      "cards": "Cards",
+      "schedule": "Schedules",
+      "reviewLogs": "Reviews",
+      "media": "Images",
+      "deletions": "Deleted"
+    },
+    "recentImports": "Recent imports",
+    "recentRun": "{{when}} · {{source}} · {{mode}}: {{added}} new, {{updated}} updated, {{skipped}} unchanged cards"
+  },
+  "danger": {
+    "title": "Danger zone",
+    "intro": "Permanently deletes every deck, card, schedule, review and stored image in this browser.",
+    "open": "Delete all data…",
+    "dialogTitle": "Delete all data?",
+    "cancel": "Cancel",
+    "confirmButton": "Delete everything",
+    "warning": "This cannot be undone. Make sure you have a backup you can restore from, then type <0>DELETE</0> to confirm.",
+    "typeLabel": "Type DELETE to confirm",
+    "deleted": "All data deleted"
+  }
+}

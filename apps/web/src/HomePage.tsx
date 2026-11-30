@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { comingSoonPath } from './features/comingSoon/features.ts';
 import { DeckList } from './features/decks/DeckList.tsx';
@@ -7,35 +8,39 @@ import { Mascot } from './features/mascots/Mascot.tsx';
 import { StatsPanel, useHomeStats } from './features/stats/StatsPanel.tsx';
 
 export function HomePage() {
+  const { t } = useTranslation('home');
   const stats = useHomeStats();
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Home</h1>
+      <h1 className="mb-6 text-2xl font-bold">{t('title')}</h1>
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center justify-center gap-4 text-left">
           <Mascot size={150} />
           <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-            What shall we
-            <span className="block text-4xl font-extrabold tracking-tight text-slate-800 dark:text-white">
-              Study?
-            </span>
+            <Trans
+              t={t}
+              i18nKey="hero"
+              components={{
+                accent: (
+                  <span className="block text-4xl font-extrabold tracking-tight text-slate-800 dark:text-white" />
+                ),
+              }}
+            />
           </p>
         </div>
         <StudyPrompt />
         <JumpBackIn />
         <section aria-labelledby="challenge-heading" className="mt-10">
           <h2 id="challenge-heading" className="mb-3 font-bold">
-            Challenge friends
+            {t('challenge.title')}
           </h2>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              Play a deck against a friend. This is on the way.
-            </p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{t('challenge.body')}</p>
             <Link
               to={comingSoonPath('challenge-friends')}
               className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
             >
-              Play
+              {t('challenge.play')}
             </Link>
           </div>
         </section>

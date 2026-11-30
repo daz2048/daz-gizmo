@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Button, buttonClass } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
@@ -12,8 +13,7 @@ import { listDecks } from '../../db/repositories/decks.ts';
 import { getSchedules } from '../../db/repositories/schedule.ts';
 import type { CardRow } from '../../db/types.ts';
 import { useDebounced, useTick } from '../../lib/hooks.ts';
-import { pluralise } from '../../lib/format.ts';
-import { CardEditor, isEditable, TYPE_LABELS } from '../cards/CardEditor.tsx';
+import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
 import { getSearchIndex, searchIndex } from '../search/searchIndex.ts';
 
@@ -26,6 +26,7 @@ type Dialogs =
   | null;
 
 export function DeckPage() {
+  const { t } = useTranslation('decks');
   const { deckId = '' } = useParams();
   const [params] = useSearchParams();
   const db = useDb();
@@ -104,16 +105,17 @@ export function DeckPage() {
   const askMove = useCallback((card: CardRow) => setDialog({ kind: 'move', card }), []);
   const askDelete = useCallback((card: CardRow) => setDialog({ kind: 'delete', card }), []);
 
-  if (deck === undefined || cards === undefined) return <p aria-busy="true">Loading…</p>;
+  if (deck === undefined || cards === undefined) return <p aria-busy="true">{t('deck.loading')}</p>;
   if (deck === null) {
     return (
       <div>
-        <h1 className="text-xl font-semibold">Deck not found</h1>
+        <h1 className="text-xl font-semibold">{t('deck.notFound.title')}</h1>
         <p className="mt-2">
-          It may have been deleted.{' '}
-          <Link className="underline" to="/">
-            Back to decks
-          </Link>
+          <Trans
+            t={t}
+            i18nKey="deck.notFound.body"
+            components={{ back: <Link className="underline" to="/" /> }}
+          />
         </p>
       </div>
     );
@@ -126,7 +128,7 @@ export function DeckPage() {
     <div>
       <p className="mb-2 text-sm">
         <Link className="underline" to="/">
-          ← All decks
+          {t('deck.backToAll')}
         </Link>
       </p>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -136,28 +138,32 @@ export function DeckPage() {
             <p className="mt-1 text-slate-600 dark:text-slate-400">{deck.description}</p>
           )}
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {pluralise(cards.length, 'card')}
-            {counts ? ` · ${counts.due} due · ${counts.unseen} new` : ''}
-            {deck.archivedAt !== undefined ? ' · archived' : ''}
+            {[
+              t('cardCount', { count: cards.length }),
+              ...(counts
+                ? [t('badge.due', { count: counts.due }), t('badge.new', { count: counts.unseen })]
+                : []),
+              ...(deck.archivedAt !== undefined ? [t('status.archived')] : []),
+            ].join(' · ')}
           </p>
         </div>
         <div className="flex gap-2">
           <Link to={`/study/${deck.id}`} className={buttonClass('primary')}>
-            Study this deck
+            {t('deck.studyThis')}
           </Link>
-          <Button onClick={() => setDialog({ kind: 'edit' })}>Add card</Button>
+          <Button onClick={() => setDialog({ kind: 'edit' })}>{t('deck.addCard')}</Button>
         </div>
       </header>
 
       <div className="mb-3">
         <label htmlFor="deck-search" className="sr-only">
-          Search in this deck
+          {t('deck.searchLabel')}
         </label>
         <input
           id="deck-search"
           type="search"
           className={inputClass}
-          placeholder="Search in this deck"
+          placeholder={t('deck.searchPlaceholder')}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -168,14 +174,14 @@ export function DeckPage() {
 
       {cards.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
-          This deck has no cards yet. Use “Add card” to write one.
+          {t('deck.noCards')}
         </p>
       ) : shown.length === 0 ? (
-        <p>No cards match “{debounced}”.</p>
+        <p>{t('deck.noMatches', { query: debounced })}</p>
       ) : (
         <>
           <p className="sr-only" role="status">
-            Showing {shown.length} of {filtered?.length} cards
+            {t('deck.showing', { shown: shown.length, count: filtered?.length ?? 0 })}
           </p>
           <ul className="space-y-2">
             {shown.map((card) => (
@@ -195,7 +201,7 @@ export function DeckPage() {
           {hiddenCount > 0 && (
             <div className="mt-3 text-center">
               <Button onClick={() => setVisible((v) => v + PAGE_SIZE * 2)}>
-                Show more ({hiddenCount} remaining)
+                {t('deck.showMore', { remaining: hiddenCount })}
               </Button>
             </div>
           )}
@@ -207,8 +213,10 @@ export function DeckPage() {
           wide
           title={
             dialog.card
-              ? `${isEditable(dialog.card) ? 'Edit' : 'View'} card (${TYPE_LABELS[dialog.card.type]})`
-              : 'Add card'
+              ? t(isEditable(dialog.card) ? 'deck.dialogEdit' : 'deck.dialogView', {
+                  type: typeLabel(dialog.card.type),
+                })
+              : t('deck.dialogAdd')
           }
           onClose={() => setDialog(null)}
         >
@@ -222,27 +230,23 @@ export function DeckPage() {
           onMove={async (target) => {
             await moveCard(db, dialog.card.id, target);
             setDialog(null);
-            toast('Card moved', 'success');
+            toast(t('deck.toast.moved'), 'success');
           }}
         />
       )}
       {dialog?.kind === 'delete' && (
         <ConfirmDialog
-          title="Delete card?"
+          title={t('deck.deleteCard.title')}
           danger
-          confirmLabel="Delete card"
+          confirmLabel={t('deck.deleteCard.confirm')}
           onClose={() => setDialog(null)}
           onConfirm={async () => {
             await deleteCard(db, dialog.card.id);
             setDialog(null);
-            toast('Card deleted', 'success');
+            toast(t('deck.toast.deleted'), 'success');
           }}
         >
-          <p>
-            This card will be deleted. Your review history stays, so your streak and stats keep
-            those days, and importing a file that still has the card will not bring it back unless
-            you choose to.
-          </p>
+          <p>{t('deck.deleteCard.body')}</p>
         </ConfirmDialog>
       )}
     </div>
@@ -258,25 +262,26 @@ function MoveCardDialog({
   onMove: (deckId: string) => Promise<void>;
   onClose: () => void;
 }) {
+  const { t } = useTranslation('decks');
   const [target, setTarget] = useState(decks[0]?.id ?? '');
   return (
     <Dialog
-      title="Move card"
+      title={t('deck.move.title')}
       onClose={onClose}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('deck.move.cancel')}</Button>
           <Button variant="primary" disabled={!target} onClick={() => void onMove(target)}>
-            Move
+            {t('deck.move.move')}
           </Button>
         </>
       }
     >
       {decks.length === 0 ? (
-        <p className="text-sm">There is no other deck to move this card to.</p>
+        <p className="text-sm">{t('deck.move.noOther')}</p>
       ) : (
         <SelectField
-          label="Move to deck"
+          label={t('deck.move.label')}
           value={target}
           onChange={(e) => setTarget(e.target.value)}
           data-autofocus

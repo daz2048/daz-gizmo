@@ -1,0 +1,27 @@
+{
+  "title": "Home",
+  "hero": "What shall we<accent>Study?</accent>",
+  "studyPrompt": {
+    "addMaterial": "Add material to study",
+    "searchLabel": "Search your decks and cards",
+    "placeholder": "I want to study…",
+    "file": "File",
+    "paste": "Paste",
+    "youtube": "YouTube",
+    "more": "More"
+  },
+  "jumpBackIn": {
+    "title": "Jump back in",
+    "viewAll": "View all",
+    "resume": "Resume {{title}}",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "due_one": "{{count}} due",
+    "due_other": "{{count}} due"
+  },
+  "challenge": {
+    "title": "Challenge friends",
+    "body": "Play a deck against a friend. This is on the way.",
+    "play": "Play"
+  }
+}

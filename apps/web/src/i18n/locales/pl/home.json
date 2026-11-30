@@ -1,0 +1,31 @@
+{
+  "title": "Start",
+  "hero": "Czego chcesz<accent>się uczyć?</accent>",
+  "studyPrompt": {
+    "addMaterial": "Dodaj materiał do nauki",
+    "searchLabel": "Przeszukaj swoje talie i fiszki",
+    "placeholder": "Chcę się uczyć…",
+    "file": "Plik",
+    "paste": "Wklej",
+    "youtube": "YouTube",
+    "more": "Więcej"
+  },
+  "jumpBackIn": {
+    "title": "Wróć do nauki",
+    "viewAll": "Zobacz wszystkie",
+    "resume": "Wznów: {{title}}",
+    "cards_one": "{{count}} fiszka",
+    "cards_few": "{{count}} fiszki",
+    "cards_many": "{{count}} fiszek",
+    "cards_other": "{{count}} fiszki",
+    "due_one": "{{count}} do powtórki",
+    "due_few": "{{count}} do powtórki",
+    "due_many": "{{count}} do powtórki",
+    "due_other": "{{count}} do powtórki"
+  },
+  "challenge": {
+    "title": "Wyzwij znajomych",
+    "body": "Zagraj talią przeciwko znajomemu. Ta funkcja jest w drodze.",
+    "play": "Graj"
+  }
+}

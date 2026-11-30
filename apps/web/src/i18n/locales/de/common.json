@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Julia Studyfox: Lernkarten, die auf deinem Gerät bleiben",
+    "description": "Julia Studyfox ist eine kostenlose, private Lernkarten-App, die in deinem Browser läuft. Deine Karten bleiben auf deinem Gerät."
+  },
+  "interval": {
+    "lessThanMinute": "<1 Min.",
+    "minutes": "{{count}} Min.",
+    "hours": "{{count}} Std.",
+    "days": "{{count}} T.",
+    "months": "{{count}} Mon.",
+    "years": "{{value}} J."
+  },
+  "cancel": "Abbrechen",
+  "skipToContent": "Zum Inhalt springen",
+  "dismissNotification": "Benachrichtigung schließen",
+  "imageNotLoaded": "Bild nicht geladen",
+  "imageNotLoadedNamed": "{{alt}} (Bild nicht geladen)"
+}

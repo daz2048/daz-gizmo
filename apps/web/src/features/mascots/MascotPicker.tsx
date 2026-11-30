@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
@@ -31,6 +32,7 @@ const tileClass = (selected: boolean) =>
 
 /** Settings control: pick the home-page mascot, or upload your own. */
 export function MascotPicker() {
+  const { t } = useTranslation('settings');
   const db = useDb();
   const toast = useToast();
   const choice = useMascotChoice();
@@ -54,22 +56,23 @@ export function MascotPicker() {
       }
       const result = await addMascot(db, prepared.mascot, file.name.replace(/\.[^.]+$/, ''));
       if (result.status === 'full') {
-        setError(
-          `You can keep up to ${MASCOT_LIMITS.maxUploads} uploaded mascots. Delete one first.`,
-        );
+        setError(t('mascots.full', { count: MASCOT_LIMITS.maxUploads }));
         return;
       }
       await setMascotChoice(db, uploadChoice(result.mascot.id));
       toast(
         result.status === 'exists'
-          ? `“${result.mascot.name}” is already uploaded; it is now your mascot.`
+          ? t('mascots.alreadyUploaded', { name: result.mascot.name })
           : prepared.mascot.shrunk
-            ? `Mascot added and resized to ${prepared.mascot.width}×${prepared.mascot.height}.`
-            : 'Mascot added.',
+            ? t('mascots.addedResized', {
+                width: prepared.mascot.width,
+                height: prepared.mascot.height,
+              })
+            : t('mascots.added'),
         'success',
       );
     } catch {
-      setError('The mascot could not be saved.');
+      setError(t('mascots.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -77,7 +80,7 @@ export function MascotPicker() {
 
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-1 text-sm font-medium">Mascot</legend>
+      <legend className="mb-1 text-sm font-medium">{t('mascots.legend')}</legend>
       <div className="flex flex-wrap gap-2" data-testid="mascot-picker">
         {BUILTIN_MASCOTS.map((m) => (
           <Tile key={m.id} id={m.id} name={m.name} selected={choice === m.id} onChoose={choose} />
@@ -92,10 +95,12 @@ export function MascotPicker() {
             />
             <div className="flex gap-1">
               <Button size="sm" variant="ghost" onClick={() => setRenaming(m)}>
-                Rename<span className="sr-only"> {m.name}</span>
+                {t('mascots.rename')}
+                <span className="sr-only"> {m.name}</span>
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setDeleting(m)}>
-                Delete<span className="sr-only"> {m.name}</span>
+                {t('mascots.delete')}
+                <span className="sr-only"> {m.name}</span>
               </Button>
             </div>
           </div>
@@ -103,7 +108,7 @@ export function MascotPicker() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => picker.current?.click()} disabled={busy}>
-          {busy ? 'Adding…' : 'Upload your own'}
+          {busy ? t('mascots.adding') : t('mascots.uploadOwn')}
         </Button>
         <input
           ref={picker}
@@ -124,10 +129,11 @@ export function MascotPicker() {
         </p>
       )}
       <p className="text-sm text-slate-600 dark:text-slate-400">
-        PNG, GIF, WebP, JPEG or SVG, at least {MASCOT_LIMITS.minSide}×{MASCOT_LIMITS.minSide}. Big
-        still images are resized to fit; animated ones must be under{' '}
-        {formatBytes(MASCOT_LIMITS.storedBytes)} and {MASCOT_LIMITS.maxSide}×{MASCOT_LIMITS.maxSide}
-        . Uploads stay in this browser and are included in your backups.
+        {t('mascots.help', {
+          min: MASCOT_LIMITS.minSide,
+          size: formatBytes(MASCOT_LIMITS.storedBytes),
+          max: MASCOT_LIMITS.maxSide,
+        })}
       </p>
       {renaming && (
         <RenameDialog
@@ -141,28 +147,26 @@ export function MascotPicker() {
       )}
       {deleting && (
         <Dialog
-          title={`Delete “${deleting.name}”?`}
+          title={t('mascots.deleteDialog.title', { name: deleting.name })}
           onClose={() => setDeleting(null)}
           footer={
             <>
-              <Button onClick={() => setDeleting(null)}>Cancel</Button>
+              <Button onClick={() => setDeleting(null)}>{t('mascots.cancel')}</Button>
               <Button
                 variant="danger"
                 onClick={() =>
                   void deleteMascot(db, deleting.id).then(() => {
                     setDeleting(null);
-                    toast('Mascot deleted.', 'success');
+                    toast(t('mascots.deleted'), 'success');
                   })
                 }
               >
-                Delete
+                {t('mascots.delete')}
               </Button>
             </>
           }
         >
-          <p className="text-sm">
-            The image is removed from this browser. If it is your mascot, Studyfox takes its place.
-          </p>
+          <p className="text-sm">{t('mascots.deleteDialog.body')}</p>
         </Dialog>
       )}
     </fieldset>
@@ -207,25 +211,26 @@ function RenameDialog({
   onClose: () => void;
   onSave: (name: string) => Promise<void>;
 }) {
+  const { t } = useTranslation('settings');
   const [name, setName] = useState(mascot.name);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     void onSave(name);
   };
   return (
-    <Dialog title="Rename mascot" onClose={onClose}>
+    <Dialog title={t('mascots.renameDialog.title')} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
         <TextField
-          label="Name"
+          label={t('mascots.renameDialog.name')}
           value={name}
           maxLength={60}
           onChange={(e) => setName(e.target.value)}
           data-autofocus
         />
         <div className="flex justify-end gap-2">
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('mascots.cancel')}</Button>
           <Button type="submit" variant="primary">
-            Save
+            {t('mascots.renameDialog.save')}
           </Button>
         </div>
       </form>

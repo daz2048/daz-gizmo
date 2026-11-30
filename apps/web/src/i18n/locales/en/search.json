@@ -1,0 +1,15 @@
+{
+  "title": "Search",
+  "label": "Search cards and decks",
+  "placeholder": "Search cards and decks",
+  "hint": "Type to search all cards and decks.",
+  "noResults": "No results for “{{query}}”.",
+  "resultCount_one": "{{count}} result",
+  "resultCount_other": "{{count}} results",
+  "kind": {
+    "deck": "Deck",
+    "card": "Card"
+  },
+  "inDeck": "in {{deck}}",
+  "inUnknownDeck": "in deck"
+}

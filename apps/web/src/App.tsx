@@ -4,6 +4,7 @@ import { db } from './db/dexie.ts';
 import { ensurePersistenceRequested } from './db/persist.ts';
 import { DbProvider } from './components/DbContext.tsx';
 import { ToastProvider } from './components/Toast.tsx';
+import { LanguageProvider } from './features/language/LanguageContext.tsx';
 import { ThemeProvider } from './features/theme/ThemeContext.tsx';
 import { AppRoutes } from './routes.tsx';
 
@@ -19,9 +20,11 @@ export function App() {
     <ThemeProvider>
       <DbProvider db={db}>
         <ToastProvider>
-          <BrowserRouter basename={routerBasename()}>
-            <AppRoutes />
-          </BrowserRouter>
+          <LanguageProvider>
+            <BrowserRouter basename={routerBasename()}>
+              <AppRoutes />
+            </BrowserRouter>
+          </LanguageProvider>
         </ToastProvider>
       </DbProvider>
     </ThemeProvider>

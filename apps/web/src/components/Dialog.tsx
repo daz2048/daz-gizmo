@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './Button.tsx';
 
 const FOCUSABLE =
@@ -89,6 +90,7 @@ export function ConfirmDialog({
   danger,
   children,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       title={title}
@@ -96,7 +98,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button onClick={onClose} data-autofocus>
-            Cancel
+            {t('cancel')}
           </Button>
           <Button variant={danger ? 'danger' : 'primary'} onClick={() => void onConfirm()}>
             {confirmLabel}

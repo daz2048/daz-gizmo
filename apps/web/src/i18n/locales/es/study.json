@@ -1,0 +1,94 @@
+{
+  "page": {
+    "allDecks": "Todos los mazos",
+    "preparing": "Preparando tu sesión…",
+    "startError": "No se pudo iniciar la sesión: {{message}}",
+    "missing": "Ese mazo no existe.",
+    "backToDecks": "Volver a los mazos",
+    "settings": "Ajustes",
+    "caughtUp": {
+      "title": "Todo al día",
+      "body": "{{title}}: no hay nada pendiente y no quedan tarjetas nuevas para hoy (límite: {{limit}} al día). Vuelve más tarde o sube el límite en Ajustes."
+    }
+  },
+  "header": {
+    "progress": "{{done}} de {{total}} · quedan {{remaining}} ({{dueCount}} pendientes, {{newCount}} nuevas)",
+    "style": "Estilo",
+    "undo": "Deshacer",
+    "endSession": "Terminar sesión",
+    "progressBar": "Progreso de la sesión"
+  },
+  "style": {
+    "label": "Estilo de pregunta",
+    "hint": "Se aplica al resto de esta sesión. Cambia el valor predeterminado en Ajustes. Esc cierra este panel.",
+    "modes": {
+      "mixed": "Mixto (escribir y opción múltiple)",
+      "typing": "Escribir",
+      "multiple_choice": "Opción múltiple",
+      "flashcard": "Solo tarjetas"
+    }
+  },
+  "toast": {
+    "saveFailed": "No se pudo guardar tu respuesta: {{message}}",
+    "undone": "Se deshizo tu última respuesta",
+    "undoFailed": "No se pudo deshacer: {{message}}"
+  },
+  "question": {
+    "check": "Comprobar",
+    "dontKnow": "No lo sé",
+    "fillInTheBlank": "Rellena el hueco",
+    "blank": "Hueco {{number}}",
+    "answerOptions": "Opciones de respuesta",
+    "trueOrFalse": "¿Verdadero o falso?",
+    "yourAnswer": "Tu respuesta",
+    "true": "Verdadero",
+    "false": "Falso",
+    "selectAll": "Selecciona todas las que correspondan.",
+    "putInOrder": "Pon los elementos en el orden correcto.",
+    "itemsInOrder": "Elementos en tu orden",
+    "moveUp": "Subir el elemento {{number}}",
+    "moveDown": "Bajar el elemento {{number}}",
+    "pairsToMatch": "Pares para emparejar",
+    "choose": "Elegir…",
+    "showAnswer": "Mostrar respuesta",
+    "noAnswer": "(esta tarjeta no tiene respuesta)",
+    "howWell": "¿Qué tan bien lo recordabas?"
+  },
+  "ratings": {
+    "again": "Otra vez",
+    "hard": "Difícil",
+    "good": "Bien",
+    "easy": "Fácil"
+  },
+  "feedback": {
+    "correct": "Correcto",
+    "correctTypo": "Correcto (errata aceptada)",
+    "partly": "Parcialmente correcto",
+    "incorrect": "Incorrecto",
+    "blankPrefix": "Hueco {{number}}: ",
+    "youTyped": "escribiste <strong>{{expected}}</strong>",
+    "expected": "se esperaba <strong>{{expected}}</strong>",
+    "expectedTyped": "se esperaba <strong>{{expected}}</strong> (escribiste «{{typed}}»)",
+    "correctAnswer": "Respuesta correcta: <strong>{{answer}}</strong>",
+    "statementTrue": "La afirmación es <strong>verdadera</strong>.",
+    "statementFalse": "La afirmación es <strong>falsa</strong>.",
+    "selectedNothing": "No seleccionaste nada.",
+    "selectedSome": "Seleccionaste {{chosen}} de {{total}}; las respuestas correctas están marcadas abajo.",
+    "scoreOrder": "En su sitio: {{right}} de {{total}}",
+    "scoreMatch": "Pares emparejados: {{right}} de {{total}}",
+    "nextReview": "Próximo repaso en {{interval}}",
+    "continue": "Continuar"
+  },
+  "summary": {
+    "ended": "Sesión terminada",
+    "complete": "Sesión completada",
+    "answered": "Respondidas",
+    "accuracy": "Precisión",
+    "cards": "Tarjetas",
+    "nothingReviewed": "No se repasó nada.",
+    "alreadyDue": "Tu próximo repaso ya está pendiente.",
+    "nextReview": "Próximo repaso: {{date}} (en {{interval}})",
+    "studyMore": "Estudiar más",
+    "undoLast": "Deshacer la última respuesta"
+  }
+}

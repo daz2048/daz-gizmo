@@ -1,0 +1,20 @@
+{
+  "loading": "Wczytywanie statystyk…",
+  "today": "Dziś",
+  "studyAll": "Ucz się ze wszystkich talii",
+  "dueToday": "Do powtórki dziś",
+  "newAvailable": "Dostępne nowe",
+  "newHint": "w ramach dzisiejszego limitu",
+  "dayStreak": "Seria dni",
+  "streakExtended": "przedłużona dziś",
+  "streakKeep": "powtórz dziś, aby ją zachować",
+  "reviewsHeading_one": "Powtórki z ostatnich 30 dni (łącznie: {{count}})",
+  "reviewsHeading_few": "Powtórki z ostatnich 30 dni (łącznie: {{count}})",
+  "reviewsHeading_many": "Powtórki z ostatnich 30 dni (łącznie: {{count}})",
+  "reviewsHeading_other": "Powtórki z ostatnich 30 dni (łącznie: {{count}})",
+  "heatmapLabel": "Powtórki dziennie, od najstarszych",
+  "dayReviews_one": "{{day}}: liczba powtórek: {{count}}",
+  "dayReviews_few": "{{day}}: liczba powtórek: {{count}}",
+  "dayReviews_many": "{{day}}: liczba powtórek: {{count}}",
+  "dayReviews_other": "{{day}}: liczba powtórek: {{count}}"
+}

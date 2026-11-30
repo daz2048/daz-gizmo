@@ -1,0 +1,124 @@
+{
+  "cardCount_one": "{{count}} tarjeta",
+  "cardCount_many": "{{count}} de tarjetas",
+  "cardCount_other": "{{count}} tarjetas",
+  "badge": {
+    "due_one": "{{count}} pendiente",
+    "due_many": "{{count}} pendientes",
+    "due_other": "{{count}} pendientes",
+    "new_one": "{{count}} nueva",
+    "new_many": "{{count}} de nuevas",
+    "new_other": "{{count}} nuevas"
+  },
+  "status": {
+    "archived": "archivado"
+  },
+  "page": {
+    "heading": "Mis mazos"
+  },
+  "list": {
+    "loading": "Cargando mazos…",
+    "heading": "Mazos",
+    "newDeck": "Nuevo mazo",
+    "newFolder": "Nueva carpeta",
+    "empty": {
+      "title": "Aún no hay mazos.",
+      "body": "Crea un mazo, explora los <publicDecks>mazos públicos</publicDecks> incluidos, o importa un paquete o restaura una copia de seguridad en <settings>Ajustes</settings>."
+    },
+    "emptyFolder": "Carpeta vacía.",
+    "addDeck": "Añadir mazo",
+    "renameFolder": "Renombrar",
+    "deleteFolder": "Eliminar",
+    "showArchived": "Mostrar mazos archivados ({{total}})",
+    "toast": {
+      "error": "Algo salió mal: {{message}}",
+      "archived": "Mazo archivado: “{{title}}”",
+      "restored": "Mazo restaurado: “{{title}}”",
+      "created": "Mazo creado: “{{title}}”",
+      "deleted": "Mazo eliminado: “{{title}}”",
+      "folderDeleted": "Carpeta eliminada: “{{name}}”"
+    },
+    "deleteDeck": {
+      "title": "¿Eliminar el mazo?",
+      "confirm": "Eliminar mazo",
+      "body_one": "El mazo <name/> se eliminará junto con sus tarjetas ({{count}}). Tu historial de repasos se conserva, así que tu racha y tus estadísticas mantienen esos días, y al importar un archivo que aún contenga este mazo no volverá a aparecer, a menos que lo elijas. Si puede que lo necesites pronto, mejor archívalo.",
+      "body_many": "El mazo <name/> se eliminará junto con sus tarjetas ({{count}}). Tu historial de repasos se conserva, así que tu racha y tus estadísticas mantienen esos días, y al importar un archivo que aún contenga este mazo no volverá a aparecer, a menos que lo elijas. Si puede que lo necesites pronto, mejor archívalo.",
+      "body_other": "El mazo <name/> se eliminará junto con sus tarjetas ({{count}}). Tu historial de repasos se conserva, así que tu racha y tus estadísticas mantienen esos días, y al importar un archivo que aún contenga este mazo no volverá a aparecer, a menos que lo elijas. Si puede que lo necesites pronto, mejor archívalo."
+    },
+    "deleteFolderDialog": {
+      "title": "¿Eliminar la carpeta?",
+      "confirm": "Eliminar carpeta",
+      "body": "La carpeta <name/> se eliminará. Los mazos que contiene se conservan y suben un nivel."
+    }
+  },
+  "row": {
+    "dueTitle": "Tarjetas pendientes de repaso ahora",
+    "retention": "{{percent}} % de retención",
+    "retentionTitle": "Porcentaje de repasos no marcados como «Otra vez», últimos 90 días",
+    "archived": "Archivado",
+    "study": "Estudiar",
+    "edit": "Editar",
+    "restore": "Restaurar",
+    "archive": "Archivar",
+    "delete": "Eliminar"
+  },
+  "dialog": {
+    "cancel": "Cancelar",
+    "deck": {
+      "titleNew": "Nuevo mazo",
+      "titleEdit": "Editar mazo",
+      "title": "Título",
+      "description": "Descripción (opcional)",
+      "folder": "Carpeta",
+      "noFolder": "Sin carpeta",
+      "create": "Crear mazo",
+      "save": "Guardar"
+    },
+    "folder": {
+      "titleNew": "Nueva carpeta",
+      "titleRename": "Renombrar carpeta",
+      "name": "Nombre",
+      "inside": "Dentro de",
+      "topLevel": "Nivel superior",
+      "create": "Crear carpeta",
+      "rename": "Renombrar"
+    }
+  },
+  "deck": {
+    "loading": "Cargando…",
+    "notFound": {
+      "title": "Mazo no encontrado",
+      "body": "Puede que se haya eliminado. <back>Volver a los mazos</back>"
+    },
+    "backToAll": "← Todos los mazos",
+    "studyThis": "Estudiar este mazo",
+    "addCard": "Añadir tarjeta",
+    "searchLabel": "Buscar en este mazo",
+    "searchPlaceholder": "Buscar en este mazo",
+    "noCards": "Este mazo aún no tiene tarjetas. Usa “Añadir tarjeta” para escribir una.",
+    "noMatches": "Ninguna tarjeta coincide con “{{query}}”.",
+    "showing_one": "Tarjetas mostradas: {{shown}} de {{count}}",
+    "showing_many": "Tarjetas mostradas: {{shown}} de {{count}}",
+    "showing_other": "Tarjetas mostradas: {{shown}} de {{count}}",
+    "showMore": "Mostrar más (restantes: {{remaining}})",
+    "dialogAdd": "Añadir tarjeta",
+    "dialogEdit": "Editar tarjeta ({{type}})",
+    "dialogView": "Ver tarjeta ({{type}})",
+    "toast": {
+      "moved": "Tarjeta movida",
+      "deleted": "Tarjeta eliminada"
+    },
+    "deleteCard": {
+      "title": "¿Eliminar la tarjeta?",
+      "confirm": "Eliminar tarjeta",
+      "body": "Esta tarjeta se eliminará. Tu historial de repasos se conserva, así que tu racha y tus estadísticas mantienen esos días, y al importar un archivo que aún contenga la tarjeta no volverá a aparecer, a menos que lo elijas."
+    },
+    "move": {
+      "title": "Mover tarjeta",
+      "cancel": "Cancelar",
+      "move": "Mover",
+      "noOther": "No hay otro mazo al que mover esta tarjeta.",
+      "label": "Mover al mazo"
+    }
+  }
+}

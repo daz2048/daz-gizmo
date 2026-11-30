@@ -1,0 +1,134 @@
+{
+  "title": "Ajustes",
+  "appearance": {
+    "title": "Apariencia",
+    "themeHelp": "El tema claro es el predeterminado. «Igual que mi dispositivo» sigue el ajuste de tu sistema y cambia con él."
+  },
+  "theme": {
+    "legend": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "auto": "Igual que mi dispositivo",
+    "toggleLabel": "Tema: {{label}}. Cambiar a: {{next}}",
+    "toggleTitle": "Tema: {{label}}"
+  },
+  "mascots": {
+    "legend": "Mascota",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar",
+    "cancel": "Cancelar",
+    "adding": "Añadiendo…",
+    "uploadOwn": "Sube la tuya",
+    "help": "PNG, GIF, WebP, JPEG o SVG, de al menos {{min}}×{{min}}. Las imágenes fijas grandes se reducen para que quepan; las animadas deben pesar menos de {{size}} y medir menos de {{max}}×{{max}}. Las imágenes subidas se quedan en este navegador y se incluyen en tus copias de seguridad.",
+    "full_one": "Puedes guardar hasta {{count}} mascota subida. Elimina una primero.",
+    "full_many": "Puedes guardar hasta {{count}} de mascotas subidas. Elimina una primero.",
+    "full_other": "Puedes guardar hasta {{count}} mascotas subidas. Elimina una primero.",
+    "alreadyUploaded": "«{{name}}» ya está subida; ahora es tu mascota.",
+    "addedResized": "Mascota añadida y redimensionada a {{width}}×{{height}}.",
+    "added": "Mascota añadida.",
+    "saveFailed": "No se pudo guardar la mascota.",
+    "deleteDialog": {
+      "title": "¿Eliminar «{{name}}»?",
+      "body": "La imagen se elimina de este navegador. Si es tu mascota, Studyfox ocupa su lugar."
+    },
+    "deleted": "Mascota eliminada.",
+    "renameDialog": {
+      "title": "Cambiar el nombre de la mascota",
+      "name": "Nombre",
+      "save": "Guardar"
+    },
+    "errors": {
+      "fileTooLarge": "Este archivo pesa {{size}}; el archivo más grande que puedes subir es de {{limit}}.",
+      "notAnImage": "Esto no es una imagen PNG, GIF, WebP, JPEG ni SVG.",
+      "svgUnreadable": "No se pudo leer este SVG.",
+      "svgTooLarge": "Este SVG pesa {{size}}; el límite es de {{limit}}.",
+      "imageUnreadable": "No se pudo leer esta imagen. Puede que esté dañada.",
+      "imageTooSmall": "Esta imagen mide {{width}}×{{height}}; debe medir al menos {{min}}×{{min}}.",
+      "animatedTooLarge": "Esta imagen animada pesa {{size}} y mide {{width}}×{{height}}; el límite es de {{limit}} y {{max}}×{{max}}. Prueba con un GIF o un WebP más pequeño.",
+      "resizeFailed": "No se pudo redimensionar esta imagen.",
+      "stillTooLarge": "Incluso después de redimensionarla, esta imagen pesa más de {{limit}}."
+    }
+  },
+  "storage": {
+    "title": "Almacenamiento",
+    "checking": "Comprobando…",
+    "persistent": "Persistente: el navegador no borrará estos datos cuando se esté quedando sin espacio.",
+    "notPersistent": "No persistente: el navegador puede borrar estos datos si falta espacio. Haz copias de seguridad con regularidad y usa «Solicitar almacenamiento persistente».",
+    "unsupported": "Este navegador no admite el almacenamiento persistente. Haz copias de seguridad con regularidad.",
+    "usage": "Usando {{used}} de unos {{quota}} disponibles.",
+    "request": "Solicitar almacenamiento persistente",
+    "nowPersistent": "El almacenamiento ahora es persistente",
+    "notGranted": "El navegador no concedió el almacenamiento persistente"
+  },
+  "backup": {
+    "title": "Copia de seguridad y restauración",
+    "last": "Última copia de seguridad: {{when}}",
+    "none": "Todavía no has hecho ninguna copia de seguridad.",
+    "includeMedia": "Incluir las imágenes en el archivo de copia de seguridad",
+    "includeMediaHint": "Hace el archivo más grande. Sin esta opción el archivo solo contiene texto y las imágenes se quedan en este navegador (o en tu carpeta de medios).",
+    "backingUp": "Haciendo la copia…",
+    "export": "Exportar copia de seguridad",
+    "restore": "Restaurar desde una copia de seguridad…",
+    "help": "Las copias de seguridad son archivos JSON que puedes guardar en git o en la nube. Al restaurar se reemplazan todos los datos actuales."
+  },
+  "import": {
+    "title": "Importar",
+    "intro": "Importa un paquete exportado desde Gizmo. Importar el mismo archivo otra vez nunca crea duplicados.",
+    "bundle": "Importar paquete…",
+    "loadFolder": "Cargar carpeta de medios…",
+    "loadFiles": "Cargar archivos de medios…",
+    "matchHelp": "Las imágenes se emparejan por sus nombres de archivo <0/>, por ejemplo desde <1/>.",
+    "checking": "Comprobando imágenes… {{done}}/{{total}}",
+    "missing_one": "{{count}} imagen a la que hacen referencia tus tarjetas aún no tiene datos guardados.",
+    "missing_many": "{{count}} de imágenes a las que hacen referencia tus tarjetas aún no tienen datos guardados.",
+    "missing_other": "{{count}} imágenes a las que hacen referencia tus tarjetas aún no tienen datos guardados.",
+    "mediaResult": "Carpeta de medios: {{summary}}",
+    "loaded": "cargadas: {{count}}",
+    "alreadyStored": "ya guardadas: {{count}}",
+    "mismatched": "omitidas (el contenido no coincide con el nombre del archivo): {{count}}",
+    "ignored": "ignoradas (no se llaman <sha256>.<ext>): {{count}}",
+    "loadFailed": "No se pudieron cargar las imágenes: {{error}}",
+    "folderFailed": "No se pudo leer la carpeta: {{error}}"
+  },
+  "study": {
+    "title": "Estudiar",
+    "newPerDay": "Tarjetas nuevas por día",
+    "questionStyle": "Estilo de pregunta",
+    "questionStyleHint": "Las tarjetas de verdadero/falso, de selección múltiple, de ordenar y de emparejar se plantean tal cual en todos los estilos, excepto en «Solo tarjetas».",
+    "desiredRetention": "Retención deseada",
+    "desiredRetentionHint": "0,90 significa que buscas recordar el 90 % de las tarjetas cuando les toque el repaso.",
+    "save": "Guardar ajustes de estudio",
+    "saved": "Ajustes de estudio guardados",
+    "modes": {
+      "mixed": "Mixto (escribir y opción múltiple)",
+      "typing": "Escribir",
+      "multiple_choice": "Opción múltiple",
+      "flashcard": "Solo tarjetas"
+    }
+  },
+  "data": {
+    "title": "Tus datos",
+    "labels": {
+      "folders": "Carpetas",
+      "decks": "Mazos",
+      "cards": "Tarjetas",
+      "schedule": "Programaciones",
+      "reviewLogs": "Repasos",
+      "media": "Imágenes",
+      "deletions": "Eliminados"
+    },
+    "recentImports": "Importaciones recientes",
+    "recentRun": "{{when}} · {{source}} · {{mode}}: tarjetas nuevas: {{added}}, actualizadas: {{updated}}, sin cambios: {{skipped}}"
+  },
+  "danger": {
+    "title": "Zona de peligro",
+    "intro": "Elimina de forma permanente todos los mazos, tarjetas, programaciones, repasos e imágenes guardadas en este navegador.",
+    "open": "Eliminar todos los datos…",
+    "dialogTitle": "¿Eliminar todos los datos?",
+    "cancel": "Cancelar",
+    "confirmButton": "Eliminar todo",
+    "warning": "Esta acción no se puede deshacer. Asegúrate de tener una copia de seguridad desde la que restaurar y luego escribe <0>DELETE</0> para confirmar.",
+    "typeLabel": "Escribe DELETE para confirmar",
+    "deleted": "Todos los datos se han eliminado"
+  }
+}

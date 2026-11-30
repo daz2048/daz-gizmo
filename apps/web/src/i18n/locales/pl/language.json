@@ -1,0 +1,13 @@
+{
+  "title": "Język",
+  "scope": "Zmieniają się tylko przyciski i komunikaty aplikacji. Twoje fiszki pozostają dokładnie takie, jakie zostały zapisane.",
+  "keep": {
+    "title": "Zachować ten język?",
+    "body_one": "Za {{count}} sekundę aplikacja wróci do poprzedniego języka ({{previous}}), jeśli nie zachowasz tego ({{language}}).",
+    "body_few": "Za {{count}} sekundy aplikacja wróci do poprzedniego języka ({{previous}}), jeśli nie zachowasz tego ({{language}}).",
+    "body_many": "Za {{count}} sekund aplikacja wróci do poprzedniego języka ({{previous}}), jeśli nie zachowasz tego ({{language}}).",
+    "body_other": "Za {{count}} sekundy aplikacja wróci do poprzedniego języka ({{previous}}), jeśli nie zachowasz tego ({{language}}).",
+    "keep": "Zachowaj ten język",
+    "revert": "Wróć do poprzedniego języka"
+  }
+}

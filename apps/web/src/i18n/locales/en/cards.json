@@ -1,0 +1,100 @@
+{
+  "types": {
+    "qa": "Question & answer",
+    "fill_blanks": "Fill in the blanks",
+    "multi_select": "Multi-select",
+    "order_items": "Order items",
+    "match_pairs": "Match pairs",
+    "true_false": "True / false",
+    "image_question": "Image question"
+  },
+  "readOnly": {
+    "note": "{{type}} cards can be imported, listed and studied, but the editor for them is coming later.",
+    "front": "Front",
+    "back": "Back",
+    "close": "Close"
+  },
+  "editor": {
+    "cardType": "Card type",
+    "question": "Question",
+    "answer": "Answer",
+    "answerHint": "Highlight the key words in the answer: they are blanked when you study. Without highlights the card is a plain flashcard.",
+    "text": "Text",
+    "textHint": "Select words and press Highlight to turn them into blanks.",
+    "helpNew": "Markdown and LaTeX ($x^2$) are supported. Paste or drop an image to attach it. Ctrl/Cmd+Enter saves and starts the next card. Ctrl/Cmd+H highlights.",
+    "helpEdit": "Markdown and LaTeX ($x^2$) are supported. Paste or drop an image to attach it. Ctrl/Cmd+Enter saves. Ctrl/Cmd+H highlights.",
+    "cancel": "Cancel",
+    "saveAnother": "Save & add another",
+    "saveChanges": "Save changes",
+    "saveCard": "Save card",
+    "cardAdded": "Card added",
+    "saveFailed": "Could not save: {{message}}"
+  },
+  "markdown": {
+    "highlight": "Highlight",
+    "highlightTitle": "Highlight selection ({{shortcut}})",
+    "addImage": "Add image",
+    "preview": "{{label}} preview",
+    "previewEmpty": "Preview appears here",
+    "imageFailed": "Could not store the image: {{message}}"
+  },
+  "fields": {
+    "statement": "Statement",
+    "correctAnswer": "Correct answer",
+    "chooseAnswer": "Choose an answer",
+    "true": "True",
+    "false": "False",
+    "question": "Question",
+    "option": "Option {{number}}",
+    "optionCorrect": "Option {{number}} is correct",
+    "removeOption": "Remove option {{number}}",
+    "addOption": "Add option",
+    "prompt": "Prompt",
+    "orderHint": "Enter items in the correct order.",
+    "item": "Item {{number}}",
+    "moveItemUp": "Move item {{number}} up",
+    "moveItemDown": "Move item {{number}} down",
+    "removeItem": "Remove item {{number}}",
+    "addItem": "Add item",
+    "promptOptional": "Prompt (optional)",
+    "pairLeft": "Pair {{number}} left",
+    "pairRight": "Pair {{number}} right",
+    "removePair": "Remove pair {{number}}",
+    "addPair": "Add pair",
+    "maxPairs_one": "Up to {{count}} pairs per card.",
+    "maxPairs_other": "Up to {{count}} pairs per card."
+  },
+  "validation": {
+    "enterQuestion": "Enter a question.",
+    "enterText": "Enter the text for this card.",
+    "highlightOne": "Highlight at least one word or phrase: highlights become the blanks.",
+    "enterStatement": "Enter a statement.",
+    "chooseTrueFalse": "Choose true or false.",
+    "twoOptions": "Enter at least two non-empty options.",
+    "markCorrect": "Mark at least one option as correct.",
+    "enterPrompt": "Enter a prompt.",
+    "twoItems": "Enter at least two non-empty items.",
+    "twoDistinctItems": "Enter at least two distinct items.",
+    "maxPairs_one": "Use at most {{count}} pairs.",
+    "maxPairs_other": "Use at most {{count}} pairs.",
+    "twoPairs": "Enter at least two complete pairs.",
+    "twoDistinctRight": "Enter at least two distinct right-hand answers."
+  },
+  "list": {
+    "new": "New",
+    "due": "Due",
+    "dueIn": "Due in {{interval}}",
+    "star": "Star card: {{label}}",
+    "unstar": "Unstar card: {{label}}",
+    "fallbackLabel": "card",
+    "cardSuffix": "card: {{label}}",
+    "edit": "Edit",
+    "view": "View",
+    "move": "Move",
+    "delete": "Delete"
+  },
+  "snippet": {
+    "image": "[image]",
+    "empty": "(empty)"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Suche",
+  "label": "Karten und Stapel durchsuchen",
+  "placeholder": "Karten und Stapel durchsuchen",
+  "hint": "Tippe, um alle Karten und Stapel zu durchsuchen.",
+  "noResults": "Keine Ergebnisse für „{{query}}“.",
+  "resultCount_one": "{{count}} Ergebnis",
+  "resultCount_other": "{{count}} Ergebnisse",
+  "kind": {
+    "deck": "Stapel",
+    "card": "Karte"
+  },
+  "inDeck": "in {{deck}}",
+  "inUnknownDeck": "in einem Stapel"
+}

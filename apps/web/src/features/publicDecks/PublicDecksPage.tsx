@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { Badge } from '../../components/Field.tsx';
 import { useToast } from '../../components/Toast.tsx';
-import { pluralise } from '../../lib/format.ts';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
 import { PUBLIC_DECKS, type PublicDeckEntry } from './catalog.ts';
 
@@ -33,6 +33,7 @@ export function PublicDecksContent({
 }: {
   entries?: readonly PublicDeckEntry[];
 }) {
+  const { t } = useTranslation('publicDecks');
   const db = useDb();
   const toast = useToast();
   const [loading, setLoading] = useState<string | null>(null);
@@ -55,7 +56,10 @@ export function PublicDecksContent({
       setSelected({ entry, bundle: await entry.load() });
     } catch (error) {
       toast(
-        `Could not open ${entry.title}: ${error instanceof Error ? error.message : String(error)}`,
+        t('openFailed', {
+          title: entry.title,
+          message: error instanceof Error ? error.message : String(error),
+        }),
         'error',
       );
     } finally {
@@ -66,15 +70,11 @@ export function PublicDecksContent({
   return (
     <>
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold">Public decks</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-          Curated Gizmo deck snapshots bundled with this app. Review the import first; nothing is
-          added until you confirm. Re-importing defaults to new items only and never duplicates a
-          matching Gizmo card.
-        </p>
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-400">{t('intro')}</p>
       </header>
 
-      <section aria-label="Available public decks" className="grid gap-4 md:grid-cols-2">
+      <section aria-label={t('listLabel')} className="grid gap-4 md:grid-cols-2">
         {entries.map((entry) => {
           const status = byId.get(entry.gizmoId) ?? 'available';
           return (
@@ -87,16 +87,16 @@ export function PublicDecksContent({
                 <h2 className="text-lg font-semibold">{entry.title}</h2>
                 {status !== 'available' && (
                   <Badge tone={status === 'update' ? 'due' : undefined}>
-                    {status === 'update' ? 'Update available' : 'Imported'}
+                    {status === 'update' ? t('status.update') : t('status.imported')}
                   </Badge>
                 )}
               </div>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {pluralise(entry.cardCount, 'card')} · snapshot {entry.snapshotId}
+                {t('cardLine', { count: entry.cardCount, snapshotId: entry.snapshotId })}
               </p>
               {entry.mediaCount !== undefined && entry.mediaCount > 0 && (
                 <p className="mt-1 text-xs text-slate-500">
-                  Includes {pluralise(entry.mediaCount, 'embedded image')}.
+                  {t('includesImages', { count: entry.mediaCount })}
                 </p>
               )}
               <div className="mt-auto pt-4">
@@ -105,13 +105,7 @@ export function PublicDecksContent({
                   disabled={loading !== null}
                   onClick={() => void openImport(entry)}
                 >
-                  {loading === entry.gizmoId
-                    ? 'Preparing…'
-                    : status === 'update'
-                      ? 'Review update'
-                      : status === 'imported'
-                        ? 'Review again'
-                        : 'Review import'}
+                  {loading === entry.gizmoId ? t('action.preparing') : t(`action.${status}`)}
                   <span className="sr-only"> {entry.title}</span>
                 </Button>
               </div>

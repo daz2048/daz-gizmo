@@ -1,0 +1,20 @@
+{
+  "title": "Öffentliche Stapel",
+  "intro": "Ausgewählte Gizmo-Stapel als Momentaufnahmen, die in dieser App enthalten sind. Sieh dir den Import zuerst an; es wird nichts hinzugefügt, bis du bestätigst. Ein erneuter Import fügt standardmäßig nur neue Elemente hinzu und dupliziert nie eine passende Gizmo-Karte.",
+  "listLabel": "Verfügbare öffentliche Stapel",
+  "status": {
+    "update": "Update verfügbar",
+    "imported": "Importiert"
+  },
+  "cardLine_one": "{{count}} Karte · Momentaufnahme {{snapshotId}}",
+  "cardLine_other": "{{count}} Karten · Momentaufnahme {{snapshotId}}",
+  "includesImages_one": "Enthält {{count}} eingebettetes Bild.",
+  "includesImages_other": "Enthält {{count}} eingebettete Bilder.",
+  "action": {
+    "preparing": "Wird vorbereitet…",
+    "update": "Update ansehen",
+    "imported": "Erneut ansehen",
+    "available": "Import ansehen"
+  },
+  "openFailed": "{{title}} konnte nicht geöffnet werden: {{message}}"
+}

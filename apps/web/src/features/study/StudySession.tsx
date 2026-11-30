@@ -6,6 +6,7 @@ import {
   type Rng,
 } from '@julia-studyfox/core';
 import { useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { SelectField } from '../../components/Field.tsx';
@@ -63,6 +64,7 @@ export function StudySession({
   onExit,
   onRestart,
 }: StudySessionProps) {
+  const { t } = useTranslation('study');
   const db = useDb();
   const toast = useToast();
   const shownAt = useRef(0);
@@ -130,7 +132,10 @@ export function StudySession({
         ended: false,
       });
     } catch (e) {
-      toast(`Could not save your answer: ${e instanceof Error ? e.message : String(e)}`, 'error');
+      toast(
+        t('toast.saveFailed', { message: e instanceof Error ? e.message : String(e) }),
+        'error',
+      );
     } finally {
       setBusy(false);
     }
@@ -149,9 +154,12 @@ export function StudySession({
         feedback: null,
         ended: false,
       });
-      toast('Undid your last answer', 'info');
+      toast(t('toast.undone'), 'info');
     } catch (e) {
-      toast(`Could not undo: ${e instanceof Error ? e.message : String(e)}`, 'error');
+      toast(
+        t('toast.undoFailed', { message: e instanceof Error ? e.message : String(e) }),
+        'error',
+      );
     } finally {
       setBusy(false);
     }
@@ -210,8 +218,13 @@ export function StudySession({
         <div>
           <h1 className="text-lg font-semibold">{title}</h1>
           <p className="text-sm text-slate-600 dark:text-slate-400" data-testid="study-progress">
-            {done} of {total} · {remaining(view.session)} left ({queue.dueCount} due,{' '}
-            {queue.newCount} new)
+            {t('header.progress', {
+              done,
+              total,
+              remaining: remaining(view.session),
+              dueCount: queue.dueCount,
+              newCount: queue.newCount,
+            })}
           </p>
         </div>
         <div className="flex gap-2">
@@ -222,7 +235,8 @@ export function StudySession({
             aria-controls="question-style-panel"
             onClick={() => setStyleOpen((o) => !o)}
           >
-            <span aria-hidden="true">⚙ </span>Style
+            <span aria-hidden="true">⚙ </span>
+            {t('header.style')}
           </Button>
           <Button
             size="sm"
@@ -230,10 +244,10 @@ export function StudySession({
             disabled={busy || view.session.answers.length === 0}
             title="Ctrl/Cmd+Z"
           >
-            Undo
+            {t('header.undo')}
           </Button>
           <Button size="sm" onClick={() => setView((v) => ({ ...v, ended: true }))}>
-            End session
+            {t('header.endSession')}
           </Button>
         </div>
       </header>
@@ -243,14 +257,14 @@ export function StudySession({
           className="mb-4 rounded-lg border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
         >
           <SelectField
-            label="Question style"
+            label={t('style.label')}
             value={mode}
-            hint="Applies to the rest of this session. Change the default in Settings. Escape closes this panel."
+            hint={t('style.hint')}
             onChange={(e) => changeMode(e.target.value as QuestionMode)}
           >
             {QUESTION_MODES.map((m) => (
               <option key={m.value} value={m.value}>
-                {m.label}
+                {t(`style.modes.${m.value}`)}
               </option>
             ))}
           </SelectField>
@@ -258,7 +272,7 @@ export function StudySession({
       )}
       <div
         role="progressbar"
-        aria-label="Session progress"
+        aria-label={t('header.progressBar')}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
@@ -299,6 +313,7 @@ function FeedbackPanel({
   now: number;
   onContinue: () => void;
 }) {
+  const { t } = useTranslation('study');
   const { verdict, question, result } = feedback;
   const continueButton = useRef<HTMLButtonElement>(null);
   // Moves focus onto the result so screen readers announce it; Enter/Space still work from anywhere.
@@ -312,11 +327,11 @@ function FeedbackPanel({
       : 'border-red-400 bg-red-50 text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100';
   const heading = verdict.correct
     ? verdict.exact === false
-      ? 'Correct (typo accepted)'
-      : 'Correct'
+      ? t('feedback.correctTypo')
+      : t('feedback.correct')
     : partly
-      ? 'Partly correct'
-      : 'Incorrect';
+      ? t('feedback.partly')
+      : t('feedback.incorrect');
   return (
     <div data-testid="feedback" className="space-y-4">
       <div role="status" className={`rounded-lg border p-3 ${tone}`}>
@@ -326,39 +341,64 @@ function FeedbackPanel({
         </p>
         {question.kind === 'typing' && (
           <ul className="mt-1 space-y-0.5 text-sm">
-            {question.answers.map((expected, i) => (
-              <li key={i}>
-                {question.answers.length > 1 && <span>Blank {i + 1}: </span>}
-                {verdict.perBlank?.[i]?.correct ? 'you typed ' : 'expected '}
-                <strong>{expected}</strong>
-                {!verdict.perBlank?.[i]?.correct && result.kind === 'typing' && result.typed[i]
-                  ? ` (you typed “${result.typed[i]}”)`
-                  : ''}
-              </li>
-            ))}
+            {question.answers.map((expected, i) => {
+              const typed = result.kind === 'typing' ? result.typed[i] : undefined;
+              const key = verdict.perBlank?.[i]?.correct
+                ? 'feedback.youTyped'
+                : typed
+                  ? 'feedback.expectedTyped'
+                  : 'feedback.expected';
+              return (
+                <li key={i}>
+                  {question.answers.length > 1 && (
+                    <span>{t('feedback.blankPrefix', { number: i + 1 })}</span>
+                  )}
+                  <Trans
+                    t={t}
+                    i18nKey={key}
+                    values={{ expected, typed }}
+                    components={{ strong: <strong /> }}
+                  />
+                </li>
+              );
+            })}
           </ul>
         )}
         {question.kind === 'multiple_choice' && !verdict.correct && (
           <p className="mt-1 text-sm">
-            Correct answer: <strong>{question.options[question.correctIndex]}</strong>
+            <Trans
+              t={t}
+              i18nKey="feedback.correctAnswer"
+              values={{ answer: question.options[question.correctIndex] }}
+              components={{ strong: <strong /> }}
+            />
           </p>
         )}
         {question.kind === 'true_false' && !verdict.correct && (
           <p className="mt-1 text-sm">
-            The statement is <strong>{question.answer ? 'true' : 'false'}</strong>.
+            <Trans
+              t={t}
+              i18nKey={question.answer ? 'feedback.statementTrue' : 'feedback.statementFalse'}
+              components={{ strong: <strong /> }}
+            />
           </p>
         )}
         {question.kind === 'multi_select' && !verdict.correct && result.kind === 'multi_select' && (
           <p className="mt-1 text-sm">
             {result.chosen.length === 0
-              ? 'You selected nothing.'
-              : `You selected ${result.chosen.length} of ${question.options.length}; the right answers are marked below.`}
+              ? t('feedback.selectedNothing')
+              : t('feedback.selectedSome', {
+                  chosen: result.chosen.length,
+                  total: question.options.length,
+                })}
           </p>
         )}
         {verdict.score && (
           <p className="mt-1 text-sm">
-            {verdict.score.right} of {verdict.score.total}{' '}
-            {question.kind === 'order_items' ? 'in the right place' : 'pairs matched'}
+            {t(question.kind === 'order_items' ? 'feedback.scoreOrder' : 'feedback.scoreMatch', {
+              right: verdict.score.right,
+              total: verdict.score.total,
+            })}
           </p>
         )}
       </div>
@@ -367,10 +407,12 @@ function FeedbackPanel({
       </div>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Next review in {formatInterval(Math.max(0, feedback.nextDue - now))}
+          {t('feedback.nextReview', {
+            interval: formatInterval(Math.max(0, feedback.nextDue - now)),
+          })}
         </p>
         <Button ref={continueButton} variant="primary" onClick={onContinue}>
-          Continue <span className="text-xs opacity-80">(Enter)</span>
+          {t('feedback.continue')} <span className="text-xs opacity-80">(Enter)</span>
         </Button>
       </div>
     </div>
@@ -392,34 +434,38 @@ function Summary({
   onRestart: (() => void) | undefined;
   onUndo: (() => void) | undefined;
 }) {
+  const { t } = useTranslation('study');
   const s = summarise(session);
   return (
     <div className="mx-auto max-w-xl text-center" data-testid="session-summary">
       <h1 className="mb-1 text-2xl font-semibold">
-        {s.answered === 0 ? 'Session ended' : 'Session complete'}
+        {s.answered === 0 ? t('summary.ended') : t('summary.complete')}
       </h1>
       <p className="mb-6 text-slate-600 dark:text-slate-400">{title}</p>
       <dl className="mb-6 grid grid-cols-3 gap-3">
-        <Stat label="Answered" value={String(s.answered)} />
+        <Stat label={t('summary.answered')} value={String(s.answered)} />
         <Stat
-          label="Accuracy"
+          label={t('summary.accuracy')}
           value={s.accuracy === null ? '–' : `${Math.round(s.accuracy * 100)}%`}
         />
-        <Stat label="Cards" value={String(s.uniqueCards)} />
+        <Stat label={t('summary.cards')} value={String(s.uniqueCards)} />
       </dl>
       <p className="mb-6 text-sm">
         {s.nextDue === null
-          ? 'Nothing was reviewed.'
+          ? t('summary.nothingReviewed')
           : s.nextDue <= now
-            ? 'Your next review is already due.'
-            : `Next review: ${formatDateTime(s.nextDue)} (in ${formatInterval(s.nextDue - now)})`}
+            ? t('summary.alreadyDue')
+            : t('summary.nextReview', {
+                date: formatDateTime(s.nextDue),
+                interval: formatInterval(s.nextDue - now),
+              })}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="primary" onClick={onExit}>
-          Back to decks
+          {t('page.backToDecks')}
         </Button>
-        {onRestart && <Button onClick={onRestart}>Study more</Button>}
-        {onUndo && <Button onClick={onUndo}>Undo last answer</Button>}
+        {onRestart && <Button onClick={onRestart}>{t('summary.studyMore')}</Button>}
+        {onUndo && <Button onClick={onUndo}>{t('summary.undoLast')}</Button>}
       </div>
     </div>
   );

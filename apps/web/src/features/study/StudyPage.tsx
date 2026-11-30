@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDb } from '../../components/DbContext.tsx';
 import { buttonClass } from '../../components/Button.tsx';
@@ -17,10 +18,12 @@ type State =
       queue: StudyQueue;
       settings: StudySettings;
       scheduler: CardScheduler;
-      title: string;
+      /** The deck's own title; absent when studying every deck. */
+      title: string | undefined;
     };
 
 export function StudyPage() {
+  const { t } = useTranslation('study');
   const { deckId } = useParams();
   const db = useDb();
   const navigate = useNavigate();
@@ -49,7 +52,7 @@ export function StudyPage() {
             queue,
             settings,
             scheduler,
-            title: deck?.title ?? 'All decks',
+            title: deck?.title,
           });
       } catch (e) {
         if (!cancelled)
@@ -61,20 +64,22 @@ export function StudyPage() {
     };
   }, [db, deckId, attempt]);
 
-  if (state.status === 'loading') return <p aria-busy="true">Preparing your session…</p>;
+  const title = state.status === 'ready' ? (state.title ?? t('page.allDecks')) : '';
+
+  if (state.status === 'loading') return <p aria-busy="true">{t('page.preparing')}</p>;
   if (state.status === 'error') {
     return (
       <p role="alert" className="text-red-600">
-        Could not start the session: {state.message}
+        {t('page.startError', { message: state.message })}
       </p>
     );
   }
   if (state.status === 'missing') {
     return (
       <p>
-        That deck does not exist.{' '}
+        {t('page.missing')}{' '}
         <Link className="underline" to="/">
-          Back to decks
+          {t('page.backToDecks')}
         </Link>
       </p>
     );
@@ -83,17 +88,16 @@ export function StudyPage() {
   if (state.queue.items.length === 0) {
     return (
       <div className="mx-auto max-w-lg text-center">
-        <h1 className="mb-2 text-2xl font-semibold">All caught up</h1>
+        <h1 className="mb-2 text-2xl font-semibold">{t('page.caughtUp.title')}</h1>
         <p className="mb-4 text-slate-600 dark:text-slate-400">
-          {state.title}: nothing is due and there are no new cards left for today (limit{' '}
-          {state.settings.newPerDay} a day). Come back later, or raise the limit in Settings.
+          {t('page.caughtUp.body', { title, limit: state.settings.newPerDay })}
         </p>
         <div className="flex justify-center gap-2">
           <Link to="/" className={buttonClass('primary')}>
-            Back to decks
+            {t('page.backToDecks')}
           </Link>
           <Link to="/settings" className={buttonClass()}>
-            Settings
+            {t('page.settings')}
           </Link>
         </div>
       </div>
@@ -105,7 +109,7 @@ export function StudyPage() {
       queue={state.queue}
       settings={state.settings}
       scheduler={state.scheduler}
-      title={state.title}
+      title={title}
       onExit={() => navigate(deckId ? `/decks/${deckId}` : '/')}
       onRestart={() => setAttempt((n) => n + 1)}
     />

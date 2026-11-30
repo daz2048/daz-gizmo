@@ -1,0 +1,119 @@
+{
+  "cardCount_one": "{{count}} Karte",
+  "cardCount_other": "{{count}} Karten",
+  "badge": {
+    "due_one": "{{count}} fällig",
+    "due_other": "{{count}} fällig",
+    "new_one": "{{count}} neu",
+    "new_other": "{{count}} neu"
+  },
+  "status": {
+    "archived": "archiviert"
+  },
+  "page": {
+    "heading": "Meine Stapel"
+  },
+  "list": {
+    "loading": "Stapel werden geladen…",
+    "heading": "Stapel",
+    "newDeck": "Neuer Stapel",
+    "newFolder": "Neuer Ordner",
+    "empty": {
+      "title": "Noch keine Stapel.",
+      "body": "Erstelle einen Stapel, stöbere in den mitgelieferten <publicDecks>Öffentlichen Stapeln</publicDecks> oder importiere ein Paket bzw. stelle eine Sicherung in den <settings>Einstellungen</settings> wieder her."
+    },
+    "emptyFolder": "Leerer Ordner.",
+    "addDeck": "Stapel hinzufügen",
+    "renameFolder": "Umbenennen",
+    "deleteFolder": "Löschen",
+    "showArchived": "Archivierte Stapel anzeigen ({{total}})",
+    "toast": {
+      "error": "Etwas ist schiefgelaufen: {{message}}",
+      "archived": "Stapel archiviert: „{{title}}“",
+      "restored": "Stapel wiederhergestellt: „{{title}}“",
+      "created": "Stapel erstellt: „{{title}}“",
+      "deleted": "Stapel gelöscht: „{{title}}“",
+      "folderDeleted": "Ordner gelöscht: „{{name}}“"
+    },
+    "deleteDeck": {
+      "title": "Stapel löschen?",
+      "confirm": "Stapel löschen",
+      "body_one": "Der Stapel <name/> wird zusammen mit seinen Karten ({{count}}) gelöscht. Dein Wiederholungsverlauf bleibt erhalten, sodass deine Serie und deine Statistiken diese Tage behalten. Wenn du eine Datei importierst, die diesen Stapel noch enthält, kommt er nicht zurück, es sei denn, du entscheidest dich dafür. Archiviere ihn stattdessen, falls du ihn bald wieder brauchen könntest.",
+      "body_other": "Der Stapel <name/> wird zusammen mit seinen Karten ({{count}}) gelöscht. Dein Wiederholungsverlauf bleibt erhalten, sodass deine Serie und deine Statistiken diese Tage behalten. Wenn du eine Datei importierst, die diesen Stapel noch enthält, kommt er nicht zurück, es sei denn, du entscheidest dich dafür. Archiviere ihn stattdessen, falls du ihn bald wieder brauchen könntest."
+    },
+    "deleteFolderDialog": {
+      "title": "Ordner löschen?",
+      "confirm": "Ordner löschen",
+      "body": "Der Ordner <name/> wird gelöscht. Die Stapel darin bleiben erhalten und rücken eine Ebene nach oben."
+    }
+  },
+  "row": {
+    "dueTitle": "Jetzt zur Wiederholung fällige Karten",
+    "retention": "{{percent}} % Behaltensquote",
+    "retentionTitle": "Anteil der Wiederholungen, die nicht mit „Nochmal“ bewertet wurden, letzte 90 Tage",
+    "archived": "Archiviert",
+    "study": "Lernen",
+    "edit": "Bearbeiten",
+    "restore": "Wiederherstellen",
+    "archive": "Archivieren",
+    "delete": "Löschen"
+  },
+  "dialog": {
+    "cancel": "Abbrechen",
+    "deck": {
+      "titleNew": "Neuer Stapel",
+      "titleEdit": "Stapel bearbeiten",
+      "title": "Titel",
+      "description": "Beschreibung (optional)",
+      "folder": "Ordner",
+      "noFolder": "Kein Ordner",
+      "create": "Stapel erstellen",
+      "save": "Speichern"
+    },
+    "folder": {
+      "titleNew": "Neuer Ordner",
+      "titleRename": "Ordner umbenennen",
+      "name": "Name",
+      "inside": "In",
+      "topLevel": "Oberste Ebene",
+      "create": "Ordner erstellen",
+      "rename": "Umbenennen"
+    }
+  },
+  "deck": {
+    "loading": "Wird geladen…",
+    "notFound": {
+      "title": "Stapel nicht gefunden",
+      "body": "Er wurde möglicherweise gelöscht. <back>Zurück zu den Stapeln</back>"
+    },
+    "backToAll": "← Alle Stapel",
+    "studyThis": "Diesen Stapel lernen",
+    "addCard": "Karte hinzufügen",
+    "searchLabel": "In diesem Stapel suchen",
+    "searchPlaceholder": "In diesem Stapel suchen",
+    "noCards": "Dieser Stapel enthält noch keine Karten. Mit „Karte hinzufügen“ schreibst du eine.",
+    "noMatches": "Keine Karte passt zu „{{query}}“.",
+    "showing_one": "Angezeigte Karten: {{shown}} von {{count}}",
+    "showing_other": "Angezeigte Karten: {{shown}} von {{count}}",
+    "showMore": "Mehr anzeigen ({{remaining}} übrig)",
+    "dialogAdd": "Karte hinzufügen",
+    "dialogEdit": "Karte bearbeiten ({{type}})",
+    "dialogView": "Karte ansehen ({{type}})",
+    "toast": {
+      "moved": "Karte verschoben",
+      "deleted": "Karte gelöscht"
+    },
+    "deleteCard": {
+      "title": "Karte löschen?",
+      "confirm": "Karte löschen",
+      "body": "Diese Karte wird gelöscht. Dein Wiederholungsverlauf bleibt erhalten, sodass deine Serie und deine Statistiken diese Tage behalten. Wenn du eine Datei importierst, die diese Karte noch enthält, kommt sie nicht zurück, es sei denn, du entscheidest dich dafür."
+    },
+    "move": {
+      "title": "Karte verschieben",
+      "cancel": "Abbrechen",
+      "move": "Verschieben",
+      "noOther": "Es gibt keinen anderen Stapel, in den diese Karte verschoben werden kann.",
+      "label": "In Stapel verschieben"
+    }
+  }
+}

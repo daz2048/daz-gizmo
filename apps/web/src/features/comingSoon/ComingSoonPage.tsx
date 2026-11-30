@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Studyfox } from '../../components/Studyfox.tsx';
 import { buttonClass } from '../../components/Button.tsx';
@@ -6,6 +7,7 @@ import { comingSoonTitle } from './features.ts';
 
 /** The page every unbuilt item leads to. */
 export function ComingSoonPage() {
+  const { t } = useTranslation('comingSoon');
   const { feature } = useParams();
   const title = comingSoonTitle(feature);
   return (
@@ -16,23 +18,20 @@ export function ComingSoonPage() {
     >
       <Studyfox size={140} />
       <p className="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold tracking-wide text-violet-800 uppercase dark:bg-violet-500/20 dark:text-violet-200">
-        In progress
+        {t('badge')}
       </p>
       <h1 id="coming-soon-heading" className="text-3xl font-bold tracking-tight">
-        {title} is not ready yet
+        {t('heading', { title })}
       </h1>
-      <p className="text-slate-600 dark:text-slate-300">
-        We are still building this part. Please come back later, or leave a comment on GitHub issues
-        to tell us what you would like it to do.
-      </p>
+      <p className="text-slate-600 dark:text-slate-300">{t('body')}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <a
           className={buttonClass('primary')}
-          href={newIssueUrl(title)}
+          href={newIssueUrl(comingSoonTitle(feature, 'en'))}
           target="_blank"
           rel="noopener noreferrer"
         >
-          Suggest this on GitHub
+          {t('suggest')}
         </a>
         <a
           className={buttonClass('secondary')}
@@ -40,10 +39,10 @@ export function ComingSoonPage() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          See all issues
+          {t('seeAll')}
         </a>
         <Link className={buttonClass('ghost')} to="/">
-          Back to Home
+          {t('back')}
         </Link>
       </div>
     </section>

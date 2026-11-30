@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Julia Studyfox: картки для навчання, що залишаються на вашому пристрої",
+    "description": "Julia Studyfox — безкоштовний приватний застосунок із картками для навчання, який працює у вашому браузері. Ваші картки залишаються на вашому пристрої."
+  },
+  "interval": {
+    "lessThanMinute": "<1 хв",
+    "minutes": "{{count}} хв",
+    "hours": "{{count}} год",
+    "days": "{{count}} дн.",
+    "months": "{{count}} міс.",
+    "years": "{{value}} р."
+  },
+  "cancel": "Скасувати",
+  "skipToContent": "Перейти до вмісту",
+  "dismissNotification": "Закрити сповіщення",
+  "imageNotLoaded": "зображення не завантажено",
+  "imageNotLoadedNamed": "{{alt}} (зображення не завантажено)"
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell.tsx';
 import { ComingSoonPage } from './features/comingSoon/ComingSoonPage.tsx';
@@ -8,6 +9,18 @@ import { SettingsPage } from './features/settings/SettingsPage.tsx';
 import { StudyPage } from './features/study/StudyPage.tsx';
 import { HomePage } from './HomePage.tsx';
 import { PublicDecksPage } from './features/publicDecks/PublicDecksPage.tsx';
+
+function NotFound() {
+  const { t } = useTranslation('shell');
+  return (
+    <p>
+      {t('notFound.message')}{' '}
+      <Link className="underline" to="/">
+        {t('notFound.back')}
+      </Link>
+    </p>
+  );
+}
 
 export function AppRoutes() {
   return (
@@ -22,17 +35,7 @@ export function AppRoutes() {
         <Route path="search" element={<SearchPage />} />
         <Route path="public-decks" element={<PublicDecksPage />} />
         <Route path="settings" element={<SettingsPage />} />
-        <Route
-          path="*"
-          element={
-            <p>
-              Page not found.{' '}
-              <Link className="underline" to="/">
-                Back to Home
-              </Link>
-            </p>
-          }
-        />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

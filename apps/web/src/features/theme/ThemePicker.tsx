@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { DeviceIcon, MoonIcon, SunIcon } from '../../components/icons.tsx';
 import { useTheme } from './ThemeContext.tsx';
 import { THEME_PREFERENCES, type ThemePreference } from './theme.ts';
@@ -6,12 +7,13 @@ const ICONS = { light: SunIcon, dark: MoonIcon, auto: DeviceIcon } as const;
 
 /** Settings control: one choice of Light, Dark or Match my device. */
 export function ThemePicker() {
+  const { t } = useTranslation('settings');
   const { preference, setPreference } = useTheme();
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-1 text-sm font-medium">Theme</legend>
+      <legend className="mb-1 text-sm font-medium">{t('theme.legend')}</legend>
       <div className="flex flex-wrap gap-2">
-        {THEME_PREFERENCES.map(({ value, label }) => {
+        {THEME_PREFERENCES.map(({ value }) => {
           const Icon = ICONS[value];
           const selected = preference === value;
           return (
@@ -32,7 +34,7 @@ export function ThemePicker() {
                 onChange={() => setPreference(value)}
               />
               <Icon size={18} />
-              {label}
+              {t(`theme.${value}`)}
             </label>
           );
         })}
@@ -49,16 +51,17 @@ const NEXT: Record<ThemePreference, ThemePreference> = {
 
 /** Top bar control: one button that steps through the three choices. */
 export function ThemeToggle() {
+  const { t } = useTranslation('settings');
   const { preference, setPreference } = useTheme();
   const Icon = ICONS[preference];
-  const label = THEME_PREFERENCES.find((p) => p.value === preference)?.label ?? preference;
-  const next = THEME_PREFERENCES.find((p) => p.value === NEXT[preference])?.label ?? '';
+  const label = t(`theme.${preference}`);
+  const next = t(`theme.${NEXT[preference]}`);
   return (
     <button
       type="button"
       onClick={() => setPreference(NEXT[preference])}
-      aria-label={`Theme: ${label}. Switch to ${next}`}
-      title={`Theme: ${label}`}
+      aria-label={t('theme.toggleLabel', { label, next })}
+      title={t('theme.toggleTitle', { label })}
       data-testid="theme-toggle"
       className="grid size-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
     >

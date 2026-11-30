@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
@@ -18,6 +19,7 @@ export function DeckFormDialog({
   defaultFolderId?: string;
   onClose: (created?: DeckRow) => void;
 }) {
+  const { t } = useTranslation('decks');
   const db = useDb();
   const [title, setTitle] = useState(deck?.title ?? '');
   const [description, setDescription] = useState(deck?.description ?? '');
@@ -43,23 +45,30 @@ export function DeckFormDialog({
   };
 
   return (
-    <Dialog title={deck ? 'Edit deck' : 'New deck'} onClose={() => onClose()}>
+    <Dialog
+      title={deck ? t('dialog.deck.titleEdit') : t('dialog.deck.titleNew')}
+      onClose={() => onClose()}
+    >
       <form onSubmit={(e) => void submit(e)} className="space-y-3">
         <TextField
-          label="Title"
+          label={t('dialog.deck.title')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
           data-autofocus
         />
         <TextAreaField
-          label="Description (optional)"
+          label={t('dialog.deck.description')}
           value={description}
           rows={2}
           onChange={(e) => setDescription(e.target.value)}
         />
-        <SelectField label="Folder" value={folderId} onChange={(e) => setFolderId(e.target.value)}>
-          <option value="">No folder</option>
+        <SelectField
+          label={t('dialog.deck.folder')}
+          value={folderId}
+          onChange={(e) => setFolderId(e.target.value)}
+        >
+          <option value="">{t('dialog.deck.noFolder')}</option>
           {folders.map((f) => (
             <option key={f.id} value={f.id}>
               {paths.get(f.id) ?? f.name}
@@ -67,9 +76,9 @@ export function DeckFormDialog({
           ))}
         </SelectField>
         <div className="flex justify-end gap-2 pt-2">
-          <Button onClick={() => onClose()}>Cancel</Button>
+          <Button onClick={() => onClose()}>{t('dialog.cancel')}</Button>
           <Button type="submit" variant="primary" disabled={!title.trim() || busy}>
-            {deck ? 'Save' : 'Create deck'}
+            {deck ? t('dialog.deck.save') : t('dialog.deck.create')}
           </Button>
         </div>
       </form>
@@ -86,6 +95,7 @@ export function FolderFormDialog({
   folders: FolderRow[];
   onClose: () => void;
 }) {
+  const { t } = useTranslation('decks');
   const db = useDb();
   const [name, setName] = useState(folder?.name ?? '');
   const [parentId, setParentId] = useState('');
@@ -100,10 +110,13 @@ export function FolderFormDialog({
   };
 
   return (
-    <Dialog title={folder ? 'Rename folder' : 'New folder'} onClose={onClose}>
+    <Dialog
+      title={folder ? t('dialog.folder.titleRename') : t('dialog.folder.titleNew')}
+      onClose={onClose}
+    >
       <form onSubmit={(e) => void submit(e)} className="space-y-3">
         <TextField
-          label="Name"
+          label={t('dialog.folder.name')}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -111,11 +124,11 @@ export function FolderFormDialog({
         />
         {!folder && folders.length > 0 && (
           <SelectField
-            label="Inside"
+            label={t('dialog.folder.inside')}
             value={parentId}
             onChange={(e) => setParentId(e.target.value)}
           >
-            <option value="">Top level</option>
+            <option value="">{t('dialog.folder.topLevel')}</option>
             {folders.map((f) => (
               <option key={f.id} value={f.id}>
                 {paths.get(f.id) ?? f.name}
@@ -124,9 +137,9 @@ export function FolderFormDialog({
           </SelectField>
         )}
         <div className="flex justify-end gap-2 pt-2">
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('dialog.cancel')}</Button>
           <Button type="submit" variant="primary" disabled={!name.trim()}>
-            {folder ? 'Rename' : 'Create folder'}
+            {folder ? t('dialog.folder.rename') : t('dialog.folder.create')}
           </Button>
         </div>
       </form>

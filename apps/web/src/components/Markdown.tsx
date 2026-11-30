@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
+import { i18n } from '../i18n/index.ts';
 import { renderMarkdown } from '../lib/markdown.ts';
 import { useDb } from './DbContext.tsx';
 
@@ -32,7 +33,9 @@ export const Markdown = memo(function Markdown({ md, className = '' }: MarkdownP
           urls.push(url);
           img.src = url;
         } else {
-          img.alt = img.alt ? `${img.alt} (image not loaded)` : 'image not loaded';
+          img.alt = img.alt
+            ? i18n.t('common:imageNotLoadedNamed', { alt: img.alt })
+            : i18n.t('common:imageNotLoaded');
           img.classList.add('md-missing');
         }
       }

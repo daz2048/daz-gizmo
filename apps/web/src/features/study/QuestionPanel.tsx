@@ -12,6 +12,7 @@ import {
   type RatingValue,
 } from '@julia-studyfox/core';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
 import { formatInterval } from '../../lib/format.ts';
@@ -86,12 +87,12 @@ export function judge(question: Question, result: AnswerResult): Verdict {
   throw new Error(`Answer of kind ${result.kind} does not fit a ${question.kind} question`);
 }
 
-const RATINGS: { value: RatingValue; label: string }[] = [
-  { value: 1, label: 'Again' },
-  { value: 2, label: 'Hard' },
-  { value: 3, label: 'Good' },
-  { value: 4, label: 'Easy' },
-];
+const RATINGS = [
+  { value: 1, label: 'ratings.again' },
+  { value: 2, label: 'ratings.hard' },
+  { value: 3, label: 'ratings.good' },
+  { value: 4, label: 'ratings.easy' },
+] as const satisfies readonly { value: RatingValue; label: string }[];
 
 interface QuestionPanelProps {
   question: Question;
@@ -145,6 +146,7 @@ function TypingPanel({
   disabled: boolean;
   onAnswer: (r: AnswerResult) => void;
 }) {
+  const { t } = useTranslation('study');
   const [typed, setTyped] = useState<string[]>(() => question.answers.map(() => ''));
   const submit = (values: string[]) => {
     if (!disabled) onAnswer({ kind: 'typing', typed: values });
@@ -165,7 +167,9 @@ function TypingPanel({
         {question.answers.map((_, i) => (
           <div key={i}>
             <label htmlFor={`blank-${i}`} className="mb-1 block text-sm font-medium">
-              {question.answers.length === 1 ? 'Fill in the blank' : `Blank ${i + 1}`}
+              {question.answers.length === 1
+                ? t('question.fillInTheBlank')
+                : t('question.blank', { number: i + 1 })}
             </label>
             <input
               id={`blank-${i}`}
@@ -182,10 +186,10 @@ function TypingPanel({
       </div>
       <div className="flex gap-2">
         <Button type="submit" variant="primary" disabled={disabled}>
-          Check <span className="text-xs opacity-80">(Enter)</span>
+          {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
         </Button>
         <Button disabled={disabled} onClick={() => submit(question.answers.map(() => ''))}>
-          I don’t know
+          {t('question.dontKnow')}
         </Button>
       </div>
     </form>
@@ -201,6 +205,7 @@ function ChoicePanel({
   disabled: boolean;
   onAnswer: (r: AnswerResult) => void;
 }) {
+  const { t } = useTranslation('study');
   const choose = (chosen: number) => {
     if (!disabled && chosen >= 0 && chosen < question.options.length)
       onAnswer({ kind: 'multiple_choice', chosen });
@@ -214,7 +219,7 @@ function ChoicePanel({
       <div className="rounded-lg bg-white p-4 dark:bg-slate-900">
         <Markdown md={question.prompt} />
       </div>
-      <ul className="grid gap-2" aria-label="Answer options">
+      <ul className="grid gap-2" aria-label={t('question.answerOptions')}>
         {question.options.map((option, i) => (
           <li key={i}>
             <button
@@ -257,6 +262,7 @@ function useCheckOnEnter(check: () => void) {
 }
 
 function TrueFalsePanel({ question, disabled, onAnswer }: PanelProps<'true_false'>) {
+  const { t } = useTranslation('study');
   const answer = (value: boolean) => {
     if (!disabled) onAnswer({ kind: 'true_false', answer: value });
   };
@@ -269,14 +275,16 @@ function TrueFalsePanel({ question, disabled, onAnswer }: PanelProps<'true_false
   return (
     <div data-question-kind="true_false" className="space-y-4">
       <div className={panelClass}>
-        <p className="mb-2 text-sm text-slate-600 dark:text-slate-400">True or false?</p>
+        <p className="mb-2 text-sm text-slate-600 dark:text-slate-400">
+          {t('question.trueOrFalse')}
+        </p>
         <Markdown md={question.statement} />
       </div>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Your answer">
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label={t('question.yourAnswer')}>
         {[true, false].map((value) => (
           <Button key={String(value)} disabled={disabled} onClick={() => answer(value)}>
             <kbd className="rounded border border-slate-400 px-1 text-xs">{value ? 'T' : 'F'}</kbd>
-            {value ? 'True' : 'False'}
+            {value ? t('question.true') : t('question.false')}
           </Button>
         ))}
       </div>
@@ -285,6 +293,7 @@ function TrueFalsePanel({ question, disabled, onAnswer }: PanelProps<'true_false
 }
 
 function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_select'>) {
+  const { t } = useTranslation('study');
   const [chosen, setChosen] = useState<number[]>([]);
   const toggle = (i: number) =>
     setChosen((c) => (c.includes(i) ? c.filter((x) => x !== i) : [...c, i]));
@@ -309,9 +318,9 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
     >
       <div className={panelClass}>
         <Markdown md={question.prompt} />
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Select all that apply.</p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('question.selectAll')}</p>
       </div>
-      <ul className="grid gap-2" aria-label="Answer options">
+      <ul className="grid gap-2" aria-label={t('question.answerOptions')}>
         {question.options.map((option, i) => (
           <li key={i}>
             <label className={`${rowClass} cursor-pointer hover:border-indigo-500`}>
@@ -331,10 +340,10 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
       </ul>
       <div className="flex gap-2">
         <Button type="submit" variant="primary" disabled={disabled || chosen.length === 0}>
-          Check <span className="text-xs opacity-80">(Enter)</span>
+          {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
         </Button>
         <Button disabled={disabled} onClick={() => submit([])}>
-          I don’t know
+          {t('question.dontKnow')}
         </Button>
       </div>
     </form>
@@ -342,6 +351,7 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
 }
 
 function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>) {
+  const { t } = useTranslation('study');
   const [arrangement, setArrangement] = useState<number[]>(() => question.items.map((_, i) => i));
   const move = (from: number, to: number) =>
     setArrangement((a) => {
@@ -365,10 +375,10 @@ function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>)
       <div className={panelClass}>
         <Markdown md={question.prompt} />
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Put the items in the right order.
+          {t('question.putInOrder')}
         </p>
       </div>
-      <ol className="grid gap-2" aria-label="Items in your order">
+      <ol className="grid gap-2" aria-label={t('question.itemsInOrder')}>
         {arrangement.map((itemIndex, position) => (
           <li key={itemIndex} className={rowClass}>
             <span className="w-5 text-sm text-slate-500" aria-hidden="true">
@@ -380,7 +390,7 @@ function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>)
             <Button
               size="sm"
               disabled={disabled || position === 0}
-              aria-label={`Move item ${position + 1} up`}
+              aria-label={t('question.moveUp', { number: position + 1 })}
               onClick={() => move(position, position - 1)}
             >
               ↑
@@ -388,7 +398,7 @@ function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>)
             <Button
               size="sm"
               disabled={disabled || position === arrangement.length - 1}
-              aria-label={`Move item ${position + 1} down`}
+              aria-label={t('question.moveDown', { number: position + 1 })}
               onClick={() => move(position, position + 1)}
             >
               ↓
@@ -397,13 +407,14 @@ function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>)
         ))}
       </ol>
       <Button type="submit" variant="primary" disabled={disabled}>
-        Check <span className="text-xs opacity-80">(Enter)</span>
+        {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
       </Button>
     </form>
   );
 }
 
 function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>) {
+  const { t } = useTranslation('study');
   const [chosen, setChosen] = useState<(number | null)[]>(() => question.lefts.map(() => null));
   const submit = () => {
     if (!disabled) onAnswer({ kind: 'match_pairs', chosen });
@@ -421,7 +432,7 @@ function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>)
       <div className={panelClass}>
         <Markdown md={question.prompt} />
       </div>
-      <ul className="grid gap-2" aria-label="Pairs to match">
+      <ul className="grid gap-2" aria-label={t('question.pairsToMatch')}>
         {question.lefts.map((left, i) => (
           <li key={i} className={rowClass}>
             <div id={`match-left-${i}`} className="flex-1">
@@ -440,7 +451,7 @@ function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>)
               }
               className="max-w-[50%] rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-600 dark:bg-slate-800"
             >
-              <option value="">Choose…</option>
+              <option value="">{t('question.choose')}</option>
               {question.rights.map((right, r) => (
                 <option key={r} value={r}>
                   {right}
@@ -451,7 +462,7 @@ function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>)
         ))}
       </ul>
       <Button type="submit" variant="primary" disabled={disabled}>
-        Check <span className="text-xs opacity-80">(Enter)</span>
+        {t('question.check')} <span className="text-xs opacity-80">(Enter)</span>
       </Button>
     </form>
   );
@@ -472,6 +483,7 @@ function FlashcardPanel({
   disabled: boolean;
   onAnswer: (r: AnswerResult) => void;
 }) {
+  const { t } = useTranslation('study');
   const [flipped, setFlipped] = useState(false);
   const previews = useMemo(() => {
     const t = now();
@@ -507,13 +519,13 @@ function FlashcardPanel({
             {question.back.trim() ? (
               <Markdown md={question.back} />
             ) : (
-              <span className="text-slate-500">(no answer on this card)</span>
+              <span className="text-slate-500">{t('question.noAnswer')}</span>
             )}
           </div>
           <div
             className="grid grid-cols-2 gap-2 sm:grid-cols-4"
             role="group"
-            aria-label="How well did you remember?"
+            aria-label={t('question.howWell')}
           >
             {RATINGS.map(({ value, label }) => (
               <Button
@@ -524,7 +536,7 @@ function FlashcardPanel({
               >
                 <span>
                   <kbd className="mr-1 rounded border border-slate-400 px-1 text-xs">{value}</kbd>
-                  {label}
+                  {t(label)}
                 </span>
                 <span className="text-xs opacity-70">{previews[value]}</span>
               </Button>
@@ -533,7 +545,7 @@ function FlashcardPanel({
         </>
       ) : (
         <Button variant="primary" onClick={flip}>
-          Show answer <span className="text-xs opacity-80">(Space)</span>
+          {t('question.showAnswer')} <span className="text-xs opacity-80">(Space)</span>
         </Button>
       )}
     </div>

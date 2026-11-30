@@ -1,0 +1,124 @@
+{
+  "cardCount_one": "{{count}} carte",
+  "cardCount_many": "{{count}} de cartes",
+  "cardCount_other": "{{count}} cartes",
+  "badge": {
+    "due_one": "{{count}} à réviser",
+    "due_many": "{{count}} à réviser",
+    "due_other": "{{count}} à réviser",
+    "new_one": "{{count}} nouvelle",
+    "new_many": "{{count}} de nouvelles",
+    "new_other": "{{count}} nouvelles"
+  },
+  "status": {
+    "archived": "archivé"
+  },
+  "page": {
+    "heading": "Mes paquets"
+  },
+  "list": {
+    "loading": "Chargement des paquets…",
+    "heading": "Paquets",
+    "newDeck": "Nouveau paquet",
+    "newFolder": "Nouveau dossier",
+    "empty": {
+      "title": "Aucun paquet pour l’instant.",
+      "body": "Créez un paquet, parcourez les <publicDecks>paquets publics</publicDecks> inclus, ou importez un lot ou restaurez une sauvegarde dans les <settings>Paramètres</settings>."
+    },
+    "emptyFolder": "Dossier vide.",
+    "addDeck": "Ajouter un paquet",
+    "renameFolder": "Renommer",
+    "deleteFolder": "Supprimer",
+    "showArchived": "Afficher les paquets archivés ({{total}})",
+    "toast": {
+      "error": "Un problème est survenu : {{message}}",
+      "archived": "Paquet archivé : « {{title}} »",
+      "restored": "Paquet restauré : « {{title}} »",
+      "created": "Paquet créé : « {{title}} »",
+      "deleted": "Paquet supprimé : « {{title}} »",
+      "folderDeleted": "Dossier supprimé : « {{name}} »"
+    },
+    "deleteDeck": {
+      "title": "Supprimer le paquet ?",
+      "confirm": "Supprimer le paquet",
+      "body_one": "Le paquet <name/> sera supprimé avec ses cartes ({{count}}). Votre historique de révisions est conservé : votre série de jours et vos statistiques gardent ces jours-là. Importer un fichier qui contient encore ce paquet ne le rétablira pas, sauf si vous le choisissez. Archivez-le plutôt si vous pensez en avoir bientôt besoin.",
+      "body_many": "Le paquet <name/> sera supprimé avec ses cartes ({{count}}). Votre historique de révisions est conservé : votre série de jours et vos statistiques gardent ces jours-là. Importer un fichier qui contient encore ce paquet ne le rétablira pas, sauf si vous le choisissez. Archivez-le plutôt si vous pensez en avoir bientôt besoin.",
+      "body_other": "Le paquet <name/> sera supprimé avec ses cartes ({{count}}). Votre historique de révisions est conservé : votre série de jours et vos statistiques gardent ces jours-là. Importer un fichier qui contient encore ce paquet ne le rétablira pas, sauf si vous le choisissez. Archivez-le plutôt si vous pensez en avoir bientôt besoin."
+    },
+    "deleteFolderDialog": {
+      "title": "Supprimer le dossier ?",
+      "confirm": "Supprimer le dossier",
+      "body": "Le dossier <name/> sera supprimé. Les paquets qu’il contient sont conservés et remontent d’un niveau."
+    }
+  },
+  "row": {
+    "dueTitle": "Cartes à réviser maintenant",
+    "retention": "{{percent}} % de rétention",
+    "retentionTitle": "Part des révisions non notées « À revoir », sur les 90 derniers jours",
+    "archived": "Archivé",
+    "study": "Étudier",
+    "edit": "Modifier",
+    "restore": "Restaurer",
+    "archive": "Archiver",
+    "delete": "Supprimer"
+  },
+  "dialog": {
+    "cancel": "Annuler",
+    "deck": {
+      "titleNew": "Nouveau paquet",
+      "titleEdit": "Modifier le paquet",
+      "title": "Titre",
+      "description": "Description (facultative)",
+      "folder": "Dossier",
+      "noFolder": "Aucun dossier",
+      "create": "Créer le paquet",
+      "save": "Enregistrer"
+    },
+    "folder": {
+      "titleNew": "Nouveau dossier",
+      "titleRename": "Renommer le dossier",
+      "name": "Nom",
+      "inside": "Dans",
+      "topLevel": "Racine",
+      "create": "Créer le dossier",
+      "rename": "Renommer"
+    }
+  },
+  "deck": {
+    "loading": "Chargement…",
+    "notFound": {
+      "title": "Paquet introuvable",
+      "body": "Il a peut-être été supprimé. <back>Retour aux paquets</back>"
+    },
+    "backToAll": "← Tous les paquets",
+    "studyThis": "Étudier ce paquet",
+    "addCard": "Ajouter une carte",
+    "searchLabel": "Rechercher dans ce paquet",
+    "searchPlaceholder": "Rechercher dans ce paquet",
+    "noCards": "Ce paquet ne contient encore aucune carte. Utilisez « Ajouter une carte » pour en écrire une.",
+    "noMatches": "Aucune carte ne correspond à « {{query}} ».",
+    "showing_one": "Cartes affichées : {{shown}} sur {{count}}",
+    "showing_many": "Cartes affichées : {{shown}} sur {{count}}",
+    "showing_other": "Cartes affichées : {{shown}} sur {{count}}",
+    "showMore": "Afficher plus (restantes : {{remaining}})",
+    "dialogAdd": "Ajouter une carte",
+    "dialogEdit": "Modifier la carte ({{type}})",
+    "dialogView": "Voir la carte ({{type}})",
+    "toast": {
+      "moved": "Carte déplacée",
+      "deleted": "Carte supprimée"
+    },
+    "deleteCard": {
+      "title": "Supprimer la carte ?",
+      "confirm": "Supprimer la carte",
+      "body": "Cette carte sera supprimée. Votre historique de révisions est conservé : votre série de jours et vos statistiques gardent ces jours-là. Importer un fichier qui contient encore cette carte ne la rétablira pas, sauf si vous le choisissez."
+    },
+    "move": {
+      "title": "Déplacer la carte",
+      "cancel": "Annuler",
+      "move": "Déplacer",
+      "noOther": "Il n’y a aucun autre paquet vers lequel déplacer cette carte.",
+      "label": "Déplacer vers le paquet"
+    }
+  }
+}

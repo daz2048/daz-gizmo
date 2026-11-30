@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Badge } from '../../components/Field.tsx';
 import { Button, buttonClass } from '../../components/Button.tsx';
@@ -11,7 +12,6 @@ import { archiveDeck, deleteDeck, listDecks, restoreDeck } from '../../db/reposi
 import { deleteFolder, folderPaths, listFolders } from '../../db/repositories/folders.ts';
 import type { DeckRow, FolderRow } from '../../db/types.ts';
 import { useTick } from '../../lib/hooks.ts';
-import { pluralise } from '../../lib/format.ts';
 import type { Retention } from '../stats/stats.ts';
 import { DeckFormDialog, FolderFormDialog } from './DeckDialogs.tsx';
 
@@ -23,6 +23,7 @@ type Dialogs =
   | null;
 
 export function DeckList({ retention }: { retention?: Map<string, Retention> }) {
+  const { t } = useTranslation('decks');
   const db = useDb();
   const toast = useToast();
   const tick = useTick(60_000);
@@ -49,7 +50,7 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
   const folders = useLiveQuery(() => listFolders(db), [db]);
   const counts = useLiveQuery(() => countsPerDeck(db, Date.now()), [db, tick]);
 
-  if (!decks || !archived || !folders) return <p aria-busy="true">Loading decks…</p>;
+  if (!decks || !archived || !folders) return <p aria-busy="true">{t('list.loading')}</p>;
 
   const paths = folderPaths(folders);
   const unfiled = decks.filter((d) => !d.folderId || !paths.has(d.folderId));
@@ -62,7 +63,10 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
       await action();
       toast(message, 'success');
     } catch (e) {
-      toast(`Something went wrong: ${e instanceof Error ? e.message : String(e)}`, 'error');
+      toast(
+        t('list.toast.error', { message: e instanceof Error ? e.message : String(e) }),
+        'error',
+      );
     }
   };
 
@@ -74,8 +78,12 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
       retention={retention?.get(deck.id)}
       archived={isArchived}
       onEdit={() => setDialog({ kind: 'deck', deck })}
-      onArchive={() => void run(() => archiveDeck(db, deck.id), `Archived “${deck.title}”`)}
-      onRestore={() => void run(() => restoreDeck(db, deck.id), `Restored “${deck.title}”`)}
+      onArchive={() =>
+        void run(() => archiveDeck(db, deck.id), t('list.toast.archived', { title: deck.title }))
+      }
+      onRestore={() =>
+        void run(() => restoreDeck(db, deck.id), t('list.toast.restored', { title: deck.title }))
+      }
       onDelete={() => setDialog({ kind: 'delete-deck', deck })}
     />
   );
@@ -84,29 +92,28 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
     <section aria-labelledby="decks-heading">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="decks-heading" className="text-xl font-semibold">
-          Decks
+          {t('list.heading')}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="primary" onClick={() => setDialog({ kind: 'deck' })}>
-            New deck
+            {t('list.newDeck')}
           </Button>
-          <Button onClick={() => setDialog({ kind: 'folder' })}>New folder</Button>
+          <Button onClick={() => setDialog({ kind: 'folder' })}>{t('list.newFolder')}</Button>
         </div>
       </div>
 
       {decks.length === 0 && folders.length === 0 && (
         <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
-          <p className="mb-2">No decks yet.</p>
+          <p className="mb-2">{t('list.empty.title')}</p>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Create a deck, browse the bundled{' '}
-            <Link className="underline" to="/public-decks">
-              Public decks
-            </Link>
-            , or import a bundle or restore a backup in{' '}
-            <Link className="underline" to="/settings">
-              Settings
-            </Link>
-            .
+            <Trans
+              t={t}
+              i18nKey="list.empty.body"
+              components={{
+                publicDecks: <Link className="underline" to="/public-decks" />,
+                settings: <Link className="underline" to="/settings" />,
+              }}
+            />
           </p>
         </div>
       )}
@@ -130,28 +137,28 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
                   variant="ghost"
                   onClick={() => setDialog({ kind: 'deck', folderId: folder.id })}
                 >
-                  Add deck
+                  {t('list.addDeck')}
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => setDialog({ kind: 'folder', folder })}
                 >
-                  Rename
+                  {t('list.renameFolder')}
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => setDialog({ kind: 'delete-folder', folder })}
                 >
-                  Delete
+                  {t('list.deleteFolder')}
                 </Button>
               </div>
             </div>
             {inFolder.length > 0 ? (
               <ul className="space-y-2">{inFolder.map((d) => row(d, false))}</ul>
             ) : (
-              <p className="text-sm text-slate-500">Empty folder.</p>
+              <p className="text-sm text-slate-500">{t('list.emptyFolder')}</p>
             )}
           </div>
         );
@@ -166,7 +173,7 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
               checked={showArchived}
               onChange={(e) => setShowArchived(e.target.checked)}
             />
-            Show archived decks ({archived.length})
+            {t('list.showArchived', { total: archived.length })}
           </label>
           {showArchived && <ul className="mt-2 space-y-2">{archived.map((d) => row(d, true))}</ul>}
         </div>
@@ -179,7 +186,7 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
           folders={folders}
           onClose={(created) => {
             setDialog(null);
-            if (created) toast(`Created “${created.title}”`, 'success');
+            if (created) toast(t('list.toast.created', { title: created.title }), 'success');
           }}
         />
       )}
@@ -192,40 +199,50 @@ export function DeckList({ retention }: { retention?: Map<string, Retention> }) 
       )}
       {dialog?.kind === 'delete-deck' && (
         <ConfirmDialog
-          title="Delete deck?"
+          title={t('list.deleteDeck.title')}
           danger
-          confirmLabel="Delete deck"
+          confirmLabel={t('list.deleteDeck.confirm')}
           onClose={() => setDialog(null)}
           onConfirm={async () => {
             const { deck } = dialog;
             setDialog(null);
-            await run(() => deleteDeck(db, deck.id), `Deleted “${deck.title}”`);
+            await run(
+              () => deleteDeck(db, deck.id),
+              t('list.toast.deleted', { title: deck.title }),
+            );
           }}
         >
           <p>
-            <strong>{dialog.deck.title}</strong> and its{' '}
-            {pluralise(counts?.get(dialog.deck.id)?.total ?? 0, 'card')} will be deleted. Your
-            review history stays, so your streak and stats keep those days, and importing a file
-            that still has this deck will not bring it back unless you choose to. Archive it instead
-            if you might want it back soon.
+            <Trans
+              t={t}
+              i18nKey="list.deleteDeck.body"
+              count={counts?.get(dialog.deck.id)?.total ?? 0}
+              components={{ name: <strong>{dialog.deck.title}</strong> }}
+            />
           </p>
         </ConfirmDialog>
       )}
       {dialog?.kind === 'delete-folder' && (
         <ConfirmDialog
-          title="Delete folder?"
+          title={t('list.deleteFolderDialog.title')}
           danger
-          confirmLabel="Delete folder"
+          confirmLabel={t('list.deleteFolderDialog.confirm')}
           onClose={() => setDialog(null)}
           onConfirm={async () => {
             const { folder } = dialog;
             setDialog(null);
-            await run(() => deleteFolder(db, folder.id), `Deleted folder “${folder.name}”`);
+            await run(
+              () => deleteFolder(db, folder.id),
+              t('list.toast.folderDeleted', { name: folder.name }),
+            );
           }}
         >
           <p>
-            The folder <strong>{dialog.folder.name}</strong> will be deleted. Decks inside it are
-            kept and move up one level.
+            <Trans
+              t={t}
+              i18nKey="list.deleteFolderDialog.body"
+              components={{ name: <strong>{dialog.folder.name}</strong> }}
+            />
           </p>
         </ConfirmDialog>
       )}
@@ -254,6 +271,7 @@ function DeckRowItem({
   onRestore,
   onDelete,
 }: DeckRowItemProps) {
+  const { t } = useTranslation('decks');
   return (
     <li
       data-testid="deck-row"
@@ -264,43 +282,48 @@ function DeckRowItem({
           {deck.title}
         </Link>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-          <span>{pluralise(counts?.total ?? 0, 'card')}</span>
+          <span>{t('cardCount', { count: counts?.total ?? 0 })}</span>
           {!archived && counts && counts.due > 0 && (
-            <Badge tone="due" title="Cards due for review now">
-              {counts.due} due
+            <Badge tone="due" title={t('row.dueTitle')}>
+              {t('badge.due', { count: counts.due })}
             </Badge>
           )}
           {!archived && counts && counts.unseen > 0 && (
-            <Badge tone="new">{counts.unseen} new</Badge>
+            <Badge tone="new">{t('badge.new', { count: counts.unseen })}</Badge>
           )}
           {retention?.rate != null && (
-            <span title="Share of reviews not marked Again, last 90 days">
-              {Math.round(retention.rate * 100)}% retention
+            <span title={t('row.retentionTitle')}>
+              {t('row.retention', { percent: Math.round(retention.rate * 100) })}
             </span>
           )}
-          {archived && <Badge>Archived</Badge>}
+          {archived && <Badge>{t('row.archived')}</Badge>}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {!archived && (
           <Link to={`/study/${deck.id}`} className={buttonClass('primary', 'sm')}>
-            Study<span className="sr-only"> {deck.title}</span>
+            {t('row.study')}
+            <span className="sr-only"> {deck.title}</span>
           </Link>
         )}
         <Button size="sm" variant="ghost" onClick={onEdit}>
-          Edit<span className="sr-only"> {deck.title}</span>
+          {t('row.edit')}
+          <span className="sr-only"> {deck.title}</span>
         </Button>
         {archived ? (
           <Button size="sm" variant="ghost" onClick={onRestore}>
-            Restore<span className="sr-only"> {deck.title}</span>
+            {t('row.restore')}
+            <span className="sr-only"> {deck.title}</span>
           </Button>
         ) : (
           <Button size="sm" variant="ghost" onClick={onArchive}>
-            Archive<span className="sr-only"> {deck.title}</span>
+            {t('row.archive')}
+            <span className="sr-only"> {deck.title}</span>
           </Button>
         )}
         <Button size="sm" variant="ghost" onClick={onDelete}>
-          Delete<span className="sr-only"> {deck.title}</span>
+          {t('row.delete')}
+          <span className="sr-only"> {deck.title}</span>
         </Button>
       </div>
     </li>

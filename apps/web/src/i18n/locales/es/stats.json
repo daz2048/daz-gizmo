@@ -1,0 +1,18 @@
+{
+  "loading": "Cargando estadísticas…",
+  "today": "Hoy",
+  "studyAll": "Estudiar todos los mazos",
+  "dueToday": "Pendientes hoy",
+  "newAvailable": "Nuevas disponibles",
+  "newHint": "dentro del límite de hoy",
+  "dayStreak": "Racha de días",
+  "streakExtended": "ampliada hoy",
+  "streakKeep": "repasa hoy para mantenerla",
+  "reviewsHeading_one": "Repasos de los últimos 30 días ({{count}} repaso)",
+  "reviewsHeading_many": "Repasos de los últimos 30 días ({{count}} de repasos)",
+  "reviewsHeading_other": "Repasos de los últimos 30 días ({{count}} repasos)",
+  "heatmapLabel": "Repasos por día, del más antiguo al más reciente",
+  "dayReviews_one": "{{day}}: {{count}} repaso",
+  "dayReviews_many": "{{day}}: {{count}} de repasos",
+  "dayReviews_other": "{{day}}: {{count}} repasos"
+}
