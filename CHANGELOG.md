@@ -3,6 +3,13 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.33.0 — Gems shell test cleanup
+
+_2026-12-01 · PR #33_
+
+- Remove the stale "Gems: 0" placeholder assertion from the shell browser suite.
+- Keep the real Gems page and balance covered by the dedicated Gems browser spec.
+
 ## 0.32.0 — Verified backup core
 
 _2026-12-01 · PR #32_

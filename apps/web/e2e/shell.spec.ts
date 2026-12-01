@@ -94,10 +94,7 @@ const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; ti
     open: async (page: Page) =>
       mainNav(page).getByRole('link', { name: label, exact: true }).click(),
   })),
-  ...[
-    ['Gems: 0', 'Gems'],
-    ['Notifications', 'Notifications'],
-  ].map(([label, title]) => ({
+  ...[['Notifications', 'Notifications']].map(([label, title]) => ({
     name: `top bar: ${label}`,
     title: title as string,
     open: async (page: Page) => page.getByRole('link', { name: label, exact: true }).click(),
