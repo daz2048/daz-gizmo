@@ -3,6 +3,7 @@ import comingSoon from './comingSoon.json';
 import common from './common.json';
 import decks from './decks.json';
 import errors from './errors.json';
+import history from './history.json';
 import home from './home.json';
 import importExport from './importExport.json';
 import language from './language.json';
@@ -29,6 +30,7 @@ export const en = {
   search,
   publicDecks,
   comingSoon,
+  history,
   errors,
   language,
 };

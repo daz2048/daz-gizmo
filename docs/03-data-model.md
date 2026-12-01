@@ -35,6 +35,9 @@ where a deck is also edited, archived, renamed or deleted; archived decks have t
 
 `schedule` is the flat, JSON-friendly state of the FSRS scheduler (see [04-study-engine.md](04-study-engine.md)).
 
+Study history stores nothing of its own: sessions, trouble cards, the year calendar and insights are derived from `reviewLogs` when they are
+shown (read through the `reviewedAt` and `cardId` indexes; see [04-study-engine.md](04-study-engine.md#history)).
+
 Deleting a deck or card removes it and its `schedule` rows but **keeps its `reviewLogs`**, so the streak, heatmap and retention keep those
 days, and records a `deletions` row. A merge import then leaves out anything matching a deletion (by Gizmo id, or by id for local items),
 including every card of a deleted deck; the import dialog says how many and offers "Bring back what I deleted", which restores them under

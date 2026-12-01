@@ -1,0 +1,174 @@
+{
+  "title": "Study history",
+  "intro": "Every session you have studied in this browser, what went well and what to go over again.",
+  "tabs": {
+    "label": "History views",
+    "sessions": "Sessions",
+    "trouble": "Trouble cards"
+  },
+  "duration": {
+    "lessThanMinute": "<1 min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
+  },
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "summary_one": "{{count}} session · {{answers}} answers · {{accuracy}} correct",
+    "summary_other": "{{count}} sessions · {{answers}} answers · {{accuracy}} correct",
+    "restudy_one": "Restudy {{count}} mistake",
+    "restudy_other": "Restudy {{count}} mistakes",
+    "restudyTitle": "Mistakes from {{day}}"
+  },
+  "totals": {
+    "label": "Totals for what is shown",
+    "sessions": "Sessions",
+    "answers": "Answers",
+    "cards": "Cards",
+    "accuracy": "Correct",
+    "time": "Time studying"
+  },
+  "session": {
+    "open": "Open session from {{time}}",
+    "timeRange": "{{start}}–{{end}}",
+    "answers_one": "{{count}} answer",
+    "answers_other": "{{count}} answers",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "newCards_one": "{{count}} new",
+    "newCards_other": "{{count}} new",
+    "accuracy": "{{accuracy}} correct",
+    "toRestudy_one": "{{count}} to restudy",
+    "toRestudy_other": "{{count}} to restudy",
+    "moreDecks": "+{{count}} more",
+    "allCorrect": "All correct"
+  },
+  "filters": {
+    "label": "Filter history",
+    "deck": "Deck or folder",
+    "allDecks": "All decks",
+    "folderOption": "{{title}} (folder)",
+    "range": "Period",
+    "ranges": {
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "90": "Last 90 days",
+      "all": "All time"
+    },
+    "onlyMistakes": "Only sessions with mistakes",
+    "day": "Showing {{day}}",
+    "clearDay": "Show every day"
+  },
+  "timeline": {
+    "loading": "Loading your history…",
+    "showOlder": "Show older sessions",
+    "noMatches": "No sessions match these filters.",
+    "empty": {
+      "title": "No study sessions yet",
+      "body": "When you study, each session shows up here with how it went and the cards to go over again.",
+      "action": "Start studying"
+    }
+  },
+  "detail": {
+    "back": "Back to study history",
+    "missing": "That session is not in your history.",
+    "title": "Session on {{date}}",
+    "restudy_one": "Restudy {{count}} mistake",
+    "restudy_other": "Restudy {{count}} mistakes",
+    "restudyTitle": "Mistakes from the session on {{date}}",
+    "decks": "Decks in this session",
+    "deckLine": "{{answers}} answers · {{accuracy}} correct",
+    "answers": "Every answer, in order",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "retry": "Repeat",
+    "took": "{{seconds}} s",
+    "nextIn": "next in {{interval}}",
+    "cardHistory": "History",
+    "cardSuffix": "of card {{label}}"
+  },
+  "deleted": {
+    "deck": "Deleted deck",
+    "card": "Deleted card"
+  },
+  "kinds": {
+    "flashcard": "Flashcard",
+    "typing": "Typing",
+    "multiple_choice": "Multiple choice",
+    "true_false": "True or false",
+    "multi_select": "Select all",
+    "order_items": "Put in order",
+    "match_pairs": "Match pairs"
+  },
+  "trouble": {
+    "intro_one": "Cards you missed most in the last {{count}} day, worst first. A forgotten card you had already learned counts twice.",
+    "intro_other": "Cards you missed most in the last {{count}} days, worst first. A forgotten card you had already learned counts twice.",
+    "empty": "Nothing to worry about: no card has been missed more than once lately.",
+    "study_one": "Study this card",
+    "study_other": "Study these {{count}} cards",
+    "studyTitle": "Trouble cards",
+    "missed": "Missed {{wrong}} of {{answers}}",
+    "lapses_one": "forgotten once after learning",
+    "lapses_other": "forgotten {{count}} times after learning",
+    "lastSeen": "last seen {{date}}",
+    "recent": "Last answers, oldest first: {{marks}}",
+    "recentRight": "right",
+    "recentWrong": "wrong",
+    "fromDeck": "See trouble cards in this deck"
+  },
+  "card": {
+    "title": "Card history",
+    "loading": "Loading…",
+    "never": "You have not studied this card yet.",
+    "reviews": "Reviews",
+    "accuracy": "Correct",
+    "lapses": "Forgotten",
+    "state": "State",
+    "states": {
+      "0": "New",
+      "1": "Learning",
+      "2": "Review",
+      "3": "Relearning"
+    },
+    "due": "Next review",
+    "dueNow": "Due now",
+    "dueIn": "in {{interval}}",
+    "memory": "Remembered for about {{interval}}",
+    "chart": "How long you remember this card after each review",
+    "list": "Every review, newest first",
+    "close": "Close"
+  },
+  "calendar": {
+    "label": "Reviews per day",
+    "year": "Calendar period",
+    "lastYear": "Last 12 months",
+    "summary_one": "{{reviews}} reviews on {{count}} day",
+    "summary_other": "{{reviews}} reviews on {{count}} days",
+    "day_one": "{{date}}: {{count}} review",
+    "day_other": "{{date}}: {{count}} reviews",
+    "daySeeded": "{{date}}: a starting streak day",
+    "less": "Less",
+    "more": "More",
+    "hint": "Choose a day to see its sessions. Arrow keys move between days.",
+    "pickDay": "Choose a day"
+  },
+  "insights": {
+    "label": "Insights",
+    "none": "Insights appear here once you have studied a little more.",
+    "week": "This week: {{answers}} answers, {{accuracy}} correct, {{time}} studying.",
+    "weekUp": "Up from {{answers}} answers last week.",
+    "weekDown": "Down from {{answers}} answers last week.",
+    "weekSame": "The same as last week.",
+    "bestBand": "You get the most right in the {{band}} ({{accuracy}} correct).",
+    "bands": {
+      "night": "night",
+      "morning": "morning",
+      "afternoon": "afternoon",
+      "evening": "evening"
+    },
+    "slowestKind": "{{kind}} questions take you longest: about {{seconds}} s each.",
+    "hardestKind": "{{kind}} questions trip you up most: {{accuracy}} correct.",
+    "improvedDeck": "{{deck}} improved from {{before}} to {{after}} correct this month."
+  }
+}

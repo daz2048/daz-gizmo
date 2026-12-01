@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Button } from '../../components/Button.tsx';
+import { Button, buttonClass } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { ConfirmDialog, Dialog } from '../../components/Dialog.tsx';
 import { inputClass, SelectField } from '../../components/Field.tsx';
@@ -16,6 +16,7 @@ import type { CardRow } from '../../db/types.ts';
 import { useDebounced, useTick } from '../../lib/hooks.ts';
 import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
+import { CardHistoryDialog } from '../history/CardHistory.tsx';
 import { matchingCardIds, folderKey } from '../search/searchIndex.ts';
 import { searchPath } from '../search/searchQuery.ts';
 import { useSearchIndex } from '../search/useSearchIndex.ts';
@@ -30,10 +31,11 @@ type Dialogs =
   | { kind: 'edit'; card?: CardRow }
   | { kind: 'move'; card: CardRow }
   | { kind: 'delete'; card: CardRow }
+  | { kind: 'history'; card: CardRow }
   | null;
 
 export function DeckPage() {
-  const { t } = useTranslation('decks');
+  const { t } = useTranslation(['decks', 'history']);
   const { deckId = '' } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -107,6 +109,7 @@ export function DeckPage() {
   const open = useCallback((card: CardRow) => setDialog({ kind: 'edit', card }), []);
   const askMove = useCallback((card: CardRow) => setDialog({ kind: 'move', card }), []);
   const askDelete = useCallback((card: CardRow) => setDialog({ kind: 'delete', card }), []);
+  const showHistory = useCallback((card: CardRow) => setDialog({ kind: 'history', card }), []);
 
   if (deck === undefined || cards === undefined) return <p aria-busy="true">{t('deck.loading')}</p>;
   if (deck === null) {
@@ -159,6 +162,14 @@ export function DeckPage() {
                 )
               }
             />
+            {cards.length > 0 && (
+              <Link
+                to={`/history/trouble?deck=${encodeURIComponent(deck.id)}`}
+                className={buttonClass('ghost', 'sm')}
+              >
+                {t('history:trouble.fromDeck')}
+              </Link>
+            )}
           </div>
         </div>
         <div className="flex gap-2">
@@ -227,6 +238,7 @@ export function DeckPage() {
                 onToggleStar={toggleStar}
                 onMove={askMove}
                 onDelete={askDelete}
+                onHistory={showHistory}
               />
             ))}
           </ul>
@@ -254,6 +266,9 @@ export function DeckPage() {
         >
           <CardEditor deckId={deckId} card={dialog.card} onClose={() => setDialog(null)} />
         </Dialog>
+      )}
+      {dialog?.kind === 'history' && (
+        <CardHistoryDialog cardId={dialog.card.id} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'move' && (
         <MoveCardDialog

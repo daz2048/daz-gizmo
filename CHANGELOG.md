@@ -3,6 +3,21 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.30.0 — Study history
+
+_2026-12-01 · PR #30_
+
+- The History button in the top bar now opens your study history: every session by day, with its decks, answers, accuracy and time
+  studied. Open a session to see each answer, how long it took and when the card comes back.
+- Restudy the mistakes from a session or a whole day in one click. These are normal reviews, so they update the schedule and your streak.
+- Trouble cards lists the cards you missed most in the last 30 days, with a button to study them, and every deck links to its own list.
+- A History button on each card shows all of its reviews, when it is next due and how long you are likely to remember it.
+- A year calendar shows reviews per day; choose a day to see its sessions. Filter by deck or folder, period or sessions with mistakes.
+- Insights point out your trend against last week, the time of day you do best, the question kind that slows you down and the deck
+  that improved most, once there is enough data.
+- Everything is worked out from the answers already stored in this browser: nothing new is saved and backups are unchanged. The new
+  text is in English in the other five languages for now.
+
 ## 0.29.0 — Search finds subdecks and works from anywhere
 
 _2026-11-30 · PR #29_

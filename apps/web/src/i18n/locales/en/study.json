@@ -9,6 +9,11 @@
     "caughtUp": {
       "title": "All caught up",
       "body": "{{title}}: nothing is due and there are no new cards left for today (limit {{limit}} a day). Come back later, or raise the limit in Settings."
+    },
+    "backToHistory": "Back to study history",
+    "restudyEmpty": {
+      "title": "Nothing to restudy",
+      "body": "These cards were deleted, or this page was opened without a list of cards. Pick cards to restudy from your study history."
     }
   },
   "header": {

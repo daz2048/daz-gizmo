@@ -231,7 +231,7 @@ export const AREAS: Record<string, Area> = {
   db: {
     source: ['apps/web/src/db'],
     unit: web('db', 'persist', 'scale', 'contracts/dexie-upgrade'),
-    alsoRun: ['import-export', 'study', 'stats', 'search', 'mascots'],
+    alsoRun: ['import-export', 'study', 'stats', 'search', 'mascots', 'history'],
     e2e: ['deletion-safety', 'migration'],
   },
   'import-export': {
@@ -248,7 +248,13 @@ export const AREAS: Record<string, Area> = {
   study: {
     source: ['apps/web/src/features/study'],
     unit: web('study', 'studySession'),
+    alsoRun: ['history'],
     e2e: ['roundtrip', 'study-keyboard', 'mobile'],
+  },
+  history: {
+    source: ['apps/web/src/features/history'],
+    unit: web('history', 'historyPage'),
+    e2e: ['history', 'mobile'],
   },
   cards: {
     source: ['apps/web/src/features/cards', 'apps/web/src/features/decks'],

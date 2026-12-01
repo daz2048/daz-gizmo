@@ -78,3 +78,31 @@ both lose the 64; real reviews still count) and the seed is never written again.
 Clicking the streak chip in the top bar opens the streak dialog, laid out like Gizmo's: four Sunday-to-Saturday weeks with a flame or
 gem per day and today ringed, and "N questions to get <tier>" for today. A day's gem tier comes from its review count only (Flame 1,
 Topaz 25, Sapphire 50, Amethyst 100, Pearl 165; `streakTiers.ts`); nothing is stored and it never changes what counts as a streak day.
+
+## History
+
+The top bar's History icon opens `/history` ([B27](../backlog/done/B27-study-history.md)); `features/history` holds it. Gizmo's History lists only
+past AI Tutor chats and lessons; here everything comes from `reviewLogs`, so nothing new is stored and the `ExportBundle` is unchanged.
+
+- **Sessions are derived** (`sessions.ts`): answers sorted by `reviewedAt` split wherever two answers are more than 30 minutes apart
+  (`SESSION_GAP_MS`). A session's key is its first answer's time, used in `/history/session/<key>`. Time studying sums `durationMs` with each
+  answer capped at 5 minutes. A card counts as a mistake when its **last** answer in the session was wrong. A session belongs to the
+  day it started. Imported and older history groups the same way.
+- **Loading** reads only a window through the `reviewedAt` index (the last 30 days by default) and then just past each edge, so a
+  session cut by the window is still complete. "Show older sessions" jumps to the 30 days ending at the next older answer.
+- **Filters** live in the address: `deck` (a deck id, or `folder:<id>` for a folder with its subdecks, narrowing each session to those
+  answers), `range` (7, 30, 90 days or all), `day` (set by the year calendar) and `mistakes=1`.
+- **Restudy** ("Restudy N mistakes" per session or day, "Study these cards" for trouble cards) opens `/study/cards` with the card ids in
+  the router state. `buildCardListQueue` asks exactly those cards in that order, due or not, skipping deleted ones and ignoring the
+  new-card allowance. The answers are normal reviews: logged, rescheduled and counted for the streak.
+- **Trouble cards** (`trouble.ts`): over the last 30 days, cards with at least two answers and a miss, ranked by misses plus lapses
+  (Again on a learned card), then a lower success rate, then a slower median time; the top 20. Also reachable from a deck's page.
+- **Card history**: a History button on each card in a deck, session or trouble list shows every review, the card's state and next
+  review, how long it is remembered (FSRS stability) and stability after each review as a small chart.
+- **Year calendar**: reviews per day for the last 12 months or a chosen year, with starting streak days in amber; arrow keys move
+  between days and choosing one filters the timeline to it. On a touch screen the squares are too small to tap, so they are a picture and
+  a date field chooses the day.
+- **Insights** (`insights.ts`) over the last 90 days, each hidden until there is enough data: this week against last week (at
+  least 20 answers), the part of the day with the best accuracy (at least two parts with 30 answers each), the slowest and the
+  most-missed question kind (at least two kinds with 10 answers each), and the deck whose accuracy rose most this month against the
+  month before (10 answers each, a rise of at least 5 points).

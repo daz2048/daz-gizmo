@@ -4,6 +4,7 @@ import { listDecks } from '../../db/repositories/decks.ts';
 import { listFolders } from '../../db/repositories/folders.ts';
 import {
   countIntroducedSince,
+  getSchedules,
   listDueSchedules,
   listIntroducedSchedules,
 } from '../../db/repositories/schedule.ts';
@@ -99,11 +100,10 @@ export async function loadQueueInputs(
   return { inputs: { due, unseen, introducedToday }, cardsByDeck };
 }
 
-export async function buildStudyQueue(db: AppDb, opts: BuildQueueOptions): Promise<StudyQueue> {
-  const { inputs, cardsByDeck } = await loadQueueInputs(db, opts);
+function withPools(selection: QueueSelection, cardsByDeck: Map<string, CardRow[]>): StudyQueue {
   const pools = new Map<string, string[]>();
   return {
-    ...selectQueue(inputs, opts.newPerDay),
+    ...selection,
     poolFor(deckId) {
       let pool = pools.get(deckId);
       if (!pool) {
@@ -113,4 +113,32 @@ export async function buildStudyQueue(db: AppDb, opts: BuildQueueOptions): Promi
       return pool;
     },
   };
+}
+
+export async function buildStudyQueue(db: AppDb, opts: BuildQueueOptions): Promise<StudyQueue> {
+  const { inputs, cardsByDeck } = await loadQueueInputs(db, opts);
+  return withPools(selectQueue(inputs, opts.newPerDay), cardsByDeck);
+}
+
+/**
+ * Exactly these cards, in this order, whether due or not (restudying mistakes from history). Answers are normal
+ * reviews: they are logged and rescheduled. Cards deleted since are skipped; the new-card allowance does not apply.
+ */
+export async function buildCardListQueue(
+  db: AppDb,
+  cardIds: readonly string[],
+): Promise<StudyQueue> {
+  const ids = [...new Set(cardIds)];
+  const cards = (await db.cards.bulkGet(ids)).filter((c) => c !== undefined);
+  const schedules = await getSchedules(
+    db,
+    cards.map((c) => c.id),
+  );
+  const items: QueueItem[] = cards.map((card) => ({ card, schedule: schedules.get(card.id) }));
+  const deckIds = [...new Set(cards.map((c) => c.deckId))];
+  const cardsByDeck = new Map<string, CardRow[]>(deckIds.map((id) => [id, []]));
+  for (const card of await db.cards.where('deckId').anyOf(deckIds).toArray())
+    cardsByDeck.get(card.deckId)?.push(card);
+  const unseen = items.filter((i) => !i.schedule || i.schedule.state === 0).length;
+  return withPools({ items, dueCount: items.length - unseen, newCount: unseen }, cardsByDeck);
 }

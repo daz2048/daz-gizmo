@@ -24,6 +24,8 @@ export interface CardListItemProps {
   onToggleStar: (card: CardRow) => void;
   onMove: (card: CardRow) => void;
   onDelete: (card: CardRow) => void;
+  /** Shows the card's review history; the button is hidden without it. */
+  onHistory?: (card: CardRow) => void;
 }
 
 export const CardListItem = memo(function CardListItem({
@@ -35,6 +37,7 @@ export const CardListItem = memo(function CardListItem({
   onToggleStar,
   onMove,
   onDelete,
+  onHistory,
 }: CardListItemProps) {
   const { t } = useTranslation('cards');
   const face = cardFace(card);
@@ -79,6 +82,12 @@ export const CardListItem = memo(function CardListItem({
           {editable ? t('list.edit') : t('list.view')}
           <span className="sr-only"> {t('list.cardSuffix', { label })}</span>
         </Button>
+        {onHistory && (
+          <Button size="sm" variant="ghost" onClick={() => onHistory(card)}>
+            {t('list.history')}
+            <span className="sr-only"> {t('list.cardSuffix', { label })}</span>
+          </Button>
+        )}
         <Button size="sm" variant="ghost" onClick={() => onMove(card)}>
           {t('list.move')}
           <span className="sr-only"> {t('list.cardSuffix', { label })}</span>
