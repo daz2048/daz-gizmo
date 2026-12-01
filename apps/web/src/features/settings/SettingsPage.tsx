@@ -42,6 +42,8 @@ import {
 } from './studySettings.ts';
 import { VersionLink } from '../releases/ReleaseNotesPage.tsx';
 import { loadStreakSeed, resetStreakSeed } from '../stats/streakSeed.ts';
+import { useGemsEnabled } from '../gems/hooks.ts';
+import { setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import type { QuestionMode } from '@julia-studyfox/core';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -408,6 +410,7 @@ function StudySection() {
         </div>
       </form>
       <StreakReset />
+      <GemsSwitch />
     </Section>
   );
 }
@@ -446,6 +449,29 @@ function StreakReset() {
           {t('streak.dialogBody', { count: days })}
         </ConfirmDialog>
       )}
+    </div>
+  );
+}
+
+function GemsSwitch() {
+  const { t } = useTranslation('settings');
+  const db = useDb();
+  const stored = useGemsEnabled();
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const enabled = chosen ?? stored;
+  if (enabled === undefined) return null;
+  return (
+    <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+      <h3 className="mb-1 font-semibold">{t('gems.title')}</h3>
+      <CheckboxField
+        label={t('gems.show')}
+        hint={t('gems.help')}
+        checked={enabled}
+        onChange={(e) => {
+          setChosen(e.target.checked);
+          void setSetting(db, SETTING_KEYS.gemsEnabled, e.target.checked);
+        }}
+      />
     </div>
   );
 }

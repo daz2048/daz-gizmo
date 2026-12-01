@@ -5,6 +5,7 @@ import type {
   DeckRow,
   DeletionRow,
   FolderRow,
+  GemLedgerRow,
   ImportRunRow,
   MascotRow,
   MediaRow,
@@ -24,6 +25,7 @@ export class AppDb extends Dexie {
   media!: Table<MediaRow, string>;
   deletions!: Table<DeletionRow, [DeletionRow['kind'], string]>;
   mascots!: Table<MascotRow, string>;
+  gemLedger!: Table<GemLedgerRow, string>;
   settings!: Table<SettingRow, string>;
   importRuns!: Table<ImportRunRow, string>;
 
@@ -43,6 +45,7 @@ export class AppDb extends Dexie {
       this.media,
       this.deletions,
       this.mascots,
+      this.gemLedger,
     ];
   }
 

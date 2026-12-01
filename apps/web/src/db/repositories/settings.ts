@@ -23,4 +23,5 @@ export const SETTING_KEYS = {
   desiredRetention: 'study.desiredRetention',
   mascot: 'appearance.mascot',
   streakSeed: 'streak.seed',
+  gemsEnabled: 'gems.enabled',
 } as const;

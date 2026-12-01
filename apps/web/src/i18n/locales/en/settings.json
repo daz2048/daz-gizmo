@@ -159,8 +159,14 @@
       "slate": "Slate",
       "midnight": "Midnight",
       "forest": "Forest",
-      "plum": "Plum"
-    }
+      "plum": "Plum",
+      "sunset": "Sunset",
+      "lavender": "Lavender",
+      "aurora": "Aurora",
+      "ember": "Ember"
+    },
+    "locked_one": "{{name}}: locked, unlock for {{count}} gem",
+    "locked_other": "{{name}}: locked, unlock for {{count}} gems"
   },
   "background": {
     "legend": "Background",
@@ -239,5 +245,10 @@
   },
   "about": {
     "title": "About"
+  },
+  "gems": {
+    "title": "Gems",
+    "show": "Show gems, quests and hints",
+    "help": "When off, gems are still counted, so nothing is lost if you turn them back on. Streak freezes keep working."
   }
 }

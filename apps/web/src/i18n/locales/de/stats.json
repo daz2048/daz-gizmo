@@ -30,6 +30,19 @@
       "sapphire": "Saphir",
       "amethyst": "Amethyst",
       "pearl": "Perle"
-    }
+    },
+    "dayFrozen": "{{day}}: durch Serienschutz gehalten",
+    "dayRepaired": "{{day}}: durch eine Serienreparatur gehalten",
+    "repairDay": "{{day}} reparieren",
+    "repairTitle": "Verpassten Tag reparieren",
+    "repairConfirm_one": "Eine Serienreparatur nutzen, damit {{day}} wieder zählt? Du hast {{count}}.",
+    "repairConfirm_other": "Eine Serienreparatur nutzen, damit {{day}} wieder zählt? Du hast {{count}}.",
+    "repair": "Reparieren",
+    "cancel": "Abbrechen",
+    "repaired": "{{day}} zählt wieder für deine Serie",
+    "repairFailed": "Dieser Tag kann nicht repariert werden",
+    "protection": "Serienschutz: {{freezes}} · Serienreparaturen: {{repairs}}.",
+    "repairHelp": "Tippe auf einen verpassten Tag, um ihn zu reparieren.",
+    "getMore": "Mehr holen"
   }
 }

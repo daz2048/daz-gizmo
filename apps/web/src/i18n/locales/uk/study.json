@@ -77,7 +77,11 @@
     "scoreOrder": "На правильному місці: {{right}} з {{total}}",
     "scoreMatch": "Зіставлені пари: {{right}} з {{total}}",
     "nextReview": "Наступне повторення через {{interval}}",
-    "continue": "Далі"
+    "continue": "Далі",
+    "gemEarned_one": "+{{count}} самоцвіт",
+    "gemEarned_few": "+{{count}} самоцвіти",
+    "gemEarned_many": "+{{count}} самоцвітів",
+    "gemEarned_other": "+{{count}} самоцвіту"
   },
   "summary": {
     "ended": "Сесію завершено",
@@ -90,5 +94,16 @@
     "nextReview": "Наступне повторення: {{date}} (через {{interval}})",
     "studyMore": "Вчитися далі",
     "undoLast": "Скасувати останню відповідь"
+  },
+  "hint": {
+    "button_one": "Підказка (залишилося: {{count}})",
+    "button_few": "Підказка (залишилося: {{count}})",
+    "button_many": "Підказка (залишилося: {{count}})",
+    "button_other": "Підказка (залишилося: {{count}})",
+    "none": "Підказок не залишилося. Отримайте більше на сторінці Самоцвіти.",
+    "startsWith": "Починається з «{{text}}»",
+    "ruledOut": "(відкинуто підказкою)",
+    "position": "Позиція {{number}}:",
+    "matches": "Відповідає: {{right}}"
   }
 }

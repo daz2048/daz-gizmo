@@ -56,5 +56,7 @@ export const ReviewLogSchema = z.object({
   questionKind: QuestionKindSchema,
   correct: z.boolean(),
   durationMs: z.number().int().nonnegative(),
+  /** Set when a hint was used before answering; such an answer earns no gem. */
+  hinted: z.boolean().optional(),
 });
 export type ReviewLog = z.infer<typeof ReviewLogSchema>;

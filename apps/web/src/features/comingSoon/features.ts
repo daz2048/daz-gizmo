@@ -10,7 +10,6 @@ export const COMING_SOON = {
   social: 'titles.social',
   'study-groups': 'titles.studyGroups',
   classmates: 'titles.classmates',
-  gems: 'titles.gems',
   streak: 'titles.streak',
   notifications: 'titles.notifications',
   'add-material': 'titles.addMaterial',

@@ -34,6 +34,20 @@
       "sapphire": "Zafiro",
       "amethyst": "Amatista",
       "pearl": "Perla"
-    }
+    },
+    "dayFrozen": "{{day}}: salvado por un protector de racha",
+    "dayRepaired": "{{day}}: salvado por una reparación de racha",
+    "repairDay": "Reparar {{day}}",
+    "repairTitle": "Reparar un día perdido",
+    "repairConfirm_one": "¿Usar una reparación para que {{day}} vuelva a contar? Tienes {{count}}.",
+    "repairConfirm_many": "¿Usar una reparación para que {{day}} vuelva a contar? Tienes {{count}}.",
+    "repairConfirm_other": "¿Usar una reparación para que {{day}} vuelva a contar? Tienes {{count}}.",
+    "repair": "Reparar",
+    "cancel": "Cancelar",
+    "repaired": "{{day}} vuelve a contar para tu racha",
+    "repairFailed": "Ese día no se puede reparar",
+    "protection": "Protectores de racha: {{freezes}} · Reparaciones de racha: {{repairs}}.",
+    "repairHelp": "Toca un día perdido para repararlo.",
+    "getMore": "Conseguir más"
   }
 }

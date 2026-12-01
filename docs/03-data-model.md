@@ -14,13 +14,14 @@ cards        { id, deckId, type, position, content, starred, createdAt, updatedA
 schedule     { cardId (pk), due, state, stability, stabilityFast, difficulty, scheduledDays,
                learningStep, reps, lapses, lastReview }                                       // idx: due, state, [state+due]
 reviewLogs   { id, cardId, deckId, rating(1-4), state, reviewedAt, due, scheduledDays,
-               stability, difficulty, questionKind, correct, durationMs }                     // idx: cardId, reviewedAt, deckId
+               stability, difficulty, questionKind, correct, durationMs, hinted? }            // idx: cardId, reviewedAt, deckId
                                                                                               // questionKind: flashcard | typing | multiple_choice | true_false |
                                                                                               //   multi_select | order_items | match_pairs
 media        { id (= sha256), mime, size, blob, sourceUrl? }                                  // images as Blobs
 deletions    { kind: 'deck'|'card', id, gizmoId?, deletedAt }                                 // pk [kind+id]; Dexie version 2
 mascots      { id (= media sha256), name, mime, width, height, animated, addedAt }            // uploaded home-page mascots; Dexie version 3
-settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, streak.seed (local), ...
+gemLedger    { id, at, kind: 'grant'|'purchase'|'use'|'chest', gems, item?, qty?, day?, cardId? } // idx: at, kind; Dexie version 4
+settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, streak.seed, gems.enabled (local), ...
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
 notes        { id, deckId?, title, md, createdAt, updatedAt }                                 // Phase 2/3, only if the data shows usage
 ```
@@ -64,12 +65,12 @@ is not a highlight.
 > The exact mapping from Gizmo's real payload is finalised after recon (ADR 0003). The normaliser maps whatever Gizmo returns to
 > `Rich`; anything unmappable is listed in the report and kept in `data/raw/`, never silently dropped.
 
-## `ExportBundle v6` (the contract between exporter and app)
+## `ExportBundle v7` (the contract between exporter and app)
 
 ```jsonc
 {
   "schema": "daz-gizmo/bundle",
-  "version": 6,
+  "version": 7,
   "exportedAt": 1764417600000,
   "source": "gizmo", // or "app-backup"
   "folders": [],
@@ -80,6 +81,7 @@ is not a highlight.
   "reviewLogs": [], // optional; empty when Gizmo progress is not obtainable
   "deletions": [], // { kind: "deck" | "card", id, gizmoId?, deletedAt }; empty in Gizmo exports
   "mascots": [], // { id: sha256, name, mime, width, height, animated, addedAt }; bytes in media[]; backups only
+  "gemLedger": [], // { id, at, kind, gems, item?, qty?, day?, cardId? }; backups only
   "settings": {
     "study": { "newPerDay": 20, "questionMode": "flashcard", "desiredRetention": 0.9 },
     "appearance": { "mascot": "builtin:owl" }, // or "upload:<sha256>"
@@ -108,6 +110,11 @@ images are not, since nothing else could bring them back. Any import adds mascot
 `settings.appearance.mascot`, and only when that mascot exists after the restore. Deleting a mascot keeps its `media` row if a card
 shows the same picture.
 
+`gemLedger` stores grants, purchases, used hints, streak freezes and repairs, and chest results; earned gems are recomputed from
+`reviewLogs`, so backups never carry a balance that could drift. A restore replaces the ledger; a merge adds only entries with new ids,
+so importing the same backup twice never grants value twice. Older backups restore with an empty ledger and receive the one-time starting
+grant on next start. `reviewLogs[].hinted` records an answer given after a hint.
+
 Appearance is **not** in the bundle. Light/dark (`julia-studyfox.theme`), palettes, background, scenery and the live-weather switch
 (`julia-studyfox.appearance`), and the chosen place with the last weather answer (`julia-studyfox.weather`) are device preferences in `localStorage`: they are
 needed before the first paint, a restore must not change how this device looks, and a place must never be written into backups that are committed to git.
@@ -122,8 +129,9 @@ Version history (a change to the contract needs a bump and a migration in `parse
 | 4       | `deletions` section; review logs of a deleted card are valid. v1 to v3 bundles are upgraded on parse (`deletions` defaults to empty)                  |
 | 5       | `mascots` section and `settings.appearance.mascot`. Every mascot must be listed in `media`. v1 to v4 bundles are upgraded on parse (`mascots` empty)  |
 | 6       | Optional `decks[].position`, so folders and decks share Gizmo's order inside their parent. v1 to v5 bundles are upgraded on parse; no data changes    |
+| 7       | `gemLedger` section and optional `reviewLogs[].hinted`. v1 to v6 bundles are upgraded on parse (`gemLedger` empty)                                    |
 
-Files written before a bump (v1 to v5 backups and exports) stay importable. Everything written now is v6, so an older build of the app
+Files written before a bump (v1 to v6 backups and exports) stay importable. Everything written now is v7, so an older build of the app
 cannot read a new backup.
 
 ## Importing from other formats

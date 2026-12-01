@@ -1,0 +1,105 @@
+{
+  "title": "Gemas",
+  "balance_one": "{{count}} gema",
+  "balance_many": "{{count}} de gemas",
+  "balance_other": "{{count}} gemas",
+  "intro": "Gana gemas estudiando y gástalas en proteger tu racha, en pistas y en nuevos estilos. Todo se queda en este dispositivo; las gemas nunca se compran con dinero.",
+  "off": "Las gemas están desactivadas.",
+  "offLink": "Actívalas en Ajustes",
+  "quests": {
+    "title": "Misiones",
+    "period": {
+      "daily": "Hoy",
+      "weekly": "Esta semana",
+      "milestone": "Racha"
+    },
+    "names": {
+      "answers_one": "Responde {{count}} pregunta hoy",
+      "answers_many": "Responde {{count}} de preguntas hoy",
+      "answers_other": "Responde {{count}} preguntas hoy",
+      "firstTryRun_one": "Acierta {{count}} seguida a la primera",
+      "firstTryRun_many": "Acierta {{count}} de seguidas a la primera",
+      "firstTryRun_other": "Acierta {{count}} seguidas a la primera",
+      "decks_one": "Estudia {{count}} mazo hoy",
+      "decks_many": "Estudia {{count}} de mazos hoy",
+      "decks_other": "Estudia {{count}} mazos hoy",
+      "studyDays_one": "Estudia {{count}} día esta semana",
+      "studyDays_many": "Estudia {{count}} de días esta semana",
+      "studyDays_other": "Estudia {{count}} días esta semana",
+      "streak_one": "Llega a una racha de {{count}} día",
+      "streak_many": "Llega a una racha de {{count}} de días",
+      "streak_other": "Llega a una racha de {{count}} días"
+    },
+    "reward_one": "Recompensa: {{count}} gema",
+    "reward_many": "Recompensa: {{count}} de gemas",
+    "reward_other": "Recompensa: {{count}} gemas",
+    "progress": "{{progress}}/{{target}}",
+    "done": "Hecho"
+  },
+  "powerUps": {
+    "title": "Potenciadores",
+    "freeze": {
+      "name": "Protectores de racha",
+      "help": "Se usan solos para mantener tu racha cuando te saltas un día, pero solo si tienes suficientes para cada día perdido."
+    },
+    "repair": {
+      "name": "Reparaciones de racha",
+      "help": "Toca un día perdido en el calendario de la racha para que vuelva a contar."
+    },
+    "hint": {
+      "name": "Pistas",
+      "help": "En una sesión, descarta una opción incorrecta o muestra las primeras letras. Una respuesta tras una pista no da gemas."
+    },
+    "owned": "Tienes: {{count}}",
+    "buy_one": "Comprar ×{{qty}} {{name}} por {{count}} gema",
+    "buy_many": "Comprar ×{{qty}} {{name}} por {{count}} de gemas",
+    "buy_other": "Comprar ×{{qty}} {{name}} por {{count}} gemas"
+  },
+  "chest": {
+    "title": "Cofre misterioso",
+    "help": "Un premio al azar: potenciadores, gemas o un estilo que aún no tienes.",
+    "open_one": "Abrir un cofre misterioso por {{count}} gema",
+    "open_many": "Abrir un cofre misterioso por {{count}} de gemas",
+    "open_other": "Abrir un cofre misterioso por {{count}} gemas",
+    "won": "Has encontrado…",
+    "close": "¡Genial!",
+    "prize": {
+      "gems_one": "{{count}} gema",
+      "gems_many": "{{count}} de gemas",
+      "gems_other": "{{count}} gemas",
+      "powerUp": "×{{qty}} {{name}}",
+      "look": "Un estilo nuevo: {{name}}"
+    }
+  },
+  "looks": {
+    "title": "Estilos",
+    "help": "Paletas de colores para Ajustes → Apariencia. Todo lo que ya tenías sigue siendo gratis.",
+    "mode": {
+      "light": "Paleta clara",
+      "dark": "Paleta oscura"
+    },
+    "owned": "Tuya: elígela en Ajustes",
+    "buy_one": "Comprar {{name}} por {{count}} gema",
+    "buy_many": "Comprar {{name}} por {{count}} de gemas",
+    "buy_other": "Comprar {{name}} por {{count}} gemas"
+  },
+  "earn": {
+    "title": "Cómo ganas gemas",
+    "answer": "1 gema por cada pregunta que aciertas a la primera en el día. Las tarjetas que calificas tú y las respuestas tras una pista no dan ninguna.",
+    "tiers": "Gemas extra la primera vez que un día llega a Topacio (+{{topaz}}), Zafiro (+{{sapphire}}), Amatista (+{{amethyst}}) y Perla (+{{pearl}}).",
+    "quests": "Las recompensas de las misiones, que se pagan en cuanto terminas una.",
+    "summary": "Ganadas hasta ahora: {{answers}} por respuestas, {{tiers}} por niveles del día y {{quests}} por misiones."
+  },
+  "confirm": {
+    "title": "¿Gastar gemas?",
+    "body_one": "¿Gastar {{count}} gema en {{what}}?",
+    "body_many": "¿Gastar {{count}} de gemas en {{what}}?",
+    "body_other": "¿Gastar {{count}} gemas en {{what}}?",
+    "ok": "Gastar"
+  },
+  "toast": {
+    "bought": "Comprado: {{what}}",
+    "short": "Aún no tienes suficientes gemas",
+    "failed": "No ha funcionado. Inténtalo de nuevo."
+  }
+}

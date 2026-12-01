@@ -38,6 +38,21 @@
       "sapphire": "Szafir",
       "amethyst": "Ametyst",
       "pearl": "Perła"
-    }
+    },
+    "dayFrozen": "{{day}}: zachowany dzięki zamrożeniu serii",
+    "dayRepaired": "{{day}}: zachowany dzięki naprawie serii",
+    "repairDay": "Napraw {{day}}",
+    "repairTitle": "Napraw opuszczony dzień",
+    "repairConfirm_one": "Użyć naprawy serii, aby {{day}} znowu się liczył? Masz: {{count}}.",
+    "repairConfirm_few": "Użyć naprawy serii, aby {{day}} znowu się liczył? Masz: {{count}}.",
+    "repairConfirm_many": "Użyć naprawy serii, aby {{day}} znowu się liczył? Masz: {{count}}.",
+    "repairConfirm_other": "Użyć naprawy serii, aby {{day}} znowu się liczył? Masz: {{count}}.",
+    "repair": "Napraw",
+    "cancel": "Anuluj",
+    "repaired": "{{day}} znowu liczy się do Twojej serii",
+    "repairFailed": "Tego dnia nie można naprawić",
+    "protection": "Zamrożenia serii: {{freezes}} · Naprawy serii: {{repairs}}.",
+    "repairHelp": "Dotknij opuszczonego dnia, aby go naprawić.",
+    "getMore": "Zdobądź więcej"
   }
 }

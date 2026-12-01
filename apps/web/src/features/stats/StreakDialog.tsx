@@ -1,9 +1,15 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { useDb } from '../../components/DbContext.tsx';
+import { useToast } from '../../components/Toast.tsx';
 import { Button } from '../../components/Button.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { FlameIcon, StreakGemIcon } from '../../components/icons.tsx';
 import { currentLocale } from '../../i18n/index.ts';
 import type { HomeStats, StreakDay } from './stats.ts';
+import { useGemsEnabled, useLedger } from '../gems/hooks.ts';
+import { repairDay } from '../gems/wallet.ts';
 import { dayTier, tierProgress } from './streakTiers.ts';
 
 const RING_RADIUS = 26;
@@ -17,12 +23,33 @@ function weekdayLabels(): string[] {
   return Array.from({ length: 7 }, (_, i) => format.format(Date.UTC(2026, 10, 29 + i)));
 }
 
-function DayCell({ day }: { day: StreakDay }) {
+const missed = (day: StreakDay) =>
+  !day.future && !day.today && day.count === 0 && !day.seeded && !day.protection;
+
+function DayCell({ day, onRepair }: { day: StreakDay; onRepair?: (day: string) => void }) {
   const { t } = useTranslation('stats');
   const tier = dayTier(day.count);
   const label = day.seeded
     ? t('streak.daySeeded', { day: day.day })
-    : t('dayReviews', { day: day.day, count: day.count });
+    : day.protection === 'freeze'
+      ? t('streak.dayFrozen', { day: day.day })
+      : day.protection === 'repair'
+        ? t('streak.dayRepaired', { day: day.day })
+        : t('dayReviews', { day: day.day, count: day.count });
+  if (onRepair && missed(day)) {
+    return (
+      <button
+        type="button"
+        aria-label={t('streak.repairDay', { day: day.day })}
+        title={t('streak.repairDay', { day: day.day })}
+        onClick={() => onRepair(day.day)}
+        className="grid size-10 place-items-center rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900"
+        data-testid="repair-day"
+      >
+        <span className="size-3 rounded-full bg-slate-300 ring-2 ring-indigo-300 dark:bg-slate-700" />
+      </button>
+    );
+  }
   let content;
   if (day.future) {
     content = (
@@ -32,6 +59,12 @@ function DayCell({ day }: { day: StreakDay }) {
     );
   } else if (day.seeded) {
     content = <FlameIcon size={32} />;
+  } else if (day.protection) {
+    content = (
+      <span aria-hidden="true" className="text-2xl leading-none">
+        {day.protection === 'freeze' ? '❄️' : '🔧'}
+      </span>
+    );
   } else if (tier) {
     content = <StreakGemIcon tier={tier} size={32} />;
   } else {
@@ -51,6 +84,18 @@ function DayCell({ day }: { day: StreakDay }) {
 
 export function StreakDialog({ stats, onClose }: { stats: HomeStats; onClose: () => void }) {
   const { t } = useTranslation('stats');
+  const db = useDb();
+  const toast = useToast();
+  const gemsOn = useGemsEnabled() === true;
+  const ledger = useLedger();
+  const [repairing, setRepairing] = useState<string | null>(null);
+  const repairs = ledger?.inventory.repair ?? 0;
+  const onRepair = gemsOn && repairs > 0 ? setRepairing : undefined;
+  const confirmRepair = async (day: string) => {
+    setRepairing(null);
+    const ok = await repairDay(db, day, Date.now());
+    toast(ok ? t('streak.repaired', { day }) : t('streak.repairFailed'), ok ? 'success' : 'error');
+  };
   const progress = tierProgress(stats.reviewsToday);
   const weeks = Array.from({ length: stats.calendar.length / 7 }, (_, i) =>
     stats.calendar.slice(i * 7, i * 7 + 7),
@@ -132,7 +177,7 @@ export function StreakDialog({ stats, onClose }: { stats: HomeStats; onClose: ()
             className="flex items-center justify-between rounded-full bg-indigo-50 px-3 py-1.5 dark:bg-indigo-950"
           >
             {week.map((day) => (
-              <DayCell key={day.day} day={day} />
+              <DayCell key={day.day} day={day} onRepair={onRepair} />
             ))}
           </div>
         ))}
@@ -146,10 +191,43 @@ export function StreakDialog({ stats, onClose }: { stats: HomeStats; onClose: ()
         </div>
         <div className="flex items-center justify-between px-3 py-1.5">
           {current.map((day) => (
-            <DayCell key={day.day} day={day} />
+            <DayCell key={day.day} day={day} onRepair={onRepair} />
           ))}
         </div>
       </div>
+      {repairing && (
+        <div
+          role="group"
+          aria-label={t('streak.repairTitle')}
+          className="flex flex-wrap items-center gap-2 rounded-xl bg-indigo-50 p-3 dark:bg-indigo-950"
+        >
+          <p className="flex-1 text-sm">
+            {t('streak.repairConfirm', { day: repairing, count: repairs })}
+          </p>
+          <Button size="sm" variant="primary" onClick={() => void confirmRepair(repairing)}>
+            {t('streak.repair')}
+          </Button>
+          <Button size="sm" onClick={() => setRepairing(null)}>
+            {t('streak.cancel')}
+          </Button>
+        </div>
+      )}
+      {gemsOn && ledger && (
+        <p className="text-sm text-slate-600 dark:text-slate-400" data-testid="streak-protection">
+          {t('streak.protection', {
+            freezes: ledger.inventory.freeze,
+            repairs,
+          })}{' '}
+          {repairs > 0 && stats.calendar.some(missed) && t('streak.repairHelp')}{' '}
+          <Link
+            to="/gems"
+            onClick={onClose}
+            className="font-semibold text-indigo-700 underline dark:text-indigo-300"
+          >
+            {t('streak.getMore')}
+          </Link>
+        </p>
+      )}
     </Dialog>
   );
 }

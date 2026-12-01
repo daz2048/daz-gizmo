@@ -77,7 +77,10 @@
     "scoreOrder": "Bien placés : {{right}} sur {{total}}",
     "scoreMatch": "Paires associées : {{right}} sur {{total}}",
     "nextReview": "Prochaine révision dans {{interval}}",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "gemEarned_one": "+{{count}} gemme",
+    "gemEarned_many": "+{{count}} de gemmes",
+    "gemEarned_other": "+{{count}} gemmes"
   },
   "summary": {
     "ended": "Session terminée",
@@ -90,5 +93,15 @@
     "nextReview": "Prochaine révision : {{date}} (dans {{interval}})",
     "studyMore": "Étudier encore",
     "undoLast": "Annuler la dernière réponse"
+  },
+  "hint": {
+    "button_one": "Indice ({{count}} restant)",
+    "button_many": "Indice ({{count}} de restants)",
+    "button_other": "Indice ({{count}} restants)",
+    "none": "Plus d’indices. Obtenez-en d’autres sur la page Gemmes.",
+    "startsWith": "Commence par « {{text}} »",
+    "ruledOut": "(écartée par un indice)",
+    "position": "Position {{number}} :",
+    "matches": "Correspond à : {{right}}"
   }
 }

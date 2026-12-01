@@ -1,0 +1,99 @@
+{
+  "schema": "daz-gizmo/bundle",
+  "version": 6,
+  "exportedAt": 1767225600000,
+  "source": "gizmo",
+  "folders": [
+    {
+      "id": "f1",
+      "name": "Synthetic",
+      "position": 0,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000
+    }
+  ],
+  "decks": [
+    {
+      "id": "d1",
+      "folderId": "f1",
+      "title": "Synthetic deck",
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "position": 0
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "deckId": "d1",
+      "type": "qa",
+      "position": 0,
+      "starred": false,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "content": {
+        "question": {
+          "md": "What is the ==synthetic== word?"
+        },
+        "answer": {
+          "md": "Made up"
+        }
+      }
+    },
+    {
+      "id": "c2",
+      "deckId": "d1",
+      "type": "fill_blanks",
+      "position": 1,
+      "starred": true,
+      "createdAt": 1767225600000,
+      "updatedAt": 1767225600000,
+      "content": {
+        "text": {
+          "md": "A ==synthetic== blank"
+        }
+      }
+    }
+  ],
+  "media": [],
+  "schedule": [
+    {
+      "cardId": "c1",
+      "due": 1767484800000,
+      "state": 2,
+      "stability": 3.1,
+      "difficulty": 5.2,
+      "scheduledDays": 3,
+      "learningStep": 0,
+      "reps": 2,
+      "lapses": 0,
+      "lastReview": 1767225600000
+    }
+  ],
+  "reviewLogs": [
+    {
+      "id": "r1",
+      "cardId": "c1",
+      "deckId": "d1",
+      "rating": 3,
+      "state": 2,
+      "reviewedAt": 1767225600000,
+      "due": 1767484800000,
+      "scheduledDays": 3,
+      "stability": 3.1,
+      "difficulty": 5.2,
+      "questionKind": "flashcard",
+      "correct": true,
+      "durationMs": 1200
+    }
+  ],
+  "settings": {
+    "study": {
+      "newPerDay": 7,
+      "questionMode": "typing",
+      "desiredRetention": 0.92
+    }
+  },
+  "deletions": [],
+  "mascots": []
+}

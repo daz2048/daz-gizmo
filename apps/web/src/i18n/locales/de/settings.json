@@ -141,5 +141,20 @@
     "dialogBody": "Die {{count}} Starttage werden aus deiner Serie und deiner besten Serie entfernt. Tage, an denen du in dieser App gelernt hast, zählen weiterhin. Das lässt sich nicht rückgängig machen.",
     "confirm": "Serie zurücksetzen",
     "done": "Serie auf 0 zurückgesetzt."
+  },
+  "palette": {
+    "names": {
+      "sunset": "Sonnenuntergang",
+      "lavender": "Lavendel",
+      "aurora": "Polarlicht",
+      "ember": "Glut"
+    },
+    "locked_one": "{{name}}: gesperrt, für {{count}} Edelstein freischalten",
+    "locked_other": "{{name}}: gesperrt, für {{count}} Edelsteine freischalten"
+  },
+  "gems": {
+    "title": "Edelsteine",
+    "show": "Edelsteine, Aufgaben und Tipps anzeigen",
+    "help": "Ausgeschaltet werden Edelsteine trotzdem gezählt, du verlierst also nichts, wenn du sie wieder einschaltest. Der Serienschutz funktioniert weiter."
   }
 }

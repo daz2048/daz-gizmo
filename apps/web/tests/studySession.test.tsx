@@ -13,6 +13,7 @@ import { buildStudyQueue } from '../src/features/study/queue.ts';
 import { StudySession } from '../src/features/study/StudySession.tsx';
 import type { StudySettings } from '../src/features/settings/studySettings.ts';
 import { judge } from '../src/features/study/QuestionPanel.tsx';
+import { ensureGemSeed } from '../src/features/gems/wallet.ts';
 import { freshDb, NOW } from './helpers.ts';
 import { renderWithApp } from './render.tsx';
 
@@ -154,6 +155,30 @@ describe('StudySession typing flow', () => {
     fireEvent.keyDown(input, { key: 'z', ctrlKey: true });
     await waitFor(async () => expect(await db.reviewLogs.count()).toBe(0));
     expect(progress()).toMatch(/^0 of 2/);
+  });
+});
+
+describe('StudySession gems and hints', () => {
+  it('earns a gem for a right first try; a hint shows letters, is used up and earns none', async () => {
+    const db = freshDb();
+    await ensureGemSeed(db, NOW);
+    await db.gemLedger.add({ id: 'h', at: NOW, kind: 'purchase', gems: -75, item: 'hint', qty: 5 });
+    await startSession('typing', db);
+    fireEvent.change(screen.getByLabelText('Fill in the blank'), {
+      target: { value: 'mitochondria' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    expect((await screen.findByTestId('gem-earned')).textContent).toBe('+1 gem');
+    press('Enter');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Hint (5 left)' }));
+    expect((await screen.findByTestId('typing-hint')).textContent).toBe('Starts with “n”');
+    await screen.findByRole('button', { name: 'Hint (4 left)' });
+    fireEvent.change(screen.getByLabelText('Fill in the blank'), { target: { value: 'nucleus' } });
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    expect((await screen.findByTestId('feedback')).textContent).toMatch(/Correct/);
+    expect(screen.queryByTestId('gem-earned')).toBeNull();
+    expect((await db.reviewLogs.toArray()).filter((l) => l.hinted)).toHaveLength(1);
   });
 });
 

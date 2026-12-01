@@ -77,7 +77,11 @@
     "scoreOrder": "Na właściwym miejscu: {{right}} z {{total}}",
     "scoreMatch": "Dopasowane pary: {{right}} z {{total}}",
     "nextReview": "Następna powtórka za {{interval}}",
-    "continue": "Dalej"
+    "continue": "Dalej",
+    "gemEarned_one": "+{{count}} klejnot",
+    "gemEarned_few": "+{{count}} klejnoty",
+    "gemEarned_many": "+{{count}} klejnotów",
+    "gemEarned_other": "+{{count}} klejnotu"
   },
   "summary": {
     "ended": "Sesja zakończona",
@@ -90,5 +94,16 @@
     "nextReview": "Następna powtórka: {{date}} (za {{interval}})",
     "studyMore": "Ucz się dalej",
     "undoLast": "Cofnij ostatnią odpowiedź"
+  },
+  "hint": {
+    "button_one": "Podpowiedź (zostało: {{count}})",
+    "button_few": "Podpowiedź (zostało: {{count}})",
+    "button_many": "Podpowiedź (zostało: {{count}})",
+    "button_other": "Podpowiedź (zostało: {{count}})",
+    "none": "Brak podpowiedzi. Zdobądź więcej na stronie Klejnoty.",
+    "startsWith": "Zaczyna się od „{{text}}”",
+    "ruledOut": "(wykluczona przez podpowiedź)",
+    "position": "Pozycja {{number}}:",
+    "matches": "Pasuje do: {{right}}"
   }
 }

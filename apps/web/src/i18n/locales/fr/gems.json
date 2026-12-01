@@ -1,0 +1,105 @@
+{
+  "title": "Gemmes",
+  "balance_one": "{{count}} gemme",
+  "balance_many": "{{count}} de gemmes",
+  "balance_other": "{{count}} gemmes",
+  "intro": "Gagnez des gemmes en étudiant, puis dépensez-les pour protéger votre série, obtenir des indices ou de nouvelles apparences. Tout reste sur cet appareil ; les gemmes ne s’achètent jamais avec de l’argent.",
+  "off": "Les gemmes sont désactivées.",
+  "offLink": "Les activer dans les Paramètres",
+  "quests": {
+    "title": "Défis",
+    "period": {
+      "daily": "Aujourd’hui",
+      "weekly": "Cette semaine",
+      "milestone": "Série"
+    },
+    "names": {
+      "answers_one": "Répondre à {{count}} question aujourd’hui",
+      "answers_many": "Répondre à {{count}} de questions aujourd’hui",
+      "answers_other": "Répondre à {{count}} questions aujourd’hui",
+      "firstTryRun_one": "Réussir {{count}} réponse d’affilée du premier coup",
+      "firstTryRun_many": "Réussir {{count}} de réponses d’affilée du premier coup",
+      "firstTryRun_other": "Réussir {{count}} réponses d’affilée du premier coup",
+      "decks_one": "Étudier {{count}} paquet aujourd’hui",
+      "decks_many": "Étudier {{count}} de paquets aujourd’hui",
+      "decks_other": "Étudier {{count}} paquets aujourd’hui",
+      "studyDays_one": "Étudier {{count}} jour cette semaine",
+      "studyDays_many": "Étudier {{count}} de jours cette semaine",
+      "studyDays_other": "Étudier {{count}} jours cette semaine",
+      "streak_one": "Atteindre une série de {{count}} jour",
+      "streak_many": "Atteindre une série de {{count}} de jours",
+      "streak_other": "Atteindre une série de {{count}} jours"
+    },
+    "reward_one": "Récompense : {{count}} gemme",
+    "reward_many": "Récompense : {{count}} de gemmes",
+    "reward_other": "Récompense : {{count}} gemmes",
+    "progress": "{{progress}}/{{target}}",
+    "done": "Terminé"
+  },
+  "powerUps": {
+    "title": "Bonus",
+    "freeze": {
+      "name": "Protections de série",
+      "help": "Utilisées automatiquement pour garder votre série quand vous manquez un jour, seulement si vous en avez assez pour chaque jour manqué."
+    },
+    "repair": {
+      "name": "Réparations de série",
+      "help": "Touchez un jour manqué dans le calendrier de la série pour qu’il compte à nouveau."
+    },
+    "hint": {
+      "name": "Indices",
+      "help": "Pendant une session, écartez une mauvaise réponse ou affichez les premières lettres. Une réponse après un indice ne rapporte aucune gemme."
+    },
+    "owned": "Vous en avez : {{count}}",
+    "buy_one": "Acheter ×{{qty}} {{name}} pour {{count}} gemme",
+    "buy_many": "Acheter ×{{qty}} {{name}} pour {{count}} de gemmes",
+    "buy_other": "Acheter ×{{qty}} {{name}} pour {{count}} gemmes"
+  },
+  "chest": {
+    "title": "Coffre mystère",
+    "help": "Un prix au hasard : des bonus, des gemmes ou une apparence que vous n’avez pas encore.",
+    "open_one": "Ouvrir un coffre mystère pour {{count}} gemme",
+    "open_many": "Ouvrir un coffre mystère pour {{count}} de gemmes",
+    "open_other": "Ouvrir un coffre mystère pour {{count}} gemmes",
+    "won": "Vous avez trouvé…",
+    "close": "Super !",
+    "prize": {
+      "gems_one": "{{count}} gemme",
+      "gems_many": "{{count}} de gemmes",
+      "gems_other": "{{count}} gemmes",
+      "powerUp": "×{{qty}} {{name}}",
+      "look": "Une nouvelle apparence : {{name}}"
+    }
+  },
+  "looks": {
+    "title": "Apparences",
+    "help": "Des palettes de couleurs pour Paramètres → Apparence. Toutes celles que vous aviez restent gratuites.",
+    "mode": {
+      "light": "Palette claire",
+      "dark": "Palette sombre"
+    },
+    "owned": "Acquise : choisissez-la dans les Paramètres",
+    "buy_one": "Acheter {{name}} pour {{count}} gemme",
+    "buy_many": "Acheter {{name}} pour {{count}} de gemmes",
+    "buy_other": "Acheter {{name}} pour {{count}} gemmes"
+  },
+  "earn": {
+    "title": "Comment gagner des gemmes",
+    "answer": "1 gemme pour chaque question réussie du premier coup dans la journée. Les cartes auto-évaluées et les réponses après un indice n’en rapportent pas.",
+    "tiers": "Des gemmes en bonus la première fois qu’une journée atteint Topaze (+{{topaz}}), Saphir (+{{sapphire}}), Améthyste (+{{amethyst}}) et Perle (+{{pearl}}).",
+    "quests": "Les récompenses des défis, versées dès qu’un défi est terminé.",
+    "summary": "Gagnées jusqu’ici : {{answers}} grâce aux réponses, {{tiers}} grâce aux niveaux du jour et {{quests}} grâce aux défis."
+  },
+  "confirm": {
+    "title": "Dépenser des gemmes ?",
+    "body_one": "Dépenser {{count}} gemme pour {{what}} ?",
+    "body_many": "Dépenser {{count}} de gemmes pour {{what}} ?",
+    "body_other": "Dépenser {{count}} gemmes pour {{what}} ?",
+    "ok": "Dépenser"
+  },
+  "toast": {
+    "bought": "Acheté : {{what}}",
+    "short": "Pas encore assez de gemmes",
+    "failed": "Cela n’a pas fonctionné. Veuillez réessayer."
+  }
+}

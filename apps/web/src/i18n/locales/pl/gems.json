@@ -1,0 +1,117 @@
+{
+  "title": "Klejnoty",
+  "balance_one": "{{count}} klejnot",
+  "balance_few": "{{count}} klejnoty",
+  "balance_many": "{{count}} klejnotów",
+  "balance_other": "{{count}} klejnotu",
+  "intro": "Zdobywaj klejnoty, ucząc się, i wydawaj je na ochronę serii, podpowiedzi i nowe wyglądy. Wszystko zostaje na tym urządzeniu; klejnotów nigdy nie kupuje się za pieniądze.",
+  "off": "Klejnoty są wyłączone.",
+  "offLink": "Włącz je w Ustawieniach",
+  "quests": {
+    "title": "Zadania",
+    "period": {
+      "daily": "Dziś",
+      "weekly": "W tym tygodniu",
+      "milestone": "Seria"
+    },
+    "names": {
+      "answers_one": "Odpowiedz dziś na {{count}} pytanie",
+      "answers_few": "Odpowiedz dziś na {{count}} pytania",
+      "answers_many": "Odpowiedz dziś na {{count}} pytań",
+      "answers_other": "Odpowiedz dziś na {{count}} pytania",
+      "firstTryRun_one": "{{count}} dobra odpowiedź z rzędu za pierwszym razem",
+      "firstTryRun_few": "{{count}} dobre odpowiedzi z rzędu za pierwszym razem",
+      "firstTryRun_many": "{{count}} dobrych odpowiedzi z rzędu za pierwszym razem",
+      "firstTryRun_other": "{{count}} dobrej odpowiedzi z rzędu za pierwszym razem",
+      "decks_one": "Ucz się dziś z {{count}} talii",
+      "decks_few": "Ucz się dziś z {{count}} talii",
+      "decks_many": "Ucz się dziś z {{count}} talii",
+      "decks_other": "Ucz się dziś z {{count}} talii",
+      "studyDays_one": "Ucz się w tym tygodniu przez {{count}} dzień",
+      "studyDays_few": "Ucz się w tym tygodniu przez {{count}} dni",
+      "studyDays_many": "Ucz się w tym tygodniu przez {{count}} dni",
+      "studyDays_other": "Ucz się w tym tygodniu przez {{count}} dnia",
+      "streak_one": "Osiągnij serię {{count}} dnia",
+      "streak_few": "Osiągnij serię {{count}} dni",
+      "streak_many": "Osiągnij serię {{count}} dni",
+      "streak_other": "Osiągnij serię {{count}} dnia"
+    },
+    "reward_one": "Nagroda: {{count}} klejnot",
+    "reward_few": "Nagroda: {{count}} klejnoty",
+    "reward_many": "Nagroda: {{count}} klejnotów",
+    "reward_other": "Nagroda: {{count}} klejnotu",
+    "progress": "{{progress}}/{{target}}",
+    "done": "Gotowe"
+  },
+  "powerUps": {
+    "title": "Wzmocnienia",
+    "freeze": {
+      "name": "Zamrożenia serii",
+      "help": "Używane automatycznie, aby zachować Twoją serię, gdy opuścisz dzień – ale tylko wtedy, gdy masz ich dość na każdy opuszczony dzień."
+    },
+    "repair": {
+      "name": "Naprawy serii",
+      "help": "Dotknij opuszczonego dnia w kalendarzu serii, aby znowu się liczył."
+    },
+    "hint": {
+      "name": "Podpowiedzi",
+      "help": "W czasie nauki wyklucz złą odpowiedź albo pokaż pierwsze litery. Odpowiedź po podpowiedzi nie daje klejnotu."
+    },
+    "owned": "Masz: {{count}}",
+    "buy_one": "Kup ×{{qty}} {{name}} za {{count}} klejnot",
+    "buy_few": "Kup ×{{qty}} {{name}} za {{count}} klejnoty",
+    "buy_many": "Kup ×{{qty}} {{name}} za {{count}} klejnotów",
+    "buy_other": "Kup ×{{qty}} {{name}} za {{count}} klejnotu"
+  },
+  "chest": {
+    "title": "Tajemnicza skrzynia",
+    "help": "Losowa nagroda: wzmocnienia, klejnoty albo wygląd, którego jeszcze nie masz.",
+    "open_one": "Otwórz tajemniczą skrzynię za {{count}} klejnot",
+    "open_few": "Otwórz tajemniczą skrzynię za {{count}} klejnoty",
+    "open_many": "Otwórz tajemniczą skrzynię za {{count}} klejnotów",
+    "open_other": "Otwórz tajemniczą skrzynię za {{count}} klejnotu",
+    "won": "W skrzyni jest…",
+    "close": "Super!",
+    "prize": {
+      "gems_one": "{{count}} klejnot",
+      "gems_few": "{{count}} klejnoty",
+      "gems_many": "{{count}} klejnotów",
+      "gems_other": "{{count}} klejnotu",
+      "powerUp": "×{{qty}} {{name}}",
+      "look": "Nowy wygląd: {{name}}"
+    }
+  },
+  "looks": {
+    "title": "Wygląd",
+    "help": "Palety kolorów do Ustawienia → Wygląd. Wszystko, co już masz, pozostaje darmowe.",
+    "mode": {
+      "light": "Jasna paleta",
+      "dark": "Ciemna paleta"
+    },
+    "owned": "Twoja: wybierz ją w Ustawieniach",
+    "buy_one": "Kup {{name}} za {{count}} klejnot",
+    "buy_few": "Kup {{name}} za {{count}} klejnoty",
+    "buy_many": "Kup {{name}} za {{count}} klejnotów",
+    "buy_other": "Kup {{name}} za {{count}} klejnotu"
+  },
+  "earn": {
+    "title": "Jak zdobywać klejnoty",
+    "answer": "1 klejnot za każde pytanie, na które odpowiesz dobrze za pierwszym razem danego dnia. Fiszki oceniane samodzielnie i odpowiedzi po podpowiedzi nic nie dają.",
+    "tiers": "Dodatkowe klejnoty, gdy dzień po raz pierwszy osiągnie Topaz (+{{topaz}}), Szafir (+{{sapphire}}), Ametyst (+{{amethyst}}) i Perłę (+{{pearl}}).",
+    "quests": "Nagrody za zadania, wypłacane od razu po ich wykonaniu.",
+    "summary": "Zdobyte do tej pory: {{answers}} za odpowiedzi, {{tiers}} za poziomy dnia i {{quests}} za zadania."
+  },
+  "confirm": {
+    "title": "Wydać klejnoty?",
+    "body_one": "Wydać {{count}} klejnot na: {{what}}?",
+    "body_few": "Wydać {{count}} klejnoty na: {{what}}?",
+    "body_many": "Wydać {{count}} klejnotów na: {{what}}?",
+    "body_other": "Wydać {{count}} klejnotu na: {{what}}?",
+    "ok": "Wydaj"
+  },
+  "toast": {
+    "bought": "Kupiono: {{what}}",
+    "short": "Jeszcze za mało klejnotów",
+    "failed": "Nie udało się. Spróbuj ponownie."
+  }
+}

@@ -20,6 +20,7 @@ import { isTextEntry, useWindowKeydown } from '../../lib/hooks.ts';
 import { actionBar, keyHint } from './actionBar.ts';
 import type { QueueItem } from './queue.ts';
 import { previewIntervals } from './answer.ts';
+import { eliminatedOptions, typingHint } from './hints.ts';
 
 export type AnswerResult =
   | { kind: 'typing'; typed: string[] }
@@ -102,6 +103,8 @@ interface QuestionPanelProps {
   now: () => number;
   disabled: boolean;
   onAnswer: (result: AnswerResult) => void;
+  /** Hints used on this question so far. */
+  hints?: number;
 }
 
 /** One question: local input state lives here, so the parent keys it to reset between cards. */
@@ -112,20 +115,15 @@ export function QuestionPanel({
   now,
   disabled,
   onAnswer,
+  hints = 0,
 }: QuestionPanelProps) {
-  if (question.kind === 'typing')
-    return <TypingPanel question={question} disabled={disabled} onAnswer={onAnswer} />;
-  if (question.kind === 'multiple_choice') {
-    return <ChoicePanel question={question} disabled={disabled} onAnswer={onAnswer} />;
-  }
-  if (question.kind === 'true_false')
-    return <TrueFalsePanel question={question} disabled={disabled} onAnswer={onAnswer} />;
-  if (question.kind === 'multi_select')
-    return <MultiSelectPanel question={question} disabled={disabled} onAnswer={onAnswer} />;
-  if (question.kind === 'order_items')
-    return <OrderPanel question={question} disabled={disabled} onAnswer={onAnswer} />;
-  if (question.kind === 'match_pairs')
-    return <MatchPanel question={question} disabled={disabled} onAnswer={onAnswer} />;
+  const props = { disabled, onAnswer, hints };
+  if (question.kind === 'typing') return <TypingPanel question={question} {...props} />;
+  if (question.kind === 'multiple_choice') return <ChoicePanel question={question} {...props} />;
+  if (question.kind === 'true_false') return <TrueFalsePanel question={question} {...props} />;
+  if (question.kind === 'multi_select') return <MultiSelectPanel question={question} {...props} />;
+  if (question.kind === 'order_items') return <OrderPanel question={question} {...props} />;
+  if (question.kind === 'match_pairs') return <MatchPanel question={question} {...props} />;
   return (
     <FlashcardPanel
       question={question}
@@ -138,15 +136,7 @@ export function QuestionPanel({
   );
 }
 
-function TypingPanel({
-  question,
-  disabled,
-  onAnswer,
-}: {
-  question: Extract<Question, { kind: 'typing' }>;
-  disabled: boolean;
-  onAnswer: (r: AnswerResult) => void;
-}) {
+function TypingPanel({ question, disabled, onAnswer, hints }: PanelProps<'typing'>) {
   const { t } = useTranslation('study');
   const [typed, setTyped] = useState<string[]>(() => question.answers.map(() => ''));
   const submit = (values: string[]) => {
@@ -184,6 +174,16 @@ function TypingPanel({
               onChange={(e) => setTyped((t) => t.map((v, j) => (j === i ? e.target.value : v)))}
               className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 pointer-coarse:py-3 dark:border-slate-600 dark:bg-slate-800"
             />
+            {hints > 0 && [...(question.answers[i] ?? '')].length > 1 && (
+              <p className={hintClass} data-testid="typing-hint">
+                {t('hint.startsWith', {
+                  text: typingHint(
+                    question.answers[i] ?? '',
+                    Math.min(hints, [...(question.answers[i] ?? '')].length - 1),
+                  ),
+                })}
+              </p>
+            )}
           </div>
         ))}
       </div>
@@ -199,18 +199,11 @@ function TypingPanel({
   );
 }
 
-function ChoicePanel({
-  question,
-  disabled,
-  onAnswer,
-}: {
-  question: Extract<Question, { kind: 'multiple_choice' }>;
-  disabled: boolean;
-  onAnswer: (r: AnswerResult) => void;
-}) {
+function ChoicePanel({ question, disabled, onAnswer, hints }: PanelProps<'multiple_choice'>) {
   const { t } = useTranslation('study');
+  const ruledOut = eliminatedOptions(question, hints);
   const choose = (chosen: number) => {
-    if (!disabled && chosen >= 0 && chosen < question.options.length)
+    if (!disabled && chosen >= 0 && chosen < question.options.length && !ruledOut.has(chosen))
       onAnswer({ kind: 'multiple_choice', chosen });
   };
   useWindowKeydown((e) => {
@@ -227,14 +220,15 @@ function ChoicePanel({
           <li key={i}>
             <button
               type="button"
-              disabled={disabled}
+              disabled={disabled || ruledOut.has(i)}
               onClick={() => choose(i)}
-              className="flex w-full items-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-3 text-left hover:border-indigo-500 hover:bg-indigo-50 dark:border-slate-600 dark:bg-slate-900 dark:hover:bg-slate-800"
+              className="flex w-full items-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-3 text-left hover:border-indigo-500 hover:bg-indigo-50 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:hover:bg-slate-800"
             >
               <kbd className="rounded border border-slate-300 px-1.5 text-xs pointer-coarse:hidden dark:border-slate-600">
                 {i + 1}
               </kbd>
-              <span>{option}</span>
+              <span className={ruledOut.has(i) ? 'line-through' : undefined}>{option}</span>
+              {ruledOut.has(i) && <span className="sr-only">{t('hint.ruledOut')}</span>}
             </button>
           </li>
         ))}
@@ -247,7 +241,10 @@ type PanelProps<K extends Question['kind']> = {
   question: Extract<Question, { kind: K }>;
   disabled: boolean;
   onAnswer: (r: AnswerResult) => void;
+  hints: number;
 };
+
+const hintClass = 'mt-1 text-sm font-medium text-indigo-700 dark:text-indigo-300';
 
 const panelClass = 'rounded-lg bg-white p-4 dark:bg-slate-900';
 const rowClass =
@@ -297,11 +294,15 @@ function TrueFalsePanel({ question, disabled, onAnswer }: PanelProps<'true_false
   );
 }
 
-function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_select'>) {
+function MultiSelectPanel({ question, disabled, onAnswer, hints }: PanelProps<'multi_select'>) {
   const { t } = useTranslation('study');
   const [chosen, setChosen] = useState<number[]>([]);
-  const toggle = (i: number) =>
+  const ruledOut = eliminatedOptions(question, hints);
+  const toggle = (i: number) => {
+    if (ruledOut.has(i)) return;
     setChosen((c) => (c.includes(i) ? c.filter((x) => x !== i) : [...c, i]));
+  };
+  const picked = chosen.filter((i) => !ruledOut.has(i));
   const submit = (values: number[]) => {
     if (!disabled) onAnswer({ kind: 'multi_select', chosen: values });
   };
@@ -311,14 +312,14 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
       toggle(Number(e.key) - 1);
     }
   });
-  useCheckOnEnter(() => chosen.length > 0 && submit(chosen));
+  useCheckOnEnter(() => picked.length > 0 && submit(picked));
   return (
     <form
       data-question-kind="multi_select"
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        submit(chosen);
+        submit(picked);
       }}
     >
       <div className={panelClass}>
@@ -331,20 +332,23 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
             <label className={`${rowClass} cursor-pointer hover:border-indigo-500`}>
               <input
                 type="checkbox"
-                checked={chosen.includes(i)}
-                disabled={disabled}
+                checked={picked.includes(i)}
+                disabled={disabled || ruledOut.has(i)}
                 onChange={() => toggle(i)}
               />
               <kbd className="rounded border border-slate-300 px-1.5 text-xs pointer-coarse:hidden dark:border-slate-600">
                 {i + 1}
               </kbd>
-              <Markdown md={option} />
+              <div className={ruledOut.has(i) ? 'line-through opacity-50' : undefined}>
+                <Markdown md={option} />
+              </div>
+              {ruledOut.has(i) && <span className="sr-only">{t('hint.ruledOut')}</span>}
             </label>
           </li>
         ))}
       </ul>
       <div className={`flex gap-2 ${actionBar}`}>
-        <Button type="submit" variant="primary" disabled={disabled || chosen.length === 0}>
+        <Button type="submit" variant="primary" disabled={disabled || picked.length === 0}>
           {t('question.check')} <span className={keyHint}>(Enter)</span>
         </Button>
         <Button disabled={disabled} onClick={() => submit([])}>
@@ -355,7 +359,7 @@ function MultiSelectPanel({ question, disabled, onAnswer }: PanelProps<'multi_se
   );
 }
 
-function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>) {
+function OrderPanel({ question, disabled, onAnswer, hints }: PanelProps<'order_items'>) {
   const { t } = useTranslation('study');
   const [arrangement, setArrangement] = useState<number[]>(() => question.items.map((_, i) => i));
   const move = (from: number, to: number) =>
@@ -382,6 +386,12 @@ function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>)
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           {t('question.putInOrder')}
         </p>
+        {question.solution.slice(0, hints).map((item, k) => (
+          <div key={k} className={`${hintClass} flex gap-1`} data-testid="order-hint">
+            <span>{t('hint.position', { number: k + 1 })}</span>
+            <Markdown md={item} />
+          </div>
+        ))}
       </div>
       <ol className="grid gap-2" aria-label={t('question.itemsInOrder')}>
         {arrangement.map((itemIndex, position) => (
@@ -420,7 +430,7 @@ function OrderPanel({ question, disabled, onAnswer }: PanelProps<'order_items'>)
   );
 }
 
-function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>) {
+function MatchPanel({ question, disabled, onAnswer, hints }: PanelProps<'match_pairs'>) {
   const { t } = useTranslation('study');
   const [chosen, setChosen] = useState<(number | null)[]>(() => question.lefts.map(() => null));
   const submit = () => {
@@ -444,6 +454,11 @@ function MatchPanel({ question, disabled, onAnswer }: PanelProps<'match_pairs'>)
           <li key={i} className={rowClass}>
             <div id={`match-left-${i}`} className="flex-1">
               <Markdown md={left} />
+              {i < hints && (
+                <p className={hintClass} data-testid="match-hint">
+                  {t('hint.matches', { right: question.solution[i] ?? '' })}
+                </p>
+              )}
             </div>
             <select
               aria-labelledby={`match-left-${i}`}

@@ -82,7 +82,9 @@
     "scoreOrder": "{{right}} of {{total}} in the right place",
     "scoreMatch": "{{right}} of {{total}} pairs matched",
     "nextReview": "Next review in {{interval}}",
-    "continue": "Continue"
+    "continue": "Continue",
+    "gemEarned_one": "+{{count}} gem",
+    "gemEarned_other": "+{{count}} gems"
   },
   "summary": {
     "ended": "Session ended",
@@ -95,5 +97,14 @@
     "nextReview": "Next review: {{date}} (in {{interval}})",
     "studyMore": "Study more",
     "undoLast": "Undo last answer"
+  },
+  "hint": {
+    "button_one": "Hint ({{count}} left)",
+    "button_other": "Hint ({{count}} left)",
+    "none": "No hints left. Get more on the Gems page.",
+    "startsWith": "Starts with “{{text}}”",
+    "ruledOut": "(ruled out by a hint)",
+    "position": "Position {{number}}:",
+    "matches": "Matches: {{right}}"
   }
 }

@@ -3,6 +3,17 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.31.0 — Gems, quests and streak protection
+
+_2026-12-01 · PR #31_
+
+- Earn Gems for right first tries, streak tiers and quests; track your balance in the top bar and visit the Gems shop.
+- Spend Gems on hints, streak freezes and repairs, a mystery chest, and four new palettes. Purchases are local and never use real money.
+- Hints give progressive clues without changing the schedule; an answer after a hint does not earn a Gem.
+- Streak freezes apply automatically when enough are available to cover a gap. Repair a missed day from the streak calendar.
+- Backups include the wallet ledger, while earned Gems are recalculated from review history. A Settings switch hides Gems and hints without
+  stopping earnings or streak protection.
+
 ## 0.30.0 — Study history
 
 _2026-12-01 · PR #30_

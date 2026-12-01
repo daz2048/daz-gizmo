@@ -1,8 +1,7 @@
-# B24 — Gizmo-style motivation: XP and levels, coins and a shop, solo leagues, monster collection
+# B24 — Gizmo-style motivation: XP and levels, gems and a shop, solo leagues, monster collection
 
-**Status:** To do (planned, nothing built) · **Priority:** P2 · **Size:** L · **Depends on:** none to start (the streak, review logs and
-profile already exist) · **Related:** [B15](../partially-done/B15-themes-and-weather-scenery.md) (scenery could be a shop item),
-[B20](../done/B20-choosable-mascots.md) (mascots could be collectables), [B19](B19-coming-soon-triage.md) (Gems and Rewards are "coming soon" today)
+**Status:** Partially done (Gems and shop built; awaiting PR) · **Priority:** P2 · **Size:** L · **Depends on:** none to start (the streak,
+review logs and profile already exist) · **Related:** [B15](B15-themes-and-weather-scenery.md), [B20](../done/B20-choosable-mascots.md)
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md). Anything stored goes in Dexie with a new `version(n)` and a migration test; anything in
 backups needs an `ExportBundle` bump and a migration. Every label is an i18next key in all six languages. `npm run verify` stays green.
@@ -24,13 +23,13 @@ every review is logged locally (`reviewLogs`), there is a day streak and a best 
 | Badges             | Aura, Best streak, Cards (total cards), Crowns                                                                                                             |
 
 Gizmo's leagues rank you against other students. This item stays **solo**: weekly personal tiers
-and targets, never other people. Leagues against other people are part of [B25](B25-social.md) (opt-in, needs accounts) and reuse this item's XP.
+and targets, never other people. Leagues against other people are part of [B25](../to-do/B25-social.md) (opt-in, needs accounts) and reuse this item's XP.
 
 ## Design rules
 
-- **Local and private.** Everything is computed from this browser's data; nothing is sent anywhere. No real money, no purchases.
-- **Derived where possible.** XP, level, league result and unlocked monsters are recomputed from `reviewLogs` and the streak history, so
-  a restore or a merge import gives the same numbers and nothing can drift. Only spending (coins) needs stored state.
+- **Local and private.** Everything is computed or stored in this browser; nothing is sent anywhere. No real-money purchases.
+- **Derived where possible.** Earned gems, XP, level, league result and unlocked monsters are recomputed from `reviewLogs` and streak
+  history. The `gemLedger` stores only the starting grant, spending, uses and chest results.
 - **Never punishing.** Losing a streak or a league week is shown gently; nothing already earned is taken away.
 - **Optional.** A Settings switch hides all of it for anyone who finds it distracting; studying works exactly the same either way.
 - **Original artwork.** Gizmo's monsters, names and images are not copied; use our own collectables (the fox family, mascots).
@@ -45,17 +44,17 @@ and targets, never other people. Leagues against other people are part of [B25](
 3. **Badges.** Best streak, total cards studied, retention, "crowns" for a deck fully studied; derived, shown on Profile.
 4. **Solo leagues.** A weekly league (Monday to Sunday, local time): tiers named after weather or animals, promotion by beating your own
    recent weekly XP, a countdown and a week summary. No other players.
-5. **Coins and a shop.** Coins earned with XP; the shop sells cosmetic items only (mascot accessories, themes or scenery from B15, a streak
-   freeze). Needs a stored balance and inventory: Dexie version plus migration, and an `ExportBundle` bump so backups keep them.
-6. **Top bar.** Replace the "Gems" and "Rewards" coming-soon links with the coin balance and level chip; remove their `features.ts` entries.
+5. **Gems and shop (built).** Gems are earned from first-try correct answers, streak tiers and quests. `/gems` sells freezes, repairs,
+   hints, a mystery chest and four palettes; streak protection, hints and the Settings switch are implemented. The Dexie ledger is v4
+   and backups use `ExportBundle` v7. See [the Gems design](../../docs/04-study-engine.md#gems).
+6. **Top bar (partly built).** The Gems coming-soon entry is replaced by the balance chip. The level chip remains open with XP and
+   levels.
 
-## Open decisions (recommended default first)
+## Open decisions
 
-1. XP numbers: 10 per correct answer, 2 per wrong, +20 per finished session; or Gizmo-like larger numbers.
-2. Streak freeze in the shop: yes, at most one held at a time; or none.
-3. Are coins included in backups (yes, from slice 5) and restored on merge (no, only on restore)?
-4. Settings switch default: on; or off until the user turns it on.
+The Gems-specific choices are settled: local derived earnings, a 494-gem start, all listed shop categories, backup inclusion, and the
+visibility switch on by default. Remaining decisions concern XP, levels, collectables, badges and solo leagues.
 
 ## Done when
 
-All slices are built, each with unit tests for the derived numbers and one e2e covering Profile → Stats; `npm run verify` is green.
+All slices are built, with unit tests for derived numbers and an e2e covering the resulting profile; `npm run verify` is green.

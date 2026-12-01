@@ -77,7 +77,9 @@
     "scoreOrder": "An der richtigen Stelle: {{right}} von {{total}}",
     "scoreMatch": "Richtig zugeordnete Paare: {{right}} von {{total}}",
     "nextReview": "Nächste Wiederholung in {{interval}}",
-    "continue": "Weiter"
+    "continue": "Weiter",
+    "gemEarned_one": "+{{count}} Edelstein",
+    "gemEarned_other": "+{{count}} Edelsteine"
   },
   "summary": {
     "ended": "Sitzung beendet",
@@ -90,5 +92,14 @@
     "nextReview": "Nächste Wiederholung: {{date}} (in {{interval}})",
     "studyMore": "Weiterlernen",
     "undoLast": "Letzte Antwort rückgängig machen"
+  },
+  "hint": {
+    "button_one": "Tipp (noch {{count}})",
+    "button_other": "Tipp (noch {{count}})",
+    "none": "Keine Tipps mehr. Hol dir neue auf der Seite Edelsteine.",
+    "startsWith": "Beginnt mit „{{text}}“",
+    "ruledOut": "(durch einen Tipp ausgeschlossen)",
+    "position": "Position {{number}}:",
+    "matches": "Passt zu: {{right}}"
   }
 }
