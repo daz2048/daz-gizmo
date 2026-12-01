@@ -3,6 +3,17 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.36.0 — Deploys on every merge, within GitHub's free minutes
+
+_2026-12-01 · PR #36_
+
+- Every pull request is now checked on GitHub before it is merged: all the quality checks, then the browser tests on desktop and phone
+  layouts. Draft pull requests are skipped, and a newer push cancels the older check, so no runner time is wasted.
+- Merging a pull request still publishes the site straight away. Changes that only touch the backlog or the documentation no longer
+  trigger a deploy, and stuck jobs stop sooner.
+- New `npm run actions:usage` shows this month's GitHub Actions minutes per workflow, what they would cost if the repository were private,
+  and warns before the free 2,000 minutes run out.
+
 ## 0.35.0 — Live weather, background sounds and 15 new mascots
 
 _2026-12-01 · PR #35_

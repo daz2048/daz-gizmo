@@ -1,6 +1,6 @@
 # B17 — GitHub Actions CI
 
-**Status:** To do (implementation-ready) · **Priority:** P1 · **Size:** S–M (two slices) · **Depends on:** A1 on [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T2; A2 on B11 T7–T8 · **Related:** [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md)
+**Status:** Partially done (A1 in PR #36; A2 remains) · **Priority:** P1 · **Size:** S–M (two slices) · **Depends on:** A2 on [B11](B11-test-tiers-and-full-smoke-gate.md) T7–T8 · **Related:** [B11](B11-test-tiers-and-full-smoke-gate.md)
 
 - **Goal:** run the repository's test inventory on GitHub Actions without creating a second CI-only command path: `npm run verify` and
   Chromium e2e on every PR, then the full smoke profile plus dependency audit on a weekly schedule.
@@ -10,7 +10,7 @@
   inventory, workflow hardening rules and pinned action SHAs live in the
   [GitHub Actions section of 08-test-plan.md](../../docs/08-test-plan.md#github-actions-plan).
 - **Slices:**
-  - **A1 / test-plan T1: minimal PR CI (S).** Add `ci.yml` with a `verify` job (`npm ci`, `npm run verify`) and a Chromium `e2e` job
+  - **A1 / test-plan T1: minimal PR CI (S). Done in PR #36.** Add `ci.yml` with a `verify` job (`npm ci`, `npm run verify`) and a Chromium `e2e` job
     (`npm ci`, install Chromium, build, `npm run test:e2e -- --project=chromium` with `CI=true`). Upload the Playwright report only on failure.
     Use the pinned SHAs, `contents: read`, `pull_request` (never `pull_request_target`), `persist-credentials: false`, concurrency and
     per-job timeouts from the plan. After the first green run, make `verify` and `e2e` required checks if the GitHub plan allows it.
@@ -21,11 +21,19 @@
   run uploads a synthetic-only HTML report/traces; no artifact contains `data/`; both jobs use Node from `.nvmrc` and need no secrets.
 - **Accept — A2:** a manual `workflow_dispatch` run and the first weekly run are green; high-severity production audit findings have an
   actionable path; Dependabot updates are grouped and action references stay pinned to full SHAs.
-- **Blocked for Copilot:** `.github/workflows/**` is denied by org content policy, so you add the workflow files from the plan. Copilot may
-  update the runner and documentation, but must not work around the policy.
+- **Minutes budget:** every workflow must stay within GitHub's free minutes and never crowd out the Pages deploy on merge. CI runs on PRs only
+  (not drafts, not on `push` to `main`), cancels superseded runs and runs `e2e` only after `verify` passes; keep A2 weekly, not daily. Rules and
+  `npm run actions:usage`: [GitHub Actions minutes](../../docs/09-github-pages.md#github-actions-minutes).
+- **Workflow files:** `.github/workflows/**` was once denied to Copilot by org content policy; since the move to `daz2048/studyfox` it can be
+  edited. If an edit is denied again, add the file by hand rather than working around the policy.
 - **Never automate:** `export:login`, `export:recon`, `export:run` or `export:media`. They need the user's headed Gizmo session and remain
   manual by design.
 - **Open:** whether the private GitHub plan allows required checks, weekly versus daily scheduling, and whether Firefox/WebKit should ever
   block a PR.
-- **Hand-off:** the A1 workflow skeleton is already written with action versions and full SHAs resolved on 2026-11-30. Re-resolve the SHAs if
-  it is added much later. B11 PR #6 deliberately includes no workflow file.
+- **Hand-off:** A2 can copy the setup steps of [ci.yml](../../.github/workflows/ci.yml); its action SHAs were resolved on 2026-11-30, so
+  re-resolve them if A2 is added much later.
+
+## Progress log
+
+- **2026-12-01, A1 (PR #36):** `ci.yml` with `verify` and `e2e` (Chromium and mobile projects against `vite preview`, report on failure only,
+  kept 7 days). Required checks are not set yet: decide after the first green runs.
