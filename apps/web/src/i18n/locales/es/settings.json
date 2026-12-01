@@ -64,6 +64,7 @@
     "title": "Copia de seguridad y restauración",
     "last": "Última copia de seguridad: {{when}}",
     "none": "Todavía no has hecho ninguna copia de seguridad.",
+    "lastVerified": "Última copia de seguridad verificada: {{when}} (el archivo se volvió a leer y se comprobó).",
     "includeMedia": "Incluir las imágenes en el archivo de copia de seguridad",
     "includeMediaHint": "Hace el archivo más grande. Sin esta opción el archivo solo contiene texto y las imágenes se quedan en este navegador (o en tu carpeta de medios).",
     "backingUp": "Haciendo la copia…",

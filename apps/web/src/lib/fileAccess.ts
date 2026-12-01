@@ -1,4 +1,11 @@
-type SaveKind = 'saved' | 'downloaded' | 'cancelled';
+export type SaveKind = 'saved' | 'downloaded' | 'cancelled';
+
+export interface SaveOptions {
+  /** `false` skips the save dialog and downloads straight away. */
+  dialog?: boolean;
+  /** Called after a save through the dialog with a way to read the saved file back. */
+  onSaved?: (readBack: () => Promise<File>) => void;
+}
 
 interface WritableLike {
   write(data: Blob): Promise<void>;
@@ -39,11 +46,17 @@ export function downloadBlob(blob: Blob, name: string): void {
 }
 
 /** Saves through the File System Access API when possible, otherwise as a normal download. */
-export async function saveTextFile(name: string, text: string): Promise<SaveKind> {
-  return saveFile(name, new Blob([text], { type: 'application/json' }), {
-    description: 'JSON backup',
-    accept: { 'application/json': ['.json'] },
-  });
+export async function saveTextFile(
+  name: string,
+  text: string,
+  opts: SaveOptions = {},
+): Promise<SaveKind> {
+  return saveFile(
+    name,
+    new Blob([text], { type: 'application/json' }),
+    { description: 'JSON backup', accept: { 'application/json': ['.json'] } },
+    opts,
+  );
 }
 
 /** Saves any file the same way: a save dialog where the browser has one, otherwise a download. */
@@ -51,14 +64,16 @@ export async function saveFile(
   name: string,
   blob: Blob,
   type: { description: string; accept: Record<string, string[]> },
+  opts: SaveOptions = {},
 ): Promise<SaveKind> {
-  const picker = fsa().showSaveFilePicker;
+  const picker = opts.dialog === false ? undefined : fsa().showSaveFilePicker;
   if (picker) {
     try {
       const handle = await picker.call(window, { suggestedName: name, types: [type] });
       const writable = await handle.createWritable();
       await writable.write(blob);
       await writable.close();
+      opts.onSaved?.(() => handle.getFile());
       return 'saved';
     } catch (e) {
       if (isAbort(e)) return 'cancelled';

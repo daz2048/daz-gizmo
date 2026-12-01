@@ -1,6 +1,6 @@
 # B25 — Social: friends, feed, leagues, groups, shared decks and challenges (Supabase)
 
-**Status:** To do (planned, phase 0 docs written, nothing built) · **Priority:** P3 · **Size:** L (epic) · **Depends on:** [ADR 0010](../../docs/adr/0010-optional-social-supabase.md) accepted · **Related:** [B24](../partially-done/B24-gizmo-gamification.md) (XP feeds the league points; supersedes its solo leagues once phase 4 lands), [B19](B19-coming-soon-triage.md) (placeholders removed as each part ships), [B18](B18-offline-awareness.md) (online signal), [B12](B12-automatic-backups-and-restore-safety.md) (backups stay the way to move cards)
+**Status:** To do (planned, phase 0 docs written, nothing built) · **Priority:** P3 · **Size:** L (epic) · **Depends on:** [ADR 0010](../../docs/adr/0010-optional-social-supabase.md) accepted · **Related:** [B24](../partially-done/B24-gizmo-gamification.md) (XP feeds the league points; supersedes its solo leagues once phase 4 lands), [B19](B19-coming-soon-triage.md) (placeholders removed as each part ships), [B18](B18-offline-awareness.md) (online signal), [B12](../partially-done/B12-automatic-backups-and-restore-safety.md) (backups stay the way to move cards)
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md) and [ADR 0010](../../docs/adr/0010-optional-social-supabase.md). Social is opt-in: the app must behave
 exactly as before when it is off or when the Supabase variables are missing. Nothing but the public anon key ships. Every label is an i18next key in all six

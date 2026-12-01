@@ -39,6 +39,18 @@ describe('<BackupBanner>', () => {
     await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
   });
 
+  it('trusts the last verified backup over a newer unverified one', async () => {
+    const db = freshDb();
+    await createDeck(db, { title: 'D' });
+    await setSetting(db, SETTING_KEYS.lastBackupAt, Date.now());
+    await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, Date.now() - 8 * DAY);
+    renderWithApp(<BackupBanner />, { db });
+    expect((await screen.findByTestId('backup-banner')).textContent).toMatch(/over a week old/i);
+
+    await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, Date.now());
+    await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
+  });
+
   it.each(['never', 'stale'] as const)(
     'snoozes a %s reminder without recording a backup',
     async (status) => {

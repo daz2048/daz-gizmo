@@ -134,6 +134,17 @@ Version history (a change to the contract needs a bump and a migration in `parse
 Files written before a bump (v1 to v6 backups and exports) stay importable. Everything written now is v7, so an older build of the app
 cannot read a new backup.
 
+## Backup manifest (`julia-studyfox/backup-manifest` v1)
+
+A backup set is a bundle plus a `<name>.manifest.json` sidecar. The manifest is written only after the bundle is read back, hashed,
+parsed and integrity-checked. A set without a valid manifest is not considered recoverable. This is separate from the `ExportBundle`
+contract and Dexie schema ([ADR 0011](adr/0011-backup-and-interchange-formats.md)).
+
+The manifest records the schema, format version, exported timestamp, bundle SHA-256, bundle size, source, and the backup set's location
+kind. A set sink that retains whole sets—such as a future OPFS safety-copy sink or linked-folder sink—keeps retained generations; downloaded
+and save-dialog exports keep the bundle/sidecar behavior described by their sink. PR 32 implements the core and manual sink behavior,
+not OPFS or linked-folder backups.
+
 ## Importing from other formats
 
 CSV/TSV, Anki "Notes in Plain Text", pasted lines and Anki `.apkg` packages are **not** new bundle sources. Each is converted in the browser to an

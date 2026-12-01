@@ -1,10 +1,10 @@
 # B14 — Anki package (.apkg) export, and later import
 
-**Status:** Partially done (A1 export and A2 import built; real-Anki acceptance is yours) · **Priority:** P3 · **Size:** L · **Depends on:** [B4](B04-csv-tsv-import-and-export.md) (shared HTML↔Markdown and cloze mapping, the preview UI) · **Related:** [B12](../to-do/B12-automatic-backups-and-restore-safety.md#decision-which-formats), [B2](../to-do/B02-image-questions.md)
+**Status:** Partially done (A1 export and A2 import built; real-Anki acceptance is yours) · **Priority:** P3 · **Size:** L · **Depends on:** [B4](B04-csv-tsv-import-and-export.md) (shared HTML↔Markdown and cloze mapping, the preview UI) · **Related:** [B12](B12-automatic-backups-and-restore-safety.md#decision-which-formats), [B2](../to-do/B02-image-questions.md)
 
 **This is an exit ramp and interchange format, not a backup.** Your cards survive an app change only if they can leave in a form another tool reads;
 `.apkg` is that form. The only complete backup stays the native `ExportBundle` (reasons in
-[B12](../to-do/B12-automatic-backups-and-restore-safety.md#decision-which-formats)). Build [B4](B04-csv-tsv-import-and-export.md)'s Anki plain text first; this
+[B12](B12-automatic-backups-and-restore-safety.md#decision-which-formats)). Build [B4](B04-csv-tsv-import-and-export.md)'s Anki plain text first; this
 item only earns its cost if you want images and Anki's own deck structure, or scheduling carried over.
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md), [03-data-model.md](../../docs/03-data-model.md) and

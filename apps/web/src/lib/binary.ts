@@ -1,12 +1,6 @@
-function toHex(buf: ArrayBuffer): string {
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+import { sha256Hex } from '@julia-studyfox/core';
 
-export async function sha256Hex(data: ArrayBuffer | Uint8Array | string): Promise<string> {
-  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
-  const source = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  return toHex(await crypto.subtle.digest('SHA-256', source as BufferSource));
-}
+export { sha256Hex };
 
 export async function sha256OfBlob(blob: Blob): Promise<string> {
   return sha256Hex(await readBlob(blob));

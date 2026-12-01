@@ -110,8 +110,9 @@ the last backup is older than 7 days. Keep backups in `data/backups/` (committed
 Images are not in git: they live in IndexedDB and in `data/media/` (gitignored), so include that folder in your
 normal machine backup.
 
-Backups are manual today. Automatic, verified backups to a folder, a safety copy before every restore, and a restore assistant are planned as
-[B12](backlog/to-do/B12-automatic-backups-and-restore-safety.md); do that before relying on the app for real data.
+Backups are manual today. In Chrome and Edge the save dialog's file is read back and checked before it counts; a plain download (Firefox,
+Safari) cannot be checked. Automatic, verified backups to a folder, a safety copy before every restore, and a restore assistant are planned as
+[B12](backlog/partially-done/B12-automatic-backups-and-restore-safety.md); do that before relying on the app for real data.
 
 ## Status
 

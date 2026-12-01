@@ -21,8 +21,14 @@
     "doneDownloaded": "Backed up {{items}} to your downloads as {{fileName}}",
     "doneSaved": "Backed up {{items}} as {{fileName}}",
     "failed": "Backup failed: {{message}}",
-    "failedValidation": "Backup failed its own validation: {{detail}}",
-    "failedIntegrity": "Backup failed its own integrity check: {{detail}}"
+    "unchanged": "Nothing has changed since your last backup, so no new file was written.",
+    "errors": {
+      "size": "This file is larger than {{limit}}, so it was not opened.",
+      "invalid": "The backup is not valid: {{detail}}",
+      "incompatible": "This file was made by a newer version of Julia Studyfox. Update the app, then try again.",
+      "checksum": "The saved file could not be read back unchanged, so it does not count as a backup. Your earlier backups were not touched; please try again.",
+      "crypto": "This browser cannot compute file checksums here. Open the app over https or from localhost, then try again."
+    }
   },
   "table": {
     "item": "Item",
@@ -61,7 +67,7 @@
     "merge": {
       "label": "Merge (recommended)",
       "hint": "Adds what is new; anything already here (matched by its Gizmo id) is left alone, so importing the same file twice changes nothing.",
-      "overwriteLabel": "Overwrite matching decks and cards with the file’s version",
+      "overwriteLabel": "Overwrite matching decks and cards with the file\u2019s version",
       "overwriteHint": "Replaces local edits and schedules for those items."
     },
     "replace": {
@@ -91,6 +97,7 @@
   "errors": {
     "noFile": "No bundle or file was selected.",
     "notJson": "The file is not valid JSON.",
+    "unreadable": "The file could not be read.",
     "unsupported": {
       "colpkg": "This is a whole Anki collection (.colpkg). Importing it would replace everything in Anki, so it is not supported. In Anki, export a single deck as an Anki deck package (.apkg) instead.",
       "sqlite": "This is an Anki collection database. Export a deck as an Anki deck package (.apkg) or as Notes in Plain Text instead.",

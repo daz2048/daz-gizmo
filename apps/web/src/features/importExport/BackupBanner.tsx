@@ -8,12 +8,21 @@ import { useToast } from '../../components/Toast.tsx';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useTick } from '../../lib/hooks.ts';
-import { backupStatus, createBackup } from './backup.ts';
+import { backupErrorMessage, backupStatus, createBackup } from './backup.ts';
 import { describeCounts } from './describeCounts.ts';
 
 export function useLastBackup(): number | null | undefined {
   const db = useDb();
   return useLiveQuery(() => getSetting<number | null>(db, SETTING_KEYS.lastBackupAt, null), [db]);
+}
+
+/** When a backup was last read back and checked; `null` if never. */
+export function useLastVerifiedBackup(): number | null | undefined {
+  const db = useDb();
+  return useLiveQuery(
+    () => getSetting<number | null>(db, SETTING_KEYS.backupLastVerifiedAt, null),
+    [db],
+  );
 }
 
 /** Runs a backup and reports the outcome; shared by the banner and Settings. */
@@ -29,6 +38,10 @@ export function useBackupAction() {
     try {
       const result = await createBackup(db, { includeMedia });
       if (result.status === 'cancelled') return;
+      if (result.status === 'unchanged') {
+        toast(t('backup.unchanged'), 'info');
+        return;
+      }
       const { decks, cards } = result.counts;
       const items = describeCounts({ decks, cards });
       const { fileName } = result;
@@ -39,7 +52,7 @@ export function useBackupAction() {
         'success',
       );
     } catch (e) {
-      toast(t('backup.failed', { message: e instanceof Error ? e.message : String(e) }), 'error');
+      toast(t('backup.failed', { message: backupErrorMessage(e) }), 'error');
     } finally {
       setBusy(false);
     }
@@ -55,7 +68,10 @@ export function BackupBanner() {
   const db = useDb();
   const toast = useToast();
   const tick = useTick(60_000);
-  const last = useLastBackup();
+  const written = useLastBackup();
+  const verified = useLastVerifiedBackup();
+  // A verified backup is evidence; a written one is only a claim, trusted when nothing was verified.
+  const last = verified === undefined || written === undefined ? undefined : (verified ?? written);
   const dismissedAt = useLiveQuery(
     () => getSetting<number | null>(db, SETTING_KEYS.backupReminderDismissedAt, null),
     [db],

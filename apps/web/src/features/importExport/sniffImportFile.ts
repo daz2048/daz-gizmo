@@ -1,3 +1,5 @@
+import { MAX_BUNDLE_BYTES } from './backup.ts';
+
 export type ImportFileKind = 'bundle' | 'text' | 'apkg' | 'unsupported';
 
 /** What the import file pickers offer: bundles, CSV/TSV/Anki text, and Anki deck packages. */
@@ -23,6 +25,8 @@ export async function sniffImportFile(file: Blob & { name?: string }): Promise<S
   }
   if (startsWith(head, 'SQLite format 3')) return { kind: 'unsupported', reason: 'sqlite' };
   if (head.includes(0)) return { kind: 'unsupported', reason: 'binary' };
+  // Not read here: the bundle dialog refuses a file this large before reading it.
+  if (file.size > MAX_BUNDLE_BYTES) return { kind: 'bundle' };
 
   const text = await file.text();
   const first = text

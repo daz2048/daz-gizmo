@@ -24,8 +24,14 @@
     "doneDownloaded": "Sauvegarde effectuée ({{items}}) dans vos téléchargements sous le nom {{fileName}}",
     "doneSaved": "Sauvegarde effectuée ({{items}}) sous le nom {{fileName}}",
     "failed": "Échec de la sauvegarde : {{message}}",
-    "failedValidation": "La sauvegarde a échoué à sa propre validation : {{detail}}",
-    "failedIntegrity": "La sauvegarde a échoué à son propre contrôle d’intégrité : {{detail}}"
+    "unchanged": "Rien n’a changé depuis votre dernière sauvegarde, aucun nouveau fichier n’a donc été écrit.",
+    "errors": {
+      "size": "Ce fichier dépasse {{limit}}, il n’a donc pas été ouvert.",
+      "invalid": "La sauvegarde n’est pas valide : {{detail}}",
+      "incompatible": "Ce fichier a été créé par une version plus récente de Julia Studyfox. Mettez l’application à jour, puis réessayez.",
+      "checksum": "Le fichier enregistré n’a pas pu être relu à l’identique, il ne compte donc pas comme une sauvegarde. Vos sauvegardes précédentes n’ont pas été modifiées ; veuillez réessayer.",
+      "crypto": "Ce navigateur ne peut pas calculer de sommes de contrôle ici. Ouvrez l’application en https ou depuis localhost, puis réessayez."
+    }
   },
   "table": {
     "item": "Élément",
@@ -94,7 +100,8 @@
   },
   "errors": {
     "noFile": "Aucun lot ni fichier n’a été sélectionné.",
-    "notJson": "Le fichier n’est pas un JSON valide."
+    "notJson": "Le fichier n’est pas un JSON valide.",
+    "unreadable": "Le fichier n’a pas pu être lu."
   },
   "warnings": {
     "mediaBadBase64": "média {{id}} : les données intégrées ne sont pas du base64 valide, octets non importés",

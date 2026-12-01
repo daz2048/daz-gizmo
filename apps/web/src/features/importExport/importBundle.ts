@@ -1,4 +1,7 @@
 import {
+  BackupError,
+  BUNDLE_SCHEMA_ID,
+  BUNDLE_VERSION,
   checkBundleIntegrity,
   contentHash,
   parseBundle,
@@ -24,6 +27,7 @@ import { base64ToBytes, sha256Hex } from '../../lib/binary.ts';
 import { newId } from '../../lib/ids.ts';
 import { mascotChoiceExists, setMascotChoice } from '../mascots/store.ts';
 import { applyStudySettings } from '../settings/studySettings.ts';
+import { backupErrorMessage, MAX_BUNDLE_BYTES } from './backup.ts';
 
 export type ImportMode = 'merge' | 'replace';
 
@@ -94,15 +98,40 @@ export function validateBundle(input: unknown, bundleHash?: string): PreparedBun
   };
 }
 
+/** A bundle from a later app version: refused by name rather than as a schema error. */
+const isNewerBundle = (json: unknown): boolean => {
+  if (typeof json !== 'object' || json === null) return false;
+  const { schema, version } = json as { schema?: unknown; version?: unknown };
+  return schema === BUNDLE_SCHEMA_ID && typeof version === 'number' && version > BUNDLE_VERSION;
+};
+
 export async function readBundleFile(file: Blob): Promise<PreparedBundle> {
-  const text = await file.text();
+  const refuse = (error: unknown): PreparedBundle => ({
+    ok: false,
+    errors: [backupErrorMessage(error)],
+  });
+  // Checked before reading, so an oversized file is never loaded into memory.
+  if (file.size > MAX_BUNDLE_BYTES) return refuse(new BackupError('size', `${file.size} bytes`));
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    return { ok: false, errors: [i18n.t('importExport:errors.unreadable')] };
+  }
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
     return { ok: false, errors: [i18n.t('importExport:errors.notJson')] };
   }
-  return validateBundle(json, await sha256Hex(text));
+  if (isNewerBundle(json)) return refuse(new BackupError('incompatible', 'newer bundle version'));
+  let hash: string;
+  try {
+    hash = await sha256Hex(text);
+  } catch (e) {
+    return refuse(e);
+  }
+  return validateBundle(json, hash);
 }
 
 function bundleFingerprint(bundle: ExportBundle): string {

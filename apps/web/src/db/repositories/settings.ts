@@ -15,8 +15,19 @@ export async function getAllSettings(db: AppDb): Promise<Record<string, unknown>
 }
 
 export const SETTING_KEYS = {
+  /** When a backup was last written (a save or a download); not proof it can be restored. */
   lastBackupAt: 'lastBackupAt',
   backupReminderDismissedAt: 'backupReminderDismissedAt',
+  // Backup health: install-local, never in a bundle. Attempted, verified and checked stay separate.
+  backupInstallId: 'backup.installId',
+  backupLastAttemptAt: 'backup.lastAttemptAt',
+  /** When a written backup was last read back and matched its checksum. */
+  backupLastVerifiedAt: 'backup.lastVerifiedAt',
+  backupLastContentHash: 'backup.lastContentHash',
+  /** When a backup found nothing changed since the newest set and wrote nothing. */
+  backupLastCheckedAt: 'backup.lastCheckedAt',
+  /** `{ at, code, message }` of the last failed attempt; cleared by the next good backup. */
+  backupLastError: 'backup.lastError',
   persistAskedAt: 'persistAskedAt',
   newPerDay: 'study.newPerDay',
   questionMode: 'study.questionMode',

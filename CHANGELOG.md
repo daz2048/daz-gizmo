@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.32.0 — Verified backup core
+
+_2026-12-01 · PR #32_
+
+- Check backup files after saving through a file picker, and distinguish verified saves from plain downloads.
+- Add v1 backup-manifest sidecars and SHA-256 verification for set-based sinks.
+- Refuse oversized bundle imports before reading them and retain the existing backup, banner and restore flow.
+
 ## 0.31.0 — Gems, quests and streak protection
 
 _2026-12-01 · PR #31_

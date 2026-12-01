@@ -65,6 +65,7 @@
     "title": "Kopia zapasowa i przywracanie",
     "last": "Ostatnia kopia zapasowa: {{when}}",
     "none": "Nie utworzono jeszcze kopii zapasowej.",
+    "lastVerified": "Ostatnia zweryfikowana kopia zapasowa: {{when}} (plik został ponownie odczytany i sprawdzony).",
     "includeMedia": "Dołącz obrazy do pliku kopii zapasowej",
     "includeMediaHint": "Plik będzie większy. Bez tej opcji plik zawiera tylko tekst, a obrazy zostają w tej przeglądarce (lub w Twoim folderze multimediów).",
     "backingUp": "Tworzenie kopii…",

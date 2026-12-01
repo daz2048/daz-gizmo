@@ -1,6 +1,6 @@
 # B23 — Mobile follow-ups: moving cards to a phone, gestures and navigation
 
-**Status:** To do (planned, nothing built) · **Priority:** P3 · **Size:** M · **Depends on:** none · **Related:** [B12](B12-automatic-backups-and-restore-safety.md) (backup files are how cards reach a phone today), [B18](B18-offline-awareness.md) (offline indicator and popups)
+**Status:** To do (planned, nothing built) · **Priority:** P3 · **Size:** M · **Depends on:** none · **Related:** [B12](../partially-done/B12-automatic-backups-and-restore-safety.md) (backup files are how cards reach a phone today), [B18](B18-offline-awareness.md) (offline indicator and popups)
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md). `npm run verify` stays green. Never commit or push without explicit approval.
 

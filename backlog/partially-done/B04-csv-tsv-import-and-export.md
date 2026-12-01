@@ -1,9 +1,9 @@
 # B4 — CSV/TSV import (Quizlet/Anki text) and CSV export
 
-**Status:** Partially done (built, awaiting your check in a real Anki and a decision on the open item) · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B14](B14-anki-package-apkg.md), [B12](../to-do/B12-automatic-backups-and-restore-safety.md), [B3](../to-do/B03-print-pdf.md)
+**Status:** Partially done (built, awaiting your check in a real Anki and a decision on the open item) · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B14](B14-anki-package-apkg.md), [B12](B12-automatic-backups-and-restore-safety.md), [B3](../to-do/B03-print-pdf.md)
 
 This is the cheap, no-dependency Anki bridge. It is **interchange, not backup**: the native `ExportBundle` JSON stays the only format that
-restores everything (decision and reasons: [B12](../to-do/B12-automatic-backups-and-restore-safety.md#decision-which-formats)).
+restores everything (decision and reasons: [B12](B12-automatic-backups-and-restore-safety.md#decision-which-formats)).
 
 - **Gizmo:** "How do I import from Quizlet?" (15647629). Gizmo's import takes a Quizlet **URL**, which needs a server and is out of scope.
   The browser-only equivalent is Quizlet's text export or an Anki "notes as text" export.
