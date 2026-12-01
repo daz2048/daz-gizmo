@@ -10,6 +10,9 @@ _2026-12-01 · PR #37_
 - Add repository-specific guidance to the example prompt for creating an original animated Shiba mascot.
 - Document asset placement, mascot metadata, SVG safety and reduced-motion expectations.
 
+- Fixed a rare test failure that could stop a merge from deploying. An image whose stored copy cannot be read now shows as "not loaded"
+  instead of causing an error.
+
 ## 0.35.0 — Live weather, background sounds and 15 new mascots
 
 _2026-12-01 · PR #35_

@@ -26,7 +26,8 @@ export const Markdown = memo(function Markdown({ md, className = '' }: MarkdownP
     let cancelled = false;
     void (async () => {
       for (const img of images) {
-        const row = await db.media.get(img.dataset['mediaId'] ?? '');
+        // A failed read (for example the database closing during a wipe or restore) shows as a missing image.
+        const row = await db.media.get(img.dataset['mediaId'] ?? '').catch(() => undefined);
         if (cancelled) return;
         if (row?.blob) {
           const url = URL.createObjectURL(row.blob);
