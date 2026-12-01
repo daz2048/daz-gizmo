@@ -7,8 +7,8 @@ import { pickTrack, SOUND_TRACKS, type SoundTrack } from './tracks.ts';
 const VOLUME = 0.35;
 
 /**
- * Top-bar toggle that plays a random background sound from `sounds/`, then another when it ends. It never starts on
- * its own (browsers block that, and a quiet room should stay quiet) and is not remembered between visits.
+ * Top-bar toggle that loops a random background sound from `sounds/`. It never starts on its own (browsers block that,
+ * and a quiet room should stay quiet) and is not remembered between visits.
  */
 export function SoundButton({
   className = '',
@@ -39,7 +39,7 @@ export function SoundButton({
     toast(t('topBar.soundFailed'), 'error');
   };
 
-  const playNext = (player: HTMLAudioElement) => {
+  const playRandom = (player: HTMLAudioElement) => {
     const next = pickTrack(tracks, current.current);
     if (!next) return;
     current.current = next;
@@ -52,7 +52,7 @@ export function SoundButton({
     const player = new Audio();
     player.preload = 'none';
     player.volume = VOLUME;
-    player.addEventListener('ended', () => playNext(player));
+    player.loop = true;
     player.addEventListener('error', () => {
       if (player.src) failed();
     });
@@ -68,7 +68,7 @@ export function SoundButton({
       return;
     }
     setPlaying(true);
-    playNext(player);
+    playRandom(player);
   };
 
   const label = playing ? t('topBar.soundOn') : t('topBar.soundOff');

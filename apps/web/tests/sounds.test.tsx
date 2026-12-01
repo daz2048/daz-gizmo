@@ -23,6 +23,7 @@ class FakeAudio extends EventTarget {
   src = '';
   volume = 1;
   preload = '';
+  loop = false;
   paused = true;
   playResult: Promise<void> = Promise.resolve();
   constructor() {
@@ -68,7 +69,7 @@ describe('the sounds folder', () => {
 describe('<SoundButton>', () => {
   const tracks = ['a.mp3', 'b.mp3'].map(track);
 
-  it('plays a random track on click, another when it ends, and stops on a second click', async () => {
+  it('loops a track until stopped, then picks a different track when restarted', async () => {
     vi.stubGlobal('Audio', FakeAudio);
     renderWithApp(<SoundButton tracks={tracks} />);
     const button = screen.getByRole('button', { name: 'Play a calming background sound' });
@@ -81,15 +82,21 @@ describe('<SoundButton>', () => {
     expect(button.getAttribute('aria-label')).toBe('Stop the background sound');
     expect(audio.paused).toBe(false);
     expect(audio.volume).toBeLessThan(1);
+    expect(audio.loop).toBe(true);
     const first = audio.src;
     expect(tracks.map((t) => t.url)).toContain(first);
 
     await act(async () => audio.dispatchEvent(new Event('ended')));
-    expect(audio.src).not.toBe(first);
+    expect(audio.src).toBe(first);
 
     await act(async () => fireEvent.click(button));
     expect(audio.paused).toBe(true);
     expect(button.getAttribute('aria-pressed')).toBe('false');
+
+    await act(async () => fireEvent.click(button));
+    expect(audio.paused).toBe(false);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(audio.src).not.toBe(first);
   });
 
   it('turns itself off and says so when the browser refuses to play', async () => {

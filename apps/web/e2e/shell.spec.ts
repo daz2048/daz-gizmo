@@ -248,7 +248,7 @@ test('a backup reminder can be postponed for three days, including after reload'
   await expect(banner).toContainText('You have never backed up.');
 });
 
-test('the sound button plays a background sound from the app itself, and stops it', async ({
+test('the sound button loops a track and picks a different one when restarted', async ({
   page,
   context,
 }) => {
@@ -272,6 +272,7 @@ test('the sound button plays a background sound from the app itself, and stops i
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await expect(button).toHaveAccessibleName('Stop the background sound');
   await expect(button).toHaveAttribute('data-track', /^(white|pink|brown)-noise\.mp3$/);
+  const firstTrack = await button.getAttribute('data-track');
   await expect
     .poll(() =>
       page.evaluate(
@@ -284,6 +285,34 @@ test('the sound button plays a background sound from the app itself, and stops i
     true,
   );
 
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.duration ?? 0,
+      ),
+    )
+    .toBeGreaterThan(1);
+  await page.evaluate(() => {
+    const audio = (window as unknown as { soundElement: HTMLMediaElement }).soundElement;
+    audio.currentTime = audio.duration - 0.25;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.currentTime ??
+          Infinity,
+      ),
+    )
+    .toBeLessThan(3);
+  expect(await button.getAttribute('data-track')).toBe(firstTrack);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { soundElement: HTMLMediaElement }).soundElement.paused,
+    ),
+  ).toBe(false);
+
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   expect(
@@ -291,4 +320,8 @@ test('the sound button plays a background sound from the app itself, and stops i
       () => (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.paused,
     ),
   ).toBe(true);
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(await button.getAttribute('data-track')).not.toBe(firstTrack);
 });

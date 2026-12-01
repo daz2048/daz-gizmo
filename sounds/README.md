@@ -1,7 +1,7 @@
 # Background sounds
 
-The sound button in the top bar plays a random track from this folder, then another when it ends. The app finds the files at build
-time, like [mascots](../mascots/README.md), so adding one needs no code change:
+The sound button in the top bar loops a random track from this folder until stopped. Turn it on again to pick a different track
+when available. The app finds the files at build time, like [mascots](../mascots/README.md), so adding one needs no code change:
 
 1. Add an `mp3`, `ogg`, `m4a` or `wav` file of at most 1 MB. Short loops (about a minute) keep the site small; `mp3` plays in every browser.
 2. Add its entry to [sounds.json](sounds.json): `name`, `credit` and `licence`. Only original, generated or openly licensed sound
