@@ -304,7 +304,7 @@ describe('background service', { timeout: 60_000 }, () => {
   });
 });
 
-function bootstrapFixture() {
+function bootstrapFixture(linuxLibrariesAvailable = process.platform === 'linux') {
   const dir = mkdtempSync(join(tmpdir(), 'julia-studyfox-bootstrap-test-'));
   fixtures.push(dir);
   const bin = join(dir, 'bin');
@@ -322,7 +322,7 @@ function bootstrapFixture() {
   executable(
     'node',
     `if [[ "\${1:-}" == "scripts/bootstrap/verify-browsers.mjs" ]]; then
-  if [[ -f "$MOCK_LINUX_LIBS" ]]; then exit 0; fi
+  if [[ "\${MOCK_LINUX_LIBRARIES_READY:-0}" == 1 || -f "$MOCK_LINUX_LIBS" ]]; then exit 0; fi
   echo "Host system is missing dependencies to run browsers" >&2
   exit 1
 fi
@@ -376,7 +376,8 @@ done`,
     MOCK_PW: join(dir, 'pw'),
     MOCK_LINUX_LIBS: join(dir, 'linux-libs'),
     REAL_NODE: process.execPath,
-    MOCK_OS: 'Darwin',
+    MOCK_OS: process.platform === 'linux' ? 'Linux' : 'Darwin',
+    MOCK_LINUX_LIBRARIES_READY: linuxLibrariesAvailable ? '1' : '0',
     // Keeps the gizmo alias step away from the developer's real shell startup file.
     SHELL: '/bin/zsh',
     ZDOTDIR: dir,
@@ -477,7 +478,7 @@ describe('bootstrap', { timeout: 20_000 }, () => {
   });
 
   it('verifies Linux libraries and repairs them with --with-deps', () => {
-    const fixture = bootstrapFixture();
+    const fixture = bootstrapFixture(false);
     const withoutDeps = fixture.run([], { MOCK_OS: 'Linux' });
     expect(withoutDeps.status).toBe(1);
     expect(withoutDeps.stdout).toContain('Linux browser launch failed');
