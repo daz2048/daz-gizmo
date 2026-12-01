@@ -3,7 +3,7 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
-## 0.36.0 — Deploys on every merge, within GitHub's free minutes
+## 0.37.0 — Deploys on every merge, within GitHub's free minutes
 
 _2026-12-01 · PR #36_
 
@@ -13,6 +13,15 @@ _2026-12-01 · PR #36_
   trigger a deploy, and stuck jobs stop sooner.
 - New `npm run actions:usage` shows this month's GitHub Actions minutes per workflow, what they would cost if the repository were private,
   and warns before the free 2,000 minutes run out.
+- Fixed a rare test failure that could stop a merge from deploying. An image whose stored copy cannot be read now shows as "not loaded"
+  instead of causing an error.
+
+## 0.36.0 — Shiba mascot prompt
+
+_2026-12-01 · PR #37_
+
+- Add repository-specific guidance to the example prompt for creating an original animated Shiba mascot.
+- Document asset placement, mascot metadata, SVG safety and reduced-motion expectations.
 
 ## 0.35.0 — Live weather, background sounds and 15 new mascots
 

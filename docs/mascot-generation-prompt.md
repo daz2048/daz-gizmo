@@ -1,6 +1,8 @@
 # Example mascot generation prompt
 
-Use this prompt with an external AI to request an original mascot:
+Use this prompt with Gemini or ChatGPT to request an original mascot. Review the generated
+art before adding it to the repository: it must be original or clearly usable under a
+compatible licence, with no copied characters or third-party branding.
 
 ---
 
@@ -30,6 +32,15 @@ Create a **single-file animated SVG mascot** of an original Shiba Inu-style dog 
 - Export clean SVG paths or groups with descriptive IDs
 - Provide the complete SVG source, not an image description
 - Include an inline `aria-label="Animated Shiba Inu mascot"`
+- Do not bake text, logos, trademarks, watermarks, or URLs into the artwork
+
+**Repository integration**
+
+- Place the final asset under `mascots/` and name it in lowercase with hyphens
+- Add a matching entry to `mascots/mascots.json` with a human-readable name, `animated: true`,
+  category, and accurate credit/licence fields
+- Keep scripts out of the SVG; the app renders built-in mascots through an image element
+- Treat the supplied static fallback as the reduced-motion or canvas-rendering fallback
 
 **Composition**
 

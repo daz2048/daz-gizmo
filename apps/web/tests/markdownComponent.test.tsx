@@ -47,4 +47,16 @@ describe('<Markdown>', () => {
     await waitFor(() => expect(img.alt).toMatch(/not loaded/));
     expect(img.getAttribute('src')).toBeNull();
   });
+
+  it('shows an image as not loaded when the database read fails', async () => {
+    const db = freshDb();
+    db.close();
+    const { container } = render(
+      <DbProvider db={db}>
+        <Markdown md={`![chart](media:${'d'.repeat(64)})`} />
+      </DbProvider>,
+    );
+    const img = container.querySelector('img') as HTMLImageElement;
+    await waitFor(() => expect(img.alt).toMatch(/not loaded/));
+  });
 });

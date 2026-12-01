@@ -1,6 +1,7 @@
 import type { Card, ExportBundle, ReviewLog, Schedule } from '@julia-studyfox/core';
 import { emptyBundle } from '@julia-studyfox/core';
 import { afterEach } from 'vitest';
+import { cleanup } from '@testing-library/react';
 import { AppDb } from '../src/db/dexie.ts';
 import { base64ToBytes, sha256Hex } from '../src/lib/binary.ts';
 
@@ -16,7 +17,10 @@ export function freshDb(): AppDb {
   return db;
 }
 
+// Vitest runs afterEach hooks newest first, so this runs before setup.ts's cleanup: unmount first, so no component
+// is still reading a database while it is deleted.
 afterEach(async () => {
+  cleanup();
   for (const db of opened.splice(0)) await db.delete();
 });
 
