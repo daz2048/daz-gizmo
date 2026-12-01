@@ -59,6 +59,7 @@ const SEEDS: Record<string, Record<string, unknown>> = {
     animated: false,
     addedAt: T,
   },
+  gemLedger: { id: 'seed', at: T, kind: 'grant', gems: 494, item: 'freeze', qty: 1 },
 };
 
 type IndexInfo = { name: string; keyPath: string | string[] };

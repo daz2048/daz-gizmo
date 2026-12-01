@@ -7,6 +7,7 @@ import { DecksPage } from './features/decks/DecksPage.tsx';
 import { FolderPage } from './features/decks/FolderPage.tsx';
 import { HistoryPage } from './features/history/HistoryPage.tsx';
 import { SessionDetailPage } from './features/history/SessionDetail.tsx';
+import { GemsPage } from './features/gems/GemsPage.tsx';
 import { ProfilePage } from './features/profile/ProfilePage.tsx';
 import { SearchPage } from './features/search/SearchPage.tsx';
 import { SettingsPage } from './features/settings/SettingsPage.tsx';
@@ -38,6 +39,7 @@ export function AppRoutes() {
         <Route path="profile" element={<ProfilePage />} />
         <Route path="profile/:tab" element={<ProfilePage />} />
         <Route path="coming-soon/:feature" element={<ComingSoonPage />} />
+        <Route path="gems" element={<GemsPage />} />
         <Route path="study" element={<StudyPage />} />
         <Route path="study/:deckId" element={<StudyPage />} />
         <Route path="study/folder/:folderId" element={<StudyPage />} />

@@ -39,6 +39,7 @@ export const NAMESPACES = [
   'settings',
   'importExport',
   'stats',
+  'gems',
   'profile',
   'search',
   'publicDecks',

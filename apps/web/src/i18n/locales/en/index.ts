@@ -3,6 +3,7 @@ import comingSoon from './comingSoon.json';
 import common from './common.json';
 import decks from './decks.json';
 import errors from './errors.json';
+import gems from './gems.json';
 import history from './history.json';
 import home from './home.json';
 import importExport from './importExport.json';
@@ -26,6 +27,7 @@ export const en = {
   settings,
   importExport,
   stats,
+  gems,
   profile,
   search,
   publicDecks,

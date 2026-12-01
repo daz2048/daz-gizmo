@@ -143,5 +143,21 @@
     "dialogBody": "Los {{count}} días iniciales se quitan de tu racha y de tu mejor racha. Los días que estudiaste en esta aplicación siguen contando. No se puede deshacer.",
     "confirm": "Restablecer racha",
     "done": "Racha restablecida a 0."
+  },
+  "palette": {
+    "names": {
+      "sunset": "Atardecer",
+      "lavender": "Lavanda",
+      "aurora": "Aurora",
+      "ember": "Brasa"
+    },
+    "locked_one": "{{name}}: bloqueada, desbloquéala por {{count}} gema",
+    "locked_many": "{{name}}: bloqueada, desbloquéala por {{count}} de gemas",
+    "locked_other": "{{name}}: bloqueada, desbloquéala por {{count}} gemas"
+  },
+  "gems": {
+    "title": "Gemas",
+    "show": "Mostrar gemas, misiones y pistas",
+    "help": "Desactivadas, las gemas se siguen contando, así que no pierdes nada si vuelves a activarlas. Los protectores de racha siguen funcionando."
   }
 }

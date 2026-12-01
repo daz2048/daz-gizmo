@@ -106,3 +106,23 @@ past AI Tutor chats and lessons; here everything comes from `reviewLogs`, so not
   least 20 answers), the part of the day with the best accuracy (at least two parts with 30 answers each), the slowest and the
   most-missed question kind (at least two kinds with 10 answers each), and the deck whose accuracy rose most this month against the
   month before (10 answers each, a rise of at least 5 points).
+
+## Gems
+
+Gizmo calls its currency Coins: one per question right on the first try in Memorise, spent in a Shop on streak freezes, repairs, hints,
+hearts and cosmetics, with real-money coin packs. Here the local, optional currency is **gems**: no money, no hearts, and nothing that was
+free before is locked away. The implementation is in `features/gems/`; prices and earning rules are in `rules.ts`.
+
+- **Derived earnings.** Gems are recomputed from `reviewLogs`; only grants, purchases, uses and chest results are stored in `gemLedger`.
+  Balance is derived earnings plus the signed ledger total, so a backup cannot drift.
+- **Starting grant.** The first start grants 494 gems and one streak freeze, once. Only reviews from that day onward earn gems; imported
+  history never pays out.
+- **Earning.** One gem for each right first try per card per local day, except flashcards and answers after a hint. Daily streak-tier
+  bonuses and automatically credited daily, weekly and streak quests are derived from review history.
+- **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and four cosmetic palettes. Purchases check balance and write
+  the ledger in one transaction. Chest results use `crypto.getRandomValues` and are stored, including the result, in the ledger.
+- **Streak protection.** Freezes automatically cover a gap only when enough inventory exists for the whole gap. Repairs can cover a missed
+  day from the streak dialog. Protected days count like reviews but do not earn review tiers.
+- **Hints.** The study Hint button reveals a progressive clue for supported question types. It never gives away the full answer, does not
+  change scheduling, and marks the review so it earns no gem. Flashcards and true/false questions have no hints.
+- **Off switch.** Settings → Study hides the chip, shop, hints and locked palettes. Earnings continue and freezes still apply.

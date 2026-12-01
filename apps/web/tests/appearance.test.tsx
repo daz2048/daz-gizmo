@@ -65,9 +65,9 @@ describe('palette CSS', () => {
     }
   });
 
-  it('offers four palettes for each look', () => {
-    expect(palettesFor('light')).toHaveLength(4);
-    expect(palettesFor('dark')).toHaveLength(4);
+  it('offers four free palettes and two gem palettes for each look', () => {
+    expect(palettesFor('light')).toHaveLength(6);
+    expect(palettesFor('dark')).toHaveLength(6);
   });
 });
 

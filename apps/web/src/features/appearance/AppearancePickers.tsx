@@ -1,4 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { GemIcon } from '../../components/icons.tsx';
+import { paletteCosmetic } from '../gems/cosmetics.ts';
+import { useGemsEnabled, useLedger } from '../gems/hooks.ts';
 import { SCENES, TIMES_OF_DAY } from '../scenery/sky.ts';
 import { useWeather } from '../weather/WeatherContext.tsx';
 import { useTheme } from '../theme/ThemeContext.tsx';
@@ -39,30 +43,55 @@ function PaletteGroup({ mode }: { mode: 'light' | 'dark' }) {
   const { t } = useTranslation('settings');
   const { appearance, update } = useAppearance();
   const current = mode === 'light' ? appearance.lightPalette : appearance.darkPalette;
+  const ledger = useLedger();
+  const gemsOn = useGemsEnabled() === true;
   return (
     <fieldset className="space-y-2">
       <legend className="mb-1 text-sm font-medium">{t(`palette.legend.${mode}`)}</legend>
       <div className="flex flex-wrap gap-2">
-        {palettesFor(mode).map((palette) => (
-          <label key={palette.id} className={optionClass(current === palette.id)}>
-            <input
-              type="radio"
-              name={`palette-${mode}`}
-              className="sr-only"
-              value={palette.id}
-              checked={current === palette.id}
-              onChange={() =>
-                update(
-                  mode === 'light'
-                    ? { lightPalette: palette.id as LightPalette }
-                    : { darkPalette: palette.id as DarkPalette },
-                )
-              }
-            />
-            <Swatch palette={palette} />
-            {t(`palette.names.${palette.id}`)}
-          </label>
-        ))}
+        {palettesFor(mode).map((palette) => {
+          const cosmetic = paletteCosmetic(palette.id);
+          if (cosmetic && !ledger?.owned.has(cosmetic.id)) {
+            return gemsOn ? (
+              <Link
+                key={palette.id}
+                to="/gems#looks-heading"
+                className={`${optionClass(false)} opacity-75`}
+                aria-label={t('palette.locked', {
+                  name: t(`palette.names.${palette.id}`),
+                  count: cosmetic.price,
+                })}
+              >
+                <Swatch palette={palette} />
+                {t(`palette.names.${palette.id}`)}
+                <span aria-hidden="true" className="flex items-center gap-0.5 text-xs">
+                  🔒 <GemIcon size={14} />
+                  {cosmetic.price}
+                </span>
+              </Link>
+            ) : null;
+          }
+          return (
+            <label key={palette.id} className={optionClass(current === palette.id)}>
+              <input
+                type="radio"
+                name={`palette-${mode}`}
+                className="sr-only"
+                value={palette.id}
+                checked={current === palette.id}
+                onChange={() =>
+                  update(
+                    mode === 'light'
+                      ? { lightPalette: palette.id as LightPalette }
+                      : { darkPalette: palette.id as DarkPalette },
+                  )
+                }
+              />
+              <Swatch palette={palette} />
+              {t(`palette.names.${palette.id}`)}
+            </label>
+          );
+        })}
       </div>
     </fieldset>
   );

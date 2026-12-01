@@ -1,0 +1,93 @@
+{
+  "title": "Gems",
+  "balance_one": "{{count}} gem",
+  "balance_other": "{{count}} gems",
+  "intro": "Earn gems by studying, then spend them on streak protection, hints and new looks. Everything stays on this device; gems can never be bought with money.",
+  "off": "Gems are switched off.",
+  "offLink": "Turn them on in Settings",
+  "quests": {
+    "title": "Quests",
+    "period": {
+      "daily": "Today",
+      "weekly": "This week",
+      "milestone": "Streak"
+    },
+    "names": {
+      "answers_one": "Answer {{count}} question today",
+      "answers_other": "Answer {{count}} questions today",
+      "firstTryRun_one": "Get {{count}} right in a row on the first try",
+      "firstTryRun_other": "Get {{count}} right in a row on the first try",
+      "decks_one": "Study {{count}} deck today",
+      "decks_other": "Study {{count}} decks today",
+      "studyDays_one": "Study on {{count}} day this week",
+      "studyDays_other": "Study on {{count}} days this week",
+      "streak_one": "Reach a {{count}}-day streak",
+      "streak_other": "Reach a {{count}}-day streak"
+    },
+    "reward_one": "Reward: {{count}} gem",
+    "reward_other": "Reward: {{count}} gems",
+    "progress": "{{progress}}/{{target}}",
+    "done": "Done"
+  },
+  "powerUps": {
+    "title": "Power-ups",
+    "freeze": {
+      "name": "Streak freezes",
+      "help": "Used automatically to keep your streak when you miss a day, but only when you have enough for every missed day."
+    },
+    "repair": {
+      "name": "Streak repairs",
+      "help": "Tap a missed day in the streak calendar to count it again."
+    },
+    "hint": {
+      "name": "Hints",
+      "help": "In a study session, rule out a wrong option or show the first letters. An answer after a hint earns no gem."
+    },
+    "owned": "You have: {{count}}",
+    "buy_one": "Buy ×{{qty}} {{name}} for {{count}} gem",
+    "buy_other": "Buy ×{{qty}} {{name}} for {{count}} gems"
+  },
+  "chest": {
+    "title": "Mystery chest",
+    "help": "A random prize: power-ups, gems or a look you don't own yet.",
+    "open_one": "Open a mystery chest for {{count}} gem",
+    "open_other": "Open a mystery chest for {{count}} gems",
+    "won": "You found…",
+    "close": "Great!",
+    "prize": {
+      "gems_one": "{{count}} gem",
+      "gems_other": "{{count}} gems",
+      "powerUp": "×{{qty}} {{name}}",
+      "look": "A new look: {{name}}"
+    }
+  },
+  "looks": {
+    "title": "Looks",
+    "help": "Colour palettes for Settings → Appearance. Every look you had before stays free.",
+    "mode": {
+      "light": "Light palette",
+      "dark": "Dark palette"
+    },
+    "owned": "Owned: choose it in Settings",
+    "buy_one": "Buy {{name}} for {{count}} gem",
+    "buy_other": "Buy {{name}} for {{count}} gems"
+  },
+  "earn": {
+    "title": "How you earn gems",
+    "answer": "1 gem for each question you get right on the first try of the day. Self-marked flashcards and answers after a hint earn none.",
+    "tiers": "Bonus gems the first time a day reaches Topaz (+{{topaz}}), Sapphire (+{{sapphire}}), Amethyst (+{{amethyst}}) and Pearl (+{{pearl}}).",
+    "quests": "Quest rewards, paid as soon as a quest is done.",
+    "summary": "Earned so far: {{answers}} from answers, {{tiers}} from daily tiers and {{quests}} from quests."
+  },
+  "confirm": {
+    "title": "Spend gems?",
+    "body_one": "Spend {{count}} gem on {{what}}?",
+    "body_other": "Spend {{count}} gems on {{what}}?",
+    "ok": "Spend"
+  },
+  "toast": {
+    "bought": "Bought: {{what}}",
+    "short": "Not enough gems yet",
+    "failed": "That did not work. Please try again."
+  }
+}

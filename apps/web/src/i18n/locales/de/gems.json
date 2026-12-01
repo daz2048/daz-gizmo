@@ -1,0 +1,93 @@
+{
+  "title": "Edelsteine",
+  "balance_one": "{{count}} Edelstein",
+  "balance_other": "{{count}} Edelsteine",
+  "intro": "Verdiene Edelsteine beim Lernen und gib sie für Serienschutz, Tipps und neue Farbwelten aus. Alles bleibt auf diesem Gerät; Edelsteine kann man nie mit Geld kaufen.",
+  "off": "Edelsteine sind ausgeschaltet.",
+  "offLink": "In den Einstellungen einschalten",
+  "quests": {
+    "title": "Aufgaben",
+    "period": {
+      "daily": "Heute",
+      "weekly": "Diese Woche",
+      "milestone": "Serie"
+    },
+    "names": {
+      "answers_one": "Beantworte heute {{count}} Frage",
+      "answers_other": "Beantworte heute {{count}} Fragen",
+      "firstTryRun_one": "{{count}} richtige Antwort in Folge beim ersten Versuch",
+      "firstTryRun_other": "{{count}} richtige Antworten in Folge beim ersten Versuch",
+      "decks_one": "Lerne heute {{count}} Stapel",
+      "decks_other": "Lerne heute {{count}} Stapel",
+      "studyDays_one": "Lerne diese Woche an {{count}} Tag",
+      "studyDays_other": "Lerne diese Woche an {{count}} Tagen",
+      "streak_one": "Erreiche eine Serie von {{count}} Tag",
+      "streak_other": "Erreiche eine Serie von {{count}} Tagen"
+    },
+    "reward_one": "Belohnung: {{count}} Edelstein",
+    "reward_other": "Belohnung: {{count}} Edelsteine",
+    "progress": "{{progress}}/{{target}}",
+    "done": "Erledigt"
+  },
+  "powerUps": {
+    "title": "Extras",
+    "freeze": {
+      "name": "Serienschutz",
+      "help": "Wird automatisch genutzt, um deine Serie zu halten, wenn du einen Tag verpasst – aber nur, wenn du genug für jeden verpassten Tag hast."
+    },
+    "repair": {
+      "name": "Serienreparaturen",
+      "help": "Tippe im Serienkalender auf einen verpassten Tag, damit er wieder zählt."
+    },
+    "hint": {
+      "name": "Tipps",
+      "help": "Schließe in einer Lerneinheit eine falsche Antwort aus oder zeige die ersten Buchstaben. Eine Antwort nach einem Tipp bringt keinen Edelstein."
+    },
+    "owned": "Du hast: {{count}}",
+    "buy_one": "×{{qty}} {{name}} für {{count}} Edelstein kaufen",
+    "buy_other": "×{{qty}} {{name}} für {{count}} Edelsteine kaufen"
+  },
+  "chest": {
+    "title": "Überraschungstruhe",
+    "help": "Ein zufälliger Preis: Extras, Edelsteine oder eine Farbwelt, die du noch nicht hast.",
+    "open_one": "Überraschungstruhe für {{count}} Edelstein öffnen",
+    "open_other": "Überraschungstruhe für {{count}} Edelsteine öffnen",
+    "won": "Du hast gefunden …",
+    "close": "Super!",
+    "prize": {
+      "gems_one": "{{count}} Edelstein",
+      "gems_other": "{{count}} Edelsteine",
+      "powerUp": "×{{qty}} {{name}}",
+      "look": "Eine neue Farbwelt: {{name}}"
+    }
+  },
+  "looks": {
+    "title": "Farbwelten",
+    "help": "Farbpaletten für Einstellungen → Darstellung. Alles, was du vorher hattest, bleibt kostenlos.",
+    "mode": {
+      "light": "Helle Palette",
+      "dark": "Dunkle Palette"
+    },
+    "owned": "Gehört dir: wähle sie in den Einstellungen",
+    "buy_one": "{{name}} für {{count}} Edelstein kaufen",
+    "buy_other": "{{name}} für {{count}} Edelsteine kaufen"
+  },
+  "earn": {
+    "title": "So verdienst du Edelsteine",
+    "answer": "1 Edelstein für jede Frage, die du am Tag beim ersten Versuch richtig beantwortest. Selbst bewertete Karten und Antworten nach einem Tipp bringen keinen.",
+    "tiers": "Extra-Edelsteine, wenn ein Tag zum ersten Mal Topas (+{{topaz}}), Saphir (+{{sapphire}}), Amethyst (+{{amethyst}}) und Perle (+{{pearl}}) erreicht.",
+    "quests": "Belohnungen für Aufgaben, sobald eine Aufgabe erledigt ist.",
+    "summary": "Bisher verdient: {{answers}} durch Antworten, {{tiers}} durch Tagesstufen und {{quests}} durch Aufgaben."
+  },
+  "confirm": {
+    "title": "Edelsteine ausgeben?",
+    "body_one": "{{count}} Edelstein für {{what}} ausgeben?",
+    "body_other": "{{count}} Edelsteine für {{what}} ausgeben?",
+    "ok": "Ausgeben"
+  },
+  "toast": {
+    "bought": "Gekauft: {{what}}",
+    "short": "Noch nicht genug Edelsteine",
+    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+  }
+}

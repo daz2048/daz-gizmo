@@ -28,6 +28,8 @@ export const DB_VERSIONS: DbVersion[] = [
   { version: 2, stores: { deletions: '[kind+id]' } },
   // Home-page mascots the user uploaded; their bytes live in `media` under the same sha-256 id.
   { version: 3, stores: { mascots: 'id' } },
+  // Gem grants, purchases and uses; earned gems are derived from review logs and never stored.
+  { version: 4, stores: { gemLedger: 'id, at, kind' } },
 ];
 
 export function applyVersions(db: Dexie, versions: readonly DbVersion[]): void {

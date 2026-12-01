@@ -542,9 +542,16 @@ export async function importBundle(
 
     if (plan.wipe) {
       await Promise.all(
-        [db.folders, db.decks, db.cards, db.schedule, db.reviewLogs, db.deletions, db.mascots].map(
-          (t) => t.clear(),
-        ),
+        [
+          db.folders,
+          db.decks,
+          db.cards,
+          db.schedule,
+          db.reviewLogs,
+          db.deletions,
+          db.mascots,
+          db.gemLedger,
+        ].map((t) => t.clear()),
       );
       await db.media.where('id').noneOf(plan.keepMediaIds).delete();
     }
@@ -557,6 +564,7 @@ export async function importBundle(
     await db.reviewLogs.bulkPut(plan.reviewLogs);
     await writeMedia(db, plan.media, blobs);
     await writeMascots(db, bundle, warnings);
+    await writeGemLedger(db, bundle);
     // A merge leaves local preferences alone, like it leaves local edits; a restore brings them back.
     const settingsRestored = plan.wipe
       ? await applyStudySettings(db, bundle.settings?.study ?? {})
@@ -585,6 +593,16 @@ export async function importBundle(
       settingsRestored,
     };
   });
+}
+
+/**
+ * A restore takes the bundle's ledger as it is (the wipe cleared the local one); a merge adds the
+ * entries not known here. Ids are unique per change, so merging the same backup twice never pays twice.
+ */
+async function writeGemLedger(db: AppDb, bundle: ExportBundle): Promise<void> {
+  if (bundle.gemLedger.length === 0) return;
+  const existing = await db.gemLedger.bulkGet(bundle.gemLedger.map((g) => g.id));
+  await db.gemLedger.bulkAdd(bundle.gemLedger.filter((_, i) => !existing[i]));
 }
 
 /** Adds the bundle's uploaded mascots whose image bytes are stored here; existing ones are kept. */

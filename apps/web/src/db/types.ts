@@ -3,6 +3,7 @@ import type {
   Deck,
   Deletion,
   Folder,
+  GemLedgerEntry,
   Mascot,
   ReviewLog,
   Schedule,
@@ -16,6 +17,7 @@ export type ScheduleRow = Schedule;
 export type ReviewLogRow = ReviewLog;
 export type DeletionRow = Deletion;
 export type MascotRow = Mascot;
+export type GemLedgerRow = GemLedgerEntry;
 
 /** `blob` is absent when a bundle listed the image but its bytes have not been loaded yet. */
 export interface MediaRow {

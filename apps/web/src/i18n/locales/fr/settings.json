@@ -143,5 +143,21 @@
     "dialogBody": "Les {{count}} jours de départ sont retirés de votre série et de votre meilleure série. Les jours étudiés dans cette application comptent toujours. Cette action est irréversible.",
     "confirm": "Réinitialiser la série",
     "done": "Série remise à 0."
+  },
+  "palette": {
+    "names": {
+      "sunset": "Coucher de soleil",
+      "lavender": "Lavande",
+      "aurora": "Aurore",
+      "ember": "Braise"
+    },
+    "locked_one": "{{name}} : verrouillée, à débloquer pour {{count}} gemme",
+    "locked_many": "{{name}} : verrouillée, à débloquer pour {{count}} de gemmes",
+    "locked_other": "{{name}} : verrouillée, à débloquer pour {{count}} gemmes"
+  },
+  "gems": {
+    "title": "Gemmes",
+    "show": "Afficher les gemmes, les défis et les indices",
+    "help": "Désactivées, les gemmes sont toujours comptées : rien n’est perdu si vous les réactivez. Les protections de série continuent de fonctionner."
   }
 }

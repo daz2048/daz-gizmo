@@ -13,6 +13,10 @@ import { useSearchShortcut } from '../features/search/useSearchShortcut.ts';
 import { useHomeStats } from '../features/stats/StatsPanel.tsx';
 import { StreakDialog } from '../features/stats/StreakDialog.tsx';
 import { ensureStreakSeed } from '../features/stats/streakSeed.ts';
+import { CosmeticGuard } from '../features/gems/CosmeticGuard.tsx';
+import { useGemsEnabled, useWallet } from '../features/gems/hooks.ts';
+import { applyStreakFreezes, ensureGemSeed } from '../features/gems/wallet.ts';
+import { useTick } from '../lib/hooks.ts';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
 import { APP_NAME } from '../lib/project.ts';
 import { useDb } from './DbContext.tsx';
@@ -147,9 +151,16 @@ function TopBar({
   const stats = useHomeStats();
   const db = useDb();
   const [streakOpen, setStreakOpen] = useState(false);
+  const gemsOn = useGemsEnabled() === true;
+  const wallet = useWallet();
+  const hour = useTick(3_600_000);
   useEffect(() => {
-    void ensureStreakSeed(db, Date.now());
-  }, [db]);
+    void (async () => {
+      await ensureStreakSeed(db, Date.now());
+      await ensureGemSeed(db, Date.now());
+      await applyStreakFreezes(db, Date.now());
+    })();
+  }, [db, hour]);
   // Below md a study session keeps only the menu and the streak, so the card gets the screen.
   const extra = studying ? 'max-md:hidden' : '';
   return (
@@ -174,13 +185,18 @@ function TopBar({
         >
           <HistoryIcon size={18} />
         </Link>
-        <Link
-          to={soon('gems')}
-          className={`${chip} hidden sm:flex`}
-          aria-label={t('topBar.gems', { count: 0 })}
-        >
-          <GemIcon size={20} />0
-        </Link>
+        {gemsOn && (
+          <Link
+            to="/gems"
+            className={`${chip} hidden sm:flex`}
+            aria-label={t('topBar.gems', { count: wallet?.balance ?? 0 })}
+            data-testid="gem-chip"
+          >
+            <GemIcon size={20} />
+            {(wallet?.balance ?? 0).toLocaleString()}
+          </Link>
+        )}
+        <CosmeticGuard />
         <Link to={soon('classmates')} className={`${chip} hidden lg:flex`}>
           <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
           {t('topBar.classmates', { count: 0 })}

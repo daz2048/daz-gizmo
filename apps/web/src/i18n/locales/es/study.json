@@ -77,7 +77,10 @@
     "scoreOrder": "En su sitio: {{right}} de {{total}}",
     "scoreMatch": "Pares emparejados: {{right}} de {{total}}",
     "nextReview": "Próximo repaso en {{interval}}",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "gemEarned_one": "+{{count}} gema",
+    "gemEarned_many": "+{{count}} de gemas",
+    "gemEarned_other": "+{{count}} gemas"
   },
   "summary": {
     "ended": "Sesión terminada",
@@ -90,5 +93,15 @@
     "nextReview": "Próximo repaso: {{date}} (en {{interval}})",
     "studyMore": "Estudiar más",
     "undoLast": "Deshacer la última respuesta"
+  },
+  "hint": {
+    "button_one": "Pista (te queda {{count}})",
+    "button_many": "Pista (te quedan {{count}})",
+    "button_other": "Pista (te quedan {{count}})",
+    "none": "No te quedan pistas. Consigue más en la página Gemas.",
+    "startsWith": "Empieza por «{{text}}»",
+    "ruledOut": "(descartada por una pista)",
+    "position": "Posición {{number}}:",
+    "matches": "Corresponde a: {{right}}"
   }
 }

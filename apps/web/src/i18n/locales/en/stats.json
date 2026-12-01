@@ -30,6 +30,19 @@
       "sapphire": "Sapphire",
       "amethyst": "Amethyst",
       "pearl": "Pearl"
-    }
+    },
+    "dayFrozen": "{{day}}: kept by a streak freeze",
+    "dayRepaired": "{{day}}: kept by a streak repair",
+    "repairDay": "Repair {{day}}",
+    "repairTitle": "Repair a missed day",
+    "repairConfirm_one": "Use a streak repair so {{day}} counts again? You have {{count}}.",
+    "repairConfirm_other": "Use a streak repair so {{day}} counts again? You have {{count}}.",
+    "repair": "Repair",
+    "cancel": "Cancel",
+    "repaired": "{{day}} counts for your streak again",
+    "repairFailed": "That day cannot be repaired",
+    "protection": "Streak freezes: {{freezes}} · Streak repairs: {{repairs}}.",
+    "repairHelp": "Tap a missed day to repair it.",
+    "getMore": "Get more"
   }
 }

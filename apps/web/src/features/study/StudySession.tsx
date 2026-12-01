@@ -14,9 +14,13 @@ import { Markdown } from '../../components/Markdown.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import { formatDateTime, formatInterval } from '../../lib/format.ts';
 import { isTextEntry, useWindowKeydown } from '../../lib/hooks.ts';
+import { useGemsEnabled, useLedger } from '../gems/hooks.ts';
+import { isFirstTryToday, spendHint } from '../gems/wallet.ts';
+import { GemIcon } from '../../components/icons.tsx';
 import { QUESTION_MODES, type StudySettings } from '../settings/studySettings.ts';
 import { applyAnswer, commitAnswer, undoAnswer, type AppliedAnswer } from './answer.ts';
 import { actionBar, keyHint } from './actionBar.ts';
+import { maxHints } from './hints.ts';
 import { QuestionPanel, judge, type AnswerResult, type Verdict } from './QuestionPanel.tsx';
 import type { QueueItem, StudyQueue } from './queue.ts';
 import {
@@ -48,6 +52,7 @@ interface Feedback {
   result: AnswerResult;
   verdict: Verdict;
   nextDue: number;
+  gems: number;
 }
 
 interface View {
@@ -77,6 +82,9 @@ export function StudySession({
   const [mode, setMode] = useState<QuestionMode>(settings.questionMode);
   const [styleOpen, setStyleOpen] = useState(false);
   const styleButton = useRef<HTMLButtonElement>(null);
+  const gemsOn = useGemsEnabled() === true;
+  const hintsLeft = useLedger()?.inventory.hint ?? 0;
+  const [hint, setHint] = useState({ key: '', level: 0 });
 
   const makeQuestion = (
     item: QueueItem | undefined,
@@ -102,6 +110,22 @@ export function StudySession({
 
   const item = currentItem(view.session);
   const finished = view.ended || (isFinished(view.session) && view.feedback === null);
+  const questionKey = `${view.session.index}:${view.session.answers.length}:${mode}`;
+  const hintLevel = hint.key === questionKey ? hint.level : 0;
+
+  const takeHint = async () => {
+    if (busy || !item || !view.question) return;
+    setBusy(true);
+    try {
+      if (await spendHint(db, item.card.id, now())) {
+        setHint({ key: questionKey, level: hintLevel + 1 });
+      } else {
+        toast(t('hint.none'), 'info');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleAnswer = async (result: AnswerResult) => {
     if (busy || !item || !view.question) return;
@@ -109,6 +133,12 @@ export function StudySession({
     try {
       const verdict = judge(view.question, result);
       const at = now();
+      const hinted = hintLevel > 0;
+      const earnsGem =
+        verdict.correct &&
+        !hinted &&
+        view.question.kind !== 'flashcard' &&
+        (await isFirstTryToday(db, item.card.id, at));
       const applied: AppliedAnswer = applyAnswer(scheduler, {
         card: item.card,
         schedule: item.schedule,
@@ -117,6 +147,7 @@ export function StudySession({
         correct: verdict.correct,
         durationMs: at - shownAt.current,
         now: at,
+        hinted,
       });
       await commitAnswer(db, applied);
       const session = recordAnswer(view.session, applied);
@@ -132,6 +163,7 @@ export function StudySession({
                 result,
                 verdict,
                 nextDue: applied.schedule.due,
+                gems: earnsGem ? 1 : 0,
               },
         ended: false,
       });
@@ -233,6 +265,18 @@ export function StudySession({
           </p>
         </div>
         <div className="flex gap-2">
+          {gemsOn && !view.feedback && view.question && maxHints(view.question) > 0 && (
+            <Button
+              size="sm"
+              onClick={() => void takeHint()}
+              disabled={busy || hintsLeft === 0 || hintLevel >= maxHints(view.question)}
+              title={hintsLeft === 0 ? t('hint.none') : undefined}
+              data-testid="hint-button"
+            >
+              <span aria-hidden="true">💡 </span>
+              {t('hint.button', { count: hintsLeft })}
+            </Button>
+          )}
           <Button
             ref={styleButton}
             size="sm"
@@ -290,18 +334,24 @@ export function StudySession({
       </div>
 
       {view.feedback ? (
-        <FeedbackPanel feedback={view.feedback} now={now()} onContinue={proceed} />
+        <FeedbackPanel
+          feedback={view.feedback}
+          now={now()}
+          onContinue={proceed}
+          showGems={gemsOn}
+        />
       ) : (
         item &&
         view.question && (
           <QuestionPanel
-            key={`${view.session.index}:${view.session.answers.length}:${mode}`}
+            key={questionKey}
             question={view.question}
             item={item}
             scheduler={scheduler}
             now={now}
             disabled={busy}
             onAnswer={(r) => void handleAnswer(r)}
+            hints={hintLevel}
           />
         )
       )}
@@ -313,10 +363,12 @@ function FeedbackPanel({
   feedback,
   now,
   onContinue,
+  showGems,
 }: {
   feedback: Feedback;
   now: number;
   onContinue: () => void;
+  showGems: boolean;
 }) {
   const { t } = useTranslation('study');
   const { verdict, question, result } = feedback;
@@ -343,6 +395,15 @@ function FeedbackPanel({
         <p className="font-semibold">
           <span aria-hidden="true">{verdict.correct ? '✓ ' : '✗ '}</span>
           {heading}
+          {showGems && feedback.gems > 0 && (
+            <span
+              className="ml-2 inline-flex items-center gap-1 rounded-full bg-white/70 px-2 text-sm dark:bg-black/30"
+              data-testid="gem-earned"
+            >
+              <GemIcon size={14} />
+              {t('feedback.gemEarned', { count: feedback.gems })}
+            </span>
+          )}
         </p>
         {question.kind === 'typing' && (
           <ul className="mt-1 space-y-0.5 text-sm">

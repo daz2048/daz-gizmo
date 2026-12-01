@@ -1,0 +1,26 @@
+import { useEffect } from 'react';
+import { useAppearance } from '../appearance/AppearanceContext.tsx';
+import { DEFAULT_DARK_PALETTE, DEFAULT_LIGHT_PALETTE } from '../appearance/palettes.ts';
+import { isPaletteLocked } from './cosmetics.ts';
+import { useLedger } from './hooks.ts';
+
+/**
+ * Falls back to the default palette when the chosen one is not owned here, e.g. after restoring a
+ * backup from before it was bought. Renders nothing.
+ */
+export function CosmeticGuard() {
+  const ledger = useLedger();
+  const { appearance, update } = useAppearance();
+  useEffect(() => {
+    if (!ledger) return;
+    const fix: Parameters<typeof update>[0] = {};
+    if (isPaletteLocked(appearance.lightPalette, ledger.owned)) {
+      fix.lightPalette = DEFAULT_LIGHT_PALETTE;
+    }
+    if (isPaletteLocked(appearance.darkPalette, ledger.owned)) {
+      fix.darkPalette = DEFAULT_DARK_PALETTE;
+    }
+    if (Object.keys(fix).length > 0) update(fix);
+  }, [ledger, appearance.lightPalette, appearance.darkPalette, update]);
+  return null;
+}

@@ -20,6 +20,8 @@ export interface AnswerInput {
   correct: boolean;
   durationMs: number;
   now: number;
+  /** A hint was used on this question. */
+  hinted?: boolean;
 }
 
 export interface AppliedAnswer {
@@ -78,6 +80,7 @@ export function applyAnswer(scheduler: CardScheduler, input: AnswerInput): Appli
       questionKind: input.questionKind,
       correct: input.correct,
       durationMs: Math.max(0, Math.round(input.durationMs)),
+      ...(input.hinted ? { hinted: true } : {}),
     },
   };
 }

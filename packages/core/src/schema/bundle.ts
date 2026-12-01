@@ -13,9 +13,32 @@ export const BUNDLE_SCHEMA_ID = 'daz-gizmo/bundle';
  * 4: `deletions`, so deleted decks and cards stay deleted across a restore and keep their review history.
  * 5: `mascots` (uploaded home-page mascots, bytes in `media`) and `settings.appearance.mascot`.
  * 6: optional `Deck.position`, so decks and folders share one order inside their parent.
+ * 7: `gemLedger` (gem grants, purchases and uses) and optional `ReviewLog.hinted`.
  * Older bundles are upgraded on parse; their data is unchanged.
  */
-export const BUNDLE_VERSION = 6;
+export const BUNDLE_VERSION = 7;
+
+/**
+ * One change to the gem wallet. Earned gems are derived from review logs and never stored; only
+ * grants, purchases, uses and chest results are. `gems` and `qty` are signed deltas.
+ */
+export const GemLedgerEntrySchema = z.object({
+  id: z.string().min(1).max(200),
+  at: TimestampSchema,
+  kind: z.enum(['grant', 'purchase', 'use', 'chest']),
+  gems: z.number().int(),
+  /** `freeze`, `repair`, `hint` or a cosmetic id such as `palette:sunset`; unknown items are ignored. */
+  item: z.string().min(1).max(100).optional(),
+  qty: z.number().int().optional(),
+  /** The streak day (`YYYY-MM-DD`) a freeze or repair protects. */
+  day: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  /** The card a hint was used on. */
+  cardId: IdSchema.optional(),
+});
+export type GemLedgerEntry = z.infer<typeof GemLedgerEntrySchema>;
 
 /**
  * A deck or card the user deleted. Imports skip items that match it (by Gizmo id or by id) unless asked
@@ -72,6 +95,7 @@ export const ExportBundleSchema = z.object({
   reviewLogs: z.array(ReviewLogSchema).default([]),
   deletions: z.array(DeletionSchema).default([]),
   mascots: z.array(MascotSchema).default([]),
+  gemLedger: z.array(GemLedgerEntrySchema).default([]),
   settings: BundleSettingsSchema.optional(),
 });
 export type ExportBundle = z.infer<typeof ExportBundleSchema>;
@@ -88,6 +112,7 @@ function migrateBundle(input: unknown): unknown {
   if (bundle.version === 3) bundle = { ...bundle, version: 4 };
   if (bundle.version === 4) bundle = { ...bundle, version: 5 };
   if (bundle.version === 5) bundle = { ...bundle, version: 6 };
+  if (bundle.version === 6) bundle = { ...bundle, version: 7 };
   return bundle;
 }
 
@@ -114,6 +139,7 @@ export function emptyBundle(source: ExportBundle['source'], exportedAt: number):
     reviewLogs: [],
     deletions: [],
     mascots: [],
+    gemLedger: [],
   };
 }
 
@@ -143,6 +169,7 @@ export function checkBundleIntegrity(bundle: ExportBundle): IntegrityReport {
     ['reviewLog', bundle.reviewLogs.map((r) => r.id)],
     ['deletion', bundle.deletions.map((d) => `${d.kind}:${d.id}`)],
     ['mascot', bundle.mascots.map((m) => m.id)],
+    ['gemLedger', bundle.gemLedger.map((g) => g.id)],
   ];
   for (const [name, ids] of collections) {
     for (const id of duplicates(ids)) errors.push(`duplicate ${name} id: ${id}`);

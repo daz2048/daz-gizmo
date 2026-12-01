@@ -29,21 +29,33 @@ export async function buildBackupBundle(
   opts: BackupOptions = {},
 ): Promise<ExportBundle> {
   const now = opts.now ?? Date.now();
-  const [folders, decks, cards, schedule, reviewLogs, media, deletions, study, mascots, mascot] =
-    await db.transaction('r', [...db.contentTables, db.settings], () =>
-      Promise.all([
-        db.folders.toArray(),
-        db.decks.toArray(),
-        db.cards.toArray(),
-        db.schedule.toArray(),
-        db.reviewLogs.toArray(),
-        db.media.toArray(),
-        db.deletions.toArray(),
-        loadSavedStudySettings(db),
-        db.mascots.toArray(),
-        getSetting<unknown>(db, SETTING_KEYS.mascot, undefined),
-      ]),
-    );
+  const [
+    folders,
+    decks,
+    cards,
+    schedule,
+    reviewLogs,
+    media,
+    deletions,
+    study,
+    mascots,
+    mascot,
+    gemLedger,
+  ] = await db.transaction('r', [...db.contentTables, db.settings], () =>
+    Promise.all([
+      db.folders.toArray(),
+      db.decks.toArray(),
+      db.cards.toArray(),
+      db.schedule.toArray(),
+      db.reviewLogs.toArray(),
+      db.media.toArray(),
+      db.deletions.toArray(),
+      loadSavedStudySettings(db),
+      db.mascots.toArray(),
+      getSetting<unknown>(db, SETTING_KEYS.mascot, undefined),
+      db.gemLedger.toArray(),
+    ]),
+  );
 
   const cardIds = new Set(cards.map((c) => c.id));
   const liveIds = { card: cardIds, deck: new Set(decks.map((d) => d.id)) };
@@ -62,6 +74,7 @@ export async function buildBackupBundle(
   bundle.schedule = schedule.filter((s) => cardIds.has(s.cardId));
   bundle.reviewLogs = reviewLogs.filter((l) => historyIds.has(l.cardId));
   bundle.deletions = kept;
+  bundle.gemLedger = gemLedger;
   const settings = {
     ...(Object.keys(study).length > 0 ? { study } : {}),
     ...(typeof mascot === 'string' ? { appearance: { mascot } } : {}),
