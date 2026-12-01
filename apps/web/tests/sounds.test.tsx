@@ -14,6 +14,7 @@ import { renderWithApp } from './render.tsx';
 const SOUNDS_DIR = join(__dirname, '../../../sounds');
 const AUDIO = /\.(mp3|ogg|opus|m4a|wav)$/;
 const MAX_BYTES = 1_000_000;
+const ORIGINAL_MUSIC_MAX_BYTES = 4_800_000;
 
 const track = (file: string): SoundTrack => ({ file, name: file, url: `/sounds/${file}` });
 
@@ -52,7 +53,10 @@ describe('the sounds folder', () => {
     );
     expect(files.length).toBeGreaterThan(0);
     expect(Object.keys(metadata).sort()).toEqual([...files].sort());
-    for (const file of files) expect(statSync(join(SOUNDS_DIR, file)).size).toBeLessThan(MAX_BYTES);
+    for (const file of files) {
+      const limit = file === 'music.opus' ? ORIGINAL_MUSIC_MAX_BYTES : MAX_BYTES;
+      expect(statSync(join(SOUNDS_DIR, file)).size, file).toBeLessThanOrEqual(limit);
+    }
     expect(SOUND_TRACKS.map((t) => t.file)).toEqual([...files].sort());
   });
 

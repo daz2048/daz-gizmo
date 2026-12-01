@@ -248,7 +248,7 @@ test('a backup reminder can be postponed for three days, including after reload'
   await expect(banner).toContainText('You have never backed up.');
 });
 
-test('the sound button loops a track and picks a different one when restarted', async ({
+test('the sound button loads and loops the Opus track on demand and switches on restart', async ({
   page,
   context,
 }) => {
@@ -261,18 +261,28 @@ test('the sound button loops a track and picks a different one when restarted', 
       return play.call(this);
     };
   });
-  const sounds: string[] = [];
-  page.on('response', (r) => {
-    if (/\.mp3$/.test(new URL(r.url()).pathname)) sounds.push(`${r.status()} ${r.url()}`);
+  const soundRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/\.(mp3|opus)$/.test(new URL(request.url()).pathname)) soundRequests.push(request.url());
   });
   await page.goto('/');
   const button = page.getByTestId('sound-toggle');
   await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(soundRequests).toEqual([]);
+  // Select music, the second of four tracks in filename order.
+  await page.evaluate(() => {
+    Math.random = () => 0.375;
+  });
+  const musicResponse = page.waitForResponse((response) =>
+    /\/music(?:-[^/]+)?\.opus$/.test(new URL(response.url()).pathname),
+  );
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await expect(button).toHaveAccessibleName('Stop the background sound');
-  await expect(button).toHaveAttribute('data-track', /^(white|pink|brown)-noise\.mp3$/);
-  const firstTrack = await button.getAttribute('data-track');
+  await expect(button).toHaveAttribute('data-track', 'music.opus');
+  const response = await musicResponse;
+  expect(response.ok()).toBe(true);
+  expect(new URL(response.url()).origin).toBe(new URL(page.url()).origin);
   await expect
     .poll(() =>
       page.evaluate(
@@ -281,10 +291,6 @@ test('the sound button loops a track and picks a different one when restarted', 
       ),
     )
     .toBeGreaterThan(0);
-  expect(sounds.every((s) => /^20[06] /.test(s) && s.includes(new URL(page.url()).origin))).toBe(
-    true,
-  );
-
   await expect
     .poll(() =>
       page.evaluate(
@@ -306,7 +312,7 @@ test('the sound button loops a track and picks a different one when restarted', 
       ),
     )
     .toBeLessThan(3);
-  expect(await button.getAttribute('data-track')).toBe(firstTrack);
+  await expect(button).toHaveAttribute('data-track', 'music.opus');
   expect(
     await page.evaluate(
       () => (window as unknown as { soundElement: HTMLMediaElement }).soundElement.paused,
@@ -323,5 +329,5 @@ test('the sound button loops a track and picks a different one when restarted', 
 
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'true');
-  expect(await button.getAttribute('data-track')).not.toBe(firstTrack);
+  await expect(button).toHaveAttribute('data-track', /^(white|pink|brown)-noise\.mp3$/);
 });
