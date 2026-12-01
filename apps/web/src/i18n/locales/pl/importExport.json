@@ -27,8 +27,14 @@
     "doneDownloaded": "Kopia zapasowa gotowa ({{items}}), zapisana w pobranych plikach jako {{fileName}}",
     "doneSaved": "Kopia zapasowa gotowa ({{items}}), zapisana jako {{fileName}}",
     "failed": "Nie udało się utworzyć kopii zapasowej: {{message}}",
-    "failedValidation": "Kopia zapasowa nie przeszła własnej walidacji: {{detail}}",
-    "failedIntegrity": "Kopia zapasowa nie przeszła własnej kontroli spójności: {{detail}}"
+    "unchanged": "Od ostatniej kopii zapasowej nic się nie zmieniło, więc nie zapisano nowego pliku.",
+    "errors": {
+      "size": "Ten plik jest większy niż {{limit}}, więc nie został otwarty.",
+      "invalid": "Kopia zapasowa jest nieprawidłowa: {{detail}}",
+      "incompatible": "Ten plik utworzyła nowsza wersja Julia Studyfox. Zaktualizuj aplikację i spróbuj ponownie.",
+      "checksum": "Zapisanego pliku nie udało się odczytać w niezmienionej postaci, więc nie liczy się jako kopia zapasowa. Wcześniejsze kopie zapasowe pozostały nietknięte; spróbuj ponownie.",
+      "crypto": "Ta przeglądarka nie może tutaj obliczyć sum kontrolnych. Otwórz aplikację przez https lub z localhost i spróbuj ponownie."
+    }
   },
   "table": {
     "item": "Element",
@@ -100,7 +106,8 @@
   },
   "errors": {
     "noFile": "Nie wybrano pakietu ani pliku.",
-    "notJson": "Plik nie jest prawidłowym JSON-em."
+    "notJson": "Plik nie jest prawidłowym JSON-em.",
+    "unreadable": "Nie udało się odczytać pliku."
   },
   "warnings": {
     "mediaBadBase64": "multimedia {{id}}: osadzone dane nie są prawidłowym base64, bajty nie zostały zaimportowane",

@@ -21,8 +21,14 @@
     "doneDownloaded": "Sicherung erstellt ({{items}}) in deinen Downloads als {{fileName}}",
     "doneSaved": "Sicherung erstellt ({{items}}) als {{fileName}}",
     "failed": "Sicherung fehlgeschlagen: {{message}}",
-    "failedValidation": "Die Sicherung hat ihre eigene Validierung nicht bestanden: {{detail}}",
-    "failedIntegrity": "Die Sicherung hat ihre eigene Integritätsprüfung nicht bestanden: {{detail}}"
+    "unchanged": "Seit deiner letzten Sicherung hat sich nichts geändert, daher wurde keine neue Datei geschrieben.",
+    "errors": {
+      "size": "Diese Datei ist größer als {{limit}} und wurde daher nicht geöffnet.",
+      "invalid": "Die Sicherung ist ungültig: {{detail}}",
+      "incompatible": "Diese Datei wurde mit einer neueren Version von Julia Studyfox erstellt. Aktualisiere die App und versuche es dann erneut.",
+      "checksum": "Die gespeicherte Datei konnte nicht unverändert zurückgelesen werden und zählt daher nicht als Sicherung. Deine früheren Sicherungen bleiben unberührt; bitte versuche es erneut.",
+      "crypto": "Dieser Browser kann hier keine Prüfsummen berechnen. Öffne die App über https oder von localhost und versuche es dann erneut."
+    }
   },
   "table": {
     "item": "Element",
@@ -88,7 +94,8 @@
   },
   "errors": {
     "noFile": "Es wurde kein Paket und keine Datei ausgewählt.",
-    "notJson": "Die Datei ist kein gültiges JSON."
+    "notJson": "Die Datei ist kein gültiges JSON.",
+    "unreadable": "Die Datei konnte nicht gelesen werden."
   },
   "warnings": {
     "mediaBadBase64": "Medium {{id}}: Die eingebetteten Daten sind kein gültiges Base64, Bytes nicht importiert",

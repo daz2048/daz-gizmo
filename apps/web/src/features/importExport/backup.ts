@@ -1,16 +1,30 @@
 import {
+  BACKUP_MANIFEST_SCHEMA_ID,
+  BACKUP_MANIFEST_VERSION,
+  BackupError,
   checkBundleIntegrity,
   emptyBundle,
+  parseBackupManifest,
   parseBundle,
+  selectBackupsToKeep,
+  sha256Hex,
+  stableStringify,
+  utf8Bytes,
+  type BackupCounts,
+  type BackupManifest,
+  type BackupReason,
   type ExportBundle,
 } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { bytesToBase64, readBlob } from '../../lib/binary.ts';
-import { saveTextFile } from '../../lib/fileAccess.ts';
+import type { SaveKind } from '../../lib/fileAccess.ts';
 import { i18n } from '../../i18n/index.ts';
-import { fileStamp } from '../../lib/format.ts';
+import { fileStamp, formatBytes } from '../../lib/format.ts';
+import { newId } from '../../lib/ids.ts';
+import { buildInfo } from '../releases/buildInfo.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
+import { manualBackupSink, type BackupSink } from './backupSinks.ts';
 
 export interface BackupOptions {
   /**
@@ -19,9 +33,20 @@ export interface BackupOptions {
    */
   includeMedia?: boolean;
   now?: number;
+  /** Where the backup goes; today's save dialog, or a download, when omitted. */
+  sink?: BackupSink;
+  /** Recorded in the manifest; `manual` (the default) sets are never pruned. */
+  reason?: BackupReason;
 }
 
 export const backupFileName = (now: number) => `julia-studyfox-backup-${fileStamp(now)}.json`;
+
+/** The sidecar written next to a bundle: `x.json` becomes `x.manifest.json`. */
+export const manifestFileName = (bundleFile: string) =>
+  `${bundleFile.replace(/\.json$/, '')}.manifest.json`;
+
+/** Image addresses copied from Gizmo's CDN can carry signed query parameters; backups keep only the address. */
+export const withoutQuery = (url: string): string => url.split(/[?#]/, 1)[0] ?? '';
 
 /** Reads every content table (and the saved settings) in one transaction so the backup is a consistent snapshot. */
 export async function buildBackupBundle(
@@ -88,7 +113,7 @@ export async function buildBackupBundle(
       id: m.id,
       mime: m.mime,
       size: m.size,
-      ...(m.sourceUrl ? { sourceUrl: m.sourceUrl } : {}),
+      ...(m.sourceUrl && withoutQuery(m.sourceUrl) ? { sourceUrl: withoutQuery(m.sourceUrl) } : {}),
       ...((opts.includeMedia || mascotIds.has(m.id)) && m.blob
         ? { dataBase64: bytesToBase64(new Uint8Array(await readBlob(m.blob))) }
         : {}),
@@ -109,45 +134,307 @@ export function serializeBundle(bundle: ExportBundle): string {
   return `{\n${lines.join(',\n')}\n}\n`;
 }
 
-export interface BackupResult {
-  status: 'saved' | 'downloaded' | 'cancelled';
+/** Largest bundle file the app opens: checked before reading, so a huge file is never loaded whole. */
+export const MAX_BUNDLE_BYTES = 512 * 1024 * 1024;
+
+/** The plain sentence for a backup problem; each BackupError code has its own. */
+export function backupErrorMessage(error: unknown): string {
+  if (!(error instanceof BackupError))
+    return error instanceof Error ? error.message : String(error);
+  switch (error.code) {
+    case 'size':
+      return i18n.t('importExport:backup.errors.size', { limit: formatBytes(MAX_BUNDLE_BYTES) });
+    case 'invalid':
+      return i18n.t('importExport:backup.errors.invalid', { detail: error.message });
+    case 'incompatible':
+      return i18n.t('importExport:backup.errors.incompatible');
+    case 'checksum':
+      return i18n.t('importExport:backup.errors.checksum');
+    case 'crypto':
+      return i18n.t('importExport:backup.errors.crypto');
+  }
+}
+
+/** The manifest before verification; `verified` is added only once every check passed. */
+export type BackupManifestDraft = Omit<BackupManifest, 'verified'>;
+
+/** One backup ready to write: the bundle text, its checksums and its manifest. */
+export interface BackupSet {
   fileName: string;
+  manifestName: string;
+  text: string;
+  /** UTF-8 size of `text`. */
+  bytes: number;
+  sha256: string;
+  /** sha-256 of the bundle without `exportedAt`: equal means the data did not change. */
+  contentHash: string;
+  manifest: BackupManifestDraft;
+}
+
+export interface BackupSetMeta {
+  now: number;
+  reason: BackupReason;
+  installId: string;
+  appVersion: string;
+}
+
+/** The checks a restore runs: valid JSON, the bundle schema and its integrity rules. */
+function checkBundleText(text: string): ExportBundle {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch (e) {
+    throw new BackupError('invalid', 'not valid JSON', { cause: e });
+  }
+  const parsed = parseBundle(json);
+  if (!parsed.ok) throw new BackupError('invalid', String(parsed.errors[0]));
+  const integrity = checkBundleIntegrity(parsed.value);
+  if (integrity.errors.length > 0) throw new BackupError('invalid', String(integrity.errors[0]));
+  return parsed.value;
+}
+
+const countsOf = (bundle: ExportBundle): BackupCounts => ({
+  folders: bundle.folders.length,
+  decks: bundle.decks.length,
+  cards: bundle.cards.length,
+  schedule: bundle.schedule.length,
+  reviewLogs: bundle.reviewLogs.length,
+  media: bundle.media.length,
+  deletions: bundle.deletions.length,
+});
+
+/** Serialises and self-validates a bundle and describes it in a manifest. Pure: no database, no files. */
+export async function buildBackupSet(
+  bundle: ExportBundle,
+  meta: BackupSetMeta,
+): Promise<BackupSet> {
+  const text = serializeBundle(bundle);
+  const checked = checkBundleText(text);
+  const bytes = utf8Bytes(text);
+  const { exportedAt: _exportedAt, ...content } = bundle;
+  const [sha256, contentHash] = await Promise.all([
+    sha256Hex(bytes),
+    sha256Hex(stableStringify(content)),
+  ]);
+  const fileName = backupFileName(meta.now);
+  return {
+    fileName,
+    manifestName: manifestFileName(fileName),
+    text,
+    bytes: bytes.length,
+    sha256,
+    contentHash,
+    manifest: {
+      schema: BACKUP_MANIFEST_SCHEMA_ID,
+      version: BACKUP_MANIFEST_VERSION,
+      installId: meta.installId,
+      createdAt: meta.now,
+      reason: meta.reason,
+      appVersion: meta.appVersion,
+      bundle: { file: fileName, bytes: bytes.length, sha256, bundleVersion: checked.version },
+      contentHash,
+      counts: countsOf(checked),
+    },
+  };
+}
+
+const withFileName = (set: BackupSet, fileName: string): BackupSet => ({
+  ...set,
+  fileName,
+  manifestName: manifestFileName(fileName),
+  manifest: { ...set.manifest, bundle: { ...set.manifest.bundle, file: fileName } },
+});
+
+/** Throws unless the stored text is exactly what was written and still passes the restore checks. */
+async function verifyStored(stored: string, set: BackupSet): Promise<void> {
+  const bytes = utf8Bytes(stored);
+  if (bytes.length !== set.bytes || (await sha256Hex(bytes)) !== set.sha256) {
+    throw new BackupError(
+      'checksum',
+      `read back ${bytes.length} bytes that do not match the backup`,
+    );
+  }
+  checkBundleText(stored);
+}
+
+export interface StoredBackupSet {
+  manifestName: string;
+  manifest: BackupManifest;
+}
+
+/** Complete sets in a sink, newest first by `createdAt`: a valid manifest whose bundle file exists. */
+export async function listBackupSets(sink: BackupSink): Promise<StoredBackupSet[]> {
+  const sets: StoredBackupSet[] = [];
+  for (const name of await sink.list()) {
+    if (!name.endsWith('.manifest.json')) continue;
+    let json: unknown;
+    try {
+      json = JSON.parse((await sink.read(name)) ?? '');
+    } catch {
+      continue;
+    }
+    const parsed = parseBackupManifest(json);
+    if (parsed.ok && (await sink.exists(parsed.value.bundle.file))) {
+      sets.push({ manifestName: name, manifest: parsed.value });
+    }
+  }
+  return sets.sort((a, b) => b.manifest.createdAt - a.manifest.createdAt);
+}
+
+/** `name`, or `name-2.json`, `name-3.json`… when a set already uses the minute stamp. */
+async function freeFileName(sink: BackupSink, name: string): Promise<string> {
+  for (let n = 1; n <= 100; n++) {
+    const candidate = n === 1 ? name : name.replace(/\.json$/, `-${n}.json`);
+    if (!(await sink.exists(candidate)) && !(await sink.exists(manifestFileName(candidate)))) {
+      return candidate;
+    }
+  }
+  throw new Error(`no free backup file name for ${name}`);
+}
+
+/** Removes files of a failed attempt (names that were free before it); best effort. */
+async function discard(sink: BackupSink, names: string[]): Promise<void> {
+  for (const name of names) {
+    try {
+      if (await sink.exists(name)) await sink.remove(name);
+    } catch {
+      // An orphan without a manifest is ignored by restore and reported by backup:check.
+    }
+  }
+}
+
+/** Applies retention to this profile's automatic sets; runs only after a verified write. */
+async function prune(sink: BackupSink, installId: string, now: number): Promise<void> {
+  try {
+    const sets = (await listBackupSets(sink)).map((s) => ({ ...s, ...s.manifest }));
+    const { keep, remove } = selectBackupsToKeep(sets, now, installId);
+    const kept = new Set(keep.flatMap((s) => [s.manifestName, s.manifest.bundle.file]));
+    for (const set of remove) {
+      // Manifest first: without it the set no longer exists, even if removing the bundle fails.
+      for (const name of [set.manifestName, set.manifest.bundle.file]) {
+        if (!kept.has(name)) await sink.remove(name);
+      }
+    }
+  } catch {
+    // Housekeeping only: a failure leaves extra sets behind, never fewer.
+  }
+}
+
+async function backupInstallId(db: AppDb): Promise<string> {
+  const stored = await getSetting<unknown>(db, SETTING_KEYS.backupInstallId, null);
+  if (typeof stored === 'string' && stored.length > 0) return stored;
+  const id = newId();
+  await setSetting(db, SETTING_KEYS.backupInstallId, id);
+  return id;
+}
+
+/** What `backupLastError` holds: the code and a short message, never card content. */
+export interface BackupErrorRecord {
+  at: number;
+  code: BackupError['code'] | null;
+  message: string;
+}
+
+async function recordError(db: AppDb, at: number, error: unknown): Promise<void> {
+  const record: BackupErrorRecord = {
+    at,
+    code: error instanceof BackupError ? error.code : null,
+    message: (error instanceof Error ? error.message : String(error)).slice(0, 300),
+  };
+  await setSetting(db, SETTING_KEYS.backupLastError, record).catch(() => {});
+}
+
+export interface BackupResult {
+  /** `unchanged`: the newest set in the sink already holds this data, so nothing was written. */
+  status: SaveKind | 'unchanged';
+  fileName: string;
+  /** True once the written file was read back and matched its checksum. */
+  verified: boolean;
   counts: Record<'folders' | 'decks' | 'cards' | 'schedule' | 'reviewLogs' | 'media', number>;
 }
 
-/** Builds, self-validates and writes a backup; records `lastBackupAt` only once it was written. */
-export async function createBackup(db: AppDb, opts: BackupOptions = {}): Promise<BackupResult> {
-  const now = opts.now ?? Date.now();
-  const bundle = await buildBackupBundle(db, { ...opts, now });
-  const text = serializeBundle(bundle);
+async function writeBackup(
+  db: AppDb,
+  sink: BackupSink,
+  now: number,
+  opts: BackupOptions,
+): Promise<BackupResult> {
+  const installId = await backupInstallId(db);
+  let set = await buildBackupSet(await buildBackupBundle(db, { ...opts, now }), {
+    now,
+    reason: opts.reason ?? 'manual',
+    installId,
+    appVersion: buildInfo.version,
+  });
+  const { deletions: _deletions, ...counts } = set.manifest.counts;
 
-  const check = parseBundle(JSON.parse(text));
-  if (!check.ok)
-    throw new Error(
-      i18n.t('importExport:backup.failedValidation', { detail: String(check.errors[0]) }),
-    );
-  const integrity = checkBundleIntegrity(check.value);
-  if (integrity.errors.length > 0) {
-    throw new Error(
-      i18n.t('importExport:backup.failedIntegrity', { detail: String(integrity.errors[0]) }),
-    );
+  if (sink.keepsSets) {
+    const newest = (await listBackupSets(sink))[0];
+    if (newest?.manifest.contentHash === set.contentHash) {
+      await db.transaction('rw', db.settings, async () => {
+        await setSetting(db, SETTING_KEYS.backupLastCheckedAt, now);
+        await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, newest.manifest.verified.at);
+        await setSetting(db, SETTING_KEYS.backupLastContentHash, newest.manifest.contentHash);
+        await setSetting(db, SETTING_KEYS.lastBackupAt, newest.manifest.verified.at);
+      });
+      return { status: 'unchanged', fileName: newest.manifest.bundle.file, verified: true, counts };
+    }
+    set = withFileName(set, await freeFileName(sink, set.fileName));
   }
 
-  const fileName = backupFileName(now);
-  const status = await saveTextFile(fileName, text);
-  if (status !== 'cancelled') await setSetting(db, SETTING_KEYS.lastBackupAt, now);
-  return {
-    status,
-    fileName,
-    counts: {
-      folders: bundle.folders.length,
-      decks: bundle.decks.length,
-      cards: bundle.cards.length,
-      schedule: bundle.schedule.length,
-      reviewLogs: bundle.reviewLogs.length,
-      media: bundle.media.length,
-    },
-  };
+  let status: SaveKind;
+  let verified = false;
+  try {
+    status = await sink.write(set.fileName, set.text);
+    if (status === 'cancelled') return { status, fileName: set.fileName, verified, counts };
+    const stored = await sink.read(set.fileName);
+    if (stored !== null) {
+      await verifyStored(stored, set);
+      verified = true;
+    } else if (sink.keepsSets) {
+      throw new BackupError('checksum', 'the written file could not be read back');
+    }
+    if (sink.keepsSets) {
+      const manifest: BackupManifest = {
+        ...set.manifest,
+        verified: { at: now, readBack: true, parsed: true, integrity: true },
+      };
+      const written = await sink.write(set.manifestName, `${JSON.stringify(manifest, null, 2)}\n`);
+      if (written === 'cancelled') throw new Error('the manifest was not written');
+    }
+  } catch (e) {
+    if (sink.keepsSets) await discard(sink, [set.manifestName, set.fileName]);
+    throw e;
+  }
+
+  await db.transaction('rw', db.settings, async () => {
+    await setSetting(db, SETTING_KEYS.lastBackupAt, now);
+    if (verified) {
+      await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, now);
+      await setSetting(db, SETTING_KEYS.backupLastContentHash, set.contentHash);
+    }
+    await db.settings.delete(SETTING_KEYS.backupLastError);
+  });
+  if (sink.keepsSets) await prune(sink, installId, now);
+  return { status, fileName: set.fileName, verified, counts };
+}
+
+/**
+ * Builds, self-validates, writes and, where the sink can read it back, verifies a backup.
+ * `lastBackupAt` is recorded once the file was written (and passed verification when it could be
+ * read back); `backupLastVerifiedAt` only after a read-back matched. Existing unchanged sets restore
+ * their verified evidence from the manifest. Any failure is recorded in
+ * `backupLastError` and leaves earlier sets untouched.
+ */
+export async function createBackup(db: AppDb, opts: BackupOptions = {}): Promise<BackupResult> {
+  const now = opts.now ?? Date.now();
+  try {
+    await setSetting(db, SETTING_KEYS.backupLastAttemptAt, now);
+    return await writeBackup(db, opts.sink ?? manualBackupSink(), now, opts);
+  } catch (e) {
+    await recordError(db, now, e);
+    throw e;
+  }
 }
 
 export const BACKUP_STALE_DAYS = 7;

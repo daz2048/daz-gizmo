@@ -17,7 +17,11 @@ import {
 import { canPickDirectory, pickDirectoryFiles } from '../../lib/fileAccess.ts';
 import { formatBytes, formatDateTime } from '../../lib/format.ts';
 import { currentLocale } from '../../i18n/index.ts';
-import { useLastBackup, useBackupAction } from '../importExport/BackupBanner.tsx';
+import {
+  useBackupAction,
+  useLastBackup,
+  useLastVerifiedBackup,
+} from '../importExport/BackupBanner.tsx';
 import { ExportDialog } from '../importExport/ExportDialog.tsx';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
 import { ImportFlow } from '../importExport/ImportFlow.tsx';
@@ -191,6 +195,7 @@ function FileButton({
 function BackupSection() {
   const { t } = useTranslation('settings');
   const last = useLastBackup();
+  const verified = useLastVerifiedBackup();
   const { run, busy } = useBackupAction();
   const [includeMedia, setIncludeMedia] = useState(false);
   const [restoreFile, setRestoreFile] = useState<File | null>(null);
@@ -200,6 +205,11 @@ function BackupSection() {
       <p className="text-sm" data-testid="last-backup">
         {last ? t('backup.last', { when: formatDateTime(last) }) : t('backup.none')}
       </p>
+      {verified ? (
+        <p className="text-sm" data-testid="last-verified-backup">
+          {t('backup.lastVerified', { when: formatDateTime(verified) })}
+        </p>
+      ) : null}
       <CheckboxField
         label={t('backup.includeMedia')}
         hint={t('backup.includeMediaHint')}

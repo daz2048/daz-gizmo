@@ -64,6 +64,7 @@
     "title": "Sauvegarde et restauration",
     "last": "Dernière sauvegarde : {{when}}",
     "none": "Vous n’avez pas encore fait de sauvegarde.",
+    "lastVerified": "Dernière sauvegarde vérifiée : {{when}} (le fichier a été relu et contrôlé).",
     "includeMedia": "Inclure les images dans le fichier de sauvegarde",
     "includeMediaHint": "Le fichier sera plus volumineux. Sans cette option, le fichier ne contient que du texte et les images restent dans ce navigateur (ou dans votre dossier de médias).",
     "backingUp": "Sauvegarde en cours…",

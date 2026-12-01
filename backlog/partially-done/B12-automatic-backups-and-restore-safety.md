@@ -1,6 +1,6 @@
 # B12 — Automatic backups and restore safety
 
-**Status:** To do · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+**Status:** Partially done (S1 in PR #32; S2–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
@@ -100,6 +100,8 @@ negative tests: tampered bytes, tampered metadata, wrong checksum, oversized fil
 
 ## Decision: which formats
 
+Recorded as [ADR 0011](../../docs/adr/0011-backup-and-interchange-formats.md) (proposed).
+
 **Native `ExportBundle` JSON is the backup format. Anki is an interchange format, not the backup.** Keep several formats, each with one job.
 
 | Format                                                           | Job                                                      | Lossless?                                                                     | Item                                                     |
@@ -108,7 +110,7 @@ negative tests: tampered bytes, tampered metadata, wrong checksum, oversized fil
 | Content-addressed images `media/<sha256>.<ext>`                  | Image half of a backup set                               | Yes (hash-verified)                                                           | this item (S4)                                           |
 | Anki plain text (tab-separated with `#` headers) and Quizlet CSV | **Interchange**, in and out                              | No: Q&A and cloze only, no schedule                                           | [B4](../partially-done/B04-csv-tsv-import-and-export.md) |
 | Anki `.apkg`                                                     | **Exit ramp** (and later import)                         | No: lossy mapping, see below                                                  | [B14](../partially-done/B14-anki-package-apkg.md)        |
-| Print / PDF                                                      | Human-readable copy                                      | No (read-only)                                                                | [B3](B03-print-pdf.md)                                   |
+| Print / PDF                                                      | Human-readable copy                                      | No (read-only)                                                                | [B3](../to-do/B03-print-pdf.md)                          |
 | Markdown mirror `readable/<deck>.md`                             | Cold-storage copy that needs no software                 | No (read-only)                                                                | this item (S8, optional)                                 |
 | Anki `.colpkg`                                                   | Not planned: importing one _replaces_ an Anki collection | n/a                                                                           | none                                                     |
 
@@ -320,8 +322,8 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 - **Where:** split `createBackup` in [backup.ts](../../apps/web/src/features/importExport/backup.ts) into a pure `buildBackupSet` (text, sha256,
   `contentHash`, manifest) and a `BackupSink` interface (`write`, `read`, `list`, `remove`, `exists`) with the existing manual save and download
   behaviour as two sinks. Add the manifest schema and `selectBackupsToKeep` to `packages/core` with tests; add the health keys to `SETTING_KEYS` in
-  [settings.ts](../../apps/web/src/db/repositories/settings.ts); decide the `sourceUrl` question; record **ADR 0006 "Backup and interchange
-  formats"** from the [decision](#decision-which-formats) above (proposed until you accept it). **Port from the Minecraft game**
+  [settings.ts](../../apps/web/src/db/repositories/settings.ts); decide the `sourceUrl` question; record **[ADR 0011](../../docs/adr/0011-backup-and-interchange-formats.md) "Backup and interchange
+  formats"** from the [decision](#decision-which-formats) above (proposed until you accept it; 0006 was already taken). **Port from the Minecraft game**
   ([findings](#what-the-minecraft-game-does-reviewed-2026-11-30)): a `BackupError` with a `code` (`size`, `invalid`, `incompatible`, `checksum`, `crypto`),
   a size cap checked before `file.text()` in `readBundleFile`, and the sha-256 helper, with the negative cases from its `backups.test.js`.
 - **Accept:** a backup is read back and hashed before it counts as verified; an oversized file is refused without being read; each failure shows its own
@@ -330,6 +332,14 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 - **Tests:** failure injection at every step (build, write, read-back mismatch, manifest write) leaves the previous set intact and records the error;
   retention table tests with an injected clock; manifest schema accepts and rejects the right shapes.
 - **Exit evidence:** `npm run verify` green; no `ExportBundle` or Dexie change.
+- **As built:** core has `BackupManifestSchema`, `selectBackupsToKeep(entries, now, installId, policy)` (UTC days, Monday weeks, calendar months),
+  `sha256Hex` and `BackupError`; the app has `buildBackupSet`, `createBackup(db, { sink, reason })`, `saveDialogSink`, `downloadSink` and
+  `listBackupSets`. The two manual sinks keep nothing (`keepsSets: false`): they write no manifest (it would need a second dialog or download)
+  and always write, so "unchanged, no second file" and pruning apply to sinks that keep sets (S2's OPFS, S3's folder; tested with an in-memory
+  sink). The save dialog is read back through its file handle, so a dialog backup is verified; a download is recorded as written, not verified.
+  `lastBackupAt` is now set only after a readable file also passed verification. Health keys: `backup.installId`, `backup.lastAttemptAt`,
+  `backup.lastVerifiedAt`, `backup.lastContentHash`, `backup.lastCheckedAt`, `backup.lastError`; `backupFolder`, `backupAuto` and
+  `backupRestoreTestedAt` wait for S3, S5 and S6. Bundle files over 512 MiB are refused before reading (restore and import).
 
 ### S2 — Safety snapshots before destructive actions (S–M, P1: the quickest risk reduction)
 
@@ -428,13 +438,13 @@ to `done/` with the last).
 
 ## Progress log
 
-| Slice | Status | Date | PR / note |
-| ----- | ------ | ---- | --------- |
-| S1    | open   |      |           |
-| S2    | open   |      |           |
-| S3    | open   |      |           |
-| S4    | open   |      |           |
-| S5    | open   |      |           |
-| S6    | open   |      |           |
-| S7    | open   |      |           |
-| S8    | open   |      | optional  |
+| Slice | Status             | Date       | PR / note                                                                                        |
+| ----- | ------------------ | ---------- | ------------------------------------------------------------------------------------------------ |
+| S1    | built, awaiting PR | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change |
+| S2    | open               |            |                                                                                                  |
+| S3    | open               |            |                                                                                                  |
+| S4    | open               |            |                                                                                                  |
+| S5    | open               |            |                                                                                                  |
+| S6    | open               |            |                                                                                                  |
+| S7    | open               |            |                                                                                                  |
+| S8    | open               |            | optional                                                                                         |

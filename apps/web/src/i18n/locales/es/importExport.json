@@ -24,8 +24,14 @@
     "doneDownloaded": "Copia de seguridad hecha ({{items}}) en tus descargas como {{fileName}}",
     "doneSaved": "Copia de seguridad hecha ({{items}}) como {{fileName}}",
     "failed": "Error en la copia de seguridad: {{message}}",
-    "failedValidation": "La copia de seguridad no superó su propia validación: {{detail}}",
-    "failedIntegrity": "La copia de seguridad no superó su propia comprobación de integridad: {{detail}}"
+    "unchanged": "No ha cambiado nada desde tu última copia de seguridad, así que no se escribió ningún archivo nuevo.",
+    "errors": {
+      "size": "Este archivo supera {{limit}}, así que no se abrió.",
+      "invalid": "La copia de seguridad no es válida: {{detail}}",
+      "incompatible": "Este archivo se creó con una versión más reciente de Julia Studyfox. Actualiza la aplicación y vuelve a intentarlo.",
+      "checksum": "No se pudo volver a leer el archivo guardado sin cambios, así que no cuenta como copia de seguridad. Tus copias de seguridad anteriores no se han tocado; vuelve a intentarlo.",
+      "crypto": "Este navegador no puede calcular sumas de comprobación aquí. Abre la aplicación por https o desde localhost y vuelve a intentarlo."
+    }
   },
   "table": {
     "item": "Elemento",
@@ -94,7 +100,8 @@
   },
   "errors": {
     "noFile": "No se seleccionó ningún paquete ni archivo.",
-    "notJson": "El archivo no es un JSON válido."
+    "notJson": "El archivo no es un JSON válido.",
+    "unreadable": "No se pudo leer el archivo."
   },
   "warnings": {
     "mediaBadBase64": "medio {{id}}: los datos incrustados no son base64 válido, bytes no importados",

@@ -64,6 +64,7 @@
     "title": "Backup and restore",
     "last": "Last backup: {{when}}",
     "none": "You have not made a backup yet.",
+    "lastVerified": "Last verified backup: {{when}} (the file was read back and checked).",
     "includeMedia": "Include images in the backup file",
     "includeMediaHint": "Makes the file larger. Without it the file is text-only and images stay in this browser (or in your media folder).",
     "backingUp": "Backing up…",

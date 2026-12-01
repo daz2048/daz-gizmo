@@ -63,6 +63,7 @@
     "title": "Sicherung und Wiederherstellung",
     "last": "Letzte Sicherung: {{when}}",
     "none": "Du hast noch keine Sicherung erstellt.",
+    "lastVerified": "Letzte geprüfte Sicherung: {{when}} (die Datei wurde zurückgelesen und geprüft).",
     "includeMedia": "Bilder in die Sicherungsdatei aufnehmen",
     "includeMediaHint": "Macht die Datei größer. Ohne diese Option enthält die Datei nur Text, und die Bilder bleiben in diesem Browser (oder in deinem Medienordner).",
     "backingUp": "Sicherung läuft…",
