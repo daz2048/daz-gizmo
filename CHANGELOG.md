@@ -3,6 +3,13 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.34.0 — Studyfox Pages address
+
+_2026-12-01 · PR #34_
+
+- Update the app's GitHub links and Pages build instructions for the renamed Studyfox repository.
+- Preserve existing cards and backups while preparing automatic Pages deployments.
+
 ## 0.33.0 — Gems shell test cleanup
 
 _2026-12-01 · PR #33_

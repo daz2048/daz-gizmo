@@ -131,11 +131,11 @@ for (const item of COMING_SOON_ITEMS) {
     await expect(soon).toContainText('come back later, or leave a comment on GitHub issues');
     await expect(soon.getByRole('link', { name: 'Suggest this on GitHub' })).toHaveAttribute(
       'href',
-      /^https:\/\/github\.com\/daz2048\/daz-gizmo\/issues\/new\?/,
+      /^https:\/\/github\.com\/daz2048\/studyfox\/issues\/new\?/,
     );
     await expect(soon.getByRole('link', { name: 'See all issues' })).toHaveAttribute(
       'href',
-      'https://github.com/daz2048/daz-gizmo/issues',
+      'https://github.com/daz2048/studyfox/issues',
     );
     await soon.getByRole('link', { name: 'Back to Home' }).click();
     await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();

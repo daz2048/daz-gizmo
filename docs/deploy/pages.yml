@@ -1,7 +1,7 @@
-# Copy this file to .github/workflows/pages.yml to publish the app to GitHub Pages on every push to main.
+# A maintainer can copy this to .github/workflows/pages.yml to deploy on pushes to main or manual dispatch.
 # It lives here, not in .github, because the organisation policy blocks Copilot from writing workflow files.
 # Steps and the one-time repository settings: docs/09-github-pages.md. Action versions are pinned to full SHAs
-# (resolved 2026-11-30); re-resolve them if this file is added much later.
+# (resolved 2026-11-30); re-resolve them if this file is added much later. Pages must use the GitHub Actions source.
 name: Pages
 
 on:
