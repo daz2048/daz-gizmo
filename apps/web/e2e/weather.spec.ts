@@ -5,7 +5,8 @@ const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/
 
 /**
  * Answers the three hosts the app may use (ADR 0008) and records every request to them. Any other host still reaches
- * the harness guard in `support/test.ts`, which fails the test, so a fourth host cannot slip in.
+ * the harness guard in `support/test.ts`, which fails the test, so a fourth host cannot slip in. Live weather is on by
+ * default in the app; the harness switches it off unless a spec asks for `liveWeather`.
  */
 async function mockWeatherHosts(page: Page, code = 61) {
   const requests: string[] = [];
@@ -52,7 +53,7 @@ async function mockWeatherHosts(page: Page, code = 61) {
   return requests;
 }
 
-test('live weather is off by default: browsing the app makes no outside request @core', async ({
+test('with live weather switched off, browsing the app makes no outside request @core', async ({
   page,
 }) => {
   const requests = await mockWeatherHosts(page);
@@ -60,6 +61,26 @@ test('live weather is off by default: browsing the app makes no outside request 
   await page.goto('/settings');
   await expect(page.getByRole('button', { name: 'Turn on live weather' })).toBeVisible();
   expect(requests).toEqual([]);
+});
+
+test.describe('on by default', () => {
+  test.use({ liveWeather: true });
+  test('a first visit finds the approximate place once and Home shows its weather @core', async ({
+    page,
+  }) => {
+    const requests = await mockWeatherHosts(page, 61);
+    await page.goto('/');
+    const chip = page.getByTestId('weather-chip');
+    await expect(chip).toContainText('Leeds, United Kingdom');
+    await expect(chip).toContainText('8 °C · Rain this hour: 80%');
+    await expect(page.locator('html')).toHaveAttribute('data-background', 'scenery');
+    await expect(page.locator('html')).toHaveAttribute('data-scene', 'rain');
+
+    await page.reload();
+    await expect(chip).toContainText('Leeds, United Kingdom');
+    expect(requests.filter((url) => url.includes('ipwho.is'))).toHaveLength(1);
+    expect(requests.filter((url) => url.startsWith('https://api.open-meteo.com/'))).toHaveLength(1);
+  });
 });
 
 test('a typed city turns live weather on, drives the scenery and is remembered @core', async ({

@@ -8,7 +8,7 @@ import { useToast } from '../../components/Toast.tsx';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useTick } from '../../lib/hooks.ts';
-import { backupErrorMessage, backupStatus, createBackup } from './backup.ts';
+import { backupErrorMessage, backupStatus, createBackup, hasWorkWorthBackingUp } from './backup.ts';
 import { describeCounts } from './describeCounts.ts';
 
 export function useLastBackup(): number | null | undefined {
@@ -77,6 +77,11 @@ export function BackupBanner() {
     [db],
   );
   const hasData = useLiveQuery(async () => (await db.decks.count()) > 0, [db]);
+  // Only needed before the first backup; after that, the stale reminder applies to any data.
+  const worthFirstBackup = useLiveQuery(
+    () => (last === null ? hasWorkWorthBackingUp(db) : Promise.resolve(true)),
+    [db, last],
+  );
   const { run, busy } = useBackupAction();
   const [snoozing, setSnoozing] = useState(false);
   void tick;
@@ -96,7 +101,7 @@ export function BackupBanner() {
     }
   };
 
-  if (last === undefined || dismissedAt === undefined || !hasData) return null;
+  if (last === undefined || dismissedAt === undefined || !hasData || !worthFirstBackup) return null;
   const now = Date.now();
   const status = backupStatus(last, now);
   if (status === 'fresh') return null;

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from './Button.tsx';
 
@@ -53,7 +54,9 @@ export function Dialog({ title, onClose, children, footer, wide }: DialogProps) 
     };
   }, []);
 
-  return (
+  // Rendered on <body>: a page surface with a backdrop filter (the Scenery background) would otherwise become the
+  // containing block of this fixed overlay and push it down the page.
+  return createPortal(
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/50 md:p-4 md:pt-16">
       <div
         ref={panel}
@@ -73,7 +76,8 @@ export function Dialog({ title, onClose, children, footer, wide }: DialogProps) 
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

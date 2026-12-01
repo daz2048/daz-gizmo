@@ -1,0 +1,367 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 320 320"
+  role="img"
+  aria-label="Animated Shiba Inu mascot"
+>
+  <title>Julia Studyfox Shiba Mascot</title>
+
+  <style>
+    :root{
+      --fur:#e57a4f;
+      --fur-dark:#cf6640;
+      --fur-light:#f2a886;
+      --cream:#fff3e6;
+      --cream-shadow:#f0dfcc;
+      --outline:#6e4c3c;
+      --eye:#2d221d;
+      --nose:#4b3329;
+      --cheek:#f8c7bb;
+      --book:#7aa7ff;
+      --book-dark:#567fd1;
+    }
+
+    .outline{
+      stroke:var(--outline);
+      stroke-width:3.5;
+      stroke-linejoin:round;
+      stroke-linecap:round;
+    }
+
+    #dog{
+      transform-origin:160px 170px;
+      animation: breathe 4.2s ease-in-out infinite;
+    }
+
+    #tail{
+      transform-origin:213px 205px;
+      animation: tailwag 3.5s ease-in-out infinite;
+    }
+
+    .eye{
+      transform-origin:center;
+      animation: blink 7s infinite;
+    }
+
+    #earL{
+      transform-origin:116px 88px;
+      animation: earL 8s infinite;
+    }
+
+    #earR{
+      transform-origin:204px 88px;
+      animation: earR 8s infinite;
+    }
+
+    #paw-wave{
+      transform-origin:104px 202px;
+      animation: wave 12s infinite;
+    }
+
+    #celebrate{
+      animation: hop 12s infinite;
+    }
+
+    @keyframes breathe{
+      0%,100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-1px) scale(1.018); }
+    }
+
+    @keyframes blink{
+      0%,8%,100% { transform:scaleY(1); }
+      2%,5% { transform:scaleY(0.08); }
+    }
+
+    @keyframes tailwag{
+      0%,55%,100% { transform:rotate(0deg); }
+      62% { transform:rotate(10deg); }
+      69% { transform:rotate(-7deg); }
+      76% { transform:rotate(8deg); }
+      83% { transform:rotate(-5deg); }
+    }
+
+    @keyframes earL{
+      0%,40%,100%{transform:rotate(0);}
+      43%{transform:rotate(-7deg);}
+      46%{transform:rotate(0);}
+    }
+
+    @keyframes earR{
+      0%,47%,100%{transform:rotate(0);}
+      50%{transform:rotate(6deg);}
+      53%{transform:rotate(0);}
+    }
+
+    @keyframes wave{
+      0%,78%,100%{transform:rotate(0);}
+      81%{transform:rotate(-20deg);}
+      84%{transform:rotate(12deg);}
+      87%{transform:rotate(-18deg);}
+      90%{transform:rotate(0);}
+    }
+
+    @keyframes hop{
+      0%,75%,100%{transform:translateY(0);}
+      82%{transform:translateY(-10px);}
+      88%{transform:translateY(0);}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *,
+      *::before,
+      *::after{
+        animation:none !important;
+      }
+    }
+  </style>
+
+  <g id="mascot">
+
+    <g id="celebrate">
+      <g id="dog">
+
+        <!-- tail -->
+        <g id="tail">
+          <path
+            class="outline"
+            fill="var(--fur)"
+            d="M217 183
+               C256 186 274 216 251 239
+               C229 260 191 244 203 219
+               C210 205 227 214 225 225
+               C223 236 208 235 204 223
+               C200 203 211 191 217 183z"/>
+          <path
+            fill="var(--fur-light)"
+            opacity=".45"
+            d="M221 194
+               C247 198 259 217 247 229
+               C238 237 222 236 214 226
+               C223 225 230 219 228 209
+               C227 202 224 197 221 194z"/>
+        </g>
+
+        <!-- body -->
+        <ellipse
+          id="body"
+          class="outline"
+          cx="160"
+          cy="200"
+          rx="72"
+          ry="58"
+          fill="var(--fur)"
+        />
+
+        <ellipse
+          cx="145"
+          cy="187"
+          rx="42"
+          ry="25"
+          fill="var(--fur-light)"
+          opacity=".35"
+        />
+
+        <!-- belly -->
+        <ellipse
+          class="outline"
+          cx="160"
+          cy="212"
+          rx="42"
+          ry="34"
+          fill="var(--cream)"
+        />
+
+        <!-- back paws -->
+        <g id="legs">
+          <rect
+            class="outline"
+            x="116"
+            y="235"
+            width="26"
+            height="36"
+            rx="12"
+            fill="var(--cream)"
+          />
+          <rect
+            class="outline"
+            x="178"
+            y="235"
+            width="26"
+            height="36"
+            rx="12"
+            fill="var(--cream)"
+          />
+        </g>
+
+        <!-- head -->
+        <g id="head">
+
+          <!-- ears -->
+          <g id="earL">
+            <path
+              class="outline"
+              fill="var(--fur)"
+              d="M102 69 L128 111 L88 108 Z"/>
+            <path
+              fill="#d66b56"
+              d="M100 79 L118 107 L95 105 Z"/>
+          </g>
+
+          <g id="earR">
+            <path
+              class="outline"
+              fill="var(--fur)"
+              d="M218 69 L232 108 L192 111 Z"/>
+            <path
+              fill="#d66b56"
+              d="M220 79 L225 104 L202 106 Z"/>
+          </g>
+
+          <!-- head base -->
+          <circle
+            class="outline"
+            cx="160"
+            cy="120"
+            r="64"
+            fill="var(--fur)"
+          />
+
+          <!-- cream face -->
+          <path
+            class="outline"
+            fill="var(--cream)"
+            d="
+              M122 112
+              Q160 86 198 112
+              Q198 156 160 178
+              Q122 156 122 112z
+            "
+          />
+
+          <!-- forehead highlight -->
+          <ellipse
+            cx="160"
+            cy="92"
+            rx="22"
+            ry="12"
+            fill="var(--fur-light)"
+            opacity=".45"
+          />
+
+          <!-- eyes -->
+          <g id="eyes">
+            <g class="eye">
+              <ellipse
+                cx="140"
+                cy="117"
+                rx="7"
+                ry="9"
+                fill="var(--eye)"
+              />
+            </g>
+
+            <g class="eye">
+              <ellipse
+                cx="180"
+                cy="117"
+                rx="7"
+                ry="9"
+                fill="var(--eye)"
+              />
+            </g>
+
+            <circle cx="143" cy="114" r="1.5" fill="#fff"/>
+            <circle cx="183" cy="114" r="1.5" fill="#fff"/>
+          </g>
+
+          <!-- cheek blush -->
+          <ellipse cx="123" cy="133" rx="8" ry="5" fill="var(--cheek)"/>
+          <ellipse cx="197" cy="133" rx="8" ry="5" fill="var(--cheek)"/>
+
+          <!-- nose -->
+          <ellipse
+            cx="160"
+            cy="139"
+            rx="8"
+            ry="6"
+            fill="var(--nose)"
+          />
+
+          <!-- smile -->
+          <path
+            d="M151 148 Q160 157 169 148"
+            fill="none"
+            stroke="var(--outline)"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+
+          <!-- muzzle divider -->
+          <path
+            d="M160 145 L160 153"
+            fill="none"
+            stroke="var(--outline)"
+            stroke-width="2"
+          />
+
+        </g>
+
+        <!-- front paws -->
+        <g id="paw-wave">
+          <rect
+            class="outline"
+            x="92"
+            y="187"
+            width="28"
+            height="56"
+            rx="14"
+            fill="var(--cream)"
+          />
+        </g>
+
+        <rect
+          class="outline"
+          x="200"
+          y="187"
+          width="28"
+          height="56"
+          rx="14"
+          fill="var(--cream)"
+        />
+
+        <!-- study book -->
+        <g id="book">
+          <rect
+            class="outline"
+            x="128"
+            y="188"
+            width="64"
+            height="38"
+            rx="6"
+            fill="var(--book)"
+          />
+          <line
+            x1="160"
+            y1="188"
+            x2="160"
+            y2="226"
+            stroke="#ffffff"
+            stroke-width="2"
+          />
+          <rect
+            x="160"
+            y="188"
+            width="32"
+            height="38"
+            rx="0"
+            fill="var(--book-dark)"
+            opacity="0.22"
+          />
+        </g>
+
+      </g>
+    </g>
+
+  </g>
+
+</svg>

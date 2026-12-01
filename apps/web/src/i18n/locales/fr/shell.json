@@ -27,7 +27,10 @@
     "classmates_other": "{{count}} camarades de classe",
     "streak": "Série de jours : {{count}}",
     "streakTitle": "Série de jours",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "soundOff": "Jouer un son d’ambiance apaisant",
+    "soundOn": "Arrêter le son d’ambiance",
+    "soundFailed": "Le son n’a pas pu être lu. Vérifiez les réglages audio du navigateur, puis réessayez."
   },
   "errorBoundary": {
     "title": "Un problème est survenu sur cette page",

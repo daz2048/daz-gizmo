@@ -27,7 +27,10 @@
     "classmates_other": "{{count}} compañeros de clase",
     "streak": "Racha de días: {{count}}",
     "streakTitle": "Racha de días",
-    "notifications": "Notificaciones"
+    "notifications": "Notificaciones",
+    "soundOff": "Reproducir un sonido de fondo relajante",
+    "soundOn": "Detener el sonido de fondo",
+    "soundFailed": "No se pudo reproducir el sonido. Revisa los ajustes de sonido del navegador e inténtalo de nuevo."
   },
   "errorBoundary": {
     "title": "Algo ha salido mal en esta página",

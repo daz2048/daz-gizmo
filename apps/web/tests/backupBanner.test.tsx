@@ -1,9 +1,29 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AppDb } from '../src/db/dexie.ts';
 import { createDeck, getSetting, setSetting, SETTING_KEYS } from '../src/db/index.ts';
 import { BackupBanner } from '../src/features/importExport/BackupBanner.tsx';
-import { DAY, freshDb } from './helpers.ts';
+import { DAY, freshDb, qaCard, reviewLog } from './helpers.ts';
 import { renderWithApp } from './render.tsx';
+
+/** A deck with `count` cards; `origin` marks them as imported, which a backup reminder does not wait for. */
+async function deckWithCards(db: AppDb, count: number, imported = false) {
+  const deck = await createDeck(db, { title: 'D' });
+  const origin = { source: 'gizmo' as const, gizmoId: 'g', scrapedAt: 1 };
+  await db.cards.bulkAdd(
+    Array.from({ length: count }, (_, i) => ({
+      ...qaCard(
+        `c${i}`,
+        deck.id,
+        `Q${i}`,
+        undefined,
+        imported ? { origin: { ...origin, gizmoId: `g${i}` } } : {},
+      ),
+      contentHash: `h${i}`,
+    })),
+  );
+  return deck;
+}
 
 describe('<BackupBanner>', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -14,12 +34,43 @@ describe('<BackupBanner>', () => {
     expect(screen.queryByTestId('backup-banner')).toBeNull();
   });
 
-  it('nags when data exists and no backup was ever made', async () => {
+  it('nags once there are ten of your own cards and no backup was ever made', async () => {
     const db = freshDb();
-    await createDeck(db, { title: 'D' });
+    await deckWithCards(db, 10);
     renderWithApp(<BackupBanner />, { db });
     expect((await screen.findByTestId('backup-banner')).textContent).toMatch(/never backed up/i);
     expect(screen.getByRole('button', { name: 'Back up now' })).toBeTruthy();
+  });
+
+  it('waits after importing decks until there are ten own cards or 30 minutes of study', async () => {
+    const db = freshDb();
+    const deck = await deckWithCards(db, 50, true);
+    await db.cards.bulkAdd(
+      Array.from({ length: 9 }, (_, i) => ({
+        ...qaCard(`own${i}`, deck.id, `Own ${i}`),
+        contentHash: `o${i}`,
+      })),
+    );
+    // 29 minutes: five ten-minute answers count as five minutes each (a longer pause is capped), plus four one-minute ones.
+    await db.reviewLogs.bulkAdd([
+      ...Array.from({ length: 5 }, (_, i) =>
+        reviewLog(`long${i}`, 'c0', deck.id, { durationMs: 10 * 60_000 }),
+      ),
+      ...Array.from({ length: 4 }, (_, i) =>
+        reviewLog(`short${i}`, 'c0', deck.id, { durationMs: 60_000 }),
+      ),
+    ]);
+    renderWithApp(<BackupBanner />, { db });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId('backup-banner')).toBeNull();
+
+    await db.reviewLogs.add(reviewLog('short4', 'c0', deck.id, { durationMs: 60_000 }));
+    expect((await screen.findByTestId('backup-banner')).textContent).toMatch(/never backed up/i);
+
+    await db.reviewLogs.clear();
+    await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
+    await db.cards.add({ ...qaCard('own9', deck.id, 'Own 9'), contentHash: 'o9' });
+    expect(await screen.findByTestId('backup-banner')).toBeTruthy();
   });
 
   it('nags again once the last backup is more than a week old, and not before', async () => {
@@ -55,7 +106,7 @@ describe('<BackupBanner>', () => {
     'snoozes a %s reminder without recording a backup',
     async (status) => {
       const db = freshDb();
-      await createDeck(db, { title: 'D' });
+      await deckWithCards(db, 10);
       const lastBackup = status === 'stale' ? Date.now() - 8 * DAY : null;
       if (lastBackup !== null) await setSetting(db, SETTING_KEYS.lastBackupAt, lastBackup);
       renderWithApp(<BackupBanner />, { db });
@@ -72,7 +123,7 @@ describe('<BackupBanner>', () => {
     const now = Date.now();
     vi.spyOn(Date, 'now').mockReturnValue(now);
     const db = freshDb();
-    await createDeck(db, { title: 'D' });
+    await deckWithCards(db, 10);
     renderWithApp(<BackupBanner />, { db });
     expect(await screen.findByTestId('backup-banner')).toBeTruthy();
 
@@ -89,7 +140,7 @@ describe('<BackupBanner>', () => {
 
   it('keeps the reminder visible and reports a snooze save failure', async () => {
     const db = freshDb();
-    await createDeck(db, { title: 'D' });
+    await deckWithCards(db, 10);
     renderWithApp(<BackupBanner />, { db });
     const remind = await screen.findByRole('button', { name: 'Remind me in 3 days' });
     vi.spyOn(db.settings, 'put').mockRejectedValueOnce(new Error('disk full'));

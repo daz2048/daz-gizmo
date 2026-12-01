@@ -73,7 +73,7 @@
   },
   "looks": {
     "title": "Estilos",
-    "help": "Paletas de colores para Ajustes → Apariencia. Todo lo que ya tenías sigue siendo gratis.",
+    "help": "Paletas de colores y mascotas para Ajustes → Apariencia. La mascota que ya usabas sigue siendo tuya.",
     "mode": {
       "light": "Paleta clara",
       "dark": "Paleta oscura"
@@ -81,7 +81,13 @@
     "owned": "Tuya: elígela en Ajustes",
     "buy_one": "Comprar {{name}} por {{count}} gema",
     "buy_many": "Comprar {{name}} por {{count}} de gemas",
-    "buy_other": "Comprar {{name}} por {{count}} gemas"
+    "buy_other": "Comprar {{name}} por {{count}} gemas",
+    "mascot": "Mascota",
+    "groups": {
+      "palettes": "Paletas",
+      "mascots": "Mascotas",
+      "busyDay": "Mascotas de día ajetreado"
+    }
   },
   "earn": {
     "title": "Cómo ganas gemas",

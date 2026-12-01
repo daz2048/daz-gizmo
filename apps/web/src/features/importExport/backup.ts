@@ -23,6 +23,7 @@ import { i18n } from '../../i18n/index.ts';
 import { fileStamp, formatBytes } from '../../lib/format.ts';
 import { newId } from '../../lib/ids.ts';
 import { buildInfo } from '../releases/buildInfo.ts';
+import { cappedMs } from '../history/sessions.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
 import { manualBackupSink, type BackupSink } from './backupSinks.ts';
 
@@ -438,6 +439,32 @@ export async function createBackup(db: AppDb, opts: BackupOptions = {}): Promise
 }
 
 export const BACKUP_STALE_DAYS = 7;
+
+/**
+ * "Never backed up" waits for work that cannot simply be imported again: Public decks and Gizmo rescues can, so only
+ * cards without an import origin (written here or brought from your own files) and study history count.
+ */
+export const FIRST_BACKUP_OWN_CARDS = 10;
+export const FIRST_BACKUP_STUDY_MS = 30 * 60_000;
+
+export async function hasWorkWorthBackingUp(db: AppDb): Promise<boolean> {
+  let own = 0;
+  await db.cards
+    .filter((card) => card.origin === undefined)
+    .until(() => own >= FIRST_BACKUP_OWN_CARDS)
+    .each(() => {
+      own += 1;
+    });
+  if (own >= FIRST_BACKUP_OWN_CARDS) return true;
+  let studied = 0;
+  await db.reviewLogs
+    .toCollection()
+    .until(() => studied >= FIRST_BACKUP_STUDY_MS)
+    .each((log) => {
+      studied += cappedMs(log);
+    });
+  return studied >= FIRST_BACKUP_STUDY_MS;
+}
 
 export type BackupStatus = 'never' | 'stale' | 'fresh';
 

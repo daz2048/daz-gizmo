@@ -10,11 +10,14 @@ endorsed by, Gizmo**; "Gizmo" is the name of that third-party product. Its look 
 artwork (the fox, the icons) is original.
 
 - Browser-only by default: React + IndexedDB, **no server, no accounts, no sync**. An opt-in Social feature (friends, leagues, groups, shared decks, on Supabase) is planned and not built: [ADR 0010](docs/adr/0010-optional-social-supabase.md), [B25](backlog/to-do/B25-social.md).
-- Light by default, with dark and "match my device" themes (Settings, or the button in the top bar), four colour palettes for each, and a
-  soft-gradient or animated **scenery** background (sun, stars, rain with a hopping frog, snow, fog, storm) that can be switched off or held still.
-- Optional **live weather**: off by default; when you turn it on, the scenery follows the weather at a rough place (found from your IP address only if you
-  choose that, or a city you type) and Home shows a small weather icon. This is the only feature that uses the internet; see
-  [ADR 0008](docs/adr/0008-optional-weather-requests.md).
+- Light by default, with dark and "match my device" themes (Settings, or the button in the top bar), four colour palettes for each, and an
+  animated **scenery** background by default (sun, stars, rain with a hopping frog, snow, fog, storm) that can be held still or replaced by a plain
+  or soft-gradient one.
+- **Live weather**, on by default: the scenery follows the weather at a rough place (found once from your IP address, or a city you type) and Home
+  shows a small weather icon with the place, temperature and chance of rain. Turn it off in Settings → Appearance. This is the only feature that
+  uses the internet; see [ADR 0008](docs/adr/0008-optional-weather-requests.md).
+- A **sound button** in the top bar loops a random track from the [sound catalogue](sounds/README.md): white, pink or brown noise,
+  or background music. It never starts by itself. Stop and start it again to hear a different track.
 - Screens that are not built yet (Social, Public decks, Study groups and so on) lead to an "in progress" page that links to
   GitHub issues, so you can say what you would like to see.
 - Your cards live in your browser profile, so **backups are a first-class feature** (see [Backups](#backups)).
@@ -47,8 +50,8 @@ It opens the app in the default browser; use `./start-gizmo.sh -- --no-open` or 
 opening it. Before opening the browser it checks that the address really serves this app. A running service
 that does not (an old version, or a crashed dev server) is stopped and started fresh. If something else holds
 port 5173, it names the owner and uses the next free port, with a warning. A different origin uses a different,
-empty IndexedDB database, so free 5173 and re-run to get back to your data. Every start also reports the `gizmo`
-alias: all good, added, fixed or left alone (`--no-alias` skips it). See `./start-gizmo.sh -h`.
+empty IndexedDB database, so free 5173 and re-run to get back to your data. Every start also reports the shell
+aliases (`gizmo`, `studyfox` and `sf`): all good, added, fixed or left alone (`--no-alias` skips them). See `./start-gizmo.sh -h`.
 
 The app runs as a background service, so closing the terminal does not stop it. The service watches the repository: source edits
 hot-reload, while a changed `package.json`, lockfile or Vite/TypeScript config restarts the dev server (running `npm install` first when
@@ -64,9 +67,9 @@ missing packages get one `npm install`, a crash one retry; anything else stops w
 
 For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
 `./start-gizmo.sh` never downloads browsers: when the versioned bootstrap marker is missing or stale, it offers to run `./bootstrap` interactively.
-`./bootstrap` also adds a `gizmo` alias (one marked block in `~/.zshrc`, or the bash startup file) that runs `./start-gizmo.sh` from any
-directory, for example `gizmo status` or `gizmo logs -f`; open a new terminal afterwards. It never replaces an alias you wrote yourself, and
-`--no-alias` skips it.
+`./bootstrap` also adds `gizmo`, `studyfox` and `sf` aliases (each in a marked block in `~/.zshrc`, or the bash startup file) that run
+`./start-gizmo.sh` from any directory, for example `sf status` or `studyfox logs -f`; open a new terminal afterwards. It never replaces an
+alias you wrote yourself, and `--no-alias` skips them. At the optional bootstrap prompt, Enter means yes; `n` skips it.
 `./bootstrap --check` changes nothing and lists the NEW/UPDATE/REPAIR decision, installed sizes and command readiness. On Linux it also
 launches all three browsers to verify host libraries; rerun `./bootstrap --with-deps` if they are missing. The disposable
 `./scripts/bootstrap/docker-smoke` validates the clean Debian case without making Docker an app runtime dependency.

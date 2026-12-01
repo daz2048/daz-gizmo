@@ -42,6 +42,10 @@ const WARSAW: Place = {
 };
 const PARIS: Place = { name: 'Paris, France', latitude: 48.86, longitude: 2.35, source: 'chosen' };
 
+/** Live weather is on by default; most tests start from a device where it was switched off. */
+const startOff = () =>
+  localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ version: 2, liveWeather: false }));
+
 afterEach(() => {
   localStorage.clear();
   vi.useRealTimers();
@@ -208,8 +212,51 @@ const text = (id: string) => screen.getByTestId(id).textContent;
 describe('live weather', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
   beforeEach(() => {
+    startOff();
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
+  });
+
+  it('is on by default and asks ipwho.is once for an approximate place on the first visit', async () => {
+    localStorage.clear();
+    fetchMock.mockImplementation((url: string) =>
+      url.startsWith('https://ipwho.is/')
+        ? answer({
+            success: true,
+            city: 'Gosport',
+            country: 'United Kingdom',
+            latitude: 50.79,
+            longitude: -1.13,
+          })
+        : answer(live()),
+    );
+    const first = render(
+      app(
+        <>
+          <Probe />
+          <WeatherChip />
+        </>,
+      ),
+    );
+    await waitFor(() => expect(text('status')).toBe('ready'));
+    expect(text('place')).toBe('Gosport, United Kingdom');
+    expect(screen.getByTestId('weather-chip').textContent).toContain('12 °C · Rain this hour: 70%');
+    first.unmount();
+
+    render(app());
+    await waitFor(() => expect(text('status')).toBe('ready'));
+    expect(urls(fetchMock).filter((url) => url.includes('ipwho.is'))).toHaveLength(1);
+  });
+
+  it('asks again on the next visit after a failed lookup, but only once per visit', async () => {
+    localStorage.clear();
+    fetchMock.mockImplementation(() => answer({ success: false }));
+    const first = render(<StrictMode>{app()}</StrictMode>);
+    await waitFor(() => expect(text('status')).toBe('needs-place'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    first.unmount();
+    render(app());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
 
   it('makes no request while it is off', async () => {
@@ -242,6 +289,7 @@ describe('live weather', () => {
       () => answer(live({ weather_code: 7 })),
     ]) {
       localStorage.clear();
+      startOff();
       fetchMock.mockReset();
       fetchMock.mockImplementation(bad);
       const view = render(app());
@@ -327,6 +375,7 @@ describe('live weather', () => {
     first.unmount();
 
     localStorage.clear();
+    startOff();
     fetchMock.mockReset();
     fetchMock.mockImplementation(() => answer({ success: false }));
     render(app());
@@ -339,7 +388,13 @@ describe('live weather', () => {
     fetchMock.mockImplementation(() => answer(live({ weather_code: 61 })));
     localStorage.setItem(
       APPEARANCE_KEY,
-      JSON.stringify({ version: 1, background: 'scenery', scene: 'snow', time: 'night' }),
+      JSON.stringify({
+        version: 2,
+        liveWeather: false,
+        background: 'scenery',
+        scene: 'snow',
+        time: 'night',
+      }),
     );
     render(
       app(
@@ -359,6 +414,7 @@ describe('live weather', () => {
 });
 
 describe('weather settings', () => {
+  beforeEach(startOff);
   it('shows what is sent before anything is requested, and nothing leaves until a choice is made', async () => {
     const fetchMock = vi.fn(() => answer({ success: false }));
     vi.stubGlobal('fetch', fetchMock);
@@ -396,6 +452,7 @@ describe('weather settings', () => {
 });
 
 describe('weather chip', () => {
+  beforeEach(startOff);
   it('is absent until live weather is on, then shows place, temperature and rain chance, linking to the settings', async () => {
     vi.stubGlobal(
       'fetch',

@@ -3,6 +3,25 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.35.0 — Live weather, background sounds and 15 new mascots
+
+_2026-12-01 · PR #35_
+
+- Live weather is now on by default: Home shows your approximate place, the temperature and the chance of rain, and the animated Scenery
+  background (now the default too) follows it. Turn it off, or type a city instead, in Settings → Appearance.
+- A new sound button in the top bar loops calming white, pink or brown noise or original background music until you turn it off.
+  Turn it on again to pick a different track. The built-in sound catalogue also supports `.opus` tracks.
+- 15 new mascots, including five "busy day" mascots that act out a whole day: reading, flashcards, tea, sport, friends and bedtime.
+  The new default is Studyfox's day. If you chose the old Studyfox, it stays, now called Studyfox classic.
+- The mascot picker shows eight mascots. "Show all" lists every one under Busy day, Everyday, Seasonal and Your uploads.
+- 13 mascots can be unlocked with gems in the shop or a mystery chest: 400 or 600 gems, or 800 for a busy-day mascot. If you
+  already use one of them, it stays yours.
+- The "never backed up" reminder waits until you have 10 cards of your own or 30 minutes of study, rather than appearing after you import
+  Public decks.
+- Start or manage the app using the new `studyfox` and `sf` aliases as well as `gizmo`.
+- Show detailed status for an already-running service and make Enter accept the optional bootstrap offer.
+- Add an example prompt for creating an original animated mascot.
+
 ## 0.34.0 — Studyfox Pages address
 
 _2026-12-01 · PR #34_

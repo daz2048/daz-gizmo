@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="100%" height="100%" aria-label="Animated Shiba Inu mascot">
+  <defs>
+    
+    <style>
+      /* Base styles */
+      .fur-primary { fill: #E8633A; }
+      .fur-shadow { fill: #D04B22; }
+      .fur-cream { fill: #FFF3E4; }
+      .fur-white { fill: #FFFFFF; }
+      .feature-dark { fill: #2C221E; }
+      .inner-ear { fill: #F4B3A0; }
+      .blush { fill: #FFA384; opacity: 0.4; }
+
+      /* Animation keyframes */
+      @keyframes breathe {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(3px) scale(1.008); }
+      }
+
+      @keyframes tailWag {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(12deg); }
+        75% { transform: rotate(-8deg); }
+      }
+
+      @keyframes earTwitchLeft {
+        0%, 90%, 100% { transform: rotate(0deg); }
+        93% { transform: rotate(-6deg); }
+        96% { transform: rotate(4deg); }
+      }
+
+      @keyframes earTwitchRight {
+        0%, 80%, 100% { transform: rotate(0deg); }
+        83% { transform: rotate(6deg); }
+        86% { transform: rotate(-4deg); }
+      }
+
+      @keyframes blink {
+        0%, 45%, 55%, 100% { transform: scaleY(1); }
+        50% { transform: scaleY(0.1); }
+      }
+
+      /* Animation applications */
+      #shiba-body {
+        animation: breathe 4s ease-in-out infinite;
+        transform-origin: 150px 220px;
+      }
+
+      #tail {
+        animation: tailWag 1.8s ease-in-out infinite;
+        transform-origin: 185px 200px;
+      }
+
+      #ear-left {
+        animation: earTwitchLeft 6s ease-in-out infinite;
+        transform-origin: 105px 105px;
+      }
+
+      #ear-right {
+        animation: earTwitchRight 7s ease-in-out infinite;
+        transform-origin: 195px 105px;
+      }
+
+      .eye-group {
+        animation: blink 5s ease-in-out infinite;
+        transform-origin: center;
+      }
+      
+      /* Accessibility: Reduced Motion */
+      @media (prefers-reduced-motion: reduce) {
+        #shiba-body, #tail, #ear-left, #ear-right, .eye-group {
+          animation: none !important;
+        }
+      }
+    </style>
+  </defs>
+
+  
+
+  <g id="shiba-mascot">
+    
+    <g id="tail">
+      <path d="M185 200 C215 190, 230 150, 215 125 C205 110, 185 120, 180 140 C175 160, 185 180, 185 200 Z" class="fur-primary" />
+      <path d="M215 125 C222 138, 220 155, 212 165 C205 150, 210 135, 215 125 Z" class="fur-white" />
+    </g>
+
+    
+    <g id="shiba-body">
+      
+      <path d="M120 180 C110 180, 95 210, 100 240 C105 260, 120 270, 150 270 C180 270, 195 260, 200 240 C205 210, 190 180, 180 180 Z" class="fur-primary" />
+      
+      <path d="M150 190 C135 190, 125 210, 128 235 C130 250, 140 260, 150 260 C160 260, 170 250, 172 235 C175 210, 165 190, 150 190 Z" class="fur-white" />
+      
+      
+      <ellipse cx="130" cy="265" rx="12" ry="8" class="fur-cream" />
+      <ellipse cx="170" cy="265" rx="12" ry="8" class="fur-cream" />
+
+      
+      <g id="head">
+        
+        <g id="ear-left">
+          <polygon points="100,115 80,60 125,85" class="fur-primary" />
+          <polygon points="103,107 90,72 118,88" class="inner-ear" />
+        </g>
+
+        
+        <g id="ear-right">
+          <polygon points="200,115 220,60 175,85" class="fur-primary" />
+          <polygon points="197,107 210,72 182,88" class="inner-ear" />
+        </g>
+
+        
+        <path d="M100 120 C90 120, 85 135, 92 145 C105 165, 125 185, 150 185 C175 185, 195 165, 208 145 C215 135, 210 120, 200 120 Z" class="fur-primary" />
+
+        
+        <path d="M102 140 C100 155, 110 175, 130 182 C140 185, 160 185, 170 182 C190 175, 200 155, 198 140 C190 148, 175 155, 150 155 C125 155, 110 148, 102 140 Z" class="fur-cream" />
+
+        
+        <path d="M135 155 L165 155 L150 182 Z" class="fur-white" />
+
+        
+        <circle cx="115" cy="158" r="10" class="blush" />
+        <circle cx="185" cy="158" r="10" class="blush" />
+
+        
+        <g class="eye-group" id="eyes">
+          
+          <ellipse cx="127" cy="132" rx="6" ry="8" class="feature-dark" />
+          <circle cx="125" cy="129" r="2.5" fill="#FFFFFF" /> 
+
+          
+          <ellipse cx="173" cy="132" rx="6" ry="8" class="feature-dark" />
+          <circle cx="171" cy="129" r="2.5" fill="#FFFFFF" /> 
+        </g>
+
+        
+        <path d="M118 118 Q127 113 136 120" stroke="#D04B22" stroke-width="3" stroke-linecap="round" fill="none" />
+        <path d="M164 120 Q173 113 182 118" stroke="#D04B22" stroke-width="3" stroke-linecap="round" fill="none" />
+
+        
+        <path d="M143 150 Q150 145 157 150 Q153 158 150 158 Q147 158 143 150 Z" class="feature-dark" />
+        <circle cx="147" cy="152" r="1" fill="#FFFFFF" opacity="0.6" /> 
+
+        
+        <path d="M142 163 Q150 169 158 163" stroke="#2C221E" stroke-width="2.5" stroke-linecap="round" fill="none" />
+      </g>
+    </g>
+  </g>
+</svg>

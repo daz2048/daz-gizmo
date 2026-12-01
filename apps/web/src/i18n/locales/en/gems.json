@@ -63,14 +63,20 @@
   },
   "looks": {
     "title": "Looks",
-    "help": "Colour palettes for Settings → Appearance. Every look you had before stays free.",
+    "help": "Colour palettes and mascots for Settings → Appearance. A mascot you were already using stays yours.",
     "mode": {
       "light": "Light palette",
       "dark": "Dark palette"
     },
     "owned": "Owned: choose it in Settings",
     "buy_one": "Buy {{name}} for {{count}} gem",
-    "buy_other": "Buy {{name}} for {{count}} gems"
+    "buy_other": "Buy {{name}} for {{count}} gems",
+    "mascot": "Mascot",
+    "groups": {
+      "palettes": "Palettes",
+      "mascots": "Mascots",
+      "busyDay": "Busy-day mascots"
+    }
   },
   "earn": {
     "title": "How you earn gems",
@@ -89,5 +95,14 @@
     "bought": "Bought: {{what}}",
     "short": "Not enough gems yet",
     "failed": "That did not work. Please try again."
+  },
+  "dev": {
+    "title": "Developer",
+    "help": "For testing: adds gems on this device only. Each grant is kept in your gem history and backups.",
+    "add_one": "Add {{count}} gem",
+    "add_other": "Add {{count}} gems",
+    "added_one": "Added {{count}} gem",
+    "added_other": "Added {{count}} gems",
+    "hide": "Hide"
   }
 }

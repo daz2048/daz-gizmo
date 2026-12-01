@@ -53,6 +53,20 @@ describe('appearance storage', () => {
       parseAppearance({ lightPalette: 'mint', darkPalette: 'cream', background: 'neon' }),
     ).toEqual({ ...DEFAULT_APPEARANCE, lightPalette: 'mint' });
   });
+
+  it('starts with Scenery and live weather, and keeps live weather off only where it was turned off', () => {
+    expect(DEFAULT_APPEARANCE).toMatchObject({ background: 'scenery', liveWeather: true });
+    // Version 1 saved `liveWeather: false` even when it was never chosen; a remembered place means it was turned off.
+    const old = { version: 1, background: 'plain', liveWeather: false };
+    expect(parseAppearance(old)).toMatchObject({ background: 'plain', liveWeather: true });
+    expect(parseAppearance(old, true).liveWeather).toBe(false);
+    expect(parseAppearance({ version: 2, liveWeather: false }).liveWeather).toBe(false);
+
+    localStorage.setItem(APPEARANCE_KEY, JSON.stringify(old));
+    expect(readAppearance(localStorage).liveWeather).toBe(true);
+    localStorage.setItem('julia-studyfox.weather', '{}');
+    expect(readAppearance(localStorage).liveWeather).toBe(false);
+  });
 });
 
 describe('palette CSS', () => {

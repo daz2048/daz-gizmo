@@ -3,67 +3,185 @@
     "owl.svg": {
       "name": "Owl",
       "animated": false,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "blob.svg": {
       "name": "Bobbing blob",
       "animated": true,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "rocket-bunny.svg": {
       "name": "Rocket bunny",
       "animated": true,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "cat.svg": {
       "name": "Sleepy cat",
       "animated": true,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "robot.svg": {
       "name": "Little robot",
       "animated": true,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "book.svg": {
       "name": "Happy book",
       "animated": true,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "cloud.svg": {
       "name": "Sparkle cloud",
       "animated": true,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "cactus.svg": {
       "name": "Dancing cactus",
       "animated": true,
+      "category": "everyday",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "christmas-penguin.svg": {
       "name": "Christmas penguin",
       "animated": true,
+      "category": "seasonal",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "easter-chick.svg": {
       "name": "Easter chick",
       "animated": true,
+      "category": "seasonal",
       "credit": "Original artwork made for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     },
     "halloween-ghost.svg": {
       "name": "Halloween ghost",
       "animated": true,
+      "category": "seasonal",
       "credit": "Original artwork made for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "studyfox-day.svg": {
+      "name": "Studyfox's day",
+      "animated": true,
+      "category": "busy-day",
+      "wide": true,
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "penguin-day.svg": {
+      "name": "Penguin's day",
+      "animated": true,
+      "category": "busy-day",
+      "wide": true,
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "round-fox-day.svg": {
+      "name": "Round fox's day",
+      "animated": true,
+      "category": "busy-day",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "round-penguin-day.svg": {
+      "name": "Round penguin's day",
+      "animated": true,
+      "category": "busy-day",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "red-fox-day.svg": {
+      "name": "Red fox's day",
+      "animated": true,
+      "category": "busy-day",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "studyfox-calm.svg": {
+      "name": "Calm Studyfox",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "red-fox.svg": {
+      "name": "Red fox",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "round-penguin.svg": {
+      "name": "Round penguin",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "round-fox.svg": {
+      "name": "Round fox",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "hoodie-fox.svg": {
+      "name": "Hoodie fox",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "happy-shiba.svg": {
+      "name": "Happy shiba",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "reading-shiba.svg": {
+      "name": "Reading shiba",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "midnight-shiba.svg": {
+      "name": "Midnight shiba",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "professor-fox.svg": {
+      "name": "Professor fox",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
+      "licence": "Original work for this project; no third-party rights"
+    },
+    "beanie-penguin.svg": {
+      "name": "Beanie penguin",
+      "animated": true,
+      "category": "everyday",
+      "credit": "Generated with AI assistance (Claude / Gemini) for Julia Studyfox",
       "licence": "Original work for this project; no third-party rights"
     }
   }

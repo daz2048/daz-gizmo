@@ -14,6 +14,22 @@
   },
   "mascots": {
     "legend": "Maskotka",
+    "showAll_one": "Pokaż {{count}} maskotkę",
+    "showAll_few": "Pokaż wszystkie {{count}} maskotki",
+    "showAll_many": "Pokaż wszystkie {{count}} maskotek",
+    "showAll_other": "Pokaż wszystkie {{count}} maskotki",
+    "showFewer": "Pokaż mniej maskotek",
+    "categories": {
+      "busyDay": "Pracowity dzień",
+      "everyday": "Na co dzień",
+      "seasonal": "Sezonowe",
+      "uploads": "Twoje maskotki"
+    },
+    "busyDayIntro": "Te maskotki odgrywają cały dzień: czytanie, fiszki, herbatę, sport, przyjaciół i pójście spać.",
+    "locked_one": "{{name}}: zablokowana, odblokuj za {{count}} klejnot",
+    "locked_few": "{{name}}: zablokowana, odblokuj za {{count}} klejnoty",
+    "locked_many": "{{name}}: zablokowana, odblokuj za {{count}} klejnotów",
+    "locked_other": "{{name}}: zablokowana, odblokuj za {{count}} klejnotu",
     "rename": "Zmień nazwę",
     "delete": "Usuń",
     "cancel": "Anuluj",

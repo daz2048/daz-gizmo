@@ -26,7 +26,10 @@
     "classmates_other": "{{count}} classmates",
     "streak": "Day streak: {{count}}",
     "streakTitle": "Day streak",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "soundOff": "Play a calming background sound",
+    "soundOn": "Stop the background sound",
+    "soundFailed": "The sound could not be played. Check your browser's sound settings and try again."
   },
   "errorBoundary": {
     "title": "Something went wrong on this page",

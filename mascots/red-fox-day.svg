@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 350" width="100%" height="100%" aria-label="Multi-action animated Shiba Inu study mascot">
+  <defs>
+    <style>
+      /* --- Color Tokens --- */
+      .fur-primary { fill: #E8633A; }
+      .fur-shadow  { fill: #D04B22; }
+      .fur-cream   { fill: #FFF3E4; }
+      .fur-white   { fill: #FFFFFF; }
+      .feature-dark{ fill: #2C221E; }
+      .inner-ear   { fill: #F4B3A0; }
+      .blush       { fill: #FFA384; opacity: 0.4; }
+      .prop-item   { fill: #4A90E2; }
+      .prop-accent { fill: #F5A623; }
+
+      /* --- Master Timeline (36s total loop cycle) --- */
+      
+      /* 1. IDLE &amp; READY (0s - 4s) */
+      @keyframes masterSequence {
+        0%, 11%   { transform: translate(0, 0) rotate(0deg); }
+        /* 2. TAKE A BREAK / STRETCH (4s - 7s) */
+        12%, 19%  { transform: translate(0, 5px) scaleY(0.95); }
+        /* 3. HAVE SOME FOOD / SNACK (7s - 10s) */
+        20%, 27%  { transform: translate(0, 0) scale(1); }
+        /* 4. RELAX / LOUNGE (10s - 13s) */
+        28%, 35%  { transform: translate(0, 8px) rotate(-3deg); }
+        /* 5. SLEEP / NAP (13s - 17s) */
+        36%, 47%  { transform: translate(0, 12px) scale(0.98); }
+        /* 6. FRIENDLY WAVE (17s - 20s) */
+        48%, 55%  { transform: translate(0, 0) rotate(0deg); }
+        /* 7. SPORT / ENERGETIC HOP (20s - 23s) */
+        56%, 63%  { transform: translate(0, -15px) scale(1.02); }
+        /* 8. MEET FRIEND (Wag tail intensely) (23s - 26s) */
+        64%, 71%  { transform: translate(0, 0); }
+        /* 9. WATCH TV / BIRD WATCHING (Head tilt) (26s - 32s) */
+        72%, 88%  { transform: translate(0, 2px) rotate(5deg); }
+        /* 10. STROKE CAT / FINAL RESET (33s - 36s) */
+        89%, 100% { transform: translate(0, 0) rotate(0deg); }
+      }
+
+      /* --- Tail Action States --- */
+      @keyframes tailAction {
+        0%, 11%   { transform: rotate(0deg); }   /* Idle wag */
+        12%, 19%  { transform: rotate(-10deg); } /* Stretch droop */
+        20%, 27%  { transform: rotate(15deg); }  /* Happy snack wag */
+        28%, 35%  { transform: rotate(-5deg); }  /* Relaxed low curl */
+        36%, 47%  { transform: rotate(-20deg); } /* Sleep curl tucked */
+        48%, 55%  { transform: rotate(10deg); }  /* Wave balance */
+        56%, 63%  { transform: rotate(25deg); }  /* Sport high wag */
+        64%, 71%  { transform: rotate(35deg); }  /* Friend meeting fast wag */
+        72%, 88%  { transform: rotate(5deg); }   /* Focused watch */
+        89%, 100% { transform: rotate(0deg); }   /* Reset */
+      }
+
+      /* --- Left Arm / Wave Action --- */
+      @keyframes armWave {
+        0%, 47%   { transform: rotate(0deg); transform-origin: 110px 200px; }
+        48%, 55%  { transform: rotate(-35deg) translate(-5px, -5px); transform-origin: 110px 200px; }
+        56%, 100% { transform: rotate(0deg); transform-origin: 110px 200px; }
+      }
+
+      /* --- Eye States (Blinking &amp; Sleeping) --- */
+      @keyframes eyeState {
+        0%, 10%   { transform: scaleY(1); }
+        11%       { transform: scaleY(0.1); } /* Blink */
+        12%, 35%  { transform: scaleY(1); }
+        36%, 47%  { transform: scaleY(0.05); } /* Sleeping lines Zzz */
+        48%, 100% { transform: scaleY(1); }
+      }
+
+      /* --- Zzz Sleep Indicator Opacity --- */
+      @keyframes zzzAnim {
+        0%, 35%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
+        36%, 47%  { opacity: 1; transform: translate(15px, -20px) scale(1.1); }
+        48%, 100% { opacity: 0; transform: translate(30px, -40px) scale(0.8); }
+      }
+
+      /* --- Prop Visibility States (Food, Book, TV/Bird icon) --- */
+      @keyframes propSwap {
+        0%, 19%   { opacity: 0; transform: scale(0); }
+        20%, 27%  { opacity: 1; transform: scale(1); } /* Food bowl */
+        28%, 100% { opacity: 0; transform: scale(0); }
+      }
+
+      @keyframes actionIconSwap {
+        0%, 71%   { opacity: 0; }
+        72%, 88%  { opacity: 1; transform: translateY(-5px); } /* Watching media/birds */
+        89%, 100% { opacity: 0; }
+      }
+
+      /* --- Apply Animations --- */
+      #shiba-container {
+        animation: masterSequence 36s ease-in-out infinite;
+        transform-origin: 175px 240px;
+      }
+
+      #tail {
+        animation: tailAction 36s ease-in-out infinite;
+        transform-origin: 210px 210px;
+      }
+
+      #left-arm {
+        animation: armWave 36s ease-in-out infinite;
+      }
+
+      .eyes {
+        animation: eyeState 36s infinite;
+        transform-origin: center;
+      }
+
+      #zzz-group {
+        animation: zzzAnim 36s ease-in-out infinite;
+      }
+
+      #food-prop {
+        animation: propSwap 36s ease-in-out infinite;
+        transform-origin: 140px 260px;
+      }
+
+      #media-prop {
+        animation: actionIconSwap 36s ease-in-out infinite;
+        transform-origin: 250px 100px;
+      }
+
+      /* Accessibility Reduced Motion */
+      @media (prefers-reduced-motion: reduce) {
+        #shiba-container, #tail, #left-arm, .eyes, #zzz-group, #food-prop, #media-prop {
+          animation: none !important;
+        }
+      }
+    </style>
+  </defs>
+
+  
+
+  <g id="shiba-container">
+    
+    
+    <g id="food-prop">
+      <ellipse cx="140" cy="265" rx="25" ry="8" fill="#D8D8D8" />
+      <path d="M118 262 C118 250, 162 250, 162 262 Z" class="prop-item" />
+      <circle cx="135" cy="257" r="3" class="prop-accent" />
+      <circle cx="145" cy="256" r="2.5" class="prop-accent" />
+    </g>
+
+    
+    <g id="media-prop">
+      <path d="M240 100 Q250 90 260 100 Q255 110 250 105 Z" fill="#F5A623" />
+      <circle cx="265" cy="95" r="3" fill="#E8633A" />
+    </g>
+
+    
+    <g id="tail">
+      <path d="M210 210 C240 200, 255 160, 240 135 C230 120, 210 130, 205 150 C200 170, 210 190, 210 210 Z" class="fur-primary" />
+      <path d="M240 135 C247 148, 245 165, 237 175 C230 160, 235 145, 240 135 Z" class="fur-white" />
+    </g>
+
+    
+    <g id="body">
+      
+      <path d="M145 190 C135 190, 120 220, 125 250 C130 270, 145 280, 175 280 C205 280, 220 270, 225 250 C230 220, 215 190, 205 190 Z" class="fur-primary" />
+      
+      <path d="M175 200 C160 200, 150 220, 153 245 C155 260, 165 270, 175 270 C185 270, 195 260, 197 245 C200 220, 190 200, 175 200 Z" class="fur-white" />
+      
+      
+      <ellipse cx="150" cy="275" rx="12" ry="8" class="fur-cream" />
+      <ellipse cx="200" cy="275" rx="12" ry="8" class="fur-cream" />
+
+      
+      <path id="left-arm" d="M135 210 C120 210, 105 200, 100 185 C95 175, 105 170, 112 180 C120 192, 128 205, 135 210 Z" class="fur-primary" />
+
+      
+      <g id="head">
+        
+        <polygon points="125,125 105,70 150,95" class="fur-primary" />
+        <polygon points="128,117 115,82 143,98" class="inner-ear" />
+
+        <polygon points="225,125 245,70 200,95" class="fur-primary" />
+        <polygon points="222,117 235,82 207,98" class="inner-ear" />
+
+        
+        <path d="M125 130 C115 130, 110 145, 117 155 C130 175, 150 195, 175 195 C200 195, 220 175, 233 155 C240 145, 235 130, 225 130 Z" class="fur-primary" />
+
+        
+        <path d="M127 150 C125 165, 135 185, 155 192 C165 195, 185 195, 195 192 C215 185, 225 165, 223 150 C215 158, 200 165, 175 165 C150 165, 135 158, 127 150 Z" class="fur-cream" />
+        <path d="M160 165 L190 165 L175 192 Z" class="fur-white" />
+
+        
+        <circle cx="140" cy="168" r="10" class="blush" />
+        <circle cx="210" cy="168" r="10" class="blush" />
+
+        
+        <g class="eyes">
+          <ellipse cx="152" cy="142" rx="6" ry="8" class="feature-dark" />
+          <circle cx="150" cy="139" r="2.5" fill="#FFFFFF" />
+          <ellipse cx="198" cy="142" rx="6" ry="8" class="feature-dark" />
+          <circle cx="196" cy="139" r="2.5" fill="#FFFFFF" />
+        </g>
+
+        
+        <path d="M143 128 Q152 123 161 130" stroke="#D04B22" stroke-width="3" stroke-linecap="round" fill="none" />
+        <path d="M189 130 Q198 123 207 128" stroke="#D04B22" stroke-width="3" stroke-linecap="round" fill="none" />
+
+        
+        <path d="M168 160 Q175 155 182 160 Q178 168 175 168 Q172 168 168 160 Z" class="feature-dark" />
+        <circle cx="172" cy="162" r="1" fill="#FFFFFF" opacity="0.6" />
+        <path d="M167 173 Q175 179 183 173" stroke="#2C221E" stroke-width="2.5" stroke-linecap="round" fill="none" />
+      </g>
+    </g>
+
+    
+    <g id="zzz-group" transform="translate(190, 110)">
+      <text x="0" y="0" font-family="sans-serif" font-weight="bold" font-size="16" fill="#4A90E2">Z</text>
+      <text x="10" y="-12" font-family="sans-serif" font-weight="bold" font-size="12" fill="#4A90E2">z</text>
+      <text x="18" y="-22" font-family="sans-serif" font-weight="bold" font-size="9" fill="#4A90E2">z</text>
+    </g>
+
+  </g>
+</svg>

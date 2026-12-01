@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { parseBundle } from '@julia-studyfox/core';
 import { withContentHash } from '../src/db/repositories/cards.ts';
@@ -9,12 +9,14 @@ import { buildBackupBundle, serializeBundle } from '../src/features/importExport
 import { importBundle } from '../src/features/importExport/importBundle.ts';
 import {
   BUILTIN_MASCOTS,
+  CLASSIC_MASCOT_ID,
   DEFAULT_MASCOT_ID,
+  isMascotMetadata,
   readMetadata,
 } from '../src/features/mascots/builtin.ts';
 import { EXTENSION_MIME, sniffImage } from '../src/features/mascots/imageFormat.ts';
 import { Mascot } from '../src/features/mascots/Mascot.tsx';
-import { MascotPicker } from '../src/features/mascots/MascotPicker.tsx';
+import { compactChoices, MascotPicker } from '../src/features/mascots/MascotPicker.tsx';
 import { sanitiseSvg } from '../src/features/mascots/sanitiseSvg.ts';
 import {
   addMascot,
@@ -116,14 +118,38 @@ describe('built-in mascots folder', () => {
     }
   });
 
-  it('lists Studyfox first, then every file with a URL', () => {
+  it('lists the default first, then every file and Studyfox classic by category', () => {
     expect(BUILTIN_MASCOTS[0]?.id).toBe(DEFAULT_MASCOT_ID);
-    expect(
-      BUILTIN_MASCOTS.slice(1)
-        .map((m) => m.id)
-        .sort(),
-    ).toEqual(images.map((f) => `builtin:${f.replace(/\.[^.]+$/, '')}`).sort());
-    expect(BUILTIN_MASCOTS.slice(1).every((m) => m.url)).toBe(true);
+    expect(BUILTIN_MASCOTS.map((m) => m.id).sort()).toEqual(
+      [CLASSIC_MASCOT_ID, ...images.map((f) => `builtin:${f.replace(/\.[^.]+$/, '')}`)].sort(),
+    );
+    expect(BUILTIN_MASCOTS.filter((m) => !m.url).map((m) => m.id)).toEqual([CLASSIC_MASCOT_ID]);
+    const categories = BUILTIN_MASCOTS.slice(1).map((m) => m.category);
+    expect(categories).toEqual(
+      [...categories].sort(
+        (a, b) =>
+          ['busy-day', 'everyday', 'seasonal'].indexOf(a) -
+          ['busy-day', 'everyday', 'seasonal'].indexOf(b),
+      ),
+    );
+  });
+
+  it.each(Object.entries(metadata).filter(([, m]) => m.wide))(
+    '%s is marked wide and really is a wide picture',
+    (name) => {
+      const svg = readFileSync(join(dir, name), 'utf8');
+      const [, , w = 0, h = 0] = (/viewBox="([^"]+)"/.exec(svg)?.[1] ?? '')
+        .split(/\s+/)
+        .map(Number);
+      expect(w / h).toBeGreaterThan(1.3);
+    },
+  );
+
+  it('rejects an unknown category or a non-boolean wide flag', () => {
+    const base = { name: 'X', animated: true, credit: 'c', licence: 'l' };
+    expect(isMascotMetadata({ ...base, category: 'busy-day', wide: true })).toBe(true);
+    expect(isMascotMetadata({ ...base, category: 'party' })).toBe(false);
+    expect(isMascotMetadata({ ...base, wide: 'yes' })).toBe(false);
   });
 });
 
@@ -248,6 +274,7 @@ describe('mascot store', () => {
     expect(resolveChoice('upload:abc', [])).toBe(DEFAULT_MASCOT_ID);
     expect(resolveChoice('upload:abc', [{ id: 'abc' }])).toBe('upload:abc');
     expect(resolveChoice(DEFAULT_MASCOT_ID, [])).toBe(DEFAULT_MASCOT_ID);
+    expect(resolveChoice(CLASSIC_MASCOT_ID, [])).toBe(CLASSIC_MASCOT_ID);
   });
 
   it('adds an upload once, caps how many are kept, and deletes it back to the default', async () => {
@@ -330,5 +357,70 @@ describe('mascot picker', () => {
     await waitFor(() => expect(mascot.dataset['mascot']).toBe('builtin:owl'));
     expect(await getMascotChoice(db)).toBe('builtin:owl');
     expect(mascot.querySelector('img')?.getAttribute('src')).toMatch(/owl.*\.svg/);
+  });
+
+  it('shows a short row, and every mascot by category behind "Show all"', async () => {
+    renderWithApp(<MascotPicker />);
+    const row = await screen.findByTestId('mascot-picker');
+    await waitFor(() => expect(within(row).getAllByRole('radio')).toHaveLength(8));
+    expect(screen.queryByRole('heading', { name: 'Busy day' })).toBeNull();
+    const toggle = screen.getByRole('button', { name: /^Show all \d+ mascots$/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('group', { name: 'Everyday' })).toBeTruthy();
+    const seasonal = await screen.findByRole('group', { name: 'Seasonal' });
+    expect(within(seasonal).getByRole('link', { name: /^Halloween ghost: locked/ })).toBeTruthy();
+    const busy = screen.getByRole('group', { name: 'Busy day' });
+    expect(within(busy).getByRole('radio', { name: "Studyfox's day" })).toBeTruthy();
+    expect(
+      within(busy).getByRole('link', { name: /^Penguin's day: locked, unlock for 800/ }),
+    ).toBeTruthy();
+    // Only the chosen tile animates; the others show a first frame.
+    const blob = screen.getByRole('radio', { name: 'Bobbing blob' }).closest('label');
+    expect(blob?.querySelector('canvas[data-still]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Bobbing blob' }));
+    await waitFor(() => expect(blob?.querySelector('img')).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'Show fewer mascots' })).toBeTruthy();
+  });
+
+  it('keeps the chosen mascot in the short row without reordering it', () => {
+    const available = ['builtin:a', 'builtin:b', 'builtin:c', 'builtin:d'];
+    expect(compactChoices(available, [], undefined, 3)).toEqual([
+      DEFAULT_MASCOT_ID,
+      'builtin:a',
+      'builtin:b',
+    ]);
+    expect(compactChoices(available, [], 'builtin:a', 3)).toEqual([
+      DEFAULT_MASCOT_ID,
+      'builtin:a',
+      'builtin:b',
+    ]);
+    expect(compactChoices(available, ['upload:x'], 'builtin:d', 3)).toEqual([
+      DEFAULT_MASCOT_ID,
+      'upload:x',
+      'builtin:d',
+    ]);
+  });
+
+  it('offers a gem-locked mascot as a link to the shop until it is owned', async () => {
+    const { db } = renderWithApp(<MascotPicker />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Show all/ }));
+    const locked = await screen.findByRole('link', {
+      name: 'Rocket bunny: locked, unlock for 400 gems',
+    });
+    expect(locked.getAttribute('href')).toBe('/gems#looks-heading');
+    expect(screen.queryByRole('radio', { name: 'Rocket bunny' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Owl' })).toBeTruthy();
+    await db.gemLedger.add({
+      id: 'bought',
+      at: Date.now(),
+      kind: 'purchase',
+      gems: -400,
+      item: 'mascot:rocket-bunny',
+      qty: 1,
+    });
+    expect(await screen.findByRole('radio', { name: 'Rocket bunny' })).toBeTruthy();
   });
 });

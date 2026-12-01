@@ -1,5 +1,6 @@
 import { SCENES, TIMES_OF_DAY, type SceneId, type TimeOfDay } from '../scenery/sky.ts';
 import type { ResolvedTheme } from '../theme/theme.ts';
+import { WEATHER_KEY } from '../weather/weatherStore.ts';
 import {
   DEFAULT_DARK_PALETTE,
   DEFAULT_LIGHT_PALETTE,
@@ -18,7 +19,8 @@ export const BACKGROUNDS: readonly Background[] = ['plain', 'gradient', 'scenery
  * the backup (a restore must not change how this device looks). The mode keeps its own key, see `features/theme`.
  */
 export interface Appearance {
-  version: 1;
+  /** 2: live weather and the Scenery background became the defaults. */
+  version: 2;
   lightPalette: LightPalette;
   darkPalette: DarkPalette;
   background: Background;
@@ -29,21 +31,21 @@ export interface Appearance {
   animations?: boolean;
   /** Pause the moving scenery on study pages so it never competes with a question. */
   calmWhileStudying: boolean;
-  /** Show the weather where the person is (ADR 0008). Off until switched on, and the only thing that makes network requests. */
+  /** Show the weather where the person is (ADR 0008). On by default, and the only thing that makes network requests. */
   liveWeather: boolean;
 }
 
 export const APPEARANCE_KEY = 'julia-studyfox.appearance';
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  version: 1,
+  version: 2,
   lightPalette: DEFAULT_LIGHT_PALETTE,
   darkPalette: DEFAULT_DARK_PALETTE,
-  background: 'plain',
+  background: 'scenery',
   scene: 'clear',
   time: 'live',
   calmWhileStudying: true,
-  liveWeather: false,
+  liveWeather: true,
 };
 
 const paletteOf = (value: unknown, mode: ResolvedTheme, fallback: PaletteId): PaletteId => {
@@ -51,11 +53,22 @@ const paletteOf = (value: unknown, mode: ResolvedTheme, fallback: PaletteId): Pa
   return palette ? palette.id : fallback;
 };
 
+/**
+ * Before version 2 live weather was off until switched on, and every saved appearance carried `liveWeather: false`.
+ * That only means "never chosen" when no place is remembered: turning it off keeps the place, so it stays off.
+ */
+function liveWeatherOf(value: Record<string, unknown>, rememberedPlace: boolean): boolean {
+  const stored = value['liveWeather'];
+  if (typeof stored !== 'boolean') return DEFAULT_APPEARANCE.liveWeather;
+  if (value['version'] !== 2 && !stored && !rememberedPlace) return DEFAULT_APPEARANCE.liveWeather;
+  return stored;
+}
+
 /** Keeps every field that is valid and resets the rest, so a stale or hand-edited value never breaks the app. */
-export function parseAppearance(raw: unknown): Appearance {
+export function parseAppearance(raw: unknown, rememberedPlace = false): Appearance {
   const value = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   return {
-    version: 1,
+    version: 2,
     lightPalette: paletteOf(
       value['lightPalette'],
       'light',
@@ -74,14 +87,15 @@ export function parseAppearance(raw: unknown): Appearance {
       typeof value['calmWhileStudying'] === 'boolean'
         ? value['calmWhileStudying']
         : DEFAULT_APPEARANCE.calmWhileStudying,
-    liveWeather: value['liveWeather'] === true,
+    liveWeather: liveWeatherOf(value, rememberedPlace),
   };
 }
 
 export function readAppearance(storage: Pick<Storage, 'getItem'> | undefined): Appearance {
   try {
     const raw = storage?.getItem(APPEARANCE_KEY);
-    return parseAppearance(raw ? JSON.parse(raw) : undefined);
+    const rememberedPlace = (storage?.getItem(WEATHER_KEY) ?? null) !== null;
+    return parseAppearance(raw ? JSON.parse(raw) : undefined, rememberedPlace);
   } catch {
     return DEFAULT_APPEARANCE;
   }

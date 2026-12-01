@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button.tsx';
@@ -7,6 +7,8 @@ import { ConfirmDialog, Dialog } from '../../components/Dialog.tsx';
 import { GemIcon } from '../../components/icons.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import { findPalette } from '../appearance/palettes.ts';
+import { findBuiltin, mascotAspect } from '../mascots/builtin.ts';
+import { MascotView } from '../mascots/Mascot.tsx';
 import { COSMETICS, findCosmetic, type Cosmetic } from './cosmetics.ts';
 import type { QuestStatus } from './earn.ts';
 import { useGemsEnabled, useWallet } from './hooks.ts';
@@ -14,6 +16,7 @@ import { CHEST_PRICE, PACKS, POWER_UPS, TIER_BONUS, type Pack, type PowerUp } fr
 import {
   buyCosmetic,
   buyPack,
+  grantDevGems,
   openChest,
   type BuyResult,
   type ChestPrize,
@@ -38,6 +41,15 @@ function Section({ id, title, children }: { id: string; title: string; children:
       {children}
     </section>
   );
+}
+
+/** The name a look is shown by: a palette's translated name, or a built-in mascot's own name. */
+function useCosmeticName() {
+  const { t: ts } = useTranslation('settings');
+  return (cosmetic: Cosmetic) =>
+    cosmetic.kind === 'palette'
+      ? ts(`palette.names.${cosmetic.palette}`)
+      : (findBuiltin(cosmetic.mascot)?.name ?? cosmetic.id);
 }
 
 function Price({ value }: { value: number }) {
@@ -134,6 +146,51 @@ function PowerUpCard({
   );
 }
 
+type LookGroup = 'palettes' | 'mascots' | 'busyDay';
+
+const lookGroup = (c: Cosmetic): LookGroup =>
+  c.kind === 'palette'
+    ? 'palettes'
+    : findBuiltin(c.mascot)?.category === 'busy-day'
+      ? 'busyDay'
+      : 'mascots';
+
+/** The shop's looks, in sections so a long list stays easy to scan. */
+const LOOK_GROUPS = (['palettes', 'mascots', 'busyDay'] as const)
+  .map((key) => ({ key, cosmetics: COSMETICS.filter((c) => lookGroup(c) === key) }))
+  .filter((group) => group.cosmetics.length > 0);
+
+function LookPreview({ cosmetic }: { cosmetic: Cosmetic }) {
+  if (cosmetic.kind === 'mascot') {
+    return (
+      <span
+        aria-hidden="true"
+        className="block h-12 shrink-0"
+        style={{ width: 48 * mascotAspect(cosmetic.mascot) }}
+      >
+        <MascotView choice={cosmetic.mascot} size={48} float={false} />
+      </span>
+    );
+  }
+  const [page, surface, accent] = findPalette(cosmetic.palette).swatch;
+  return (
+    <span
+      aria-hidden="true"
+      className="relative block size-12 shrink-0 overflow-hidden rounded-lg border border-slate-300 dark:border-slate-600"
+      style={{ background: page }}
+    >
+      <span
+        className="absolute inset-x-1.5 top-1.5 bottom-4 rounded"
+        style={{ background: surface }}
+      />
+      <span
+        className="absolute inset-x-1.5 bottom-1.5 h-2 rounded-full"
+        style={{ background: accent }}
+      />
+    </span>
+  );
+}
+
 function LookCard({
   cosmetic,
   owned,
@@ -146,30 +203,20 @@ function LookCard({
   onBuy: (c: Cosmetic) => void;
 }) {
   const { t } = useTranslation('gems');
-  const { t: ts } = useTranslation('settings');
-  const palette = findPalette(cosmetic.palette);
-  const [page, surface, accent] = palette.swatch;
-  const name = ts(`palette.names.${cosmetic.palette}`);
+  const name = useCosmeticName()(cosmetic);
+  const testId =
+    cosmetic.kind === 'palette'
+      ? `look-${cosmetic.palette}`
+      : `look-${cosmetic.id.replace(':', '-')}`;
   return (
-    <li className={`${card} flex items-center gap-3`} data-testid={`look-${cosmetic.palette}`}>
-      <span
-        aria-hidden="true"
-        className="relative block size-12 shrink-0 overflow-hidden rounded-lg border border-slate-300 dark:border-slate-600"
-        style={{ background: page }}
-      >
-        <span
-          className="absolute inset-x-1.5 top-1.5 bottom-4 rounded"
-          style={{ background: surface }}
-        />
-        <span
-          className="absolute inset-x-1.5 bottom-1.5 h-2 rounded-full"
-          style={{ background: accent }}
-        />
-      </span>
+    <li className={`${card} flex items-center gap-3`} data-testid={testId}>
+      <LookPreview cosmetic={cosmetic} />
       <div className="flex-1">
         <p className="font-semibold">{name}</p>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          {t(`looks.mode.${palette.mode}`)}
+          {cosmetic.kind === 'palette'
+            ? t(`looks.mode.${findPalette(cosmetic.palette).mode}`)
+            : t('looks.mascot')}
         </p>
       </div>
       {owned ? (
@@ -195,26 +242,97 @@ function LookCard({
 
 function PrizeText({ prize }: { prize: ChestPrize }) {
   const { t } = useTranslation('gems');
-  const { t: ts } = useTranslation('settings');
+  const nameOf = useCosmeticName();
   if (prize.kind === 'gems') return t('chest.prize.gems', { count: prize.gems });
   if (prize.kind === 'powerUp') {
     return t('chest.prize.powerUp', { qty: prize.qty, name: t(`powerUps.${prize.item}.name`) });
   }
   const cosmetic = findCosmetic(prize.id);
-  return t('chest.prize.look', {
-    name: cosmetic ? ts(`palette.names.${cosmetic.palette}`) : prize.id,
-  });
+  return t('chest.prize.look', { name: cosmetic ? nameOf(cosmetic) : prize.id });
+}
+
+const DEV_PHRASE = 'studyfoxdev';
+const DEV_TAPS = 7;
+const DEV_TAP_WINDOW_MS = 3000;
+
+/**
+ * The developer panel opens when "studyfoxdev" is typed anywhere on the Gems page, or the balance is tapped seven
+ * times within three seconds on a phone. It is a testing aid, not a secret: gems only exist on this device.
+ */
+function useDevUnlock(): [open: boolean, tapBalance: () => void, close: () => void] {
+  const [open, setOpen] = useState(false);
+  const taps = useRef<number[]>([]);
+  useEffect(() => {
+    let typed = '';
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.key.length !== 1) return;
+      typed = (typed + event.key.toLowerCase()).slice(-DEV_PHRASE.length);
+      if (typed === DEV_PHRASE) setOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const tapBalance = () => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((at) => now - at < DEV_TAP_WINDOW_MS), now];
+    if (taps.current.length >= DEV_TAPS) {
+      taps.current = [];
+      setOpen(true);
+    }
+  };
+  return [open, tapBalance, () => setOpen(false)];
+}
+
+const DEV_AMOUNTS = [100, 1000, 10000];
+
+function DevPanel({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation('gems');
+  const db = useDb();
+  const toast = useToast();
+  const add = async (gems: number) => {
+    try {
+      await grantDevGems(db, gems, Date.now());
+      toast(t('dev.added', { count: gems }), 'success');
+    } catch {
+      toast(t('toast.failed'), 'error');
+    }
+  };
+  return (
+    <section
+      aria-labelledby="dev-heading"
+      className={`${card} space-y-2 border-amber-400 dark:border-amber-600`}
+      data-testid="dev-gems"
+    >
+      <h2 id="dev-heading" className="font-semibold">
+        {t('dev.title')}
+      </h2>
+      <p className="text-sm text-slate-600 dark:text-slate-400">{t('dev.help')}</p>
+      <div className="flex flex-wrap gap-2">
+        {DEV_AMOUNTS.map((gems) => (
+          <Button key={gems} size="sm" onClick={() => void add(gems)}>
+            {t('dev.add', { count: gems })}
+          </Button>
+        ))}
+        <Button size="sm" variant="ghost" onClick={onClose}>
+          {t('dev.hide')}
+        </Button>
+      </div>
+    </section>
+  );
 }
 
 export function GemsPage() {
   const { t } = useTranslation('gems');
-  const { t: ts } = useTranslation('settings');
+  const nameOf = useCosmeticName();
   const db = useDb();
   const toast = useToast();
   const enabled = useGemsEnabled();
   const wallet = useWallet();
   const [pending, setPending] = useState<Purchase | null>(null);
   const [prize, setPrize] = useState<ChestPrize | null>(null);
+  const [devOpen, tapBalance, closeDev] = useDevUnlock();
 
   if (enabled === false) {
     return (
@@ -257,7 +375,7 @@ export function GemsPage() {
   };
 
   const buyLook = (cosmetic: Cosmetic) => {
-    const what = ts(`palette.names.${cosmetic.palette}`);
+    const what = nameOf(cosmetic);
     setPending({
       what,
       price: cosmetic.price,
@@ -279,12 +397,15 @@ export function GemsPage() {
           className="flex items-center gap-2 text-4xl font-extrabold tabular-nums"
           data-testid="gem-balance"
           aria-label={t('balance', { count: wallet.balance })}
+          onClick={tapBalance}
         >
           <GemIcon size={36} />
           {wallet.balance.toLocaleString()}
         </p>
         <p className="text-slate-600 dark:text-slate-400">{t('intro')}</p>
       </header>
+
+      {devOpen && <DevPanel onClose={closeDev} />}
 
       <Section id="quests-heading" title={t('quests.title')}>
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -328,17 +449,22 @@ export function GemsPage() {
 
       <Section id="looks-heading" title={t('looks.title')}>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t('looks.help')}</p>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {COSMETICS.map((cosmetic) => (
-            <LookCard
-              key={cosmetic.id}
-              cosmetic={cosmetic}
-              owned={wallet.owned.has(cosmetic.id)}
-              balance={wallet.balance}
-              onBuy={buyLook}
-            />
-          ))}
-        </ul>
+        {LOOK_GROUPS.map(({ key, cosmetics }) => (
+          <div key={key} className="space-y-2">
+            <h3 className="font-semibold">{t(`looks.groups.${key}`)}</h3>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {cosmetics.map((cosmetic) => (
+                <LookCard
+                  key={cosmetic.id}
+                  cosmetic={cosmetic}
+                  owned={wallet.owned.has(cosmetic.id)}
+                  balance={wallet.balance}
+                  onBuy={buyLook}
+                />
+              ))}
+            </ul>
+          </div>
+        ))}
       </Section>
 
       <Section id="earn-heading" title={t('earn.title')}>

@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDb } from '../../components/DbContext.tsx';
 import { Studyfox } from '../../components/Studyfox.tsx';
-import { findBuiltin } from './builtin.ts';
+import { findBuiltin, mascotAspect } from './builtin.ts';
 import { getMascotChoice, listMascots, resolveChoice, uploadIdOf } from './store.ts';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
@@ -50,13 +50,17 @@ export function useMascotChoice(): string | undefined {
   );
 }
 
-/** The chosen mascot, drawn decoratively in a fixed square so the layout never jumps. */
+/**
+ * The chosen mascot, drawn decoratively in a fixed box so the layout never jumps. A wide scene is
+ * `size` tall and up to 1.5 times as wide; it may narrow on a small screen, but never below a square.
+ */
 export function Mascot({ size = 150 }: { size?: number }) {
   const choice = useMascotChoice();
+  const aspect = choice ? mascotAspect(choice) : 1;
   return (
     <div
-      className="shrink-0"
-      style={{ width: size, height: size }}
+      className={aspect > 1 ? 'shrink' : 'shrink-0'}
+      style={{ width: size * aspect, minWidth: size, height: size }}
       aria-hidden="true"
       data-testid="mascot"
       data-mascot={choice ?? ''}
@@ -70,11 +74,15 @@ export function MascotView({
   choice,
   size,
   float = true,
+  still = false,
 }: {
   choice: string;
+  /** The height; a wide mascot is drawn wider than this. */
   size: number;
   /** A gentle bob for still images; off for small previews. */
   float?: boolean;
+  /** Show an animated mascot's first frame, so a page of previews is not all moving at once. */
+  still?: boolean;
 }) {
   const builtin = findBuiltin(choice);
   const uploadId = uploadIdOf(choice);
@@ -96,9 +104,11 @@ export function MascotView({
   return (
     <MascotImage
       src={url}
-      size={size}
+      width={Math.round(size * mascotAspect(choice))}
+      height={size}
       animated={builtin?.animated ?? upload?.animated ?? false}
       float={float}
+      still={still}
       onError={onError}
     />
   );
@@ -106,25 +116,31 @@ export function MascotView({
 
 function MascotImage({
   src,
-  size,
+  width,
+  height,
   animated,
   float,
+  still,
   onError,
 }: {
   src: string;
-  size: number;
+  width: number;
+  height: number;
   animated: boolean;
   float: boolean;
+  still: boolean;
   onError: () => void;
 }) {
   const reduced = useReducedMotion();
-  if (animated && reduced) return <StillFrame src={src} size={size} onError={onError} />;
+  if (animated && (reduced || still)) {
+    return <StillFrame src={src} width={width} height={height} onError={onError} />;
+  }
   return (
     <img
       src={src}
       alt=""
-      width={size}
-      height={size}
+      width={width}
+      height={height}
       draggable={false}
       onError={onError}
       className={`size-full object-contain ${float && !animated ? 'mascot-float' : ''}`}
@@ -133,7 +149,17 @@ function MascotImage({
 }
 
 /** The first frame of an animated image, for people who asked their device for less motion. */
-function StillFrame({ src, size, onError }: { src: string; size: number; onError: () => void }) {
+function StillFrame({
+  src,
+  width,
+  height,
+  onError,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  onError: () => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const image = new Image();
@@ -161,9 +187,9 @@ function StillFrame({ src, size, onError }: { src: string; size: number; onError
   return (
     <canvas
       ref={canvas}
-      width={Math.round(size * ratio)}
-      height={Math.round(size * ratio)}
-      className="size-full"
+      width={Math.round(width * ratio)}
+      height={Math.round(height * ratio)}
+      className="size-full object-contain"
       data-still="true"
     />
   );

@@ -63,14 +63,20 @@
   },
   "looks": {
     "title": "Farbwelten",
-    "help": "Farbpaletten für Einstellungen → Darstellung. Alles, was du vorher hattest, bleibt kostenlos.",
+    "help": "Farbpaletten und Maskottchen für Einstellungen → Darstellung. Ein Maskottchen, das du schon benutzt hast, bleibt deins.",
     "mode": {
       "light": "Helle Palette",
       "dark": "Dunkle Palette"
     },
     "owned": "Gehört dir: wähle sie in den Einstellungen",
     "buy_one": "{{name}} für {{count}} Edelstein kaufen",
-    "buy_other": "{{name}} für {{count}} Edelsteine kaufen"
+    "buy_other": "{{name}} für {{count}} Edelsteine kaufen",
+    "mascot": "Maskottchen",
+    "groups": {
+      "palettes": "Farbpaletten",
+      "mascots": "Maskottchen",
+      "busyDay": "Maskottchen für einen vollen Tag"
+    }
   },
   "earn": {
     "title": "So verdienst du Edelsteine",

@@ -18,27 +18,19 @@ Public address: **https://daz2048.github.io/studyfox/**
 
 ## Publishing
 
-The repository is public and the built site is published from the root of the `gh-pages` branch. `main` remains the source-code branch; it does not need a
+The repository is public and GitHub Actions deploys the site from `main`. The source branch does not need a
 root `index.html`. Vite builds the deployable `index.html`, `404.html`, assets and catalogue into `apps/web/dist`.
 
 Publication includes the generated Public decks catalogue from `main`. This is the chosen publication mode for the existing repository; the catalogue
 is part of both the repository and the deployed site.
 
-The current `gh-pages` branch was built for the old `/daz-gizmo/` address, so it must be replaced with a build for `/studyfox/`.
-The rename alone does not rebuild the site. Until automatic publishing is activated, pushes to `main` do not update Pages.
+The [Pages workflow](../.github/workflows/pages.yml) verifies and builds the app on pushes to `main` and deploys it to GitHub Pages. It can also
+be run manually in **Actions → Pages → Run workflow**. Pages must use the **GitHub Actions** source.
 
-### Activate automatic publishing
+### Automatic publishing
 
-The ready-to-copy [deploy/pages.yml](deploy/pages.yml) workflow builds and verifies the app, then deploys it on every push to `main`.
-It derives `VITE_BASE` from the repository name and also supports a manual run. It is kept outside `.github/workflows/` because the organisation
-policy blocks Copilot from writing workflow files. A maintainer needs to:
-
-1. Copy the template to `.github/workflows/pages.yml` on the default branch and review its pinned action versions.
-2. In GitHub repository **Settings → Pages**, change **Build and deployment → Source** to **GitHub Actions**.
-3. In **Actions → Pages**, run the workflow on `main` (or push a new commit to `main`). Approve the `github-pages` environment if required.
-4. Check the deployment succeeds and open the public address and a deep link. Future pushes to `main` then deploy automatically.
-
-Switching the Pages source or merging the template alone does not publish a new build; the workflow must run successfully.
+The workflow derives `VITE_BASE` from the repository name. Check the workflow run and the public address after deployment; approve the
+`github-pages` environment if GitHub requires it. A failed verification or deployment leaves the previous site in place.
 
 ### Publish an update by hand
 
@@ -52,7 +44,8 @@ Switching the Pages source or merging the template alone does not publish a new 
 2. Replace the contents of the `gh-pages` branch with `apps/web/dist` and push it.
 3. Keep Pages configured with **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`.
 
-This branch-based method only applies while Pages uses **Deploy from a branch**. After publication, check the public address and a deep link.
+This branch-based method requires switching Pages back to **Deploy from a branch**. After publication, check the public address and a deep link;
+switch back to **GitHub Actions** and run the workflow to resume automatic publishing.
 
 ### Moving from the old address
 

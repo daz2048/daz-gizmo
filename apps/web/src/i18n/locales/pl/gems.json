@@ -83,7 +83,7 @@
   },
   "looks": {
     "title": "Wygląd",
-    "help": "Palety kolorów do Ustawienia → Wygląd. Wszystko, co już masz, pozostaje darmowe.",
+    "help": "Palety kolorów i maskotki do Ustawienia → Wygląd. Maskotka, której już używasz, pozostaje Twoja.",
     "mode": {
       "light": "Jasna paleta",
       "dark": "Ciemna paleta"
@@ -92,7 +92,13 @@
     "buy_one": "Kup {{name}} za {{count}} klejnot",
     "buy_few": "Kup {{name}} za {{count}} klejnoty",
     "buy_many": "Kup {{name}} za {{count}} klejnotów",
-    "buy_other": "Kup {{name}} za {{count}} klejnotu"
+    "buy_other": "Kup {{name}} za {{count}} klejnotu",
+    "mascot": "Maskotka",
+    "groups": {
+      "palettes": "Palety",
+      "mascots": "Maskotki",
+      "busyDay": "Maskotki na pracowity dzień"
+    }
   },
   "earn": {
     "title": "Jak zdobywać klejnoty",

@@ -1,6 +1,6 @@
 # ADR 0008 — Optional weather requests
 
-**Status:** accepted · **Date:** 2026-11-30 · **Amends:** [ADR 0001](0001-browser-only-indexeddb.md) and the "no network requests" rule in [02-architecture.md](../02-architecture.md)
+**Status:** accepted, amended 2026-12-01 (on by default) · **Date:** 2026-11-30 · **Amends:** [ADR 0001](0001-browser-only-indexeddb.md) and the "no network requests" rule in [02-architecture.md](../02-architecture.md)
 
 ## Context
 
@@ -10,12 +10,14 @@ for anyone who does not turn it on.
 
 ## Decision
 
-- **Off by default and opt-in.** Nothing is requested until "Live weather" is switched on in Settings → Appearance. A fixed scene needs no network.
+- **On by default, with a switch to turn it off** (amended 2026-12-01; originally off and opt-in). With no place yet, the first visit asks
+  `ipwho.is` once for an approximate place, as the games site does; a failed lookup is not retried until the next visit. "Turn off" stops every
+  request; a fixed scene needs no network.
 - **Three hosts, nothing else:**
   - `api.open-meteo.com`: current weather, sunrise/sunset and rain chance for rounded coordinates.
   - `geocoding-api.open-meteo.com`: city search for the name you type.
-  - `ipwho.is`: a one-time, approximate location from your IP address, only when you choose "Use my approximate location". It sees your IP address, so
-    Settings says so before the call. Typing a city instead avoids it. If the lookup fails the app asks you to type a city; it never guesses one.
+  - `ipwho.is`: a one-time, approximate location from your IP address, on the first visit (or when you choose "Use my approximate location"). It sees
+    your IP address; Settings says so. Typing a city replaces it. If the lookup fails the app asks you to type a city; it never guesses one.
 - **What leaves the device:** coordinates rounded to two decimals (about 1 km) and the city text you type. Never cards, decks, names or identifiers.
   Requests send no cookies and no referrer (`credentials: 'omit'`, `referrerPolicy: 'no-referrer'`).
 - **Where it is kept:** `localStorage` (`julia-studyfox.weather`: place and the last good answer), never IndexedDB or the `ExportBundle`, so a place is
@@ -31,13 +33,24 @@ for anyone who does not turn it on.
 
 ## Consequences
 
-- The sentence "the app makes no network requests" becomes "unless you turn on live weather"; the docs and AGENTS.md say so.
+- The sentence "the app makes no network requests" becomes "except for live weather, which you can turn off"; the docs and AGENTS.md say so.
+- e2e specs start with live weather off (the harness saves that choice) unless a spec asks for it and answers the three hosts itself.
 - e2e specs still fail on any request to another origin; the weather spec answers the three hosts itself with `page.route` and fails on a fourth.
 - A future optional provider (B9, BYOK AI) adds its own host to this list and to the CSP, with its own ADR.
 
 ## Alternatives considered
 
-- **IP lookup on first load**, as the games site does: sends every visitor's IP to a third party before they chose anything. Rejected; here it only runs
-  after an explicit choice.
+- **IP lookup on first load**, as the games site does: sends every visitor's IP to a third party before they chose anything. Rejected at first; adopted
+  on 2026-12-01 at the owner's request, so the weather and the Home chip appear without setup (see Amendment).
 - **Browser geolocation:** accurate but needs a permission prompt and is a larger privacy ask than a city; can be added later behind the same switch.
 - **A key-based weather API:** needs a secret in a static app. Rejected.
+
+## Amendment (2026-12-01): on by default
+
+- `DEFAULT_APPEARANCE.liveWeather` is `true` (appearance version 2). A version 1 appearance saved `liveWeather: false` whether or not it was ever
+  chosen, so it is read as "on" unless a place is remembered: turning it off keeps the place, so someone who turned it off stays off. Version 2
+  keeps an explicit `false`.
+- `WeatherProvider` asks for an approximate place at most once per visit, whether the request is automatic or chosen.
+- The Home chip shows the place, temperature and chance of rain this hour, e.g. "Gosport, United Kingdom · 13 °C · Rain this hour: 100%".
+- Privacy cost: every first-time visitor's IP address reaches `ipwho.is` before they make a choice. The project accepts that for a single-user app;
+  revisit this before inviting other users or building Social (ADR 0010).

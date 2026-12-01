@@ -110,7 +110,10 @@ describe('applySky', () => {
 });
 
 function setup(settings: Record<string, unknown>, ui = <Scenery studying={false} />) {
-  localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ version: 1, ...settings }));
+  localStorage.setItem(
+    APPEARANCE_KEY,
+    JSON.stringify({ version: 2, liveWeather: false, ...settings }),
+  );
   return render(
     <ThemeProvider>
       <AppearanceProvider>
@@ -168,7 +171,7 @@ describe('<Scenery />', () => {
 describe('scenery controls', () => {
   it('appear only with the Scenery background and change the scene', () => {
     setup(
-      {},
+      { background: 'plain' },
       <>
         <BackgroundPicker />
         <SceneryControls />

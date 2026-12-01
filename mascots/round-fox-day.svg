@@ -1,0 +1,446 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Animated Shiba Inu mascot">
+  <defs>
+    <style>
+      .js-life-mascot {
+        --fur-primary: #F28C38;
+        --fur-shade: #D96B22;
+        --fur-highlight: #FFA95E;
+        --fur-cream: #FFF3DC;
+        --fur-cream-shade: #EED8B4;
+        --outline: #2C1E16;
+        --eye-dark: #1E1510;
+        --eye-shine: #FFFFFF;
+        --cheek-blush: #FF8A7A;
+        --snack-gold: #F5B841;
+        --cat-slate: #5C6B73;
+        --bird-sky: #4EA8DE;
+        --sparkle-gold: #FFD166;
+        overflow: visible;
+      }
+
+      .js-stroke {
+        stroke: var(--outline);
+        stroke-width: 5.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .js-stroke-thin {
+        stroke: var(--outline);
+        stroke-width: 3.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* 84-second full day cycle: each scene has a ~3.5s active window + ~3s calm rest delay */
+      #shiba-root {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+        animation: routine-body 84s ease-in-out infinite;
+      }
+
+      #shiba-head {
+        transform-box: fill-box;
+        transform-origin: 50% 82%;
+        animation: routine-head 84s ease-in-out infinite;
+      }
+
+      #shiba-ear-l {
+        transform-box: fill-box;
+        transform-origin: 75% 92%;
+        animation: routine-ear-l 84s ease-in-out infinite;
+      }
+
+      #shiba-ear-r {
+        transform-box: fill-box;
+        transform-origin: 25% 92%;
+        animation: routine-ear-r 84s ease-in-out infinite;
+      }
+
+      #shiba-tail {
+        transform-box: fill-box;
+        transform-origin: 18% 82%;
+        animation: routine-tail 84s ease-in-out infinite;
+      }
+
+      #shiba-paw-l {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+        animation: routine-paw-l 84s ease-in-out infinite;
+      }
+
+      #shiba-paw-r {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+        animation: routine-paw-r 84s ease-in-out infinite;
+      }
+
+      #shiba-eyes-open {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: routine-eyes-open 84s infinite;
+      }
+
+      #shiba-eyes-closed {
+        opacity: 0;
+        animation: routine-eyes-closed 84s infinite;
+      }
+
+      #shiba-eyes-happy {
+        opacity: 0;
+        animation: routine-eyes-happy 84s infinite;
+      }
+
+      /* Contextual props (hidden during rest delays) */
+      #prop-snack,
+      #prop-sleep-zzz,
+      #prop-friend-wave,
+      #prop-tv-glow,
+      #prop-play-ball,
+      #prop-cat-buddy,
+      #prop-bird-buddy,
+      #prop-sparkle {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+      }
+
+      #prop-snack { animation: show-snack 84s ease-in-out infinite; }
+      #prop-sleep-zzz { animation: show-zzz 84s ease-in-out infinite; }
+      #prop-friend-wave { animation: show-friend 84s ease-in-out infinite; }
+      #prop-tv-glow { animation: show-tv 84s ease-in-out infinite; }
+      #prop-play-ball { animation: show-ball 84s ease-in-out infinite; }
+      #prop-cat-buddy { animation: show-cat 84s ease-in-out infinite; }
+      #prop-bird-buddy { animation: show-bird 84s ease-in-out infinite; }
+      #prop-sparkle { animation: show-sparkle 84s ease-in-out infinite; }
+
+      /* BODY TIMELINE (84s total; ~7% per slot with rest gaps) */
+      @keyframes routine-body {
+        /* 0-6%: Ready */
+        0%, 6% { transform: translateY(0) scale(1); }
+        /* 7-13%: Break (slight lean back + breathe) */
+        8%, 11% { transform: translateY(2px) scaleX(1.03) scaleY(0.98); }
+        /* 14-20%: Food (calm settle) */
+        15%, 19% { transform: translateY(1px) scale(1); }
+        /* 21-27%: Relax (gentle sway) */
+        22% { transform: translateY(2px) rotate(-1.5deg); }
+        25% { transform: translateY(2px) rotate(1.5deg); }
+        /* 28-35%: Sleep (curled low &amp; still) */
+        29%, 34% { transform: translateY(5px) scaleX(1.04) scaleY(0.95); }
+        /* 36-42%: Wave */
+        37%, 41% { transform: translateY(-2px) scaleY(1.02); }
+        /* 43-50%: Sport (energetic hops) */
+        44% { transform: translateY(4px) scaleX(1.06) scaleY(0.92); }
+        45.5% { transform: translateY(-22px) scaleX(0.96) scaleY(1.05); }
+        47% { transform: translateY(3px) scaleX(1.05) scaleY(0.93); }
+        48.5% { transform: translateY(-18px) scaleX(0.97) scaleY(1.04); }
+        /* 51-57%: Meet friend (happy bounce) */
+        52.5% { transform: translateY(-10px); }
+        54% { transform: translateY(1px); }
+        55.5% { transform: translateY(-8px); }
+        /* 58-64%: Watch TV (cozy couch lean) */
+        59%, 63% { transform: translateY(3px) scaleX(1.02) scaleY(0.98); }
+        /* 65-71%: Play with dog (playful wiggle) */
+        66.5% { transform: translateY(-7px) rotate(-2deg); }
+        68% { transform: translateY(2px) rotate(2deg); }
+        69.5% { transform: translateY(-7px) rotate(-1.5deg); }
+        /* 72-78%: Stroke cat (calm steady posture) */
+        73%, 77% { transform: translateY(1px); }
+        /* 79-85%: Watch birds (perked upright) */
+        80%, 84% { transform: translateY(-3px) scaleY(1.02); }
+        /* 86-92%: Celebrate streak (big celebratory hop) */
+        87.5% { transform: translateY(-24px) scaleX(0.95) scaleY(1.06); }
+        89% { transform: translateY(2px) scaleX(1.04) scaleY(0.95); }
+        90.5% { transform: translateY(-14px) scaleX(0.97) scaleY(1.03); }
+        /* 93-100%: Stretch &amp; reset + rest pause */
+        94%, 96% { transform: translateY(-4px) scaleY(1.04) scaleX(0.98); }
+        98%, 100% { transform: translateY(0) scale(1); }
+      }
+
+      /* HEAD TIMELINE */
+      @keyframes routine-head {
+        0%, 6% { transform: rotate(0deg) translateY(0); }
+        /* Break: tilt back */
+        8%, 11% { transform: rotate(-4deg) translateY(-1px); }
+        /* Food: gentle chew nod */
+        15.5% { transform: rotate(3deg) translateY(2px); }
+        16.8% { transform: rotate(-2deg) translateY(0); }
+        18.1% { transform: rotate(3deg) translateY(2px); }
+        19.4% { transform: rotate(0deg) translateY(0); }
+        /* Relax: soft tilt */
+        22%, 25% { transform: rotate(4deg) translateY(2px); }
+        /* Sleep: drooped head */
+        29%, 34% { transform: rotate(6deg) translateY(5px); }
+        /* Wave: friendly tilt */
+        37%, 41% { transform: rotate(-4deg); }
+        /* Watch TV: focused forward */
+        59%, 63% { transform: rotate(1.5deg) translateY(1px); }
+        /* Play with dog: curious head tilt */
+        66.5%, 69.5% { transform: rotate(-11deg); }
+        /* Stroke cat: gentle downward look */
+        73%, 77% { transform: rotate(6deg) translateY(3px); }
+        /* Watch birds: looking up */
+        80%, 84% { transform: rotate(-9deg) translateY(-3px); }
+        95%, 100% { transform: rotate(0deg) translateY(0); }
+      }
+
+      /* EARS &amp; TAIL */
+      @keyframes routine-ear-l {
+        0%, 3%, 9%, 100% { transform: rotate(0deg); }
+        1.5% { transform: rotate(-9deg); }
+        7.5% { transform: rotate(5deg); }
+        80%, 84% { transform: rotate(-7deg); }
+      }
+
+      @keyframes routine-ear-r {
+        0%, 16%, 23%, 100% { transform: rotate(0deg); }
+        17.5% { transform: rotate(9deg); }
+        21.5% { transform: rotate(-5deg); }
+        80%, 84% { transform: rotate(7deg); }
+      }
+
+      @keyframes routine-tail {
+        0%, 100% { transform: rotate(0deg); }
+        /* Wag during meet friend &amp; play with dog &amp; hop */
+        52%, 56%, 66%, 70%, 87%, 91% {
+          animation-timing-function: ease-in-out;
+        }
+        52.5% { transform: rotate(15deg); }
+        54% { transform: rotate(-14deg); }
+        55.5% { transform: rotate(14deg); }
+        66.5% { transform: rotate(-15deg); }
+        68% { transform: rotate(15deg); }
+        69.5% { transform: rotate(-12deg); }
+        87.5% { transform: rotate(16deg); }
+        89% { transform: rotate(-16deg); }
+        /* Gentle idle wag */
+        12% { transform: rotate(8deg); }
+        14% { transform: rotate(-7deg); }
+        74% { transform: rotate(7deg); }
+        76% { transform: rotate(-6deg); }
+      }
+
+      /* PAWS (Wave, Sport, Stroke Cat, Stretch) */
+      @keyframes routine-paw-l {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        /* Wave (37-41%) */
+        37.5% { transform: translate(-5px, -34px) rotate(-24deg); }
+        38.5% { transform: translate(-5px, -34px) rotate(18deg); }
+        39.5% { transform: translate(-5px, -34px) rotate(-20deg); }
+        40.5% { transform: translate(-5px, -34px) rotate(12deg); }
+        /* Sport (44-49%) */
+        45.5% { transform: translate(-8px, -24px) rotate(-32deg); }
+        48.5% { transform: translate(-8px, -22px) rotate(-26deg); }
+        /* Stroke cat (73-77%) */
+        73.5% { transform: translate(8px, -8px) rotate(12deg); }
+        75% { transform: translate(12px, -4px) rotate(20deg); }
+        76.5% { transform: translate(8px, -8px) rotate(12deg); }
+        /* Stretch (94-96%) */
+        94.5%, 96% { transform: translate(-6px, -16px) rotate(-22deg); }
+      }
+
+      @keyframes routine-paw-r {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        /* Sport (44-49%) */
+        45.5% { transform: translate(8px, -24px) rotate(32deg); }
+        48.5% { transform: translate(8px, -22px) rotate(26deg); }
+        /* Stretch (94-96%) */
+        94.5%, 96% { transform: translate(6px, -16px) rotate(22deg); }
+      }
+
+      /* EYES (Open vs Closed during Sleep/Relax vs Happy during Meet/Celebrate) */
+      @keyframes routine-eyes-open {
+        0%, 2.5%, 4%, 21%, 26%, 35.5%, 51.5%, 56%, 86.5%, 91%, 100% {
+          opacity: 1;
+          transform: scaleY(1);
+        }
+        /* Periodic natural blinks */
+        3.2% { opacity: 0; transform: scaleY(0.1); }
+        /* Relax &amp; Sleep closed */
+        21.5%, 25.5%, 28.5%, 35% { opacity: 0; }
+        /* Happy squinted eyes during Meet Friend &amp; Celebrate */
+        52%, 55.5%, 87%, 90.5% { opacity: 0; }
+      }
+
+      @keyframes routine-eyes-closed {
+        0%, 21%, 26%, 28%, 35.5%, 100% { opacity: 0; }
+        21.5%, 25.5%, 28.5%, 35% { opacity: 1; }
+      }
+
+      @keyframes routine-eyes-happy {
+        0%, 51.5%, 56%, 86.5%, 91%, 100% { opacity: 0; }
+        52%, 55.5%, 87%, 90.5% { opacity: 1; }
+      }
+
+      /* PROP VISIBILITY &amp; MOTION */
+      @keyframes show-snack {
+        0%, 14.5%, 20%, 100% { opacity: 0; transform: scale(0.8); }
+        15.5%, 19% { opacity: 1; transform: scale(1) translateY(-2px); }
+      }
+
+      @keyframes show-zzz {
+        0%, 28.5%, 35%, 100% { opacity: 0; transform: translateY(4px); }
+        30%, 33.5% { opacity: 1; transform: translateY(-6px); }
+      }
+
+      @keyframes show-friend {
+        0%, 51.5%, 56%, 100% { opacity: 0; transform: scale(0.7); }
+        52.5%, 55% { opacity: 1; transform: scale(1); }
+      }
+
+      @keyframes show-tv {
+        0%, 58.5%, 64%, 100% { opacity: 0; }
+        59.5%, 63% { opacity: 0.35; }
+      }
+
+      @keyframes show-ball {
+        0%, 65.5%, 71%, 100% { opacity: 0; transform: translateY(0); }
+        66.5% { opacity: 1; transform: translate(-18px, -14px); }
+        68% { opacity: 1; transform: translate(-24px, 4px); }
+        69.5% { opacity: 1; transform: translate(-16px, -10px); }
+      }
+
+      @keyframes show-cat {
+        0%, 72.5%, 78%, 100% { opacity: 0; transform: translateY(6px); }
+        73.5%, 77% { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes show-bird {
+        0%, 79.5%, 85%, 100% { opacity: 0; transform: translate(0, 0); }
+        80.5% { opacity: 1; transform: translate(6px, -8px); }
+        82.5% { opacity: 1; transform: translate(12px, -4px); }
+        84% { opacity: 1; transform: translate(8px, -10px); }
+      }
+
+      @keyframes show-sparkle {
+        0%, 86.5%, 91%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+        87.5%, 90% { opacity: 1; transform: scale(1.1) rotate(25deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .js-life-mascot * {
+          animation: none !important;
+          transition: none !important;
+        }
+        #shiba-eyes-open { opacity: 1 !important; }
+        #shiba-eyes-closed,
+        #shiba-eyes-happy,
+        #prop-snack,
+        #prop-sleep-zzz,
+        #prop-friend-wave,
+        #prop-tv-glow,
+        #prop-play-ball,
+        #prop-cat-buddy,
+        #prop-bird-buddy,
+        #prop-sparkle {
+          opacity: 0 !important;
+        }
+      }
+    </style>
+  </defs>
+
+  <g class="js-life-mascot">
+    
+    <rect id="prop-tv-glow" x="32" y="36" width="192" height="180" rx="24" fill="#7BDFF2" />
+
+    
+    <g id="shiba-tail">
+      <path class="js-stroke" fill="var(--fur-primary)" d="M 168 176 C 194 176, 212 158, 210 136 C 208 116, 188 106, 174 118 C 164 126, 168 142, 180 142 C 188 142, 192 135, 188 129" />
+      <path class="js-stroke-thin" fill="var(--fur-cream)" d="M 192 117 C 202 118, 210 126, 210 136 C 209 144, 202 148, 196 145 C 199 138, 198 125, 192 117 Z" />
+    </g>
+
+    
+    <g id="shiba-root">
+      
+      <path id="shiba-paw-r" class="js-stroke" fill="var(--fur-cream)" d="M 136 184 C 136 174, 158 174, 160 186 C 161 195, 152 200, 144 200 C 137 200, 135 192, 136 184 Z" />
+      <path id="shiba-paw-l" class="js-stroke" fill="var(--fur-cream)" d="M 94 184 C 94 174, 116 174, 118 186 C 119 195, 110 200, 102 200 C 95 200, 93 192, 94 184 Z" />
+
+      
+      <path class="js-stroke" fill="var(--fur-primary)" d="M 86 144 C 82 164, 88 186, 126 188 C 164 188, 174 166, 170 144 C 166 126, 92 126, 86 144 Z" />
+      <path fill="var(--fur-shade)" opacity="0.38" d="M 148 134 C 162 138, 170 152, 166 172 C 162 182, 150 185, 140 185 C 152 176, 156 154, 148 134 Z" />
+      <path class="js-stroke-thin" fill="var(--fur-cream)" d="M 102 134 C 110 154, 118 168, 128 174 C 138 168, 146 154, 154 134 C 142 139, 114 139, 102 134 Z" />
+
+      
+      <g id="shiba-head">
+        <g id="shiba-ear-l">
+          <path class="js-stroke" fill="var(--fur-primary)" d="M 78 96 L 70 46 C 69 42, 74 40, 77 43 L 108 74 Z" />
+          <path fill="var(--fur-cream)" d="M 81 86 L 76 55 L 99 75 Z" />
+        </g>
+        <g id="shiba-ear-r">
+          <path class="js-stroke" fill="var(--fur-primary)" d="M 178 96 L 186 46 C 187 42, 182 40, 179 43 L 148 74 Z" />
+          <path fill="var(--fur-cream)" d="M 175 86 L 180 55 L 157 75 Z" />
+        </g>
+
+        <path class="js-stroke" fill="var(--fur-primary)" d="M 128 62 C 94 62, 70 82, 68 106 C 61 110, 60 118, 67 121 C 64 127, 68 134, 76 134 C 84 146, 104 152, 128 152 C 152 152, 172 146, 180 134 C 188 134, 192 127, 189 121 C 196 118, 195 110, 188 106 C 186 82, 162 62, 128 62 Z" />
+
+        <ellipse cx="88" cy="119" rx="7" ry="4.5" fill="var(--cheek-blush)" opacity="0.45" />
+        <ellipse cx="168" cy="119" rx="7" ry="4.5" fill="var(--cheek-blush)" opacity="0.45" />
+
+        <path class="js-stroke-thin" fill="var(--fur-cream)" d="M 128 112 C 115 112, 104 116, 96 123 C 88 130, 96 144, 112 146 C 118 147, 124 145, 128 142 C 132 145, 138 147, 144 146 C 160 144, 168 130, 160 123 C 152 116, 141 112, 128 112 Z" />
+
+        
+        <g id="shiba-eyes-open">
+          <g transform="rotate(-7 104 102)">
+            <ellipse cx="104" cy="102" rx="8.5" ry="9.5" fill="var(--eye-dark)" />
+            <circle cx="101.5" cy="99" r="3.4" fill="var(--eye-shine)" />
+          </g>
+          <g transform="rotate(7 152 102)">
+            <ellipse cx="152" cy="102" rx="8.5" ry="9.5" fill="var(--eye-dark)" />
+            <circle cx="149.5" cy="99" r="3.4" fill="var(--eye-shine)" />
+          </g>
+        </g>
+
+        
+        <g id="shiba-eyes-closed">
+          <path fill="none" stroke="var(--outline)" stroke-width="4" stroke-linecap="round" d="M 96 102 Q 104 107 112 101" />
+          <path fill="none" stroke="var(--outline)" stroke-width="4" stroke-linecap="round" d="M 144 101 Q 152 107 160 102" />
+        </g>
+
+        
+        <g id="shiba-eyes-happy">
+          <path fill="none" stroke="var(--outline)" stroke-width="4.2" stroke-linecap="round" d="M 96 103 Q 104 95 112 103" />
+          <path fill="none" stroke="var(--outline)" stroke-width="4.2" stroke-linecap="round" d="M 144 103 Q 152 95 160 103" />
+        </g>
+
+        
+        <ellipse cx="128" cy="122" rx="6.5" ry="4.5" fill="var(--outline)" />
+        <path fill="none" stroke="var(--outline)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M 128 126.5 L 128 130 M 119 131 Q 123.5 135.5 128 130 Q 132.5 135.5 137 131" />
+      </g>
+
+      
+      
+      <circle id="prop-snack" class="js-stroke-thin" cx="128" cy="156" r="10" fill="var(--snack-gold)" />
+
+      
+      <g id="prop-sleep-zzz" fill="none" stroke="var(--outline)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 176 74 H 188 L 176 86 H 188" />
+        <path d="M 192 54 H 201 L 192 63 H 201" />
+      </g>
+
+      
+      <path id="prop-friend-wave" class="js-stroke-thin" fill="#FF6B8B" d="M 52 72 C 52 65, 62 65, 64 71 C 66 65, 76 65, 76 72 C 76 79, 64 85, 64 85 C 64 85, 52 79, 52 72 Z" />
+
+      
+      <circle id="prop-play-ball" class="js-stroke-thin" cx="62" cy="186" r="11" fill="#FF7B54" />
+
+      
+      <g id="prop-cat-buddy">
+        <circle class="js-stroke-thin" cx="198" cy="184" r="14" fill="var(--cat-slate)" />
+        <polygon class="js-stroke-thin" points="187,174 185,162 195,170" fill="var(--cat-slate)" />
+        <polygon class="js-stroke-thin" points="209,174 211,162 201,170" fill="var(--cat-slate)" />
+        <circle cx="194" cy="183" r="2.2" fill="#FFF" />
+        <circle cx="202" cy="183" r="2.2" fill="#FFF" />
+      </g>
+
+      
+      <g id="prop-bird-buddy">
+        <ellipse class="js-stroke-thin" cx="206" cy="54" rx="11" ry="8.5" fill="var(--bird-sky)" />
+        <polygon class="js-stroke-thin" points="195,54 188,56 195,58" fill="var(--snack-gold)" />
+        <circle cx="203" cy="52" r="2" fill="var(--outline)" />
+      </g>
+
+      
+      <path id="prop-sparkle" class="js-stroke-thin" fill="var(--sparkle-gold)" d="M 128 24 L 132 36 L 144 40 L 132 44 L 128 56 L 124 44 L 112 40 L 124 36 Z" />
+    </g>
+  </g>
+</svg>

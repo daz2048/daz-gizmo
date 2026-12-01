@@ -1,5 +1,10 @@
 import { type Page } from '@playwright/test';
-import { importBundleThroughUi, fixtureBundle, FIXTURE_PATH } from './support/app.ts';
+import {
+  importBundleThroughUi,
+  importOwnCardsThroughUi,
+  fixtureBundle,
+  FIXTURE_PATH,
+} from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 const theme = (page: Page) => page.locator('html').getAttribute('data-theme');
@@ -65,10 +70,11 @@ test('the Scenery background draws the chosen scene, can be held still, and is g
 }) => {
   await page.goto('/settings');
   const html = page.locator('html');
-  await expect(page.getByTestId('scenery')).toHaveCount(0);
-  await expect(page.getByTestId('scenery-controls')).toHaveCount(0);
+  // Scenery is the default background.
+  await expect(page.getByRole('radio', { name: 'Scenery' })).toBeChecked();
+  await expect(page.getByTestId('scenery')).toBeAttached();
+  await expect(page.getByTestId('scenery-controls')).toBeVisible();
 
-  await page.getByRole('radio', { name: 'Scenery' }).check({ force: true });
   await page.getByRole('radio', { name: 'Rain (with a frog)' }).check({ force: true });
   await page.getByRole('radio', { name: 'Night', exact: true }).check({ force: true });
   await expect(page.getByTestId('scenery')).toBeAttached();
@@ -226,7 +232,7 @@ test('a backup reminder can be postponed for three days, including after reload'
   page,
 }) => {
   await page.clock.install();
-  await importBundleThroughUi(page);
+  await importOwnCardsThroughUi(page, test.info().outputPath('own-cards.json'));
   const banner = page.getByTestId('backup-banner');
   await expect(banner).toBeVisible();
   await banner.getByRole('button', { name: 'Remind me in 3 days' }).click();
@@ -240,4 +246,88 @@ test('a backup reminder can be postponed for three days, including after reload'
   await page.clock.fastForward(60_000);
   await expect(banner).toBeVisible();
   await expect(banner).toContainText('You have never backed up.');
+});
+
+test('the sound button loads and loops the Opus track on demand and switches on restart', async ({
+  page,
+  context,
+}) => {
+  // Muted before playing: the browser still loads and decodes the file, so the CSP and the asset are checked silently.
+  await context.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.muted = true;
+      (window as unknown as { soundElement: HTMLMediaElement }).soundElement = this;
+      return play.call(this);
+    };
+  });
+  const soundRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/\.(mp3|opus)$/.test(new URL(request.url()).pathname)) soundRequests.push(request.url());
+  });
+  await page.goto('/');
+  const button = page.getByTestId('sound-toggle');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(soundRequests).toEqual([]);
+  // Select music, the second of four tracks in filename order.
+  await page.evaluate(() => {
+    Math.random = () => 0.375;
+  });
+  const musicResponse = page.waitForResponse((response) =>
+    /\/music(?:-[^/]+)?\.opus$/.test(new URL(response.url()).pathname),
+  );
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveAccessibleName('Stop the background sound');
+  await expect(button).toHaveAttribute('data-track', 'music.opus');
+  const response = await musicResponse;
+  expect(response.ok()).toBe(true);
+  expect(new URL(response.url()).origin).toBe(new URL(page.url()).origin);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.currentTime ?? 0,
+      ),
+    )
+    .toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.duration ?? 0,
+      ),
+    )
+    .toBeGreaterThan(1);
+  await page.evaluate(() => {
+    const audio = (window as unknown as { soundElement: HTMLMediaElement }).soundElement;
+    audio.currentTime = audio.duration - 0.25;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.currentTime ??
+          Infinity,
+      ),
+    )
+    .toBeLessThan(3);
+  await expect(button).toHaveAttribute('data-track', 'music.opus');
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { soundElement: HTMLMediaElement }).soundElement.paused,
+    ),
+  ).toBe(false);
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.paused,
+    ),
+  ).toBe(true);
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveAttribute('data-track', /^(white|pink|brown)-noise\.mp3$/);
 });

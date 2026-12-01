@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 /** Runs `ensure_alias` from the shared setup library against a throwaway zsh startup file. */
-function ensureAlias(checkout: string, rc: string, shell = '/bin/zsh') {
+function ensureAlias(checkout: string, rc: string, shell = '/bin/zsh', expectedStatus = 0) {
   const home = join(rc, '..');
   const result = spawnSync(
     'bash',
@@ -33,8 +33,8 @@ function ensureAlias(checkout: string, rc: string, shell = '/bin/zsh') {
       },
     },
   );
-  expect(result.status, result.stderr).toBe(0);
-  return result.stdout;
+  expect(result.status, result.stderr).toBe(expectedStatus);
+  return result.stdout + result.stderr;
 }
 
 function fixture() {
@@ -43,16 +43,18 @@ function fixture() {
   return { dir, rc: join(dir, '.zshrc') };
 }
 
-describe('bootstrap gizmo alias', () => {
-  it('adds one managed block, keeps existing lines, and is idempotent', () => {
+describe('bootstrap shell aliases', () => {
+  it('adds each alias, keeps existing lines, and is idempotent', () => {
     const { rc } = fixture();
     writeFileSync(rc, 'export FOO=1\n');
     expect(ensureAlias('/work/daz gizmo', rc)).toContain('added');
     expect(ensureAlias('/work/daz gizmo', rc)).toContain('all good');
     const text = readFileSync(rc, 'utf8');
     expect(text).toContain('export FOO=1\n');
-    expect(text.match(/alias gizmo=/g)).toHaveLength(1);
-    expect(text).toContain('alias gizmo=/work/daz\\ gizmo/start-gizmo.sh\n');
+    for (const alias of ['gizmo', 'studyfox', 'sf']) {
+      expect(text.match(new RegExp(`alias ${alias}=`, 'g'))).toHaveLength(1);
+      expect(text).toContain(`alias ${alias}=/work/daz\\ gizmo/start-gizmo.sh\n`);
+    }
   });
 
   it('repoints the block in place when the checkout moves', () => {
@@ -62,7 +64,9 @@ describe('bootstrap gizmo alias', () => {
     expect(out).toContain('fixed');
     expect(out).toContain('alias gizmo=/old/checkout/start-gizmo.sh');
     const text = readFileSync(rc, 'utf8');
-    expect(text).toContain('alias gizmo=/new/checkout/start-gizmo.sh');
+    for (const alias of ['gizmo', 'studyfox', 'sf']) {
+      expect(text).toContain(`alias ${alias}=/new/checkout/start-gizmo.sh`);
+    }
     expect(text).not.toContain('/old/checkout');
   });
 
@@ -70,11 +74,40 @@ describe('bootstrap gizmo alias', () => {
     const { rc } = fixture();
     writeFileSync(rc, "alias gizmo='echo mine'\n");
     expect(ensureAlias('/work/checkout', rc)).toContain('already defines');
-    expect(readFileSync(rc, 'utf8')).toBe("alias gizmo='echo mine'\n");
+    const text = readFileSync(rc, 'utf8');
+    expect(text).toContain("alias gizmo='echo mine'\n");
+    expect(text).toContain('alias studyfox=/work/checkout/start-gizmo.sh');
+    expect(text).toContain('alias sf=/work/checkout/start-gizmo.sh');
 
     const unsupported = fixture();
     const out = ensureAlias('/work/checkout', unsupported.rc, '/usr/bin/fish');
     expect(out).toContain('alias gizmo=/work/checkout/start-gizmo.sh');
+    expect(out).toContain('alias studyfox=/work/checkout/start-gizmo.sh');
+    expect(out).toContain('alias sf=/work/checkout/start-gizmo.sh');
     expect(() => readFileSync(unsupported.rc)).toThrow();
+  });
+
+  it('preserves a user-defined new alias when upgrading the existing gizmo block', () => {
+    const { rc } = fixture();
+    writeFileSync(
+      rc,
+      "# >>> julia-studyfox alias (managed by ./bootstrap) >>>\nalias gizmo=/old/start-gizmo.sh\n# <<< julia-studyfox alias <<<\nalias sf='echo mine'\n",
+    );
+    const out = ensureAlias('/new', rc);
+    const text = readFileSync(rc, 'utf8');
+    expect(out).toContain('already defines its own sf alias');
+    expect(text).toContain('alias gizmo=/new/start-gizmo.sh');
+    expect(text).toContain('alias studyfox=/new/start-gizmo.sh');
+    expect(text).toContain("alias sf='echo mine'");
+    expect(text).not.toContain('alias sf=/new/start-gizmo.sh');
+  });
+
+  it('refuses to rewrite an unterminated managed block', () => {
+    const { rc } = fixture();
+    const original =
+      '# >>> julia-studyfox alias (managed by ./bootstrap) >>>\nalias gizmo=/old/start-gizmo.sh\nexport KEEP=1\n';
+    writeFileSync(rc, original);
+    expect(ensureAlias('/new', rc, '/bin/zsh', 1)).toContain('alias block');
+    expect(readFileSync(rc, 'utf8')).toBe(original);
   });
 });

@@ -50,7 +50,7 @@ print_help() {
   printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
   printf '  --foreground    Do not detach; the service stops with this terminal command\n'
   printf '  --install       Run npm install even when dependencies look current\n'
-  printf '  --no-alias      Do not add or fix the gizmo shell alias\n'
+  printf '  --no-alias      Do not add or fix the gizmo, studyfox or sf shell aliases\n'
   printf '  --verbose       Log every watched file decision to %s\n' "$service_log"
   printf '  -v, --version   Print the script version\n'
   printf '  -h, --help      Show this help (add --full for the full guide)\n'
@@ -70,7 +70,7 @@ print_help() {
   printf '  A running service that does not (old version, crashed dev server) is stopped and restarted.\n'
   printf '  When port %s is taken by something else, the next free port is used with a warning:\n' "$APP_PORT"
   printf '  browser data (IndexedDB) is per address, so the app on another port starts empty.\n'
-  printf '  Every start reports the gizmo alias: all good, added, fixed (pointed elsewhere) or left alone.\n'
+  printf '  Every start reports the gizmo, studyfox and sf aliases: all good, added, fixed or left alone.\n'
   printf '  The service runs in its own session, so closing the terminal does not stop it. It watches\n'
   printf '  the repository: source edits hot-reload through Vite; a changed package.json, lockfile or\n'
   printf '  Vite/TypeScript config restarts the dev server (running npm install first when needed).\n'
@@ -297,10 +297,10 @@ offer_bootstrap() {
     return 0
   fi
 
-  prompt "Run ./bootstrap now? Firefox and WebKit downloads may be several hundred MB [y/N]"
+  prompt "Run ./bootstrap now? Firefox and WebKit downloads may be several hundred MB [Y/n] (Enter = Yes)"
   IFS= read -r answer || answer=n
   case "$answer" in
-    [yY] | [yY][eE][sS]) ;;
+    '' | [yY] | [yY][eE][sS]) ;;
     *) info "Skipped" "run ./bootstrap when you want browser tests or cross-browser checks"; return 0 ;;
   esac
 
@@ -319,7 +319,7 @@ offer_bootstrap
 if [[ $prepare_only -eq 0 && $bootstrap_ran -eq 0 ]]; then
   heading "Shell alias"
   if [[ $skip_alias -eq 1 ]]; then
-    info "Skipped" "--no-alias ${c_dim}(state: $(alias_state))${c_reset}"
+    info "Skipped" "--no-alias"
   else
     ensure_alias
   fi
@@ -377,16 +377,16 @@ choose_port() {
 }
 
 if [[ $prepare_only -eq 0 ]] && service_cmd status --quiet; then
-  heading "Running service"
   if health="$(service_cmd health)"; then
-    ok "already running and answering ${c_dim}(./start-gizmo.sh status, ./start-gizmo.sh logs -f, ./start-gizmo.sh stop)${c_reset}"
-    info "URL" "${c_bold}${c_cyan}${health}${c_reset}"
+    service_cmd status
+    info "Stop" "./start-gizmo.sh stop"
     if [[ $force_install -eq 1 ]]; then
       warn "--install ignored: run ./start-gizmo.sh stop first, then ./start-gizmo.sh --install"
     fi
     if [[ ${#dev_args[@]} -eq 0 ]]; then open_browser "$health"; fi
     exit 0
   fi
+  heading "Running service"
   warn "a service is running but the app is not working: $health"
   step "stopping it and starting a fresh one"
   service_cmd stop >/dev/null || die "could not stop the old service; see ./start-gizmo.sh logs"

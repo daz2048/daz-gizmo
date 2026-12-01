@@ -66,13 +66,15 @@ without a connection. It touches only same-origin files, never your cards. Detai
 ## Security
 
 Card content originates from a third party and is rendered as HTML: output is always sanitised (DOMPurify) and covered by a test.
-The app makes no network requests unless you switch on live weather (below; the offline service worker only answers same-origin requests
+The app makes no network requests except for live weather, which is on by default and can be switched off (below; the offline service worker only answers same-origin requests
 from its cache and the network), so no card can load anything remote: only `media:` images render (from stored blobs), and every
 other image source, `srcset`, media element and SVG image is stripped and shown as a placeholder. A Content-Security-Policy in
-`apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
-**Live weather** ([ADR 0008](adr/0008-optional-weather-requests.md)) is the one feature that talks to the internet. It is off by default and
-opt-in from Settings → Appearance, which lists what is sent before anything is: coordinates rounded to about 1 km to `api.open-meteo.com`, a typed city
-name to `geocoding-api.open-meteo.com`, and, only if you choose "Use my approximate location", your IP address to `ipwho.is`. Requests carry no cookies and
+`apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser. `media-src 'self'` lets only the app's own background
+sounds play: the top-bar sound button picks a random file from the repo-root `sounds/` folder (found at build time, see
+[sounds/README.md](../sounds/README.md)); they are not precached for offline use.
+**Live weather** ([ADR 0008](adr/0008-optional-weather-requests.md)) is the one feature that talks to the internet. It is on by default and can be
+switched off in Settings → Appearance: on a first visit with no place yet, the app asks `ipwho.is` once for an approximate place (which reveals your IP
+address), then sends coordinates rounded to about 1 km to `api.open-meteo.com`; a typed city name goes to `geocoding-api.open-meteo.com`. Requests carry no cookies and
 no referrer. Only `features/weather/http.ts` may call `fetch` (the `guard.no-network-src` stage allows its one marked line), the built-output guard lists
 those hosts and the two attribution links as the only remote hosts, and the production CSP gets `connect-src 'self'` plus the three hosts at build time
 (`connectSrc` in `vite.config.ts`; the development server keeps none so hot reload works). The place and the last answer live in `localStorage`, not in
@@ -83,5 +85,8 @@ user confirms the preview; it does not contact Gizmo at runtime.
 Home-page mascots: built-in ones are the image files in the repo-root `mascots/` folder, found at build time with
 `import.meta.glob` (a static site cannot list a folder at runtime) and emitted as hashed files, never inlined as `data:` URLs, so the
 CSP still allows them. Uploaded mascots are checked by their bytes (PNG/APNG, GIF, WebP, JPEG, SVG), uploaded SVGs are sanitised with
-DOMPurify, and every mascot renders through `<img>` from `'self'` or a `blob:` URL, which never runs scripts.
+DOMPurify, and every mascot renders through `<img>` from `'self'` or a `blob:` URL, which never runs scripts. `<img>` also keeps each SVG's
+styles to itself, which matters because several built-ins share class names. `mascots.json` gives each one a category (busy day, everyday,
+seasonal) for the Settings picker, which shows eight tiles until "Show all" opens the sections, and a `wide` flag for 3:2 scenes, drawn 1.5×
+as wide. Picker previews show a still first frame; only the chosen or hovered tile animates.
 No secrets are stored in the app; the Gizmo browser profile used by the exporter is gitignored and must be deleted after use.

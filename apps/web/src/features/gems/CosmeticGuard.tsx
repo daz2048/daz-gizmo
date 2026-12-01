@@ -1,15 +1,20 @@
 import { useEffect } from 'react';
+import { useDb } from '../../components/DbContext.tsx';
 import { useAppearance } from '../appearance/AppearanceContext.tsx';
 import { DEFAULT_DARK_PALETTE, DEFAULT_LIGHT_PALETTE } from '../appearance/palettes.ts';
+import { useMascotChoice } from '../mascots/Mascot.tsx';
 import { isPaletteLocked } from './cosmetics.ts';
 import { useLedger } from './hooks.ts';
+import { settleLockedMascot } from './wallet.ts';
 
 /**
- * Falls back to the default palette when the chosen one is not owned here, e.g. after restoring a
+ * Falls back to the default palette or mascot when the chosen one is not owned here, e.g. after restoring a
  * backup from before it was bought. Renders nothing.
  */
 export function CosmeticGuard() {
+  const db = useDb();
   const ledger = useLedger();
+  const mascot = useMascotChoice();
   const { appearance, update } = useAppearance();
   useEffect(() => {
     if (!ledger) return;
@@ -22,5 +27,9 @@ export function CosmeticGuard() {
     }
     if (Object.keys(fix).length > 0) update(fix);
   }, [ledger, appearance.lightPalette, appearance.darkPalette, update]);
+  useEffect(() => {
+    if (!ledger || mascot === undefined) return;
+    void settleLockedMascot(db, Date.now()).catch(() => undefined);
+  }, [db, ledger, mascot]);
   return null;
 }

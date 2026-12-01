@@ -10,6 +10,11 @@ export interface HarnessOptions {
   fsAccess: boolean;
   /** Console errors and page errors matching one of these are expected in this test. */
   allowedProblems: RegExp[];
+  /**
+   * Keep the app's default of live weather on. Off by default here: it would ask ipwho.is and Open-Meteo on the first
+   * visit, so only specs that answer those hosts themselves (`weather.spec.ts`) turn it on.
+   */
+  liveWeather: boolean;
 }
 
 /**
@@ -22,9 +27,10 @@ export interface HarnessOptions {
 export const test = base.extend<HarnessOptions & { guards: void }>({
   fsAccess: [false, { option: true }],
   allowedProblems: [[], { option: true }],
+  liveWeather: [false, { option: true }],
 
   guards: [
-    async ({ page, context, baseURL, fsAccess, allowedProblems }, use) => {
+    async ({ page, context, baseURL, fsAccess, allowedProblems, liveWeather }, use) => {
       const appOrigin = new URL(baseURL ?? 'http://localhost').origin;
       const consoleProblems: string[] = [];
       const networkProblems: string[] = [];
@@ -51,6 +57,16 @@ export const test = base.extend<HarnessOptions & { guards: void }>({
         await context.addInitScript(() => {
           Reflect.deleteProperty(window, 'showSaveFilePicker');
           Reflect.deleteProperty(window, 'showDirectoryPicker');
+        });
+      }
+
+      if (!liveWeather) {
+        // Only when nothing is saved yet, so a spec that changes the appearance keeps its choice across reloads.
+        await context.addInitScript(() => {
+          const key = 'julia-studyfox.appearance';
+          if (localStorage.getItem(key) === null) {
+            localStorage.setItem(key, JSON.stringify({ version: 2, liveWeather: false }));
+          }
         });
       }
 
