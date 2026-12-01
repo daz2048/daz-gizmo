@@ -37,7 +37,6 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 | Rank | ID                                                    | Item                                                             | Priority | Size | Depends on                             |
 | ---- | ----------------------------------------------------- | ---------------------------------------------------------------- | -------- | ---- | -------------------------------------- |
-| 2    | [B17](to-do/B17-github-actions-ci.md)                 | GitHub Actions: PR CI, weekly smoke and dependency audit         | P1       | S–M  | B11 T2 for A1; B11 T7–T8 for A2        |
 | 4    | [B16](to-do/B16-always-on-start-service.md)           | Always-on start service: survives terminal, restarts with notice | P2       | M    | none; V1–V7 built, V8–V10 open         |
 | 5    | [B3](to-do/B03-print-pdf.md)                          | Print / save as PDF                                              | P2       | S    | none                                   |
 | 6    | [B7](to-do/B07-study-polish.md)                       | Study polish: hints, hide options, study scope                   | P2       | S–M  | none                                   |
@@ -58,6 +57,7 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | Rank | ID                                                                | Item                                                         | Priority | Size | Delivered here                                                                                                                                                                | Remaining                                            |
 | ---- | ----------------------------------------------------------------- | ------------------------------------------------------------ | -------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md)       | Test tiers and full smoke gate                               | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11), `study-keyboard` (PR #15), `search` (PR #21) | T6 (3 specs), T7, T8, T10                            |
+| 2    | [B17](partially-done/B17-github-actions-ci.md)                    | GitHub Actions: PR CI, weekly smoke and dependency audit     | P1       | S–M  | A1: PR CI on GitHub Actions, within the free minutes budget (PR #36)                                                                                                          | A2 weekly smoke and audit (needs B11 T7–T8)          |
 | 3    | [B12](partially-done/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety                         | P1       | L    | B12 S1 verified backup core and manifest (this PR)                                                                                                                            | S2–S8 safety copies, linked folders and later slices |
 | 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme          | P3       | L    | T1 (light, dark, device; Studyfox PR); palettes, scenery, live weather and the Home chip built (T2, T3); T4, T5 open                                                          | T2–T5                                                |
 | 9    | [B4](partially-done/B04-csv-tsv-import-and-export.md)             | CSV/TSV/Anki text import and export                          | P2       | M    | File, paste and Anki-text/CSV import with preview, and Anki-text/CSV export (awaiting PR)                                                                                     | Native Anki check                                    |
@@ -85,7 +85,8 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 
 1. **Finish B11's remaining slices:** T6 (three of nine browser specs left, one PR each), T7–T8 (scale and cross-browser, smoke evidence); T0 and T5 are done. T10 is optional. The runner, quick
    loop, contracts and guards merged in PR #6.
-2. **B17 A1** adds minimal PR CI from the pinned skeleton (PR #6 has merged, so it is unblocked). Keep A2 parked until B11 T7–T8 supply the nightly smoke profile.
+2. **B17 A2** (weekly smoke and audit) waits until B11 T7–T8 supply the nightly smoke profile; A1 (PR CI) is done. Keep it weekly to stay within the
+   free Actions minutes.
 3. **B12** slices S1–S3 (verified backup core, safety snapshots, linked folder), **before you import your real Gizmo bundle**. Once real data is in
    and you study, the app holds history that exists nowhere else; today the only protection is remembering to click Export. S2 alone closes the
    one destructive path with no undo. Then S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check).

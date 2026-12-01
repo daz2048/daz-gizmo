@@ -4,11 +4,17 @@ name: Pages
 on:
   push:
     branches: [main]
+    # Nothing here reaches the built site. Every PR also bumps package.json and CHANGELOG.md, so a merged PR always deploys.
+    paths-ignore:
+      - 'backlog/**'
+      - 'docs/**'
+      - 'diagrams/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Never cancel a deployment that has started; a newer push waits and only the latest queued run goes ahead.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -16,7 +22,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,7 +44,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       pages: write
       id-token: write

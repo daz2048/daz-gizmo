@@ -13,5 +13,5 @@ Pin `typescript` to `~6.0.3` and keep `typescript-eslint`. Do not use `--force`/
 
 ## Consequences
 
-Revisit when `typescript-eslint` supports TypeScript 7. CI is not defined in-repo for now: creating `.github/workflows/ci.yml` was blocked by the organisation's content
-policy, so `npm run verify` is the single local quality gate.
+Revisit when `typescript-eslint` supports TypeScript 7. `npm run verify` is the single quality gate: locally, in
+[ci.yml](../../.github/workflows/ci.yml) on every PR (added 2026-12-01, once the content policy no longer blocked it) and before every Pages deploy.

@@ -24,8 +24,10 @@ root `index.html`. Vite builds the deployable `index.html`, `404.html`, assets a
 Publication includes the generated Public decks catalogue from `main`. This is the chosen publication mode for the existing repository; the catalogue
 is part of both the repository and the deployed site.
 
-The [Pages workflow](../.github/workflows/pages.yml) verifies and builds the app on pushes to `main` and deploys it to GitHub Pages. It can also
-be run manually in **Actions → Pages → Run workflow**. Pages must use the **GitHub Actions** source.
+The [Pages workflow](../.github/workflows/pages.yml) verifies and builds the app on pushes to `main` and deploys it to GitHub Pages. Pushes that
+change only `backlog/`, `docs/` or `diagrams/` are skipped, because none of them reaches the site; every merged PR also bumps `package.json` and
+`CHANGELOG.md`, so a PR merge always deploys. It can also be run manually in **Actions → Pages → Run workflow** (for example after a docs-only
+push you want live anyway). Pages must use the **GitHub Actions** source.
 
 ### Automatic publishing
 
@@ -55,6 +57,30 @@ address directly and check your cards; restore a backup if you are using another
 
 Service-worker and installed-app scopes include the path. An app installed from the old address can still open that old address; install the app
 again from `/studyfox/` and use the new shortcut. If removing an old shortcut, avoid any option that clears the site's data.
+
+## GitHub Actions minutes
+
+The account is on GitHub Free. Its 2,000 Actions minutes a month apply only to **private** repositories; standard GitHub-hosted runners in a
+**public** repository such as this one are free and do not draw from it (GitHub reports 0 billable minutes for every run here). The limits
+below keep that true and leave room for the deploy if the repository ever becomes private.
+
+| Workflow                                            | Runs on                                                          | Minutes per run (billed if private)                                                |
+| --------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Pages](../.github/workflows/pages.yml)             | push to `main` except backlog/docs/diagrams only; by hand        | about 2 of runner time, 3 billed (each job is rounded up)                          |
+| [CI](../.github/workflows/ci.yml)                   | PR opened, pushed, reopened or marked ready; by hand; not drafts | about 2 for `verify`, plus about 4 for `e2e`, which starts only if `verify` passes |
+| `pages build and deployment` (GitHub's own, legacy) | a push to the old `gh-pages` branch                              | about 3                                                                            |
+
+- **Deploys come first.** Pages is the only workflow on `main`; CI does not run on `push` to `main`, because Pages already runs
+  `npm run verify` before it deploys. A failed verify leaves the previous site in place.
+- **No wasted runs.** CI skips draft PRs (mark a PR ready when you want checks), a new push cancels the run it replaces, and every job has a
+  short `timeout-minutes` so a hung step cannot use more than 5–15 minutes. Firefox, WebKit and scale tests stay local and weekly.
+- **Check usage** with `npm run actions:usage` (this month, per workflow: runner minutes, what a private repository would be billed, and a
+  month-end projection; it warns at 75 % of 2,000). Account-wide usage is in **Settings → Billing and licensing → Usage**.
+- **If the repository becomes private:** each merged PR costs about 3 minutes to deploy and about 6–8 per CI run, so roughly 200 PR pushes
+  a month still fit. Keep the Actions budget at **$0** in **Settings → Billing and licensing → Budgets and alerts** so GitHub stops jobs
+  instead of charging. If `npm run actions:usage` warns, cut CI first (keep PRs in draft while iterating, push less often, or remove the
+  `pull_request` trigger and run CI by hand); leave the Pages workflow alone so merges keep deploying. Deleting the unused `gh-pages` branch
+  also stops the legacy workflow, but removes the [publish-by-hand](#publish-an-update-by-hand) fallback.
 
 ## Phones: install and offline
 

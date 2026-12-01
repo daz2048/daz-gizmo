@@ -1,9 +1,9 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
 Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
-T9 and is ready for you to add (workflow files are blocked for Copilot). T0 and T5 are done; T6 is in progress (`first-run`, `import-edge`, `security`, `migration`, `study-keyboard` and `search` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
+T9; T1 (PR CI) is done, T9 waits for T7–T8. T0 and T5 are done; T6 is in progress (`first-run`, `import-edge`, `security`, `migration`, `study-keyboard` and `search` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
 Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
-[B17](../backlog/to-do/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
+[B17](../backlog/partially-done/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
 repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
 
 ## Resume contract
@@ -236,9 +236,9 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 
 ## GitHub Actions plan
 
-> **Blocked for Copilot:** creating or editing `.github/workflows/**` is denied by org content policy (see the Phase 0 note in
-> [06-roadmap.md](06-roadmap.md)). The workflow files below must be added by you; copy the skeletons, or get the policy relaxed first.
-> Pick up the workflow-only work from [B17](../backlog/to-do/B17-github-actions-ci.md); B11 now owns the local runner and smoke gate only.
+> **Status:** [ci.yml](../.github/workflows/ci.yml) (B17 A1) runs on PRs; the weekly `nightly.yml` (B17 A2) waits for B11 T7–T8. Every
+> workflow is kept within GitHub's free minutes: see [GitHub Actions minutes](09-github-pages.md#github-actions-minutes).
+> Pick up the remaining workflow work from [B17](../backlog/partially-done/B17-github-actions-ci.md); B11 owns the local runner and smoke gate.
 
 ### What runs where
 
@@ -257,21 +257,24 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
 
 ### Workflows
 
-| File                                | Trigger                                   | Jobs                                                                                                                                   |
-| ----------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`          | `pull_request`, `push` to `main`          | `verify` (`npm ci`, `npm run verify`, guards) and `e2e` (Playwright Chromium against the production build, report artifact on failure) |
-| `.github/workflows/nightly.yml`     | weekly `schedule` and `workflow_dispatch` | `smoke` (`npm run smoke -- --profile nightly`, all browsers) and `audit`                                                               |
-| `.github/dependabot.yml` (optional) | weekly                                    | npm and github-actions updates, grouped                                                                                                |
+| File                                | Trigger                                   | Jobs                                                                                                                            |
+| ----------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`          | `pull_request` (not drafts), by hand      | `verify` (`npm ci`, `npm run verify`, guards), then `e2e` (Chromium and mobile against the production build, report on failure) |
+| `.github/workflows/nightly.yml`     | weekly `schedule` and `workflow_dispatch` | `smoke` (`npm run smoke -- --profile nightly`, all browsers) and `audit`                                                        |
+| `.github/dependabot.yml` (optional) | weekly                                    | npm and github-actions updates, grouped                                                                                         |
 
 Hardening, all required:
 
 - `permissions: contents: read` at workflow level; add more per job only when needed. `pull_request`, never `pull_request_target`; no
   secrets are needed anywhere.
 - Pin every third-party action to a full commit SHA (comment the version), resolved at implementation time; Dependabot keeps them current.
-- `concurrency` cancels superseded runs per ref. `timeout-minutes` on every job. `actions/checkout` with `persist-credentials: false`.
+- `concurrency` cancels superseded runs per PR. `timeout-minutes` on every job. `actions/checkout` with `persist-credentials: false`.
+- No `push` to `main` in `ci.yml`: the [Pages workflow](../.github/workflows/pages.yml) already runs `npm run verify` before every deploy.
+  Draft PRs are skipped and `e2e` needs `verify`, so a failing or unfinished PR uses as few minutes as possible.
 - Node from `node-version-file: .nvmrc`, `cache: npm`, `npm ci`.
-- Ubuntu runners only (macOS minutes are 10× more expensive on private repos). Expected cost: about 3–4 runner minutes per PR and about
-  10 per weekly run, well inside the free allowance. Daily instead of weekly is a one-line change.
+- Ubuntu runners only (macOS minutes are 10× more expensive on private repos). The repository is public, so standard runners are free;
+  if it became private, a CI run would cost about 6–8 billed minutes and a weekly run about 10, well inside the free 2,000. Keep weekly
+  rather than daily. `npm run actions:usage` reports this month's minutes per workflow.
 - Playwright: `npx playwright install --with-deps chromium` (add `firefox webkit` only in the weekly job); `CI=1` selects `retries: 1`, the
   `github` plus `html` reporters and a few parallel workers once isolation is shown (T7).
 - Local setup: `./bootstrap` installs all three browser builds, and `./bootstrap --check` distinguishes a new install, an
@@ -283,64 +286,12 @@ Hardening, all required:
 - After the first green runs, make `verify` and `e2e` required checks on `main` (branch protection or rulesets on a private repo may need a
   paid plan; see open questions).
 
-Skeleton for `ci.yml`, with the action SHAs pinned on 2026-11-30 (Dependabot keeps them current; re-resolve if you add it much later). This is what T1
-needs: `npm run verify` now also runs the contracts and guards, and `CI=true` already selects `retries: 1` and the HTML report in
-[playwright.config.ts](../apps/web/playwright.config.ts).
-
-```yaml
-name: ci
-on:
-  pull_request:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run verify
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npm run test:e2e -- --project=chromium
-        env:
-          CI: 'true'
-          E2E_TARGET: preview
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: playwright-report
-          path: apps/web/playwright-report
-          retention-days: 7
-```
+The real [ci.yml](../.github/workflows/ci.yml) is the reference: it uses the action SHAs pinned on 2026-11-30 (re-resolve them when adding
+`nightly.yml` much later). `CI=true` selects `retries: 1` and the HTML report in [playwright.config.ts](../apps/web/playwright.config.ts), and
+`E2E_TARGET=preview` tests the production build; it rebuilds and never reuses a server, so it needs no extra setup.
 
 `nightly.yml` is the same setup with `npx playwright install --with-deps`, `npm run smoke -- --profile nightly`, and a second job running
-`npm audit --omit=dev --audit-level=high`. `ci.yml` runs `npm run verify` and `npm run test:e2e`. T5 has landed, so the e2e job may also set `E2E_TARGET=preview` to test the production
-build; it rebuilds and never reuses a server, so it needs no extra setup.
+`npm audit --omit=dev --audit-level=high`.
 
 ## Delivery slices
 
@@ -350,7 +301,7 @@ Sizes: S a few files, M a feature with tests, L a new subsystem.
 | Slice       | What                                                                                                                                                                                                                                | Size | Needs                     | Exit evidence                                                                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | T0          | Baseline and inventory. Table above is done; remaining: run `verify` and `test:e2e` 10× each to spot flakes, record Firefox/WebKit install size                                                                                     | S    | none                      | Flake counts and sizes in the progress log                                                                             |
-| T1 / B17 A1 | Minimal CI: add `ci.yml` as it is today (`verify`, Chromium `test:e2e`), required checks if the plan allows                                                                                                                         | S    | B11 T2, you add the file  | A PR shows both checks green and a red run on a deliberately broken commit                                             |
+| T1 / B17 A1 | Minimal CI: add `ci.yml` as it is today (`verify`, Chromium `test:e2e`), required checks if the plan allows                                                                                                                         | S    | B11 T2                    | A PR shows both checks green and a red run on a deliberately broken commit                                             |
 | T2          | Runner skeleton and inventory: stages, logs, `--list/--only/--from/--keep-going/-v/-d/-h`, `npm run verify` through it, `.smoke/` ignores; retire `verify-all.sh`                                                                   | M    | T0                        | `verify` output equivalent to today; a failing stage prints log tail and rerun commands; `--list` works                |
 | T3          | Fast and area loops: `npm run t`, area map, `slow` tagging of `start.test.ts` and `scale.test.ts`, jsdom→Node split if it pays, `test:watch`                                                                                        | M    | T2                        | `npm run t` under 10 s on a typical edit, measured; area run matches the map; AGENTS.md "Stack and commands" updated   |
 | T4          | Contracts and guards: bundle-schema snapshot plus per-version fixtures, generic Dexie upgrade test, `privacy-paths`, `secrets`, `data-valid`, `no-network-src/dist`, `bundle-size`, `docs-links`                                    | M    | T2                        | Each guard has a negative test (a temp tree that violates it) and fails when the rule is broken once by hand           |
@@ -396,7 +347,7 @@ delivers the full smoke. B11 T6 specs can interleave with feature work, since ea
 
 ## Acceptance checklist
 
-- [ ] CI runs `verify` and Chromium e2e on every PR (B17 A1 / T1)
+- [x] CI runs `verify` and Chromium e2e on every PR (B17 A1 / T1)
 - [x] Every verify stage has a stable ID, classification and a rerun command (T2; the smoke-only stages arrive with T5–T8)
 - [x] `npm run t` finishes in under 10 s on a typical change and never builds or opens a browser (T3)
 - [x] Bundle-schema and Dexie-upgrade contracts fail when the rules in AGENTS.md are broken (T4)
@@ -417,7 +368,7 @@ Add one dated entry per slice: owner, start, blocker, next action, evidence.
 Branch `feat/test-tiers-b11`. Next action: you add `.github/workflows/ci.yml` from the skeleton above, then T0 (flake runs) and T5.
 
 - **B17 A1 / T1:** the skeleton above is pinned and matches today's commands. Pick-up details now live in
-  [B17](../backlog/to-do/B17-github-actions-ci.md). Not added: Copilot cannot create `.github/workflows/**`.
+  [B17](../backlog/partially-done/B17-github-actions-ci.md). Not added: Copilot could not create `.github/workflows/**` then.
   [playwright.config.ts](../apps/web/playwright.config.ts) now retries once and writes the HTML report when `CI` is set (this was planned for T5).
   `CI=true` e2e passes (6 specs, 14 s) on a spare port. Evidence still owed by you: a PR with both checks green, and one deliberately red run.
 - **T2:** [scripts/test/](../scripts/test) holds the inventory ([inventory.ts](../scripts/test/inventory.ts)), runner and `npm run verify`
@@ -587,3 +538,10 @@ Branch `feat/study-history`. Backlog [B27](../backlog/done/B27-study-history.md)
   44 px controls and that a day is chosen with the date picker there (the year calendar's squares are too small to tap, so on a coarse pointer they
   are a picture); [shell.spec.ts](../apps/web/e2e/shell.spec.ts) no longer lists History as a placeholder.
 - Not covered yet: the year calendar's arrow keys and the insights in a browser (their logic is unit-tested).
+
+### 2026-12-01: PR CI (B17 A1) and the Actions minutes budget
+
+Branch `ci/actions-minutes-budget`. Added [ci.yml](../.github/workflows/ci.yml): `verify`, then `e2e` (Chromium and mobile against the
+production build), on PRs only and never on drafts; superseded runs are cancelled. The Pages workflow skips backlog/docs/diagrams-only pushes and
+has shorter timeouts. `npm run actions:usage` totals the month's runner minutes per workflow (unit test: `actionsUsage.test.ts` in
+`unit.scripts`). Budget and reasoning: [GitHub Actions minutes](09-github-pages.md#github-actions-minutes). Next: B17 A2 after B11 T7–T8.

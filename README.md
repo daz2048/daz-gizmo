@@ -33,6 +33,8 @@ docs/                  plan, architecture, data model, ADRs, recon notes
 diagrams/              Mermaid diagrams: architecture, imports, app and study flows, data model, export workflow
 data/                  your private content (bundles + backups tracked as text; raw/media/profile ignored)
 scripts/test/          verify and quick-loop runner, contract and privacy guards
+scripts/ci/            GitHub Actions helpers (npm run actions:usage)
+.github/workflows/     CI on pull requests, verify-build-deploy to GitHub Pages on merge
 ```
 
 Start with [docs/README.md](docs/README.md).
@@ -84,6 +86,7 @@ npm run t          # quick loop: changed files only (npm run t -- --area study f
 npm run verify     # every gate: format, lint, typecheck, tests, contracts, guards, build
 npm run test:e2e   # Playwright (run `./bootstrap` once; it installs all three browsers)
 # E2E_TARGET=preview npm run test:e2e   # the same specs against the production build
+npm run actions:usage   # GitHub Actions minutes this month (see docs/09-github-pages.md)
 ```
 
 ## Rescuing your Gizmo cards
