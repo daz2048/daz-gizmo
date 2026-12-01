@@ -95,7 +95,6 @@ const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; ti
       mainNav(page).getByRole('link', { name: label, exact: true }).click(),
   })),
   ...[
-    ['Study history', 'Study history'],
     ['Gems: 0', 'Gems'],
     ['Notifications', 'Notifications'],
   ].map(([label, title]) => ({

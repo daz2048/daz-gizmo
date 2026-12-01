@@ -64,6 +64,40 @@ test('every page fits the screen and its controls are big enough to tap @mobile'
   }
 });
 
+test('study history fits a phone, and a day is chosen with the date picker @mobile', async ({
+  page,
+}) => {
+  await page.goto('/study/deck-alpha');
+  const progress = page.getByTestId('study-progress');
+  await page.getByRole('button', { name: /^Show answer/ }).tap();
+  await page.getByRole('button', { name: /^Again/ }).tap();
+  await expect(progress).toContainText('1 of');
+
+  await page.goto('/history');
+  const session = page.getByTestId('history-session');
+  await expect(session).toHaveCount(1);
+  await expect(page.getByTestId('year-calendar').getByRole('button')).toHaveCount(0);
+  const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+  await page.getByLabel('Choose a day').fill(today);
+  await expect(page.getByText('Showing Today')).toBeVisible();
+  await expect(session).toHaveCount(1);
+
+  const fits = async (path: string) => {
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+    expect(await smallTargets(page), `${path} has small controls`).toEqual([]);
+  };
+  await fits('/history');
+  await session.getByRole('link').tap();
+  await expect(page.getByTestId('session-answer')).toHaveCount(1);
+  await fits('/history/session');
+  await page.goto('/history/trouble');
+  await expect(page.getByText(/Nothing to worry about/)).toBeVisible();
+  await fits('/history/trouble');
+});
+
 test('forms do not make the phone zoom in, and the card dialog fills the screen @mobile', async ({
   page,
 }) => {

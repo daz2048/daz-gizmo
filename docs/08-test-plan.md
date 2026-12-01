@@ -101,6 +101,7 @@ A change in `packages/core` widens to everything, because every workspace import
 | `content`       | `apps/web/src/lib/markdown.ts`, `components/Markdown.tsx`    | `markdown`, `markdownComponent`       | `security`                                  | `cards`, `study`, `search` (they render it) |
 | `shell`         | `apps/web/src/components`, `routes.tsx`, `features/settings` | `errorBoundary`                       | `first-run`, `a11y`, `persistence`          | `search` (the top bar hosts its box)        |
 | `start`         | `./start-gizmo.sh`                                           | `start`                               | none                                        | `script.start` stage                        |
+| `history`       | `apps/web/src/features/history`                              | `history`, `historyPage`              | `history`, `mobile`                         | none (`study` and `db` widen to it)         |
 
 Slow files (`start.test.ts`, `scale.test.ts`) are tagged `slow`: excluded from `fast`, run by `area start`/`area db` and by `verify`.
 
@@ -181,6 +182,7 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `persistence.spec.ts`           | Settings shows the persistence status; with `page.clock` the backup banner appears after 7 days and clears after a backup; the app is served on the fixed origin                                                                                                                          |
 | `migration.spec.ts` (done)      | A pre-existing v1 IndexedDB database, seeded with the raw IndexedDB API before the app loads, opens with its data intact (stays valid as versions are added)                                                                                                                              |
 | `shell.spec.ts` (done)          | Studyfox shell: light is the default, dark and Match my device persist and follow the device; every unbuilt item (sidebar, top bar, Home) leads to the in-progress page with GitHub links; Add opens New deck; Home file import, Jump back in, search prompt and sidebar tree; phone menu |
+| `history.spec.ts` (done)        | Study a deck with one miss, find the session under Today, open it answer by answer, restudy the miss (the session then has none left), trouble cards, a card's history dialog from the deck page                                                                                          |
 | `deck-tree.spec.ts` (done)      | Subdecks keep Gizmo's order (not alphabetical), an empty subdeck shows with a disabled Study deck, a deck with subdecks lists its own cards after them and studies its whole subtree as flashcards; the profile's Stats and Decks tabs                                                    |
 | `pages.spec.ts` (done)          | Builds with `VITE_BASE=/daz-gizmo/` and serves it like GitHub Pages (404 fallback): opens under the sub-address, keeps links inside it, deep link and reload work, logo loads; after one visit the offline service worker lets the app open, reload and navigate with the network off     |
 | `mobile.spec.ts` (done)         | `@mobile`, runs in the `mobile` Playwright project (Pixel 7, touch): no sideways scroll and 44 px controls on every page, 16 px fields, full-screen card dialog, a study session answered by taps with no banners and the action bar on screen, manifest and icons                        |
@@ -571,3 +573,16 @@ Branch `feat/appearance-palettes-scenery-weather`. Backlog [B15](../backlog/part
   fallback to the picked scene when the provider fails.
 - Guards: `guard.no-network-src` allows the one marked call in `features/weather/http.ts`; `guard.no-network-dist` lists the weather hosts and attribution links.
 - Not covered yet (B15 T5): a contrast audit over every palette and scene, and a performance profile of the animation.
+
+### 2026-11-30: study history (B27)
+
+Branch `feat/study-history`. Backlog [B27](../backlog/done/B27-study-history.md): the History placeholder becomes a real page.
+
+- Unit: `history` (session splitting at the 30-minute gap, the 5-minute answer cap, mistakes as the last try, a session over midnight, narrowing to decks,
+  loading that completes sessions cut by the window, trouble ranking, insight thresholds, calendar cells, the restudy card-list queue) and `historyPage`
+  (empty state, day groups and totals, the deck and mistakes filters, session detail with card history, restudy into a study session, trouble cards).
+  They sit in the new `history` area, which `study` and `db` widen to.
+- e2e: [history.spec.ts](../apps/web/e2e/history.spec.ts); [mobile.spec.ts](../apps/web/e2e/mobile.spec.ts) checks the history pages fit a phone with
+  44 px controls and that a day is chosen with the date picker there (the year calendar's squares are too small to tap, so on a coarse pointer they
+  are a picture); [shell.spec.ts](../apps/web/e2e/shell.spec.ts) no longer lists History as a placeholder.
+- Not covered yet: the year calendar's arrow keys and the insights in a browser (their logic is unit-tested).

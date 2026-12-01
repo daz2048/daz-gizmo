@@ -168,7 +168,7 @@ function TopBar({
         <QuickSearch buttonClass={roundButton} />
         <span className="flex-1" />
         <Link
-          to={soon('history')}
+          to="/history"
           aria-label={t('topBar.studyHistory')}
           className={`${roundButton} ${extra}`}
         >

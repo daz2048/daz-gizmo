@@ -38,6 +38,8 @@ export interface StudySessionProps {
   now?: () => number;
   rng?: Rng;
   onExit: () => void;
+  /** The summary's exit button; "Back to decks" when omitted. */
+  exitLabel?: string;
   onRestart?: () => void;
 }
 
@@ -63,6 +65,7 @@ export function StudySession({
   now = Date.now,
   rng,
   onExit,
+  exitLabel,
   onRestart,
 }: StudySessionProps) {
   const { t } = useTranslation('study');
@@ -203,6 +206,7 @@ export function StudySession({
         title={title}
         now={now()}
         onExit={onExit}
+        exitLabel={exitLabel}
         onRestart={onRestart}
         onUndo={
           view.session.answers.length > 0 && !view.ended ? () => void handleUndo() : undefined
@@ -425,6 +429,7 @@ function Summary({
   title,
   now,
   onExit,
+  exitLabel,
   onRestart,
   onUndo,
 }: {
@@ -432,6 +437,7 @@ function Summary({
   title: string;
   now: number;
   onExit: () => void;
+  exitLabel: string | undefined;
   onRestart: (() => void) | undefined;
   onUndo: (() => void) | undefined;
 }) {
@@ -463,7 +469,7 @@ function Summary({
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="primary" onClick={onExit}>
-          {t('page.backToDecks')}
+          {exitLabel ?? t('page.backToDecks')}
         </Button>
         {onRestart && <Button onClick={onRestart}>{t('summary.studyMore')}</Button>}
         {onUndo && <Button onClick={onUndo}>{t('summary.undoLast')}</Button>}

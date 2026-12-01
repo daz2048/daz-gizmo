@@ -40,6 +40,11 @@ export function dayKey(ms: number, timeZone: string = localTimeZone()): string {
   return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
 }
 
+/** Hour of the day (0–23) at `ms` in `timeZone`. */
+export function hourOf(ms: number, timeZone: string = localTimeZone()): number {
+  return zonedParts(ms, timeZone).hour;
+}
+
 /** Calendar arithmetic on day keys; independent of any time zone or DST. */
 export function addDays(key: string, days: number): string {
   const [y, m, d] = key.split('-').map(Number) as [number, number, number];

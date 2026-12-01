@@ -43,6 +43,7 @@ export const NAMESPACES = [
   'search',
   'publicDecks',
   'comingSoon',
+  'history',
   'errors',
   'language',
 ] as const;
