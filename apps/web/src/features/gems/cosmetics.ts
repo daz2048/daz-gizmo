@@ -1,26 +1,67 @@
 import type { PaletteId } from '../appearance/palettes.ts';
 
-export interface Cosmetic {
-  /** Also the ledger `item` that records owning it. */
-  id: `palette:${PaletteId}`;
-  palette: PaletteId;
-  price: number;
-}
+export type Cosmetic =
+  | {
+      kind: 'palette';
+      /** Also the ledger `item` that records owning it. */
+      id: `palette:${PaletteId}`;
+      palette: PaletteId;
+      price: number;
+    }
+  | {
+      kind: 'mascot';
+      id: `mascot:${string}`;
+      /** The built-in mascot choice it unlocks, such as `builtin:owl`. */
+      mascot: `builtin:${string}`;
+      price: number;
+    };
 
-/** Looks you can buy with gems. Only new looks: nothing that was free before is locked. */
+const palette = (id: PaletteId, price: number): Cosmetic => ({
+  kind: 'palette',
+  id: `palette:${id}`,
+  palette: id,
+  price,
+});
+const mascot = (slug: string, price: number): Cosmetic => ({
+  kind: 'mascot',
+  id: `mascot:${slug}`,
+  mascot: `builtin:${slug}`,
+  price,
+});
+
+/**
+ * Looks you can buy with gems. Mascots not listed stay free; a locked mascot someone was already using is granted
+ * to them once (`settleLockedMascot`), so nobody loses the look they had.
+ */
 export const COSMETICS: readonly Cosmetic[] = [
-  { id: 'palette:sunset', palette: 'sunset', price: 400 },
-  { id: 'palette:lavender', palette: 'lavender', price: 400 },
-  { id: 'palette:aurora', palette: 'aurora', price: 600 },
-  { id: 'palette:ember', palette: 'ember', price: 600 },
+  palette('sunset', 400),
+  palette('lavender', 400),
+  palette('aurora', 600),
+  palette('ember', 600),
+  mascot('rocket-bunny', 400),
+  mascot('cloud', 400),
+  mascot('cactus', 400),
+  mascot('christmas-penguin', 600),
+  mascot('easter-chick', 600),
+  mascot('halloween-ghost', 600),
 ];
 
 export const findCosmetic = (id: string) => COSMETICS.find((c) => c.id === id);
 
 /** The cosmetic that unlocks a palette, or `undefined` for a free palette. */
-export const paletteCosmetic = (palette: PaletteId) => COSMETICS.find((c) => c.palette === palette);
+export const paletteCosmetic = (id: PaletteId) =>
+  COSMETICS.find((c) => c.kind === 'palette' && c.palette === id);
 
-export const isPaletteLocked = (palette: PaletteId, owned: ReadonlySet<string>) => {
-  const cosmetic = paletteCosmetic(palette);
+/** The cosmetic that unlocks a mascot choice, or `undefined` for a free mascot or an upload. */
+export const mascotCosmetic = (choice: string) =>
+  COSMETICS.find((c) => c.kind === 'mascot' && c.mascot === choice);
+
+export const isPaletteLocked = (id: PaletteId, owned: ReadonlySet<string>) => {
+  const cosmetic = paletteCosmetic(id);
+  return cosmetic !== undefined && !owned.has(cosmetic.id);
+};
+
+export const isMascotLocked = (choice: string, owned: ReadonlySet<string>) => {
+  const cosmetic = mascotCosmetic(choice);
   return cosmetic !== undefined && !owned.has(cosmetic.id);
 };

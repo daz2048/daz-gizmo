@@ -1,13 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { TextField } from '../../components/Field.tsx';
+import { GemIcon } from '../../components/icons.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import type { MascotRow } from '../../db/types.ts';
 import { formatBytes } from '../../lib/format.ts';
+import { mascotCosmetic } from '../gems/cosmetics.ts';
+import { useGemsEnabled, useLedger } from '../gems/hooks.ts';
 import { BUILTIN_MASCOTS } from './builtin.ts';
 import { MascotView, useMascotChoice } from './Mascot.tsx';
 import {
@@ -36,6 +40,8 @@ export function MascotPicker() {
   const db = useDb();
   const toast = useToast();
   const choice = useMascotChoice();
+  const ledger = useLedger();
+  const gemsOn = useGemsEnabled() === true;
   const uploads = useLiveQuery(() => listMascots(db), [db]) ?? [];
   const picker = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,9 +88,17 @@ export function MascotPicker() {
     <fieldset className="space-y-2">
       <legend className="mb-1 text-sm font-medium">{t('mascots.legend')}</legend>
       <div className="flex flex-wrap gap-2" data-testid="mascot-picker">
-        {BUILTIN_MASCOTS.map((m) => (
-          <Tile key={m.id} id={m.id} name={m.name} selected={choice === m.id} onChoose={choose} />
-        ))}
+        {BUILTIN_MASCOTS.map((m) => {
+          const cosmetic = mascotCosmetic(m.id);
+          if (cosmetic && !ledger?.owned.has(cosmetic.id)) {
+            return gemsOn ? (
+              <LockedTile key={m.id} id={m.id} name={m.name} price={cosmetic.price} />
+            ) : null;
+          }
+          return (
+            <Tile key={m.id} id={m.id} name={m.name} selected={choice === m.id} onChoose={choose} />
+          );
+        })}
         {uploads.map((m) => (
           <div key={m.id} className="flex flex-col items-center gap-1">
             <Tile
@@ -199,6 +213,28 @@ function Tile({
       </span>
       <span className="line-clamp-2 break-words">{name}</span>
     </label>
+  );
+}
+
+/** A mascot that costs gems: shows what it looks like and leads to the shop. */
+function LockedTile({ id, name, price }: { id: string; name: string; price: number }) {
+  const { t } = useTranslation('settings');
+  return (
+    <Link
+      to="/gems#looks-heading"
+      className={`${tileClass(false)} opacity-75`}
+      aria-label={t('mascots.locked', { name, count: price })}
+      data-testid={`mascot-locked-${id}`}
+    >
+      <span className="pointer-events-none block size-16" aria-hidden="true">
+        <MascotView choice={id} size={64} float={false} />
+      </span>
+      <span className="line-clamp-2 break-words">{name}</span>
+      <span aria-hidden="true" className="flex items-center gap-0.5">
+        🔒 <GemIcon size={14} />
+        {price}
+      </span>
+    </Link>
   );
 }
 

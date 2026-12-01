@@ -66,13 +66,13 @@ without a connection. It touches only same-origin files, never your cards. Detai
 ## Security
 
 Card content originates from a third party and is rendered as HTML: output is always sanitised (DOMPurify) and covered by a test.
-The app makes no network requests unless you switch on live weather (below; the offline service worker only answers same-origin requests
+The app makes no network requests except for live weather, which is on by default and can be switched off (below; the offline service worker only answers same-origin requests
 from its cache and the network), so no card can load anything remote: only `media:` images render (from stored blobs), and every
 other image source, `srcset`, media element and SVG image is stripped and shown as a placeholder. A Content-Security-Policy in
 `apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
-**Live weather** ([ADR 0008](adr/0008-optional-weather-requests.md)) is the one feature that talks to the internet. It is off by default and
-opt-in from Settings → Appearance, which lists what is sent before anything is: coordinates rounded to about 1 km to `api.open-meteo.com`, a typed city
-name to `geocoding-api.open-meteo.com`, and, only if you choose "Use my approximate location", your IP address to `ipwho.is`. Requests carry no cookies and
+**Live weather** ([ADR 0008](adr/0008-optional-weather-requests.md)) is the one feature that talks to the internet. It is on by default and can be
+switched off in Settings → Appearance: on a first visit with no place yet, the app asks `ipwho.is` once for an approximate place (which reveals your IP
+address), then sends coordinates rounded to about 1 km to `api.open-meteo.com`; a typed city name goes to `geocoding-api.open-meteo.com`. Requests carry no cookies and
 no referrer. Only `features/weather/http.ts` may call `fetch` (the `guard.no-network-src` stage allows its one marked line), the built-output guard lists
 those hosts and the two attribution links as the only remote hosts, and the production CSP gets `connect-src 'self'` plus the three hosts at build time
 (`connectSrc` in `vite.config.ts`; the development server keeps none so hot reload works). The place and the last answer live in `localStorage`, not in

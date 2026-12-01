@@ -1,5 +1,5 @@
 import { type Page } from '@playwright/test';
-import { importBundleThroughUi } from './support/app.ts';
+import { importOwnCardsThroughUi } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 // Runs in the `mobile` project: a Pixel 7 (412 px wide, touch, coarse pointer). Every input is a tap.
@@ -47,7 +47,8 @@ async function smallTargets(page: Page): Promise<string[]> {
 }
 
 test.beforeEach(async ({ page }) => {
-  await importBundleThroughUi(page);
+  // Cards of your own, so the backup reminder shows (imported ones alone do not need one).
+  await importOwnCardsThroughUi(page, test.info().outputPath('own-cards.json'));
 });
 
 test('every page fits the screen and its controls are big enough to tap @mobile', async ({

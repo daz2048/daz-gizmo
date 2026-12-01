@@ -110,8 +110,8 @@ past AI Tutor chats and lessons; here everything comes from `reviewLogs`, so not
 ## Gems
 
 Gizmo calls its currency Coins: one per question right on the first try in Memorise, spent in a Shop on streak freezes, repairs, hints,
-hearts and cosmetics, with real-money coin packs. Here the local, optional currency is **gems**: no money, no hearts, and nothing that was
-free before is locked away. The implementation is in `features/gems/`; prices and earning rules are in `rules.ts`.
+hearts and cosmetics, with real-money coin packs. Here the local, optional currency is **gems**: no money and no hearts. The implementation
+is in `features/gems/`; prices and earning rules are in `rules.ts`, cosmetic prices in `cosmetics.ts`.
 
 - **Derived earnings.** Gems are recomputed from `reviewLogs`; only grants, purchases, uses and chest results are stored in `gemLedger`.
   Balance is derived earnings plus the signed ledger total, so a backup cannot drift.
@@ -119,10 +119,18 @@ free before is locked away. The implementation is in `features/gems/`; prices an
   history never pays out.
 - **Earning.** One gem for each right first try per card per local day, except flashcards and answers after a hint. Daily streak-tier
   bonuses and automatically credited daily, weekly and streak quests are derived from review history.
-- **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and four cosmetic palettes. Purchases check balance and write
-  the ledger in one transaction. Chest results use `crypto.getRandomValues` and are stored, including the result, in the ledger.
+- **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and looks: four palettes and six built-in mascots (Rocket bunny,
+  Sparkle cloud and Dancing cactus for 400; the Christmas penguin, Easter chick and Halloween ghost for 600). The other mascots stay free.
+  Purchases check balance and write the ledger in one transaction. Chest results use `crypto.getRandomValues` and are stored, including
+  the result, in the ledger; a chest can also give a look you do not own yet.
+- **Locked looks already in use.** The first time mascot locks apply on a device, a locked mascot that is already chosen is granted for free
+  (a zero-gem `grant`), so nobody loses it. After that, a locked palette or mascot that is not owned (say, from an older backup) falls back to
+  the default (`CosmeticGuard`, `settleLockedMascot`).
+- **Developer gems.** For testing, typing `studyfoxdev` on the Gems page (or tapping the balance seven times within three seconds) opens a
+  Developer panel that adds 100, 1,000 or 10,000 gems. Each is a `grant` with item `dev-grant`, so it is visible in the ledger and backups.
+  It works in every build: gems exist only on the device, so it can only change your own balance.
 - **Streak protection.** Freezes automatically cover a gap only when enough inventory exists for the whole gap. Repairs can cover a missed
   day from the streak dialog. Protected days count like reviews but do not earn review tiers.
 - **Hints.** The study Hint button reveals a progressive clue for supported question types. It never gives away the full answer, does not
   change scheduling, and marks the review so it earns no gem. Flashcards and true/false questions have no hints.
-- **Off switch.** Settings → Study hides the chip, shop, hints and locked palettes. Earnings continue and freezes still apply.
+- **Off switch.** Settings → Study hides the chip, shop, hints and locked palettes and mascots. Earnings continue and freezes still apply.

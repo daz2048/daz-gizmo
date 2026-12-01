@@ -1,5 +1,10 @@
 import { type Page } from '@playwright/test';
-import { importBundleThroughUi, fixtureBundle, FIXTURE_PATH } from './support/app.ts';
+import {
+  importBundleThroughUi,
+  importOwnCardsThroughUi,
+  fixtureBundle,
+  FIXTURE_PATH,
+} from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 const theme = (page: Page) => page.locator('html').getAttribute('data-theme');
@@ -65,10 +70,11 @@ test('the Scenery background draws the chosen scene, can be held still, and is g
 }) => {
   await page.goto('/settings');
   const html = page.locator('html');
-  await expect(page.getByTestId('scenery')).toHaveCount(0);
-  await expect(page.getByTestId('scenery-controls')).toHaveCount(0);
+  // Scenery is the default background.
+  await expect(page.getByRole('radio', { name: 'Scenery' })).toBeChecked();
+  await expect(page.getByTestId('scenery')).toBeAttached();
+  await expect(page.getByTestId('scenery-controls')).toBeVisible();
 
-  await page.getByRole('radio', { name: 'Scenery' }).check({ force: true });
   await page.getByRole('radio', { name: 'Rain (with a frog)' }).check({ force: true });
   await page.getByRole('radio', { name: 'Night', exact: true }).check({ force: true });
   await expect(page.getByTestId('scenery')).toBeAttached();
@@ -226,7 +232,7 @@ test('a backup reminder can be postponed for three days, including after reload'
   page,
 }) => {
   await page.clock.install();
-  await importBundleThroughUi(page);
+  await importOwnCardsThroughUi(page, test.info().outputPath('own-cards.json'));
   const banner = page.getByTestId('backup-banner');
   await expect(banner).toBeVisible();
   await banner.getByRole('button', { name: 'Remind me in 3 days' }).click();

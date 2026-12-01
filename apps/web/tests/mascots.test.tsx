@@ -331,4 +331,23 @@ describe('mascot picker', () => {
     expect(await getMascotChoice(db)).toBe('builtin:owl');
     expect(mascot.querySelector('img')?.getAttribute('src')).toMatch(/owl.*\.svg/);
   });
+
+  it('offers a gem-locked mascot as a link to the shop until it is owned', async () => {
+    const { db } = renderWithApp(<MascotPicker />);
+    const locked = await screen.findByRole('link', {
+      name: 'Rocket bunny: locked, unlock for 400 gems',
+    });
+    expect(locked.getAttribute('href')).toBe('/gems#looks-heading');
+    expect(screen.queryByRole('radio', { name: 'Rocket bunny' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Owl' })).toBeTruthy();
+    await db.gemLedger.add({
+      id: 'bought',
+      at: Date.now(),
+      kind: 'purchase',
+      gems: -400,
+      item: 'mascot:rocket-bunny',
+      qty: 1,
+    });
+    expect(await screen.findByRole('radio', { name: 'Rocket bunny' })).toBeTruthy();
+  });
 });

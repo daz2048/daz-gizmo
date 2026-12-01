@@ -169,7 +169,8 @@ test('import → study → backup → wipe → restore keeps everything identica
   await expect(importDialog).toBeHidden();
   await expect(page.getByTestId('count-cards')).toHaveText(String(fixtureBundle.cards.length));
   await expect(page.getByTestId('count-decks')).toHaveText('3');
-  await expect(page.getByTestId('backup-banner')).toBeVisible();
+  // Imported decks alone do not need a reminder: they can be imported again.
+  await expect(page.getByTestId('backup-banner')).toBeHidden();
 
   // importing the same file again must not duplicate anything
   await page.getByTestId('import-input').setInputFiles(FIXTURE_PATH);

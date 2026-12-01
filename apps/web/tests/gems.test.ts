@@ -2,20 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { buildBackupBundle } from '../src/features/importExport/backup.ts';
 import { importBundle } from '../src/features/importExport/importBundle.ts';
 import { computeEarnings, dayActivity, questBoard, weekStart } from '../src/features/gems/earn.ts';
+import { COSMETICS, isMascotLocked } from '../src/features/gems/cosmetics.ts';
 import { SEED_GEMS } from '../src/features/gems/rules.ts';
 import {
   applyStreakFreezes,
   buyCosmetic,
   buyPack,
+  DEV_GRANT_ITEM,
   drawChestPrize,
   ensureGemSeed,
+  grantDevGems,
   loadWallet,
   openChest,
   repairDay,
+  settleLockedMascot,
   spendHint,
 } from '../src/features/gems/wallet.ts';
 import { loadHomeStats } from '../src/features/stats/stats.ts';
-import { setSetting, SETTING_KEYS } from '../src/db/repositories/settings.ts';
+import { getSetting, setSetting, SETTING_KEYS } from '../src/db/repositories/settings.ts';
 import { maxHints, eliminatedOptions, typingHint } from '../src/features/study/hints.ts';
 import { DAY, freshDb, NOW, reviewLog } from './helpers.ts';
 
@@ -147,12 +151,7 @@ describe('gem wallet', () => {
   });
 
   it('opens a chest for its price and never gives a look already owned', async () => {
-    const owned = new Set([
-      'palette:sunset',
-      'palette:lavender',
-      'palette:aurora',
-      'palette:ember',
-    ]);
+    const owned = new Set(COSMETICS.map((c) => c.id));
     for (let r = 0; r < 1; r += 0.01) {
       expect(drawChestPrize(owned, () => r).kind).not.toBe('cosmetic');
     }
@@ -189,6 +188,62 @@ describe('gem wallet', () => {
     await ensureGemSeed(restored, NOW + DAY);
     await importBundle(restored, bundle, { mode: 'replace', now: NOW });
     expect(await restored.gemLedger.count()).toBe(2);
+  });
+});
+
+describe('gem-locked mascots', () => {
+  it('lock only the listed mascots, never Studyfox or an upload', () => {
+    const none = new Set<string>();
+    expect(isMascotLocked('builtin:rocket-bunny', none)).toBe(true);
+    expect(isMascotLocked('builtin:halloween-ghost', none)).toBe(true);
+    expect(isMascotLocked('builtin:owl', none)).toBe(false);
+    expect(isMascotLocked('builtin:studyfox', none)).toBe(false);
+    expect(isMascotLocked('upload:abc', none)).toBe(false);
+    expect(isMascotLocked('builtin:rocket-bunny', new Set(['mascot:rocket-bunny']))).toBe(false);
+  });
+
+  it('grant a locked mascot already in use once, then fall back for a later locked choice', async () => {
+    const db = freshDb();
+    await setSetting(db, SETTING_KEYS.mascot, 'builtin:cactus');
+    await settleLockedMascot(db, NOW);
+    await settleLockedMascot(db, NOW);
+    const first = await loadWallet(db, NOW, TZ);
+    expect(first.owned.has('mascot:cactus')).toBe(true);
+    expect(await db.gemLedger.count()).toBe(1);
+    expect(await getSetting(db, SETTING_KEYS.mascot, null)).toBe('builtin:cactus');
+
+    // Later, say after restoring an older backup, a locked choice that is not owned goes back to the default.
+    await setSetting(db, SETTING_KEYS.mascot, 'builtin:cloud');
+    await settleLockedMascot(db, NOW);
+    expect(await getSetting(db, SETTING_KEYS.mascot, null)).toBeNull();
+    expect((await loadWallet(db, NOW, TZ)).owned.has('mascot:cloud')).toBe(false);
+  });
+
+  it('can be bought, and can come from a chest', async () => {
+    const db = freshDb();
+    await ensureGemSeed(db, NOW);
+    expect(await buyCosmetic(db, 'mascot:rocket-bunny', NOW, TZ)).toBe('ok');
+    expect((await loadWallet(db, NOW, TZ)).owned.has('mascot:rocket-bunny')).toBe(true);
+    const allButOne = new Set(COSMETICS.map((c) => c.id).filter((id) => id !== 'mascot:cloud'));
+    const prizes = new Set<string>();
+    for (let r = 0; r < 1; r += 0.005) {
+      const prize = drawChestPrize(allButOne, () => r);
+      if (prize.kind === 'cosmetic') prizes.add(prize.id);
+    }
+    expect([...prizes]).toEqual(['mascot:cloud']);
+  });
+});
+
+describe('developer gems', () => {
+  it('adds a labelled grant to the balance and refuses anything but a positive whole number', async () => {
+    const db = freshDb();
+    await ensureGemSeed(db, NOW);
+    await grantDevGems(db, 1000, NOW);
+    expect((await loadWallet(db, NOW, TZ)).balance).toBe(SEED_GEMS + 1000);
+    const rows = await db.gemLedger.where('kind').equals('grant').toArray();
+    expect(rows.find((row) => row.item === DEV_GRANT_ITEM)?.gems).toBe(1000);
+    await expect(grantDevGems(db, 0, NOW)).rejects.toThrow(RangeError);
+    await expect(grantDevGems(db, 1.5, NOW)).rejects.toThrow(RangeError);
   });
 });
 

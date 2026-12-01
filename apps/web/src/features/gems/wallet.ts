@@ -1,11 +1,11 @@
 import type { AppDb } from '../../db/dexie.ts';
-import { getSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
+import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import type { GemLedgerRow } from '../../db/types.ts';
 import { newId } from '../../lib/ids.ts';
 import { addDays, dayKey, startOfDay } from '../../lib/time.ts';
 import { computeStreak, streakExtraDays } from '../stats/stats.ts';
 import { loadStreakSeed, seedDays } from '../stats/streakSeed.ts';
-import { COSMETICS, findCosmetic } from './cosmetics.ts';
+import { COSMETICS, findCosmetic, mascotCosmetic } from './cosmetics.ts';
 import {
   computeEarnings,
   dayActivity,
@@ -141,6 +141,43 @@ export async function buyCosmetic(
       qty: 1,
     });
     return 'ok';
+  });
+}
+
+/** Ledger `item` of a developer grant, so it stays recognisable in a backup. */
+export const DEV_GRANT_ITEM = 'dev-grant';
+
+/** Adds gems for testing (the Gems page's hidden developer panel). Recorded like any grant, never as earnings. */
+export async function grantDevGems(db: AppDb, gems: number, now: number): Promise<void> {
+  if (!Number.isInteger(gems) || gems <= 0) throw new RangeError('gems must be a positive integer');
+  await db.gemLedger.add({ id: newId(now), at: now, kind: 'grant', gems, item: DEV_GRANT_ITEM });
+}
+
+/**
+ * Keeps the mascot choice within what is owned. The first time mascots are locked, a locked one that was already
+ * chosen is granted for free; after that, a locked choice (say, from an older backup) falls back to the default.
+ */
+export async function settleLockedMascot(db: AppDb, now: number): Promise<void> {
+  await db.transaction('rw', db.gemLedger, db.settings, async () => {
+    const settled =
+      (await getSetting<unknown>(db, SETTING_KEYS.mascotLocksSettled, false)) === true;
+    if (!settled) await setSetting(db, SETTING_KEYS.mascotLocksSettled, true);
+    const choice = await getSetting<unknown>(db, SETTING_KEYS.mascot, undefined);
+    const cosmetic = typeof choice === 'string' ? mascotCosmetic(choice) : undefined;
+    if (!cosmetic) return;
+    if (summariseLedger(await db.gemLedger.toArray()).owned.has(cosmetic.id)) return;
+    if (!settled) {
+      await db.gemLedger.add({
+        id: newId(now),
+        at: now,
+        kind: 'grant',
+        gems: 0,
+        item: cosmetic.id,
+        qty: 1,
+      });
+    } else {
+      await db.settings.delete(SETTING_KEYS.mascot);
+    }
   });
 }
 

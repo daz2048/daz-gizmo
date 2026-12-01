@@ -16,7 +16,7 @@ import { placeKey, type Place } from './place.ts';
 import { readWeatherStore, writeWeatherStore } from './weatherStore.ts';
 
 /**
- * off: live weather is not switched on. needs-place: on, but no place yet (or the approximate lookup failed).
+ * off: live weather is switched off. needs-place: on, but no place yet (or the approximate lookup failed).
  * locating / loading: a request is under way. ready: `weather` is fresh. unavailable: the last request failed.
  */
 export type WeatherStatus =
@@ -64,6 +64,8 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
   const inFlight = useRef(false);
   const revision = useRef(0);
   const request = useRef<AbortController | undefined>(undefined);
+  /** Set by the first approximate lookup of this visit, chosen or automatic, so it never runs twice. */
+  const autoLocated = useRef(false);
 
   const keep = useCallback(
     (next: Place | undefined, cached?: { weather: Weather; fetchedAt: number }) => {
@@ -93,6 +95,7 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
   );
 
   const enableWithApproximateLocation = useCallback(() => {
+    autoLocated.current = true;
     const mine = ++revision.current;
     request.current?.abort();
     const controller = new AbortController();
@@ -135,6 +138,12 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
     keep(undefined);
     update({ liveWeather: false });
   }, [keep, update]);
+
+  // On by default (ADR 0008): with no place yet, ask once per visit for an approximate one.
+  useEffect(() => {
+    if (!enabled || place || autoLocated.current) return;
+    enableWithApproximateLocation();
+  }, [enabled, place, enableWithApproximateLocation]);
 
   useEffect(() => {
     if (!enabled || !place) return;

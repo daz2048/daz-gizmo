@@ -14,6 +14,9 @@
   },
   "mascots": {
     "legend": "Mascotte",
+    "locked_one": "{{name}} : verrouillée, à débloquer pour {{count}} gemme",
+    "locked_many": "{{name}} : verrouillée, à débloquer pour {{count}} de gemmes",
+    "locked_other": "{{name}} : verrouillée, à débloquer pour {{count}} gemmes",
     "rename": "Renommer",
     "delete": "Supprimer",
     "cancel": "Annuler",

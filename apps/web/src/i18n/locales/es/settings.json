@@ -14,6 +14,9 @@
   },
   "mascots": {
     "legend": "Mascota",
+    "locked_one": "{{name}}: bloqueada, desbloquéala por {{count}} gema",
+    "locked_many": "{{name}}: bloqueada, desbloquéala por {{count}} de gemas",
+    "locked_other": "{{name}}: bloqueada, desbloquéala por {{count}} gemas",
     "rename": "Cambiar nombre",
     "delete": "Eliminar",
     "cancel": "Cancelar",

@@ -14,6 +14,10 @@
   },
   "mascots": {
     "legend": "Maskotka",
+    "locked_one": "{{name}}: zablokowana, odblokuj za {{count}} klejnot",
+    "locked_few": "{{name}}: zablokowana, odblokuj za {{count}} klejnoty",
+    "locked_many": "{{name}}: zablokowana, odblokuj za {{count}} klejnotów",
+    "locked_other": "{{name}}: zablokowana, odblokuj za {{count}} klejnotu",
     "rename": "Zmień nazwę",
     "delete": "Usuń",
     "cancel": "Anuluj",

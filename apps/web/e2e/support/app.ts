@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseBundle, type ExportBundle } from '@julia-studyfox/core';
@@ -43,6 +43,19 @@ export async function openImportDialog(page: Page, file: string = FIXTURE_PATH) 
   const dialog = page.getByRole('dialog', { name: 'Import bundle' });
   await expect(dialog.getByTestId('import-counts')).toBeVisible();
   return dialog;
+}
+
+/**
+ * Imports the synthetic bundle with every card's import origin removed, as if the cards were written here. Only such
+ * cards (or study time) make the "never backed up" reminder appear; imported ones can simply be imported again.
+ */
+export async function importOwnCardsThroughUi(page: Page, outputPath: string) {
+  const own = {
+    ...fixtureBundle,
+    cards: fixtureBundle.cards.map(({ origin: _origin, ...card }) => card),
+  };
+  writeFileSync(outputPath, JSON.stringify(own));
+  await importBundleThroughUi(page, outputPath);
 }
 
 /** Imports a bundle file through the UI and waits until the dialog has closed (the write is done). */

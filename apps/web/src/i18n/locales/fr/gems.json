@@ -73,7 +73,7 @@
   },
   "looks": {
     "title": "Apparences",
-    "help": "Des palettes de couleurs pour Paramètres → Apparence. Toutes celles que vous aviez restent gratuites.",
+    "help": "Des palettes de couleurs et des mascottes pour Paramètres → Apparence. Une mascotte que vous utilisiez déjà reste à vous.",
     "mode": {
       "light": "Palette claire",
       "dark": "Palette sombre"
@@ -81,7 +81,8 @@
     "owned": "Acquise : choisissez-la dans les Paramètres",
     "buy_one": "Acheter {{name}} pour {{count}} gemme",
     "buy_many": "Acheter {{name}} pour {{count}} de gemmes",
-    "buy_other": "Acheter {{name}} pour {{count}} gemmes"
+    "buy_other": "Acheter {{name}} pour {{count}} gemmes",
+    "mascot": "Mascotte"
   },
   "earn": {
     "title": "Comment gagner des gemmes",

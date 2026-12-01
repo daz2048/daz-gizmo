@@ -35,4 +35,6 @@ export const SETTING_KEYS = {
   mascot: 'appearance.mascot',
   streakSeed: 'streak.seed',
   gemsEnabled: 'gems.enabled',
+  /** Set once mascot locks were first applied here, after a mascot already in use was granted. */
+  mascotLocksSettled: 'gems.mascotLocksSettled',
 } as const;

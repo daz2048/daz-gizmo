@@ -39,7 +39,7 @@ in backups; deleted decks and cards stay deleted and keep their review history) 
 in-session question-style switch. Each remaining item is written up with its Gizmo reference, code
 pointers and acceptance criteria in [backlog/](../backlog/README.md), one file per item.
 
-Appearance: palettes (four light, four dark), a plain, gradient or animated scenery background, and opt-in live weather with a Home weather chip are built
+Appearance: palettes (four light, four dark), a plain, gradient or animated scenery background, and live weather (on by default) with a Home weather chip are built
 ([B15](../backlog/partially-done/B15-themes-and-weather-scenery.md)); following the sun for light/dark and the polish pass remain.
 
 Remaining: automatic, verified backups with restore safety and import automation (B12, B13; ahead of importing real data); image-question
