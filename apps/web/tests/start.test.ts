@@ -201,6 +201,17 @@ describe('startup browser opening', { timeout: 30_000 }, () => {
     expect(readFileSync(join(dir, 'bootstrap-args'), 'utf8')).toBe('\n');
   });
 
+  it('accepts bootstrap on Enter but not on end of input', () => {
+    const accepted = runStart([], { DAZ_BOOTSTRAP_PROMPT: 'always' }, true, '\n');
+    expect(accepted.result.status, accepted.result.stderr).toBe(0);
+    expect(accepted.result.stderr).toContain('[Y/n] (Enter = Yes)');
+    expect(readFileSync(join(accepted.dir, 'bootstrap-args'), 'utf8')).toBe('\n');
+
+    const closed = runStart([], { DAZ_BOOTSTRAP_PROMPT: 'always' });
+    expect(closed.result.status, closed.result.stderr).toBe(0);
+    expect(existsSync(join(closed.dir, 'bootstrap-args'))).toBe(false);
+  });
+
   it('never offers bootstrap from the service prepare path', () => {
     const { dir, result } = runStart(
       ['--prepare'],
@@ -260,7 +271,12 @@ describe('background service', { timeout: 60_000 }, () => {
 
     const second = again([]);
     expect(second.status, second.stderr).toBe(0);
-    expect(second.stdout).toContain('already running and answering');
+    expect(second.stdout).toContain('>>> Service');
+    expect(second.stdout).toMatch(/Service\s+pid \d+, up/);
+    expect(second.stdout).toMatch(/Dev server\s+running, pid \d+/);
+    expect(second.stdout).toContain(`http://localhost:${port} serves the app`);
+    expect(second.stdout).toContain('./start-gizmo.sh stop');
+    expect(second.stdout).not.toContain('>>> Running service');
 
     const stopped = again(['stop']).stdout;
     expect(stopped).toContain('>>> Stopping the service');
@@ -426,7 +442,10 @@ describe('bootstrap', { timeout: 20_000 }, () => {
 
   it('--check and --no-alias leave the shell startup file alone', () => {
     const { run, rcPath } = bootstrapFixture();
-    expect(run(['--check']).stdout).toContain('alias gizmo: missing');
+    const check = run(['--check']).stdout;
+    for (const name of ['gizmo', 'studyfox', 'sf']) {
+      expect(check).toContain(`alias ${name}: missing`);
+    }
     expect(run(['--no-alias']).status).toBe(0);
     expect(existsSync(rcPath)).toBe(false);
   });

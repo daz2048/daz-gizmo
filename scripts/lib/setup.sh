@@ -292,11 +292,18 @@ writeFileSync(
 NODE
 }
 
-# The `gizmo` shell alias. It lives in one marked block of the login shell's startup file, so it can be
-# updated in place (for example when the checkout moves) and removed by deleting the block.
-alias_name="gizmo"
-alias_begin="# >>> julia-studyfox alias (managed by ./bootstrap) >>>"
-alias_end="# <<< julia-studyfox alias <<<"
+# Each alias has its own managed block, so a user-defined alias can be left alone independently.
+select_alias() {
+  alias_name="$1"
+  if [[ "$alias_name" == "gizmo" ]]; then
+    alias_begin="# >>> julia-studyfox alias (managed by ./bootstrap) >>>"
+    alias_end="# <<< julia-studyfox alias <<<"
+  else
+    alias_begin="# >>> julia-studyfox ${alias_name} alias (managed by ./bootstrap) >>>"
+    alias_end="# <<< julia-studyfox ${alias_name} alias <<<"
+  fi
+}
+select_alias gizmo
 
 # Prints the startup file for the user's login shell, or nothing for shells this script does not edit.
 alias_rc_file() {
@@ -310,14 +317,23 @@ alias_rc_file() {
 
 alias_line() { printf 'alias %s=%q' "$alias_name" "$repo_root/start-gizmo.sh"; }
 
-# Prints ready, missing, stale (points elsewhere), foreign (a gizmo alias this script did not write) or unsupported.
+# Prints ready, missing, stale, foreign, malformed or unsupported for the selected alias.
 alias_state() {
-  local rc
+  local rc managed_line
   rc="$(alias_rc_file)"
   if [[ -z "$rc" ]]; then
     printf 'unsupported'
   elif [[ -f "$rc" ]] && grep -qxF "$alias_begin" "$rc"; then
-    if grep -qxF "$(alias_line)" "$rc"; then printf 'ready'; else printf 'stale'; fi
+    if ! awk -v b="$alias_begin" -v e="$alias_end" '
+      $0 == b { starts++; if (inside || ends) bad = 1; inside = 1 }
+      $0 == e { ends++; if (!inside) bad = 1; inside = 0 }
+      END { if (starts != 1 || ends != 1 || inside || bad) exit 1 }
+    ' "$rc"; then
+      printf 'malformed'
+      return
+    fi
+    managed_line="$(awk -v b="$alias_begin" -v e="$alias_end" '$0 == b { on = 1; next } $0 == e { on = 0 } on' "$rc")"
+    if [[ "$managed_line" == "$(alias_line)" ]]; then printf 'ready'; else printf 'stale'; fi
   elif [[ -f "$rc" ]] && grep -Eq "^[[:space:]]*alias[[:space:]]+${alias_name}=" "$rc"; then
     printf 'foreign'
   else
@@ -326,7 +342,7 @@ alias_state() {
 }
 
 # Installs or refreshes the alias and reports what happened; never replaces an alias the user wrote.
-ensure_alias() {
+ensure_one_alias() {
   local state rc tmp old_line
   state="$(alias_state)"
   rc="$(alias_rc_file)"
@@ -338,6 +354,9 @@ ensure_alias() {
       ;;
     foreign)
       warn "left alone: $rc already defines its own ${alias_name} alias; use ./start-gizmo.sh from the checkout"
+      ;;
+    malformed)
+      die "the managed ${alias_name} alias block in $rc is malformed; repair its markers before retrying"
       ;;
     missing)
       mkdir -p "$(dirname "$rc")"
@@ -361,4 +380,12 @@ ensure_alias() {
       info "This terminal" "run: source $rc ${c_dim}(new terminals have it already)${c_reset}"
       ;;
   esac
+}
+
+ensure_alias() {
+  local name
+  for name in gizmo studyfox sf; do
+    select_alias "$name"
+    ensure_one_alias
+  done
 }

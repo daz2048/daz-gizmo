@@ -28,13 +28,13 @@ print_help() {
   printf '  ./bootstrap --check       # read-only: print the plan, installed sizes and command readiness\n'
   printf '  ./bootstrap --cross       # explicit alias for a missing Firefox/WebKit cross-browser run\n'
   printf '  ./bootstrap --with-deps   # also install Playwright system libraries on Linux (may use sudo)\n'
-  printf '  ./bootstrap --no-alias    # set up everything except the gizmo shell alias\n\n'
+  printf '  ./bootstrap --no-alias    # set up everything except the shell aliases\n\n'
   printf '%sOPTIONS%s\n' "$c_bold" "$c_reset"
   printf '  --check         Change nothing; exit 2 when a required item is missing or the marker is stale\n'
   printf '  --cross         Ensure all three browsers (the default); kept for cross-browser error guidance\n'
   printf '  --with-deps     Install Linux browser libraries with Playwright (Linux only; may request sudo)\n'
   printf '  --install       Run npm install even when dependencies look current\n'
-  printf '  --no-alias      Do not add the gizmo alias (which runs ./start-gizmo.sh from any directory)\n'
+  printf '  --no-alias      Do not add the gizmo, studyfox or sf shell aliases\n'
   printf '  -v, --version   Print the script version\n'
   printf '  -h, --help      Show this help (add --full for the full guide)\n'
   printf '  -debug          Timings, paths and install-log tails on stderr\n'
@@ -53,11 +53,11 @@ print_help() {
   printf '  are required even though only the E2E_BROWSERS=cross @core specs use them.\n'
   printf '  Browsers use PLAYWRIGHT_BROWSERS_PATH (by default ~/Library/Caches/ms-playwright on macOS or\n'
   printf '  ~/.cache/ms-playwright on Linux). Sizes are shown after discovery.\n'
-  printf '\n%sGIZMO ALIAS%s\n' "$c_bold" "$c_reset"
-  printf '  Adds alias gizmo, pointing at this checkout'"'"'s start-gizmo.sh, inside one marked block of ~/.zshrc (zsh) or\n'
-  printf '  ~/.bash_profile (bash on macOS) or ~/.bashrc (bash on Linux). Re-running updates the block in place, for\n'
-  printf '  example after moving the checkout. An alias gizmo you wrote yourself is never replaced. Remove the alias by\n'
-  printf '  deleting the marked block; --check reports its state but never edits the file.\n'
+  printf '\n%sSHELL ALIASES%s\n' "$c_bold" "$c_reset"
+  printf '  Adds gizmo, studyfox and sf aliases for this checkout in ~/.zshrc (zsh) or\n'
+  printf '  ~/.bash_profile (bash on macOS) or ~/.bashrc (bash on Linux). Each has its own managed block; re-running\n'
+  printf '  updates it after a move. User-defined aliases are never replaced. Remove an alias by deleting its block;\n'
+  printf '  --check reports each state without editing the file.\n'
   printf '\n%sLINUX AND DOCKER%s\n' "$c_bold" "$c_reset"
   printf '  The shell has to work natively on macOS Bash 3.2+ and Linux Bash 5.x. Native Linux installs are\n'
   printf '  verified by launching all three headless browsers, which catches missing shared libraries. If that\n'
@@ -364,18 +364,21 @@ if [[ "$os_name" == "Linux" && $linux_libraries_ready -eq 0 ]]; then commands_re
 if [[ $skip_alias -eq 0 ]]; then
   heading "Shell alias"
   if [[ $check_only -eq 1 ]]; then
-    alias_status="$(alias_state)"
-    case "$alias_status" in
-      ready) ok "alias ${alias_name} ${c_dim}($(alias_rc_file))${c_reset}" ;;
-      *) warn "alias ${alias_name}: $alias_status ${c_dim}(./bootstrap adds it unless --no-alias is given)${c_reset}" ;;
-    esac
+    for name in gizmo studyfox sf; do
+      select_alias "$name"
+      alias_status="$(alias_state)"
+      case "$alias_status" in
+        ready) ok "alias ${alias_name} ${c_dim}($(alias_rc_file))${c_reset}" ;;
+        *) warn "alias ${alias_name}: $alias_status ${c_dim}(./bootstrap adds it unless --no-alias is given)${c_reset}" ;;
+      esac
+    done
   else
     ensure_alias
   fi
 fi
 
 heading "Ready"
-info "App" "$(mark "$deps_ready") ./start-gizmo.sh${c_dim} (or gizmo, after the alias is added)${c_reset}"
+info "App" "$(mark "$deps_ready") ./start-gizmo.sh${c_dim} (or gizmo, studyfox or sf after setup)${c_reset}"
 info "Verify" "$(mark "$deps_ready") npm run verify"
 info "Browser tests" "$(mark "$commands_ready") npm run test:e2e"
 info "Exporter" "$(mark "$commands_ready") npm run export:login"

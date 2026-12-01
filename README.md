@@ -47,8 +47,8 @@ It opens the app in the default browser; use `./start-gizmo.sh -- --no-open` or 
 opening it. Before opening the browser it checks that the address really serves this app. A running service
 that does not (an old version, or a crashed dev server) is stopped and started fresh. If something else holds
 port 5173, it names the owner and uses the next free port, with a warning. A different origin uses a different,
-empty IndexedDB database, so free 5173 and re-run to get back to your data. Every start also reports the `gizmo`
-alias: all good, added, fixed or left alone (`--no-alias` skips it). See `./start-gizmo.sh -h`.
+empty IndexedDB database, so free 5173 and re-run to get back to your data. Every start also reports the shell
+aliases (`gizmo`, `studyfox` and `sf`): all good, added, fixed or left alone (`--no-alias` skips them). See `./start-gizmo.sh -h`.
 
 The app runs as a background service, so closing the terminal does not stop it. The service watches the repository: source edits
 hot-reload, while a changed `package.json`, lockfile or Vite/TypeScript config restarts the dev server (running `npm install` first when
@@ -64,9 +64,9 @@ missing packages get one `npm install`, a crash one retry; anything else stops w
 
 For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
 `./start-gizmo.sh` never downloads browsers: when the versioned bootstrap marker is missing or stale, it offers to run `./bootstrap` interactively.
-`./bootstrap` also adds a `gizmo` alias (one marked block in `~/.zshrc`, or the bash startup file) that runs `./start-gizmo.sh` from any
-directory, for example `gizmo status` or `gizmo logs -f`; open a new terminal afterwards. It never replaces an alias you wrote yourself, and
-`--no-alias` skips it.
+`./bootstrap` also adds `gizmo`, `studyfox` and `sf` aliases (each in a marked block in `~/.zshrc`, or the bash startup file) that run
+`./start-gizmo.sh` from any directory, for example `sf status` or `studyfox logs -f`; open a new terminal afterwards. It never replaces an
+alias you wrote yourself, and `--no-alias` skips them. At the optional bootstrap prompt, Enter means yes; `n` skips it.
 `./bootstrap --check` changes nothing and lists the NEW/UPDATE/REPAIR decision, installed sizes and command readiness. On Linux it also
 launches all three browsers to verify host libraries; rerun `./bootstrap --with-deps` if they are missing. The disposable
 `./scripts/bootstrap/docker-smoke` validates the clean Debian case without making Docker an app runtime dependency.

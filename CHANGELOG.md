@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.35.0 — Easier startup
+
+_2026-12-01 · PR #35_
+
+- Start or manage the app using the new `studyfox` and `sf` aliases as well as `gizmo`.
+- Show detailed status for an already-running service and make Enter accept the optional bootstrap offer.
+- Add an example prompt for creating an original animated mascot.
+
 ## 0.34.0 — Studyfox Pages address
 
 _2026-12-01 · PR #34_

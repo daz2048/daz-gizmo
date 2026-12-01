@@ -11,3 +11,7 @@ code change:
 
 A unit test (`apps/web/tests/mascots.test.tsx`) fails if a file is missing its entry, is not the format its name says, or is too big.
 Studyfox, the default, is drawn in code (`apps/web/src/components/Studyfox.tsx`) and is not in this folder.
+
+## Mascot generation prompt
+
+See [the example prompt](../docs/mascot-generation-prompt.md) for requesting an original animated mascot from an external AI.
