@@ -30,7 +30,7 @@ export function readSoundMetadata(json: unknown): Record<string, SoundMetadata> 
   return Object.fromEntries(Object.entries(map).filter(([, v]) => isSoundMetadata(v)));
 }
 
-const files = import.meta.glob('../../../../../sounds/*.{mp3,ogg,m4a,wav}', {
+const files = import.meta.glob('../../../../../sounds/*.{mp3,ogg,opus,m4a,wav}', {
   eager: true,
   query: '?url',
   import: 'default',

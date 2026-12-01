@@ -12,7 +12,7 @@ import {
 import { renderWithApp } from './render.tsx';
 
 const SOUNDS_DIR = join(__dirname, '../../../sounds');
-const AUDIO = /\.(mp3|ogg|m4a|wav)$/;
+const AUDIO = /\.(mp3|ogg|opus|m4a|wav)$/;
 const MAX_BYTES = 1_000_000;
 
 const track = (file: string): SoundTrack => ({ file, name: file, url: `/sounds/${file}` });

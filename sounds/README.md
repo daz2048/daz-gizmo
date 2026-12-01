@@ -3,7 +3,8 @@
 The sound button in the top bar loops a random track from this folder until stopped. Turn it on again to pick a different track
 when available. The app finds the files at build time, like [mascots](../mascots/README.md), so adding one needs no code change:
 
-1. Add an `mp3`, `ogg`, `m4a` or `wav` file of at most 1 MB. Short loops (about a minute) keep the site small; `mp3` plays in every browser.
+1. Add an `mp3`, `ogg`, `opus` (Opus in an Ogg container), `m4a` or `wav` file of at most 1 MB. Short loops (about a minute) keep the
+   site small. Use `mp3` for the broadest browser compatibility.
 2. Add its entry to [sounds.json](sounds.json): `name`, `credit` and `licence`. Only original, generated or openly licensed sound
    (for example CC0 or CC BY with the credit given here); never a recording you may not share.
 

@@ -73,7 +73,7 @@ const offlineWorker = (): Plugin => {
             .filter((file) => !(file.type === 'chunk' && file.facadeModuleId?.endsWith('.json')))
             .map((file) => file.fileName)
             .filter((name) => !/KaTeX_.*\.(woff|ttf)$/.test(name))
-            .filter((name) => !/\.(mp3|ogg|m4a|wav)$/.test(name)),
+            .filter((name) => !/\.(mp3|ogg|opus|m4a|wav)$/.test(name)),
           ...publicFiles,
         ].sort();
         const assets = [...emitted.map((file) => file.fileName), ...publicFiles].sort();
