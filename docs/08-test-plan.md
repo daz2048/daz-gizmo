@@ -273,7 +273,7 @@ Hardening, all required:
   Draft PRs are skipped and `e2e` needs `verify`, so a failing or unfinished PR uses as few minutes as possible.
 - Node from `node-version-file: .nvmrc`, `cache: npm`, `npm ci`.
 - Ubuntu runners only (macOS minutes are 10× more expensive on private repos). The repository is public, so standard runners are free;
-  if it became private, a CI run would cost about 5–8 billed minutes and a weekly run about 10, well inside the free 2,000. Keep weekly
+  if it became private, a CI run would cost about 6–8 billed minutes and a weekly run about 10, well inside the free 2,000. Keep weekly
   rather than daily. `npm run actions:usage` reports this month's minutes per workflow.
 - Playwright: `npx playwright install --with-deps chromium` (add `firefox webkit` only in the weekly job); `CI=1` selects `retries: 1`, the
   `github` plus `html` reporters and a few parallel workers once isolation is shown (T7).

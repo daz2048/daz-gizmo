@@ -67,7 +67,7 @@ below keep that true and leave room for the deploy if the repository ever become
 | Workflow                                            | Runs on                                                          | Minutes per run (billed if private)                                                |
 | --------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | [Pages](../.github/workflows/pages.yml)             | push to `main` except backlog/docs/diagrams only; by hand        | about 2 of runner time, 3 billed (each job is rounded up)                          |
-| [CI](../.github/workflows/ci.yml)                   | PR opened, pushed, reopened or marked ready; by hand; not drafts | about 2 for `verify`, plus about 3 for `e2e`, which starts only if `verify` passes |
+| [CI](../.github/workflows/ci.yml)                   | PR opened, pushed, reopened or marked ready; by hand; not drafts | about 2 for `verify`, plus about 4 for `e2e`, which starts only if `verify` passes |
 | `pages build and deployment` (GitHub's own, legacy) | a push to the old `gh-pages` branch                              | about 3                                                                            |
 
 - **Deploys come first.** Pages is the only workflow on `main`; CI does not run on `push` to `main`, because Pages already runs
@@ -76,7 +76,7 @@ below keep that true and leave room for the deploy if the repository ever become
   short `timeout-minutes` so a hung step cannot use more than 5–15 minutes. Firefox, WebKit and scale tests stay local and weekly.
 - **Check usage** with `npm run actions:usage` (this month, per workflow: runner minutes, what a private repository would be billed, and a
   month-end projection; it warns at 75 % of 2,000). Account-wide usage is in **Settings → Billing and licensing → Usage**.
-- **If the repository becomes private:** each merged PR costs about 3 minutes to deploy and about 5–8 per CI run, so roughly 200 PR pushes
+- **If the repository becomes private:** each merged PR costs about 3 minutes to deploy and about 6–8 per CI run, so roughly 200 PR pushes
   a month still fit. Keep the Actions budget at **$0** in **Settings → Billing and licensing → Budgets and alerts** so GitHub stops jobs
   instead of charging. If `npm run actions:usage` warns, cut CI first (keep PRs in draft while iterating, push less often, or remove the
   `pull_request` trigger and run CI by hand); leave the Pages workflow alone so merges keep deploying. Deleting the unused `gh-pages` branch
