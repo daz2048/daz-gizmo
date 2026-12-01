@@ -16,6 +16,8 @@ artwork (the fox, the icons) is original.
 - **Live weather**, on by default: the scenery follows the weather at a rough place (found once from your IP address, or a city you type) and Home
   shows a small weather icon with the place, temperature and chance of rain. Turn it off in Settings → Appearance. This is the only feature that
   uses the internet; see [ADR 0008](docs/adr/0008-optional-weather-requests.md).
+- A **sound button** in the top bar plays calming background noise (white, pink or brown) from the `sounds/` folder; it never starts
+  by itself.
 - Screens that are not built yet (Social, Public decks, Study groups and so on) lead to an "in progress" page that links to
   GitHub issues, so you can say what you would like to see.
 - Your cards live in your browser profile, so **backups are a first-class feature** (see [Backups](#backups)).

@@ -50,7 +50,7 @@ const listFiles = (dir: string): string[] =>
 
 /**
  * Emits `sw.js` (from sw/sw.js) so the built app opens offline. The precache list is the app shell: every emitted file
- * except the lazily loaded JSON data (the public deck catalogue, cached when first used) and the legacy KaTeX font formats, plus the files in public/. The cache name carries a hash of
+ * except the lazily loaded JSON data (the public deck catalogue, cached when first used), background sounds and the legacy KaTeX font formats, plus the files in public/. The cache name carries a hash of
  * that list, so a new build installs a new worker and the old caches are dropped when it takes over.
  */
 const offlineWorker = (): Plugin => {
@@ -72,7 +72,8 @@ const offlineWorker = (): Plugin => {
           ...emitted
             .filter((file) => !(file.type === 'chunk' && file.facadeModuleId?.endsWith('.json')))
             .map((file) => file.fileName)
-            .filter((name) => !/KaTeX_.*\.(woff|ttf)$/.test(name)),
+            .filter((name) => !/KaTeX_.*\.(woff|ttf)$/.test(name))
+            .filter((name) => !/\.(mp3|ogg|m4a|wav)$/.test(name)),
           ...publicFiles,
         ].sort();
         const assets = [...emitted.map((file) => file.fileName), ...publicFiles].sort();
@@ -140,8 +141,9 @@ export default defineConfig({
   // intentionally lazy chunk; warn only if a generated root grows beyond roughly 8 MB.
   build: {
     chunkSizeWarningLimit: 8200,
-    // The CSP allows images from 'self' and blob: only, so mascot files must stay files, never data: URLs.
-    assetsInlineLimit: (file) => (file.includes('/mascots/') ? false : undefined),
+    // The CSP allows images from 'self' and blob: and media from 'self' only, so these must stay files, never data: URLs.
+    assetsInlineLimit: (file) =>
+      file.includes('/mascots/') || file.includes('/sounds/') ? false : undefined,
   },
   test: {
     environment: 'jsdom',

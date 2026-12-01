@@ -3,12 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
-## 0.35.0 — Live weather, gem mascots and easier startup
+## 0.35.0 — Live weather, background sounds and gem mascots
 
 _2026-12-01 · PR #35_
 
 - Live weather is now on by default: Home shows your approximate place, the temperature and the chance of rain, and the animated Scenery
   background (now the default too) follows it. Turn it off, or type a city instead, in Settings → Appearance.
+- A new sound button in the top bar plays calming white, pink or brown noise, one random track after another, until you
+  turn it off.
 - Six mascots can now be unlocked with gems in the shop or a mystery chest. If you already use one of them, it stays yours.
 - The "never backed up" reminder waits until you have 10 cards of your own or 30 minutes of study, rather than appearing after you import
   Public decks.

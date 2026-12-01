@@ -247,3 +247,48 @@ test('a backup reminder can be postponed for three days, including after reload'
   await expect(banner).toBeVisible();
   await expect(banner).toContainText('You have never backed up.');
 });
+
+test('the sound button plays a background sound from the app itself, and stops it', async ({
+  page,
+  context,
+}) => {
+  // Muted before playing: the browser still loads and decodes the file, so the CSP and the asset are checked silently.
+  await context.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.muted = true;
+      (window as unknown as { soundElement: HTMLMediaElement }).soundElement = this;
+      return play.call(this);
+    };
+  });
+  const sounds: string[] = [];
+  page.on('response', (r) => {
+    if (/\.mp3$/.test(new URL(r.url()).pathname)) sounds.push(`${r.status()} ${r.url()}`);
+  });
+  await page.goto('/');
+  const button = page.getByTestId('sound-toggle');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveAccessibleName('Stop the background sound');
+  await expect(button).toHaveAttribute('data-track', /^(white|pink|brown)-noise\.mp3$/);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.currentTime ?? 0,
+      ),
+    )
+    .toBeGreaterThan(0);
+  expect(sounds.every((s) => /^20[06] /.test(s) && s.includes(new URL(page.url()).origin))).toBe(
+    true,
+  );
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { soundElement?: HTMLMediaElement }).soundElement?.paused,
+    ),
+  ).toBe(true);
+});

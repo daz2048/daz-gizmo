@@ -26,7 +26,10 @@
     "classmates_other": "{{count}} Lernpartner",
     "streak": "Serie (Tage in Folge): {{count}}",
     "streakTitle": "Serie (Tage in Folge)",
-    "notifications": "Benachrichtigungen"
+    "notifications": "Benachrichtigungen",
+    "soundOff": "Beruhigenden Hintergrundklang abspielen",
+    "soundOn": "Hintergrundklang stoppen",
+    "soundFailed": "Der Klang konnte nicht abgespielt werden. Prüfe die Toneinstellungen des Browsers und versuche es erneut."
   },
   "errorBoundary": {
     "title": "Auf dieser Seite ist etwas schiefgelaufen",

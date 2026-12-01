@@ -315,6 +315,32 @@ export const DeviceIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const SoundIcon = ({ playing, ...p }: IconProps & { playing?: boolean }) => (
+  <Svg {...p}>
+    <path
+      d="M5 12.5h4.5L16 7v18l-6.5-5.5H5z"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    {playing ? (
+      <path
+        d="M20.5 12a5.5 5.5 0 0 1 0 8M24 8.5a10.5 10.5 0 0 1 0 15"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+    ) : (
+      <path
+        d="m21 13 6 6M27 13l-6 6"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+    )}
+  </Svg>
+);
+
 export const GlobeIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="16" cy="16" r="11" stroke="currentColor" strokeWidth="2.3" />

@@ -60,7 +60,7 @@ and flashing is an accessibility risk).
   **forced** theme cannot work until the variant is redefined (T1). There is also a hand-written `@media (prefers-color-scheme: dark)` block for `.md` links and
   highlights at the end of `index.css` that must move to the same switch, or Markdown would ignore a forced theme.
 - **No network, by design, and tested.** [02-architecture.md](../../docs/02-architecture.md) says "the app makes no network requests"; the CSP in
-  [index.html](../../apps/web/index.html) is `img-src 'self' blob:; media-src 'none'; object-src 'none'` (no `connect-src`, so `fetch` to other origins is allowed
+  [index.html](../../apps/web/index.html) is `img-src 'self' blob:; media-src 'self'; object-src 'none'` (media was `'none'` until the background sounds) (no `connect-src`, so `fetch` to other origins is allowed
   today only because `default-src` is unset; T3 must make that explicit). [local-images.spec.ts](../../apps/web/e2e/local-images.spec.ts) asserts remote images are never
   requested. Weather is therefore the **first feature that talks to the internet**; it must be opt-in and visibly bounded.
 - **Settings in IndexedDB are part of the backup.** `settings` rows (`study.*`, `lastBackupAt`; see

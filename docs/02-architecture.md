@@ -69,7 +69,9 @@ Card content originates from a third party and is rendered as HTML: output is al
 The app makes no network requests except for live weather, which is on by default and can be switched off (below; the offline service worker only answers same-origin requests
 from its cache and the network), so no card can load anything remote: only `media:` images render (from stored blobs), and every
 other image source, `srcset`, media element and SVG image is stripped and shown as a placeholder. A Content-Security-Policy in
-`apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser.
+`apps/web/index.html` (`img-src 'self' blob:`) backs this up in the browser. `media-src 'self'` lets only the app's own background
+sounds play: the top-bar sound button picks a random file from the repo-root `sounds/` folder (found at build time, see
+[sounds/README.md](../sounds/README.md)); they are not precached for offline use.
 **Live weather** ([ADR 0008](adr/0008-optional-weather-requests.md)) is the one feature that talks to the internet. It is on by default and can be
 switched off in Settings → Appearance: on a first visit with no place yet, the app asks `ipwho.is` once for an approximate place (which reveals your IP
 address), then sends coordinates rounded to about 1 km to `api.open-meteo.com`; a typed city name goes to `geocoding-api.open-meteo.com`. Requests carry no cookies and

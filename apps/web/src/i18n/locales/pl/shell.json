@@ -28,7 +28,10 @@
     "classmates_other": "{{count}} kolegów z klasy",
     "streak": "Seria dni: {{count}}",
     "streakTitle": "Seria dni",
-    "notifications": "Powiadomienia"
+    "notifications": "Powiadomienia",
+    "soundOff": "Włącz kojący dźwięk w tle",
+    "soundOn": "Wyłącz dźwięk w tle",
+    "soundFailed": "Nie udało się odtworzyć dźwięku. Sprawdź ustawienia dźwięku w przeglądarce i spróbuj ponownie."
   },
   "errorBoundary": {
     "title": "Na tej stronie coś poszło nie tak",

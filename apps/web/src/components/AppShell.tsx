@@ -17,6 +17,7 @@ import { CosmeticGuard } from '../features/gems/CosmeticGuard.tsx';
 import { useGemsEnabled, useWallet } from '../features/gems/hooks.ts';
 import { applyStreakFreezes, ensureGemSeed } from '../features/gems/wallet.ts';
 import { useTick } from '../lib/hooks.ts';
+import { SoundButton } from '../features/sounds/SoundButton.tsx';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
 import { APP_NAME } from '../lib/project.ts';
 import { useDb } from './DbContext.tsx';
@@ -223,6 +224,7 @@ function TopBar({
         <div className={extra}>
           <LanguageMenu />
         </div>
+        <SoundButton />
         <ThemeToggle className={extra} />
         <Link
           to="/settings"

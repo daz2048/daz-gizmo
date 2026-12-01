@@ -1,0 +1,19 @@
+{
+  "sounds": {
+    "white-noise.mp3": {
+      "name": "White noise",
+      "credit": "Generated for Julia Studyfox with FFmpeg's anoisesrc filter (seed 2026)",
+      "licence": "CC0 1.0: generated, no recording and no third-party rights"
+    },
+    "pink-noise.mp3": {
+      "name": "Pink noise",
+      "credit": "Generated for Julia Studyfox with FFmpeg's anoisesrc filter (seed 2026)",
+      "licence": "CC0 1.0: generated, no recording and no third-party rights"
+    },
+    "brown-noise.mp3": {
+      "name": "Brown noise",
+      "credit": "Generated for Julia Studyfox with FFmpeg's anoisesrc filter (seed 2026)",
+      "licence": "CC0 1.0: generated, no recording and no third-party rights"
+    }
+  }
+}
