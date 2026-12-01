@@ -3,13 +3,27 @@
   "label": "Karten und Stapel durchsuchen",
   "placeholder": "Karten und Stapel durchsuchen",
   "hint": "Tippe, um alle Karten und Stapel zu durchsuchen.",
+  "hintIn": "Tippe, um in {{deck}} zu suchen.",
   "noResults": "Keine Ergebnisse für „{{query}}“.",
+  "noResultsIn": "Keine Ergebnisse für „{{query}}“ in {{deck}}.",
   "resultCount_one": "{{count}} Ergebnis",
   "resultCount_other": "{{count}} Ergebnisse",
   "kind": {
     "deck": "Stapel",
     "card": "Karte"
   },
-  "inDeck": "in {{deck}}",
-  "inUnknownDeck": "in einem Stapel"
+  "section": {
+    "decks": "Stapel ({{n}})",
+    "cards": "Karten ({{n}})"
+  },
+  "showMore": "Mehr anzeigen ({{remaining}} übrig)",
+  "badge": {
+    "archived": "Archiviert",
+    "image": "Bild"
+  },
+  "inPath": "in {{path}}",
+  "scope": {
+    "in": "Suche in {{deck}}",
+    "everywhere": "Überall suchen"
+  }
 }

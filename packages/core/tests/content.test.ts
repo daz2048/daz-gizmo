@@ -9,6 +9,7 @@ import {
   highlightsOf,
   mediaRef,
   parseHighlights,
+  plainText,
   stripHighlights,
   toCloze,
 } from '../src/index.ts';
@@ -61,5 +62,14 @@ describe('card faces', () => {
 
   it('indexes plain text without highlight markers', () => {
     expect(cardSearchText(qa('1', 'd', 'Q?', 'The ==A=='))).toBe('Q?\nThe A');
+  });
+
+  it('keeps only the alt text of images, never their hash', () => {
+    const image = mediaRef(SHA_A, 'a cell');
+    expect(cardSearchText(qa('1', 'd', `C= ${image}`, `==${mediaRef(SHA_A)}== wall`))).toBe(
+      'C= a cell\n wall',
+    );
+    expect(cardSearchText(qa('2', 'd', mediaRef(SHA_A)))).toBe('');
+    expect(plainText(`x ${image} ==y==`)).toBe('x a cell y');
   });
 });

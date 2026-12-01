@@ -1,6 +1,6 @@
 import type { Card } from '../schema/card.ts';
 import { blankOut, highlightsOf, parseHighlights, stripHighlights } from './highlight.ts';
-import { mediaRef } from './media.ts';
+import { mediaRef, replaceMediaRefs } from './media.ts';
 
 export interface CardFace {
   /** Markdown shown first. */
@@ -90,6 +90,11 @@ export function cardMarkdown(card: Card): string[] {
   }
 }
 
+/** Plain text of a card for search: no highlight markers, and an image counts only through its alt text, never its hash. */
+export function plainText(md: string): string {
+  return replaceMediaRefs(stripHighlights(md), (_id, alt) => alt);
+}
+
 export function cardSearchText(card: Card): string {
-  return cardMarkdown(card).map(stripHighlights).filter(Boolean).join('\n');
+  return cardMarkdown(card).map(plainText).filter(Boolean).join('\n');
 }

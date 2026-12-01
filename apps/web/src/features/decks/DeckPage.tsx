@@ -16,7 +16,9 @@ import type { CardRow } from '../../db/types.ts';
 import { useDebounced, useTick } from '../../lib/hooks.ts';
 import { typeLabel, isEditable, CardEditor } from '../cards/CardEditor.tsx';
 import { CardListItem } from '../cards/CardListItem.tsx';
-import { getSearchIndex, searchIndex } from '../search/searchIndex.ts';
+import { matchingCardIds, folderKey } from '../search/searchIndex.ts';
+import { searchPath } from '../search/searchQuery.ts';
+import { useSearchIndex } from '../search/useSearchIndex.ts';
 import { DeckActions } from './DeckActions.tsx';
 import { ExportButton } from '../importExport/ExportDialog.tsx';
 import { DeckTrail, StudyDeckButton } from './DeckNavigation.tsx';
@@ -67,22 +69,16 @@ export function DeckPage() {
     [db, deckId],
   );
 
+  // The index is only watched and built while there is something to filter by.
+  const index = useSearchIndex(debounced.trim() !== '');
   useEffect(() => {
     const q = debounced.trim();
     if (!q) {
       setMatches(null);
       return;
     }
-    let cancelled = false;
-    void getSearchIndex(db).then((index) => {
-      if (cancelled) return;
-      const hits = searchIndex(index, q, { deckId, limit: 10_000 });
-      setMatches(new Set(hits.flatMap((h) => (h.cardId ? [h.cardId] : []))));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [db, debounced, deckId, cards]);
+    if (index) setMatches(matchingCardIds(index, q, deckId));
+  }, [index, debounced, deckId]);
 
   const filtered = useMemo(
     () => (cards && matches ? cards.filter((c) => matches.has(c.id)) : cards),
@@ -130,6 +126,8 @@ export function DeckPage() {
 
   const shown = filtered?.slice(0, visible) ?? [];
   const hiddenCount = (filtered?.length ?? 0) - shown.length;
+  // The deck holding this one (for a Gizmo deck's own cards, the deck they belong to): the wider place to search.
+  const parent = deck.folderId ? folders?.get(deck.folderId)?.folder : undefined;
 
   return (
     <div>
@@ -186,6 +184,25 @@ export function DeckPage() {
           }}
         />
       </div>
+
+      {debounced.trim() !== '' && (
+        <p className="mb-3 flex flex-wrap items-center gap-x-4 text-sm">
+          {parent && (
+            <Link
+              className="inline-flex items-center underline pointer-coarse:min-h-11"
+              to={searchPath(debounced, folderKey(parent.id))}
+            >
+              {t('deck.searchWithin', { deck: parent.name })}
+            </Link>
+          )}
+          <Link
+            className="inline-flex items-center underline pointer-coarse:min-h-11"
+            to={searchPath(debounced)}
+          >
+            {t('deck.searchEverywhere')}
+          </Link>
+        </p>
+      )}
 
       {cards.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">

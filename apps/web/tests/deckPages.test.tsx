@@ -214,8 +214,37 @@ describe('<DeckPage>', () => {
     });
     await waitFor(() => expect(screen.getAllByTestId('card-row')).toHaveLength(1));
     expect(screen.getByTestId('card-row').textContent).toMatch(/nucleus/);
+    // An unfiled deck has no wider place of its own, but every deck can be searched.
+    expect(screen.getByRole('link', { name: 'Search all decks' }).getAttribute('href')).toBe(
+      '/search?q=nucleus',
+    );
+    expect(screen.queryByRole('link', { name: /^Search all of/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('Search in this deck'), { target: { value: 'zzzz' } });
     await screen.findByText(/No cards match/);
+  });
+
+  it('offers to widen a filter to the deck this one is in', async () => {
+    const db = freshDb();
+    const folder = await createFolder(db, { name: 'Science' });
+    const deck = await createDeck(db, { title: 'Bio', folderId: folder.id });
+    await createCard(db, deck.id, { type: 'qa', content: { question: { md: 'Powerhouse?' } } });
+    renderWithApp(
+      <Routes>
+        <Route path="/decks/:deckId" element={<DeckPage />} />
+      </Routes>,
+      { db, route: `/decks/${deck.id}` },
+    );
+    await screen.findByRole('heading', { name: 'Bio' });
+    expect(screen.queryByRole('link', { name: 'Search all decks' })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Search in this deck'), {
+      target: { value: 'powerhouse' },
+    });
+    const wider = await screen.findByRole('link', { name: 'Search all of “Science”' });
+    expect(wider.getAttribute('href')).toBe(`/search?q=powerhouse&in=folder%3A${folder.id}`);
+    expect(screen.getByRole('link', { name: 'Search all decks' }).getAttribute('href')).toBe(
+      '/search?q=powerhouse',
+    );
   });
 
   it('stars, moves and deletes cards', async () => {
@@ -387,5 +416,38 @@ describe('<FolderPage>', () => {
       }),
     );
     await screen.findByText('The decks list');
+  });
+
+  it('searches the deck and everything beneath it, and brings the page back when cleared', async () => {
+    page(await setup(), 'root');
+    await screen.findByRole('heading', { name: 'Subdecks (3)' });
+    const box = screen.getByLabelText('Search in this deck and its subdecks');
+
+    fireEvent.change(box, { target: { value: 'topic' } });
+    await screen.findByText('Decks (2)');
+    expect(screen.queryByRole('heading', { name: /^Subdecks/ })).toBeNull();
+    for (const result of screen.getAllByTestId('search-result')) {
+      expect(result.textContent).toContain('in Chemistry › Module 2');
+    }
+
+    // The deck itself is where the search happens, not something it finds.
+    fireEvent.change(box, { target: { value: 'chemistry' } });
+    await screen.findByText('No results for “chemistry” in Chemistry.');
+
+    fireEvent.change(box, { target: { value: '' } });
+    await screen.findByRole('heading', { name: 'Subdecks (3)' });
+  });
+
+  it("searches a deck's own cards too", async () => {
+    page(await setup(), 'm2');
+    await screen.findByRole('heading', { name: 'Subdecks (2)' });
+    fireEvent.change(screen.getByLabelText('Search in this deck and its subdecks'), {
+      target: { value: 'own' },
+    });
+    const result = await screen.findByTestId('search-result');
+    expect(within(result).getByRole('link', { name: /Own/ }).getAttribute('href')).toMatch(
+      /^\/decks\/m2-own\?card=/,
+    );
+    expect(screen.queryByRole('heading', { name: /^Subdecks/ })).toBeNull();
   });
 });

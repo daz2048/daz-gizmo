@@ -3,7 +3,9 @@
   "label": "Buscar tarjetas y mazos",
   "placeholder": "Buscar tarjetas y mazos",
   "hint": "Escribe para buscar en todas las tarjetas y mazos.",
+  "hintIn": "Escribe para buscar en {{deck}}.",
   "noResults": "Sin resultados para “{{query}}”.",
+  "noResultsIn": "Sin resultados para “{{query}}” en {{deck}}.",
   "resultCount_one": "{{count}} resultado",
   "resultCount_many": "{{count}} de resultados",
   "resultCount_other": "{{count}} resultados",
@@ -11,6 +13,18 @@
     "deck": "Mazo",
     "card": "Tarjeta"
   },
-  "inDeck": "en {{deck}}",
-  "inUnknownDeck": "en un mazo"
+  "section": {
+    "decks": "Mazos ({{n}})",
+    "cards": "Tarjetas ({{n}})"
+  },
+  "showMore": "Mostrar más (restantes: {{remaining}})",
+  "badge": {
+    "archived": "Archivado",
+    "image": "Imagen"
+  },
+  "inPath": "en {{path}}",
+  "scope": {
+    "in": "Buscando en {{deck}}",
+    "everywhere": "Buscar en todo"
+  }
 }

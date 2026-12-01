@@ -10,7 +10,7 @@ This folder replaces the old single `07-backlog.md`; every item kept its ID and 
   their complete plan, decisions and evidence; they are never deleted.
 - **The item file owns the facts:** its header line holds status, priority, size, dependencies and related items. This index mirrors them for
   scanning and is the only place that holds **rank** (pickup order). When they disagree, the item file wins and the index is stale.
-- **IDs are permanent.** `B1`–`B25` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B26**.
+- **IDs are permanent.** `B1`–`B26` are never reused or renumbered; file names are `B<nn>-<slug>.md`. The next free ID is **B27**.
 - **Moving an item:** when work starts landing, `git mv` the file to the right folder, update its `Status:` line, update its row here, and fix
   inbound links (`grep -rn "B12-" backlog README.md`). An item with several slices moves to `partially-done/` with its first merged slice and to
   `done/` with its last; its progress log records each slice.
@@ -66,12 +66,13 @@ Items arrive here with their first merged slice (B12 and B13 are also sliced but
 
 ### Done
 
-| ID                                              | Item                                                  | Priority | Size | Delivered                   |
-| ----------------------------------------------- | ----------------------------------------------------- | -------- | ---- | --------------------------- |
-| [B1](done/B01-editors-for-native-card-types.md) | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30           |
-| [B5](done/B05-data-integrity-gaps.md)           | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30 |
-| [B20](done/B20-choosable-mascots.md)            | Choosable home-page mascots, built-in and uploaded    | P3       | M    | awaiting PR, 2026-11-30     |
-| [B21](done/B21-interface-languages.md)          | Interface languages: en, fr, pl, es, de, uk           | P2       | L    | awaiting PR, 2026-11-30     |
+| ID                                                  | Item                                                  | Priority | Size | Delivered                   |
+| --------------------------------------------------- | ----------------------------------------------------- | -------- | ---- | --------------------------- |
+| [B1](done/B01-editors-for-native-card-types.md)     | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30           |
+| [B5](done/B05-data-integrity-gaps.md)               | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30 |
+| [B20](done/B20-choosable-mascots.md)                | Choosable home-page mascots, built-in and uploaded    | P3       | M    | awaiting PR, 2026-11-30     |
+| [B21](done/B21-interface-languages.md)              | Interface languages: en, fr, pl, es, de, uk           | P2       | L    | awaiting PR, 2026-11-30     |
+| [B26](done/B26-search-across-decks-and-subdecks.md) | Search across decks and subdecks                      | P2       | L    | PR #29, 2026-11-30          |
 
 Also built, without a backlog item: native true/false, multi-select, order and match study questions; `ExportBundle` v4 (study settings in
 backups; deleted decks and cards stay deleted and keep their review history); remote images blocked; the in-session question-style switch

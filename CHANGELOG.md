@@ -3,6 +3,20 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.29.0 — Search finds subdecks and works from anywhere
+
+_2026-11-30 · PR #29_
+
+- Search now finds decks with subdecks, and subdecks, by name and description, not only cards. Results are grouped (decks first, then cards)
+  and each says where it lives, for example "in Polish › Culture".
+- Emoji, accents and capital letters no longer get in the way: "wladze" finds "władze", and a deck called "🥟 Dumplings" is found by "dumplings".
+- Open a deck with subdecks and search inside it and everything beneath it. From a deck's own filter, "Search all of …" and "Search all decks"
+  carry your words to a wider search.
+- A search box in the top bar (a magnifier button on a phone), and the keys `/` and Ctrl/Cmd+K to jump to the search box on screen.
+- Archived decks are found too, marked Archived. An image no longer makes its card match the image's hidden id, and results follow changes made
+  in another tab.
+- Search text is available in all six interface languages.
+
 ## 0.28.0 — Social planned: opt-in design, parked
 
 _2026-11-30 · PR #28_
