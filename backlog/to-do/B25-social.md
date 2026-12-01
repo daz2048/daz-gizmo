@@ -37,7 +37,7 @@ signs up, on Supabase, with magic-link sign-in (plus optional GitHub) and everyt
    `guard:allow-social`, the `no-service-role` guard, the dist host allowlist and CSP, a unit test for each.
 1. **Backend-free sharing.** Progress/streak card as a PNG (canvas, Web Share API or download); "Share deck as file" and import a friend's file through
    the existing ImportFlow. Needs no account.
-2. **Accounts and profile.** Settings → Social opt-in screen; magic link (PKCE; redirects under `/daz-gizmo/`, `localhost` and the 404 fallback) and
+2. **Accounts and profile.** Settings → Social opt-in screen; magic link (PKCE; redirects under `/studyfox/`, `localhost` and the 404 fallback) and
    GitHub; handle, name, mascot; age and terms confirmation; sign out; in-app delete account and export my data; captcha and custom SMTP.
 3. **Friends.** Exact-handle or friend-code search; request, accept, decline, block, mute, report. The friends chip replaces `classmates`.
 4. **Stats, feed, leaderboard and leagues.** Opt-in daily aggregates from `reviewLogs`; friends leaderboard; activity feed (streak milestones, shared
@@ -99,7 +99,7 @@ sequenceDiagram
   U->>App: Enter e-mail (captcha solved)
   App->>Auth: signInWithOtp (PKCE)
   Auth-->>U: Magic link e-mail
-  U->>Auth: Open link (redirect under /daz-gizmo/)
+  U->>Auth: Open link (redirect under /studyfox/)
   Auth-->>App: Session in localStorage
   App->>Auth: Create profile (handle, mascot, discoverable = false)
   Note over App,Auth: Sharing stays off until the user turns on each item

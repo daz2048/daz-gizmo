@@ -10,7 +10,7 @@ import { ThemeProvider } from './features/theme/ThemeContext.tsx';
 import { WeatherProvider } from './features/weather/WeatherContext.tsx';
 import { AppRoutes } from './routes.tsx';
 
-/** The address the app is served under: "/" normally, "/daz-gizmo/" on GitHub Pages. */
+/** The address the app is served under: "/" normally, "/studyfox/" on GitHub Pages. */
 const routerBasename = () => import.meta.env.BASE_URL.replace(/\/+$/, '') || undefined;
 
 export function App() {
