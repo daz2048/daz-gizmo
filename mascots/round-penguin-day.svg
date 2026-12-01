@@ -1,0 +1,393 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Animated Penguin mascot">
+  <defs>
+    <style>
+      .peng-life-mascot {
+        --plumage-dark: #28364A;
+        --plumage-light: #3D516E;
+        --belly-cream: #FFFDF8;
+        --belly-shade: #E6EDF5;
+        --beak-orange: #FF9F2E;
+        --beak-shade: #E07A16;
+        --outline: #1B2432;
+        --eye-dark: #151B26;
+        --eye-shine: #FFFFFF;
+        --cheek-blush: #FF8C82;
+        --snack-gold: #F5B841;
+        --cat-slate: #5C6B73;
+        --bird-sky: #4EA8DE;
+        --sparkle-gold: #FFD166;
+        overflow: visible;
+      }
+
+      .peng-stroke {
+        stroke: var(--outline);
+        stroke-width: 5.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .peng-stroke-thin {
+        stroke: var(--outline);
+        stroke-width: 3.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* 84-second full day cycle: ~3.5s active window + ~3s calm rest delay */
+      #peng-body-root {
+        transform-box: fill-box;
+        transform-origin: 50% 88%;
+        animation: peng-routine-body 84s ease-in-out infinite;
+      }
+
+      #peng-head {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+        animation: peng-routine-head 84s ease-in-out infinite;
+      }
+
+      #peng-flipper-l {
+        transform-box: fill-box;
+        transform-origin: 85% 18%;
+        animation: peng-routine-flipper-l 84s ease-in-out infinite;
+      }
+
+      #peng-flipper-r {
+        transform-box: fill-box;
+        transform-origin: 15% 18%;
+        animation: peng-routine-flipper-r 84s ease-in-out infinite;
+      }
+
+      #peng-eyes-open {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: peng-routine-eyes-open 84s infinite;
+      }
+
+      #peng-eyes-closed {
+        opacity: 0;
+        animation: peng-routine-eyes-closed 84s infinite;
+      }
+
+      #peng-eyes-happy {
+        opacity: 0;
+        animation: peng-routine-eyes-happy 84s infinite;
+      }
+
+      /* Contextual props (hidden during rest delays) */
+      #peng-prop-snack,
+      #peng-prop-sleep-zzz,
+      #peng-prop-friend-heart,
+      #peng-prop-tv-glow,
+      #peng-prop-play-ball,
+      #peng-prop-cat-buddy,
+      #peng-prop-bird-buddy,
+      #peng-prop-sparkle {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+      }
+
+      #peng-prop-snack { animation: peng-show-snack 84s ease-in-out infinite; }
+      #peng-prop-sleep-zzz { animation: peng-show-zzz 84s ease-in-out infinite; }
+      #peng-prop-friend-heart { animation: peng-show-friend 84s ease-in-out infinite; }
+      #peng-prop-tv-glow { animation: peng-show-tv 84s ease-in-out infinite; }
+      #peng-prop-play-ball { animation: peng-show-ball 84s ease-in-out infinite; }
+      #peng-prop-cat-buddy { animation: peng-show-cat 84s ease-in-out infinite; }
+      #peng-prop-bird-buddy { animation: peng-show-bird 84s ease-in-out infinite; }
+      #peng-prop-sparkle { animation: peng-show-sparkle 84s ease-in-out infinite; }
+
+      /* BODY TIMELINE (84s total; ~7% per slot with rest gaps) */
+      @keyframes peng-routine-body {
+        /* 0-6%: Ready */
+        0%, 6% { transform: translateY(0) scale(1); }
+        /* 7-13%: Break (slight lean back + breathe) */
+        8%, 11% { transform: translateY(2px) scaleX(1.03) scaleY(0.98); }
+        /* 14-20%: Food (calm settle) */
+        15%, 19% { transform: translateY(1px) scale(1); }
+        /* 21-27%: Relax (gentle waddle sway) */
+        22% { transform: translateY(2px) rotate(-2deg); }
+        25% { transform: translateY(2px) rotate(2deg); }
+        /* 28-35%: Sleep (settled low &amp; still) */
+        29%, 34% { transform: translateY(5px) scaleX(1.04) scaleY(0.95); }
+        /* 36-42%: Wave */
+        37%, 41% { transform: translateY(-2px) scaleY(1.02); }
+        /* 43-50%: Sport (energetic hops + flipper flaps) */
+        44% { transform: translateY(4px) scaleX(1.06) scaleY(0.92); }
+        45.5% { transform: translateY(-22px) scaleX(0.96) scaleY(1.05); }
+        47% { transform: translateY(3px) scaleX(1.05) scaleY(0.93); }
+        48.5% { transform: translateY(-18px) scaleX(0.97) scaleY(1.04); }
+        /* 51-57%: Meet friend (happy bounce) */
+        52.5% { transform: translateY(-10px); }
+        54% { transform: translateY(1px); }
+        55.5% { transform: translateY(-8px); }
+        /* 58-64%: Watch TV (cozy lean) */
+        59%, 63% { transform: translateY(3px) scaleX(1.02) scaleY(0.98); }
+        /* 65-71%: Play with dog (playful wiggle) */
+        66.5% { transform: translateY(-7px) rotate(-2.5deg); }
+        68% { transform: translateY(2px) rotate(2.5deg); }
+        69.5% { transform: translateY(-7px) rotate(-2deg); }
+        /* 72-78%: Stroke cat (calm steady posture) */
+        73%, 77% { transform: translateY(1px); }
+        /* 79-85%: Watch birds (perked upright) */
+        80%, 84% { transform: translateY(-3px) scaleY(1.02); }
+        /* 86-92%: Celebrate streak (big celebratory hop) */
+        87.5% { transform: translateY(-24px) scaleX(0.95) scaleY(1.06); }
+        89% { transform: translateY(2px) scaleX(1.04) scaleY(0.95); }
+        90.5% { transform: translateY(-14px) scaleX(0.97) scaleY(1.03); }
+        /* 93-100%: Stretch &amp; reset + rest pause */
+        94%, 96% { transform: translateY(-4px) scaleY(1.04) scaleX(0.98); }
+        98%, 100% { transform: translateY(0) scale(1); }
+      }
+
+      /* HEAD TIMELINE */
+      @keyframes peng-routine-head {
+        0%, 6% { transform: rotate(0deg) translateY(0); }
+        /* Break: tilt back */
+        8%, 11% { transform: rotate(-4deg) translateY(-1px); }
+        /* Food: gentle beak nod */
+        15.5% { transform: rotate(3deg) translateY(2px); }
+        16.8% { transform: rotate(-2deg) translateY(0); }
+        18.1% { transform: rotate(3deg) translateY(2px); }
+        19.4% { transform: rotate(0deg) translateY(0); }
+        /* Relax: soft tilt */
+        22%, 25% { transform: rotate(4deg) translateY(2px); }
+        /* Sleep: drooped head */
+        29%, 34% { transform: rotate(6deg) translateY(5px); }
+        /* Wave: friendly tilt */
+        37%, 41% { transform: rotate(-4deg); }
+        /* Watch TV: focused forward */
+        59%, 63% { transform: rotate(1.5deg) translateY(1px); }
+        /* Play with dog: curious head tilt */
+        66.5%, 69.5% { transform: rotate(-11deg); }
+        /* Stroke cat: gentle downward look */
+        73%, 77% { transform: rotate(6deg) translateY(3px); }
+        /* Watch birds: looking up */
+        80%, 84% { transform: rotate(-9deg) translateY(-3px); }
+        95%, 100% { transform: rotate(0deg) translateY(0); }
+      }
+
+      /* FLIPPERS (Wave, Sport, Stroke Cat, Stretch) */
+      @keyframes peng-routine-flipper-l {
+        0%, 100% { transform: rotate(0deg); }
+        /* Gentle idle waddle */
+        12% { transform: rotate(8deg); }
+        14% { transform: rotate(-4deg); }
+        /* Wave (37-41%) */
+        37.5% { transform: rotate(115deg); }
+        38.5% { transform: rotate(75deg); }
+        39.5% { transform: rotate(115deg); }
+        40.5% { transform: rotate(78deg); }
+        /* Sport flap (44-49%) */
+        45.5% { transform: rotate(55deg); }
+        48.5% { transform: rotate(48deg); }
+        /* Meet friend / play (52-56%, 66-70%) */
+        52.5%, 55.5%, 66.5%, 69.5% { transform: rotate(28deg); }
+        /* Stroke cat (73-77%) */
+        73.5% { transform: rotate(18deg); }
+        75% { transform: rotate(32deg); }
+        76.5% { transform: rotate(18deg); }
+        /* Stretch (94-96%) */
+        94.5%, 96% { transform: rotate(42deg); }
+      }
+
+      @keyframes peng-routine-flipper-r {
+        0%, 100% { transform: rotate(0deg); }
+        /* Gentle idle waddle */
+        74% { transform: rotate(-8deg); }
+        76% { transform: rotate(4deg); }
+        /* Sport flap (44-49%) */
+        45.5% { transform: rotate(-55deg); }
+        48.5% { transform: rotate(-48deg); }
+        /* Meet friend / play (52-56%, 66-70%) */
+        52.5%, 55.5%, 66.5%, 69.5% { transform: rotate(-28deg); }
+        /* Stretch (94-96%) */
+        94.5%, 96% { transform: rotate(-42deg); }
+      }
+
+      /* EYES (Open vs Closed during Sleep/Relax vs Happy during Meet/Celebrate) */
+      @keyframes peng-routine-eyes-open {
+        0%, 2.5%, 4%, 21%, 26%, 35.5%, 51.5%, 56%, 86.5%, 91%, 100% {
+          opacity: 1;
+          transform: scaleY(1);
+        }
+        /* Periodic natural blinks */
+        3.2% { opacity: 0; transform: scaleY(0.1); }
+        /* Relax &amp; Sleep closed */
+        21.5%, 25.5%, 28.5%, 35% { opacity: 0; }
+        /* Happy squinted eyes during Meet Friend &amp; Celebrate */
+        52%, 55.5%, 87%, 90.5% { opacity: 0; }
+      }
+
+      @keyframes peng-routine-eyes-closed {
+        0%, 21%, 26%, 28%, 35.5%, 100% { opacity: 0; }
+        21.5%, 25.5%, 28.5%, 35% { opacity: 1; }
+      }
+
+      @keyframes peng-routine-eyes-happy {
+        0%, 51.5%, 56%, 86.5%, 91%, 100% { opacity: 0; }
+        52%, 55.5%, 87%, 90.5% { opacity: 1; }
+      }
+
+      /* PROP VISIBILITY &amp; MOTION */
+      @keyframes peng-show-snack {
+        0%, 14.5%, 20%, 100% { opacity: 0; transform: scale(0.8); }
+        15.5%, 19% { opacity: 1; transform: scale(1) translateY(-2px); }
+      }
+
+      @keyframes peng-show-zzz {
+        0%, 28.5%, 35%, 100% { opacity: 0; transform: translateY(4px); }
+        30%, 33.5% { opacity: 1; transform: translateY(-6px); }
+      }
+
+      @keyframes peng-show-friend {
+        0%, 51.5%, 56%, 100% { opacity: 0; transform: scale(0.7); }
+        52.5%, 55% { opacity: 1; transform: scale(1); }
+      }
+
+      @keyframes peng-show-tv {
+        0%, 58.5%, 64%, 100% { opacity: 0; }
+        59.5%, 63% { opacity: 0.35; }
+      }
+
+      @keyframes peng-show-ball {
+        0%, 65.5%, 71%, 100% { opacity: 0; transform: translateY(0); }
+        66.5% { opacity: 1; transform: translate(-18px, -14px); }
+        68% { opacity: 1; transform: translate(-24px, 4px); }
+        69.5% { opacity: 1; transform: translate(-16px, -10px); }
+      }
+
+      @keyframes peng-show-cat {
+        0%, 72.5%, 78%, 100% { opacity: 0; transform: translateY(6px); }
+        73.5%, 77% { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes peng-show-bird {
+        0%, 79.5%, 85%, 100% { opacity: 0; transform: translate(0, 0); }
+        80.5% { opacity: 1; transform: translate(6px, -8px); }
+        82.5% { opacity: 1; transform: translate(12px, -4px); }
+        84% { opacity: 1; transform: translate(8px, -10px); }
+      }
+
+      @keyframes peng-show-sparkle {
+        0%, 86.5%, 91%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+        87.5%, 90% { opacity: 1; transform: scale(1.1) rotate(25deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .peng-life-mascot * {
+          animation: none !important;
+          transition: none !important;
+        }
+        #peng-eyes-open { opacity: 1 !important; }
+        #peng-eyes-closed,
+        #peng-eyes-happy,
+        #peng-prop-snack,
+        #peng-prop-sleep-zzz,
+        #peng-prop-friend-heart,
+        #peng-prop-tv-glow,
+        #peng-prop-play-ball,
+        #peng-prop-cat-buddy,
+        #peng-prop-bird-buddy,
+        #peng-prop-sparkle {
+          opacity: 0 !important;
+        }
+      }
+    </style>
+  </defs>
+
+  <g class="peng-life-mascot">
+    
+    <rect id="peng-prop-tv-glow" x="32" y="36" width="192" height="180" rx="24" fill="#7BDFF2" />
+
+    
+    <g id="peng-body-root">
+      
+      <path class="peng-stroke" fill="var(--beak-orange)" d="M 90 192 C 82 192, 78 202, 88 204 L 114 204 C 120 204, 120 194, 112 192 Z" />
+      <path class="peng-stroke" fill="var(--beak-orange)" d="M 144 192 C 136 194, 136 204, 142 204 L 168 204 C 178 202, 174 192, 166 192 Z" />
+
+      
+      <path id="peng-flipper-l" class="peng-stroke" fill="var(--plumage-dark)" d="M 80 116 C 58 128, 52 154, 62 164 C 70 170, 82 154, 86 136 Z" />
+      <path id="peng-flipper-r" class="peng-stroke" fill="var(--plumage-dark)" d="M 176 116 C 198 128, 204 154, 194 164 C 186 170, 174 154, 170 136 Z" />
+
+      
+      <path class="peng-stroke" fill="var(--plumage-dark)" d="M 128 54 C 92 54, 74 86, 74 134 C 74 176, 94 196, 128 196 C 162 196, 182 176, 182 134 C 182 86, 164 54, 128 54 Z" />
+
+      
+      <path fill="var(--plumage-light)" opacity="0.45" d="M 104 64 C 118 58, 138 58, 152 64 C 140 65, 116 65, 104 64 Z" />
+
+      
+      <path fill="var(--belly-cream)" d="M 128 84 C 118 76, 94 78, 92 98 C 90 110, 96 116, 92 126 C 86 142, 92 184, 128 186 C 164 184, 170 142, 164 126 C 160 116, 166 110, 164 98 C 162 78, 138 76, 128 84 Z" />
+      <path fill="var(--belly-shade)" opacity="0.55" d="M 94 164 C 104 180, 152 180, 162 164 C 154 182, 102 182, 94 164 Z" />
+
+      
+      <g id="peng-head">
+        
+        <path class="peng-stroke-thin" fill="var(--plumage-dark)" d="M 124 55 C 122 45, 130 43, 132 51 C 135 46, 141 48, 137 56" />
+
+        
+        <ellipse cx="97" cy="112" rx="6.5" ry="4" fill="var(--cheek-blush)" opacity="0.55" />
+        <ellipse cx="159" cy="112" rx="6.5" ry="4" fill="var(--cheek-blush)" opacity="0.55" />
+
+        
+        <g id="peng-eyes-open">
+          <ellipse cx="107" cy="99" rx="7.5" ry="8.5" fill="var(--eye-dark)" />
+          <circle cx="104.8" cy="96" r="3" fill="var(--eye-shine)" />
+          <ellipse cx="149" cy="99" rx="7.5" ry="8.5" fill="var(--eye-dark)" />
+          <circle cx="146.8" cy="96" r="3" fill="var(--eye-shine)" />
+        </g>
+
+        
+        <g id="peng-eyes-closed">
+          <path fill="none" stroke="var(--outline)" stroke-width="4" stroke-linecap="round" d="M 100 99 Q 107 104 114 99" />
+          <path fill="none" stroke="var(--outline)" stroke-width="4" stroke-linecap="round" d="M 142 99 Q 149 104 156 99" />
+        </g>
+
+        
+        <g id="peng-eyes-happy">
+          <path fill="none" stroke="var(--outline)" stroke-width="4.2" stroke-linecap="round" d="M 100 100 Q 107 92 114 100" />
+          <path fill="none" stroke="var(--outline)" stroke-width="4.2" stroke-linecap="round" d="M 142 100 Q 149 92 156 100" />
+        </g>
+
+        
+        <path class="peng-stroke-thin" fill="var(--beak-orange)" d="M 117 109 C 117 104, 139 104, 139 109 C 139 116, 133 121, 128 121 C 123 121, 117 116, 117 109 Z" />
+        <path fill="none" stroke="var(--beak-shade)" stroke-width="2.5" stroke-linecap="round" d="M 120 112 Q 128 115 136 112" />
+      </g>
+
+      
+      
+      <circle id="peng-prop-snack" class="peng-stroke-thin" cx="128" cy="156" r="10" fill="var(--snack-gold)" />
+
+      
+      <g id="peng-prop-sleep-zzz" fill="none" stroke="var(--outline)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 176 74 H 188 L 176 86 H 188" />
+        <path d="M 192 54 H 201 L 192 63 H 201" />
+      </g>
+
+      
+      <path id="peng-prop-friend-heart" class="peng-stroke-thin" fill="#FF6B8B" d="M 52 72 C 52 65, 62 65, 64 71 C 66 65, 76 65, 76 72 C 76 79, 64 85, 64 85 C 64 85, 52 79, 52 72 Z" />
+
+      
+      <circle id="peng-prop-play-ball" class="peng-stroke-thin" cx="62" cy="186" r="11" fill="#FF7B54" />
+
+      
+      <g id="peng-prop-cat-buddy">
+        <circle class="peng-stroke-thin" cx="198" cy="184" r="14" fill="var(--cat-slate)" />
+        <polygon class="peng-stroke-thin" points="187,174 185,162 195,170" fill="var(--cat-slate)" />
+        <polygon class="peng-stroke-thin" points="209,174 211,162 201,170" fill="var(--cat-slate)" />
+        <circle cx="194" cy="183" r="2.2" fill="#FFF" />
+        <circle cx="202" cy="183" r="2.2" fill="#FFF" />
+      </g>
+
+      
+      <g id="peng-prop-bird-buddy">
+        <ellipse class="peng-stroke-thin" cx="206" cy="54" rx="11" ry="8.5" fill="var(--bird-sky)" />
+        <polygon class="peng-stroke-thin" points="195,54 188,56 195,58" fill="var(--snack-gold)" />
+        <circle cx="203" cy="52" r="2" fill="var(--outline)" />
+      </g>
+
+      
+      <path id="peng-prop-sparkle" class="peng-stroke-thin" fill="var(--sparkle-gold)" d="M 128 24 L 132 36 L 144 40 L 132 44 L 128 56 L 124 44 L 112 40 L 124 36 Z" />
+    </g>
+  </g>
+</svg>

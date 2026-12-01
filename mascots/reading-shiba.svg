@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="256" height="256" role="img" aria-label="Animated Shiba Inu mascot" class="shiba-mascot is-reading">
+  <title>Animated Shiba Inu mascot</title>
+  <style>
+    /* Standalone SVG: embedded CSS only. No fonts, images, scripts or external files. */
+    .shiba-mascot { display: block; }
+    #head-group, #body-group, #tail-group, #ear-left, #ear-right,
+    #eye-left, #eye-right, #arm-right-wave, #mascot {
+      transform-box: fill-box;
+    }
+    #eye-left, #eye-right { transform-origin: center; animation: shiba-blink 4.8s ease-in-out infinite; }
+    #ear-left { transform-origin: 50% 90%; animation: shiba-ear-left 6s ease-in-out infinite; }
+    #ear-right { transform-origin: 50% 90%; animation: shiba-ear-right 7.3s ease-in-out infinite; }
+    #body-group { transform-origin: 50% 100%; animation: shiba-breathe 3.2s ease-in-out infinite; }
+    #head-group { transform-origin: 50% 100%; animation: shiba-head-bob 3.2s ease-in-out infinite; }
+    #tail-group { transform-origin: 18% 88%; animation: shiba-tail-wag 1.9s ease-in-out infinite; }
+    #book-group { opacity: 0; transition: opacity 0.45s ease, transform 0.45s ease; transform: translateY(6px); }
+    .shiba-mascot.is-reading #book-group { opacity: 1; transform: translateY(0); }
+    .shiba-mascot.is-reading #head-group { animation: shiba-head-read 3s ease-in-out infinite; }
+    .shiba-mascot.is-waving #arm-right-wave { animation: shiba-wave 2.4s ease-in-out 1; }
+    .shiba-mascot.is-hopping #mascot { animation: shiba-hop 2.4s ease-in-out 1; }
+
+    @keyframes shiba-blink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      94%, 96% { transform: scaleY(0.08); }
+    }
+    @keyframes shiba-breathe {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-2.5px) scale(1.012, 1.008); }
+    }
+    @keyframes shiba-head-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1.5px); }
+    }
+    @keyframes shiba-head-read {
+      0%, 100% { transform: rotate(3deg) translateY(2px); }
+      50% { transform: rotate(4deg) translateY(2.5px); }
+    }
+    @keyframes shiba-ear-left {
+      0%, 86%, 100% { transform: rotate(0deg); }
+      89% { transform: rotate(-7deg); }
+      92% { transform: rotate(3deg); }
+      95% { transform: rotate(0deg); }
+    }
+    @keyframes shiba-ear-right {
+      0%, 88%, 100% { transform: rotate(0deg); }
+      91% { transform: rotate(6deg); }
+      94% { transform: rotate(-2deg); }
+      97% { transform: rotate(0deg); }
+    }
+    @keyframes shiba-tail-wag {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes shiba-wave {
+      0% { transform: rotate(0deg); }
+      15% { transform: rotate(-135deg); }
+      30% { transform: rotate(-115deg); }
+      45% { transform: rotate(-140deg); }
+      60% { transform: rotate(-118deg); }
+      75% { transform: rotate(-135deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes shiba-hop {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      18% { transform: translateY(-18px) scale(0.98, 1.03); }
+      32% { transform: translateY(0) scale(1.04, 0.96); }
+      45% { transform: translateY(-9px) scale(0.99, 1.02); }
+      58% { transform: translateY(0) scale(1.02, 0.98); }
+      70% { transform: translateY(0) scale(1, 1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #eye-left, #eye-right, #ear-left, #ear-right, #body-group,
+      #head-group, #tail-group, #arm-right-wave, #mascot {
+        animation: none !important;
+      }
+      #book-group { opacity: 0; transition: none; }
+      .shiba-mascot.is-reading #book-group { opacity: 1; }
+    }
+  </style>
+
+  <!-- Full-body mascot, centred in a 320 x 320 transparent canvas. -->
+  <g id="mascot">
+    <!-- Curled tail, behind the body. Base is at about (206, 238). -->
+    <g id="tail-group" aria-hidden="true">
+      <path d="M 206 238 C 238 230, 250 198, 234 174 C 224 160, 204 162, 200 176" fill="none" stroke="#4A2E1E" stroke-width="27" stroke-linecap="round"/>
+      <path d="M 206 238 C 238 230, 250 198, 234 174 C 224 160, 204 162, 200 176" fill="none" stroke="#E8823A" stroke-width="20" stroke-linecap="round"/>
+      <path d="M 205 166 C 202 170, 201 173, 200 176" fill="none" stroke="#FFF6E8" stroke-width="20" stroke-linecap="round"/>
+    </g>
+
+    <!-- Body -->
+    <g id="body-group">
+      <path id="body" d="M 105 250 C 105 205, 130 185, 160 185 C 190 185, 215 205, 215 250 C 215 268, 190 275, 160 275 C 130 275, 105 268, 105 250 Z" fill="#E8823A" stroke="#4A2E1E" stroke-width="5" stroke-linejoin="round"/>
+      <path id="belly" d="M 128 250 C 128 222, 142 205, 160 205 C 178 205, 192 222, 192 250 C 192 266, 178 272, 160 272 C 142 272, 128 266, 128 250 Z" fill="#FFF6E8"/>
+      <path id="body-shading" d="M 192 210 C 202 222, 206 240, 202 254 C 198 244, 194 226, 188 214 Z" fill="#C85A2E" opacity="0.28"/>
+      <path id="chest-tuft" d="M 150 196 Q 160 188, 170 196 Q 160 201, 150 196 Z" fill="#FDEBCB"/>
+      <!-- Left arm, resting -->
+      <g id="arm-left">
+        <path d="M 112 205 C 98 215, 94 238, 104 250 C 110 256, 120 252, 122 242 C 124 228, 122 214, 112 205 Z" fill="#E8823A" stroke="#4A2E1E" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <!-- Right arm, used for the wave. Shoulder is at about (208, 205). -->
+      <g id="arm-right-wave">
+        <path d="M 208 205 C 222 215, 226 238, 216 250 C 210 256, 200 252, 198 242 C 196 228, 198 214, 208 205 Z" fill="#E8823A" stroke="#4A2E1E" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse id="paw-right" cx="207" cy="248" rx="9" ry="7" fill="#FFF6E8" stroke="#4A2E1E" stroke-width="3"/>
+      </g>
+      <!-- Front paws -->
+      <ellipse id="paw-left" cx="138" cy="268" rx="16" ry="10" fill="#FFF6E8" stroke="#4A2E1E" stroke-width="4"/>
+      <ellipse id="paw-right-front" cx="182" cy="268" rx="16" ry="10" fill="#FFF6E8" stroke="#4A2E1E" stroke-width="4"/>
+    </g>
+
+    <!-- Head -->
+    <g id="head-group">
+      <!-- Ears, behind the head -->
+      <g id="ear-left">
+        <path d="M 98 88 L 112 38 L 142 72 Z" fill="#E8823A" stroke="#4A2E1E" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M 107 78 L 113 52 L 130 68 Z" fill="#F2B880"/>
+      </g>
+      <g id="ear-right">
+        <path d="M 222 88 L 208 38 L 178 72 Z" fill="#E8823A" stroke="#4A2E1E" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M 213 78 L 207 52 L 190 68 Z" fill="#F2B880"/>
+      </g>
+      <!-- Head shape -->
+      <path id="head" d="M 90 130 C 90 85, 125 65, 160 65 C 195 65, 230 85, 230 130 C 230 165, 200 185, 160 185 C 120 185, 90 165, 90 130 Z" fill="#E8823A" stroke="#4A2E1E" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Forehead tuft -->
+      <path id="forehead-tuft" d="M 152 68 Q 160 58, 168 68 Q 160 74, 152 68 Z" fill="#FDEBCB"/>
+      <!-- Cream muzzle -->
+      <path id="muzzle" d="M 118 128 C 118 165, 138 182, 160 182 C 182 182, 202 165, 202 128 C 185 140, 175 142, 160 142 C 145 142, 135 140, 118 128 Z" fill="#FFF6E8"/>
+      <!-- Eyebrows, slightly upward -->
+      <path id="brow-left" d="M 122 105 Q 132 99, 142 105" fill="none" stroke="#FDEBCB" stroke-width="5" stroke-linecap="round"/>
+      <path id="brow-right" d="M 178 105 Q 188 99, 198 105" fill="none" stroke="#FDEBCB" stroke-width="5" stroke-linecap="round"/>
+      <!-- Eyes, slightly upward -->
+      <g id="eye-left">
+        <ellipse cx="132" cy="122" rx="9" ry="11" fill="#2B1B12"/>
+        <circle cx="135" cy="118" r="3" fill="#FFFFFF"/>
+      </g>
+      <g id="eye-right">
+        <ellipse cx="188" cy="122" rx="9" ry="11" fill="#2B1B12"/>
+        <circle cx="191" cy="118" r="3" fill="#FFFFFF"/>
+      </g>
+      <!-- Blush -->
+      <ellipse id="blush-left" cx="118" cy="145" rx="10" ry="6" fill="#F2A488" opacity="0.55"/>
+      <ellipse id="blush-right" cx="202" cy="145" rx="10" ry="6" fill="#F2A488" opacity="0.55"/>
+      <!-- Nose and mouth -->
+      <path id="nose" d="M 150 144 Q 160 140, 170 144 Q 168 154, 160 156 Q 152 154, 150 144 Z" fill="#3A241A"/>
+      <path id="mouth" d="M 160 156 Q 160 164, 152 164 Q 146 164, 144 158 M 160 156 Q 160 164, 168 164 Q 174 164, 176 158" fill="none" stroke="#4A2E1E" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Book, shown only with class="is-reading" on the svg element -->
+    <g id="book-group" aria-hidden="true">
+      <path id="book-cover" d="M 120 228 L 160 218 L 200 228 L 200 258 L 160 248 L 120 258 Z" fill="#2F7D6B" stroke="#4A2E1E" stroke-width="4" stroke-linejoin="round"/>
+      <path id="book-page-left" d="M 124 232 L 160 222 L 160 246 L 124 256 Z" fill="#FFF6E8"/>
+      <path id="book-page-right" d="M 196 232 L 160 222 L 160 246 L 196 256 Z" fill="#FDEBCB"/>
+      <path id="book-lines-left" d="M 130 238 L 154 232 M 130 244 L 154 238" stroke="#D9B48A" stroke-width="2" stroke-linecap="round"/>
+      <path id="book-lines-right" d="M 166 232 L 190 238 M 166 238 L 190 244" stroke="#D9B48A" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

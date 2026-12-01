@@ -48,6 +48,7 @@ test('gems start at the Gizmo balance, buy power-ups and looks, and can be hidde
 
 test('the developer phrase adds gems, which unlock a locked mascot', async ({ page }) => {
   await page.goto('/settings');
+  await page.getByRole('button', { name: /^Show all \d+ mascots$/ }).click();
   const locked = page.getByRole('link', { name: 'Rocket bunny: locked, unlock for 400 gems' });
   await expect(locked).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Rocket bunny' })).toHaveCount(0);
@@ -55,6 +56,8 @@ test('the developer phrase adds gems, which unlock a locked mascot', async ({ pa
   await expect(page).toHaveURL(/\/gems#looks-heading$/);
 
   const dev = page.getByTestId('dev-gems');
+  // The phrase is only heard once the page has rendered, so wait for it before typing.
+  await expect(page.getByTestId('gem-balance')).toBeVisible();
   await expect(dev).toBeHidden();
   await page.keyboard.type('studyfoxdev');
   await dev.getByRole('button', { name: /^Add 1,?000 gems$/ }).click();
@@ -68,6 +71,7 @@ test('the developer phrase adds gems, which unlock a locked mascot', async ({ pa
   await expect(page.getByTestId('look-mascot-rocket-bunny')).toContainText('Owned');
 
   await page.goto('/settings');
+  await page.getByRole('button', { name: /^Show all \d+ mascots$/ }).click();
   await page.getByRole('radio', { name: 'Rocket bunny' }).click({ force: true });
   await expect(page.getByRole('radio', { name: 'Rocket bunny' })).toBeChecked();
   await page.goto('/');

@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Animated Baby Penguin mascot wearing a winter beanie">
+  <defs>
+    <style>
+      .peng-v2 {
+        --plumage-slate: #4B607F;
+        --plumage-deep: #374863;
+        --belly-snow: #FFFFFF;
+        --belly-tint: #E4EEF8;
+        --beak-gold: #FFB03A;
+        --beanie-coral: #E86A58;
+        --beanie-rib: #C94F3E;
+        --pom-cream: #FFF3DC;
+        --outline: #222B3A;
+        --eye-dark: #181E29;
+        --eye-shine: #FFFFFF;
+        --cheek-blush: #FF948A;
+        --book-cover: #3B6E8C;
+        --book-page: #FFFDF9;
+        overflow: visible;
+      }
+
+      .pv2-stroke {
+        stroke: var(--outline);
+        stroke-width: 5.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .pv2-stroke-thin {
+        stroke: var(--outline);
+        stroke-width: 3.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      #pv2-body {
+        transform-box: fill-box;
+        transform-origin: 50% 88%;
+        animation: pv2-bob 7.5s ease-in-out infinite;
+      }
+
+      #pv2-pom {
+        transform-box: fill-box;
+        transform-origin: 50% 90%;
+        animation: pv2-pom-bounce 7.5s ease-in-out infinite;
+      }
+
+      #pv2-flipper-l {
+        transform-box: fill-box;
+        transform-origin: 85% 20%;
+        animation: pv2-flip-l 7.5s ease-in-out infinite;
+      }
+
+      #pv2-flipper-r {
+        transform-box: fill-box;
+        transform-origin: 15% 20%;
+        animation: pv2-flip-r 7.5s ease-in-out infinite;
+      }
+
+      #pv2-eyes-open {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: pv2-blink 7.5s infinite;
+      }
+
+      #pv2-eyes-closed {
+        opacity: 0;
+        animation: pv2-blink-lids 7.5s infinite;
+      }
+
+      #pv2-book {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+      }
+
+      @keyframes pv2-bob {
+        0%, 100% { transform: translateY(0) scaleY(1); }
+        22% { transform: translateY(-2.5px) scaleY(1.018); }
+        46% { transform: translateY(0) scaleY(1); }
+        70% { transform: translateY(-2px) scaleY(1.012); }
+      }
+
+      @keyframes pv2-pom-bounce {
+        0%, 100% { transform: rotate(0deg) translateY(0); }
+        24% { transform: rotate(6deg) translateY(-2px); }
+        50% { transform: rotate(-5deg) translateY(0); }
+      }
+
+      @keyframes pv2-flip-l {
+        0%, 100% { transform: rotate(0deg); }
+        20% { transform: rotate(12deg); }
+        38% { transform: rotate(-4deg); }
+      }
+
+      @keyframes pv2-flip-r {
+        0%, 100% { transform: rotate(0deg); }
+        55% { transform: rotate(-12deg); }
+        72% { transform: rotate(4deg); }
+      }
+
+      @keyframes pv2-blink {
+        0%, 12%, 15.5%, 64%, 67.5%, 100% { opacity: 1; transform: scaleY(1); }
+        13.5%, 65.5% { opacity: 0; transform: scaleY(0.1); }
+      }
+
+      @keyframes pv2-blink-lids {
+        0%, 12%, 15.5%, 64%, 67.5%, 100% { opacity: 0; }
+        13.5%, 65.5% { opacity: 1; }
+      }
+
+      /* Actions */
+      .peng-v2[data-action="wave"] #pv2-flipper-l {
+        animation: pv2-wave 2.4s ease-in-out 1 forwards;
+      }
+      @keyframes pv2-wave {
+        0%, 100% { transform: rotate(0deg); }
+        18% { transform: rotate(118deg); }
+        34% { transform: rotate(78deg); }
+        50% { transform: rotate(118deg); }
+        66% { transform: rotate(78deg); }
+      }
+
+      .peng-v2[data-action="hop"] #pv2-body {
+        animation: pv2-hop 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1 forwards;
+      }
+      @keyframes pv2-hop {
+        0%, 100% { transform: translateY(0) scaleY(1); }
+        14% { transform: translateY(4px) scaleX(1.06) scaleY(0.92); }
+        34% { transform: translateY(-21px) scaleX(0.96) scaleY(1.05); }
+        54% { transform: translateY(2px) scaleX(1.03) scaleY(0.96); }
+        70% { transform: translateY(-12px) scaleX(0.98) scaleY(1.02); }
+      }
+
+      .peng-v2[data-action="reading"] #pv2-book {
+        opacity: 1;
+        animation: pv2-book 2.8s ease-in-out 1 forwards;
+      }
+      @keyframes pv2-book {
+        0%, 100% { opacity: 0; transform: translateY(10px); }
+        18%, 82% { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .peng-v2 * { animation: none !important; transition: none !important; }
+        #pv2-eyes-closed, #pv2-book { opacity: 0 !important; }
+        #pv2-eyes-open { opacity: 1 !important; }
+      }
+    </style>
+  </defs>
+
+  <g class="peng-v2">
+    <g id="pv2-body">
+      
+      <path class="pv2-stroke" fill="var(--beak-gold)" d="M 92 194 C 84 194, 80 204, 90 206 L 114 206 C 120 206, 120 196, 112 194 Z" />
+      <path class="pv2-stroke" fill="var(--beak-gold)" d="M 144 194 C 136 196, 136 206, 142 206 L 166 206 C 176 204, 172 194, 164 194 Z" />
+
+      
+      <path id="pv2-flipper-l" class="pv2-stroke" fill="var(--plumage-slate)" d="M 78 122 C 56 134, 52 158, 62 168 C 70 174, 82 158, 86 140 Z" />
+      <path id="pv2-flipper-r" class="pv2-stroke" fill="var(--plumage-slate)" d="M 178 122 C 200 134, 204 158, 194 168 C 186 174, 174 158, 170 140 Z" />
+
+      
+      <path class="pv2-stroke" fill="var(--plumage-slate)" d="M 128 64 C 90 64, 72 94, 72 138 C 72 178, 92 198, 128 198 C 164 198, 184 178, 184 138 C 184 94, 166 64, 128 64 Z" />
+
+      
+      <path fill="var(--belly-snow)" d="M 128 92 C 110 92, 92 104, 92 124 C 92 132, 95 138, 92 146 C 88 160, 96 188, 128 188 C 160 188, 168 160, 164 146 C 161 138, 164 132, 164 124 C 164 104, 146 92, 128 92 Z" />
+      <path fill="var(--belly-tint)" opacity="0.65" d="M 96 168 C 106 183, 150 183, 160 168 C 152 185, 104 185, 96 168 Z" />
+
+      
+      <g id="pv2-beanie">
+        <circle id="pv2-pom" class="pv2-stroke-thin" cx="128" cy="36" r="11" fill="var(--pom-cream)" />
+        <path class="pv2-stroke" fill="var(--beanie-coral)" d="M 88 78 C 90 52, 108 42, 128 42 C 148 42, 166 52, 168 78 Z" />
+        <rect class="pv2-stroke-thin" x="84" y="72" width="88" height="16" rx="8" fill="var(--beanie-coral)" />
+        <path fill="none" stroke="var(--beanie-rib)" stroke-width="3" stroke-linecap="round" d="M 102 74 L 102 86 M 119 74 L 119 86 M 137 74 L 137 86 M 154 74 L 154 86" />
+      </g>
+
+      
+      <ellipse cx="96" cy="118" rx="7" ry="4.5" fill="var(--cheek-blush)" opacity="0.55" />
+      <ellipse cx="160" cy="118" rx="7" ry="4.5" fill="var(--cheek-blush)" opacity="0.55" />
+
+      
+      <g id="pv2-eyes-open">
+        <ellipse cx="106" cy="106" rx="7.8" ry="8.8" fill="var(--eye-dark)" />
+        <circle cx="103.5" cy="103" r="3.2" fill="var(--eye-shine)" />
+        <ellipse cx="150" cy="106" rx="7.8" ry="8.8" fill="var(--eye-dark)" />
+        <circle cx="147.5" cy="103" r="3.2" fill="var(--eye-shine)" />
+      </g>
+
+      <g id="pv2-eyes-closed">
+        <path fill="none" stroke="var(--outline)" stroke-width="4" stroke-linecap="round" d="M 99 106 Q 106 111 113 106" />
+        <path fill="none" stroke="var(--outline)" stroke-width="4" stroke-linecap="round" d="M 143 106 Q 150 111 157 106" />
+      </g>
+
+      
+      <path class="pv2-stroke-thin" fill="var(--beak-gold)" d="M 118 115 C 118 110, 138 110, 138 115 C 138 121, 133 125, 128 125 C 123 125, 118 121, 118 115 Z" />
+
+      
+      <g id="pv2-book">
+        <path class="pv2-stroke-thin" fill="var(--book-cover)" d="M 94 168 L 162 168 L 166 192 L 90 192 Z" />
+        <path class="pv2-stroke-thin" fill="var(--book-page)" d="M 98 166 L 128 168 L 128 188 L 96 186 Z" />
+        <path class="pv2-stroke-thin" fill="var(--book-page)" d="M 158 166 L 128 168 L 128 188 L 160 186 Z" />
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,331 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Animated Shiba Inu mascot">
+  <defs>
+    <style>
+      .js-mascot {
+        --fur-primary: #F28C38;
+        --fur-shade: #D96B22;
+        --fur-highlight: #FFA95E;
+        --fur-cream: #FFF3DC;
+        --fur-cream-shade: #EED8B4;
+        --outline: #2C1E16;
+        --eye-dark: #1E1510;
+        --eye-shine: #FFFFFF;
+        --cheek-blush: #FF8A7A;
+        --book-cover: #3B6E8C;
+        --book-page: #FFFDF9;
+        overflow: visible;
+      }
+
+      .js-outline {
+        stroke: var(--outline);
+        stroke-width: 5.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .js-outline-thin {
+        stroke: var(--outline);
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Base idle animations (8s cycle with natural rest pause) */
+      #shiba-body-group {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+        animation: js-breathe 8s ease-in-out infinite;
+      }
+
+      #shiba-head-group {
+        transform-box: fill-box;
+        transform-origin: 50% 82%;
+        animation: js-head-idle 8s ease-in-out infinite;
+      }
+
+      #shiba-ear-left {
+        transform-box: fill-box;
+        transform-origin: 75% 92%;
+        animation: js-ear-left-twitch 8s ease-in-out infinite;
+      }
+
+      #shiba-ear-right {
+        transform-box: fill-box;
+        transform-origin: 25% 92%;
+        animation: js-ear-right-twitch 8s ease-in-out infinite;
+      }
+
+      #shiba-eyes-open {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: js-blink 8s infinite;
+      }
+
+      #shiba-eyelids-closed {
+        opacity: 0;
+        animation: js-blink-lids 8s infinite;
+      }
+
+      #shiba-tail-group {
+        transform-box: fill-box;
+        transform-origin: 18% 82%;
+        animation: js-tail-wag 8s ease-in-out infinite;
+      }
+
+      #shiba-paw-left-action,
+      #shiba-book-prop {
+        opacity: 0;
+      }
+
+      #shiba-paw-left-action {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+      }
+
+      #shiba-book-prop {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+      }
+
+      @keyframes js-breathe {
+        0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); }
+        18% { transform: translateY(-2.5px) scaleY(1.02) scaleX(0.99); }
+        36% { transform: translateY(0px) scaleY(1) scaleX(1); }
+        55% { transform: translateY(-2px) scaleY(1.015) scaleX(0.992); }
+        72% { transform: translateY(0px) scaleY(1) scaleX(1); }
+      }
+
+      @keyframes js-head-idle {
+        0%, 100% { transform: rotate(0deg) translateY(0px); }
+        18% { transform: rotate(0deg) translateY(-1.5px); }
+        28% { transform: rotate(-2.5deg) translateY(-1px); }
+        42% { transform: rotate(2deg) translateY(-1.5px); }
+        56% { transform: rotate(0deg) translateY(-1px); }
+        72% { transform: rotate(0deg) translateY(0px); }
+      }
+
+      @keyframes js-ear-left-twitch {
+        0%, 21%, 27%, 100% { transform: rotate(0deg); }
+        23% { transform: rotate(-9deg); }
+        25% { transform: rotate(3deg); }
+      }
+
+      @keyframes js-ear-right-twitch {
+        0%, 58%, 64%, 100% { transform: rotate(0deg); }
+        60% { transform: rotate(9deg); }
+        62% { transform: rotate(-3deg); }
+      }
+
+      @keyframes js-blink {
+        0%, 11%, 14.5%, 67%, 70.5%, 100% { transform: scaleY(1); opacity: 1; }
+        12.5%, 68.5% { transform: scaleY(0.08); opacity: 0; }
+      }
+
+      @keyframes js-blink-lids {
+        0%, 11%, 14.5%, 67%, 70.5%, 100% { opacity: 0; }
+        12.5%, 68.5% { opacity: 1; }
+      }
+
+      @keyframes js-tail-wag {
+        0%, 100% { transform: rotate(0deg); }
+        10% { transform: rotate(-10deg); }
+        16% { transform: rotate(11deg); }
+        22% { transform: rotate(-9deg); }
+        28% { transform: rotate(8deg); }
+        34% { transform: rotate(0deg); }
+        60% { transform: rotate(7deg); }
+        66% { transform: rotate(-8deg); }
+        72% { transform: rotate(5deg); }
+        78% { transform: rotate(0deg); }
+      }
+
+      /* Optional 2-3s action states */
+      .js-mascot[data-action="wave"] #shiba-paw-left-idle {
+        opacity: 0;
+      }
+      .js-mascot[data-action="wave"] #shiba-paw-left-action {
+        opacity: 1;
+        animation: js-wave-paw 2.4s ease-in-out 1 forwards;
+      }
+      .js-mascot[data-action="wave"] #shiba-head-group {
+        animation: js-wave-tilt 2.4s ease-in-out 1 forwards;
+      }
+
+      @keyframes js-wave-paw {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        18% { transform: translate(-6px, -38px) rotate(-25deg); }
+        34% { transform: translate(-6px, -38px) rotate(18deg); }
+        50% { transform: translate(-6px, -38px) rotate(-22deg); }
+        66% { transform: translate(-6px, -38px) rotate(16deg); }
+        82% { transform: translate(-4px, -24px) rotate(-8deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+      }
+
+      @keyframes js-wave-tilt {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-5deg); }
+        65% { transform: rotate(-4deg); }
+      }
+
+      .js-mascot[data-action="hop"] #shiba-body-group {
+        animation: js-celebratory-hop 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1 forwards;
+      }
+      .js-mascot[data-action="hop"] #shiba-tail-group {
+        animation: js-excited-tail 2.4s ease-in-out 1 forwards;
+      }
+
+      @keyframes js-celebratory-hop {
+        0%, 100% { transform: translateY(0px) scaleX(1) scaleY(1); }
+        12% { transform: translateY(4px) scaleX(1.06) scaleY(0.92); }
+        32% { transform: translateY(-22px) scaleX(0.96) scaleY(1.05); }
+        52% { transform: translateY(2px) scaleX(1.04) scaleY(0.95); }
+        68% { transform: translateY(-13px) scaleX(0.98) scaleY(1.03); }
+        84% { transform: translateY(0px) scaleX(1) scaleY(1); }
+      }
+
+      @keyframes js-excited-tail {
+        0%, 100% { transform: rotate(0deg); }
+        20% { transform: rotate(16deg); }
+        40% { transform: rotate(-16deg); }
+        60% { transform: rotate(15deg); }
+        80% { transform: rotate(-12deg); }
+      }
+
+      .js-mascot[data-action="reading"] #shiba-head-group {
+        animation: js-read-head 2.8s ease-in-out 1 forwards;
+      }
+      .js-mascot[data-action="reading"] #shiba-book-prop {
+        opacity: 1;
+        animation: js-read-book 2.8s ease-in-out 1 forwards;
+      }
+
+      @keyframes js-read-head {
+        0%, 100% { transform: rotate(0deg) translateY(0px); }
+        20%, 80% { transform: rotate(4deg) translateY(5px); }
+      }
+
+      @keyframes js-read-book {
+        0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+        18%, 82% { opacity: 1; transform: translateY(0px) scale(1); }
+        100% { opacity: 0; transform: translateY(10px) scale(0.94); }
+      }
+
+      /* Respect reduced motion preferences */
+      @media (prefers-reduced-motion: reduce) {
+        .js-mascot *,
+        .js-mascot *::before,
+        .js-mascot *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        #shiba-eyelids-closed,
+        #shiba-paw-left-action,
+        #shiba-book-prop {
+          opacity: 0 !important;
+        }
+        #shiba-eyes-open,
+        #shiba-paw-left-idle {
+          opacity: 1 !important;
+        }
+      }
+    </style>
+  </defs>
+
+  <g id="shiba-mascot-root" class="js-mascot">
+    
+    <g id="shiba-tail-group">
+      <path id="shiba-tail-base" class="js-outline" fill="var(--fur-primary)" d="M 168 176 C 194 176, 212 158, 210 136 C 208 116, 188 106, 174 118 C 164 126, 168 142, 180 142 C 188 142, 192 135, 188 129" />
+      <path id="shiba-tail-tip" class="js-outline-thin" fill="var(--fur-cream)" d="M 192 117 C 202 118, 210 126, 210 136 C 209 144, 202 148, 196 145 C 199 138, 198 125, 192 117 Z" />
+    </g>
+
+    
+    <g id="shiba-body-group">
+      
+      <g id="shiba-paws-group">
+        <path id="shiba-paw-right" class="js-outline" fill="var(--fur-cream)" d="M 136 184 C 136 174, 158 174, 160 186 C 161 195, 152 200, 144 200 C 137 200, 135 192, 136 184 Z" />
+        <path id="shiba-paw-left-idle" class="js-outline" fill="var(--fur-cream)" d="M 94 184 C 94 174, 116 174, 118 186 C 119 195, 110 200, 102 200 C 95 200, 93 192, 94 184 Z" />
+        
+        <g id="shiba-paw-left-action">
+          <path class="js-outline" fill="var(--fur-cream)" d="M 94 182 C 92 172, 112 168, 116 179 C 119 188, 111 195, 103 195 C 96 195, 95 189, 94 182 Z" />
+          <path fill="none" stroke="var(--outline)" stroke-width="3" stroke-linecap="round" d="M 101 176 L 101 182 M 108 175 L 108 181" />
+        </g>
+      </g>
+
+      
+      <path id="shiba-torso" class="js-outline" fill="var(--fur-primary)" d="M 86 144 C 82 164, 88 186, 126 188 C 164 188, 174 166, 170 144 C 166 126, 92 126, 86 144 Z" />
+
+      
+      <path id="shiba-torso-shade" fill="var(--fur-shade)" opacity="0.38" d="M 148 134 C 162 138, 170 152, 166 172 C 162 182, 150 185, 140 185 C 152 176, 156 154, 148 134 Z" />
+
+      
+      <path id="shiba-chest-fur" class="js-outline-thin" fill="var(--fur-cream)" d="M 102 134 C 110 154, 118 168, 128 174 C 138 168, 146 154, 154 134 C 142 139, 114 139, 102 134 Z" />
+
+      
+      <path id="shiba-hip-curl" fill="none" stroke="var(--fur-highlight)" stroke-width="4" stroke-linecap="round" d="M 152 156 C 160 156, 162 164, 155 167" />
+
+      
+      <g id="shiba-head-group">
+        
+        <g id="shiba-ear-left">
+          <path class="js-outline" fill="var(--fur-primary)" d="M 78 96 L 70 46 C 69 42, 74 40, 77 43 L 108 74 Z" />
+          <path fill="var(--fur-cream)" d="M 81 86 L 76 55 L 99 75 Z" />
+        </g>
+
+        
+        <g id="shiba-ear-right">
+          <path class="js-outline" fill="var(--fur-primary)" d="M 178 96 L 186 46 C 187 42, 182 40, 179 43 L 148 74 Z" />
+          <path fill="var(--fur-cream)" d="M 175 86 L 180 55 L 157 75 Z" />
+        </g>
+
+        
+        <path id="shiba-head-shape" class="js-outline" fill="var(--fur-primary)" d="M 128 62 C 94 62, 70 82, 68 106 C 61 110, 60 118, 67 121 C 64 127, 68 134, 76 134 C 84 146, 104 152, 128 152 C 152 152, 172 146, 180 134 C 188 134, 192 127, 189 121 C 196 118, 195 110, 188 106 C 186 82, 162 62, 128 62 Z" />
+
+        
+        <path id="shiba-crown-highlight" fill="var(--fur-highlight)" opacity="0.45" d="M 102 74 C 116 67, 140 67, 154 74 C 142 73, 114 73, 102 74 Z" />
+
+        
+        <ellipse id="shiba-blush-left" cx="88" cy="119" rx="7" ry="4.5" fill="var(--cheek-blush)" opacity="0.45" />
+        <ellipse id="shiba-blush-right" cx="168" cy="119" rx="7" ry="4.5" fill="var(--cheek-blush)" opacity="0.45" />
+
+        
+        <path id="shiba-muzzle" class="js-outline-thin" fill="var(--fur-cream)" d="M 128 112 C 115 112, 104 116, 96 123 C 88 130, 96 144, 112 146 C 118 147, 124 145, 128 142 C 132 145, 138 147, 144 146 C 160 144, 168 130, 160 123 C 152 116, 141 112, 128 112 Z" />
+
+        
+        <g id="shiba-eyes-open">
+          
+          <g transform="rotate(-7 104 102)">
+            <ellipse cx="104" cy="102" rx="8.5" ry="9.5" fill="var(--eye-dark)" />
+            <circle cx="101.5" cy="99" r="3.4" fill="var(--eye-shine)" />
+            <circle cx="107" cy="104.5" r="1.5" fill="var(--eye-shine)" />
+          </g>
+          
+          <g transform="rotate(7 152 102)">
+            <ellipse cx="152" cy="102" rx="8.5" ry="9.5" fill="var(--eye-dark)" />
+            <circle cx="149.5" cy="99" r="3.4" fill="var(--eye-shine)" />
+            <circle cx="155" cy="104.5" r="1.5" fill="var(--eye-shine)" />
+          </g>
+        </g>
+
+        
+        <g id="shiba-eyelids-closed">
+          <path fill="none" stroke="var(--outline)" stroke-width="4.2" stroke-linecap="round" d="M 96 102 Q 104 107 112 101" />
+          <path fill="none" stroke="var(--outline)" stroke-width="4.2" stroke-linecap="round" d="M 144 101 Q 152 107 160 102" />
+        </g>
+
+        
+        <g id="shiba-nose-mouth">
+          <ellipse cx="128" cy="122" rx="6.5" ry="4.5" fill="var(--outline)" />
+          <ellipse cx="126.2" cy="120.6" rx="2" ry="1.2" fill="var(--eye-shine)" opacity="0.7" />
+          <path fill="none" stroke="var(--outline)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M 128 126.5 L 128 130 M 119 131 Q 123.5 135.5 128 130 Q 132.5 135.5 137 131" />
+        </g>
+      </g>
+
+      
+      <g id="shiba-book-prop">
+        <path class="js-outline-thin" fill="var(--book-cover)" d="M 94 172 L 162 172 L 166 196 L 90 196 Z" />
+        <path class="js-outline-thin" fill="var(--book-page)" d="M 98 170 L 128 172 L 128 192 L 96 190 Z" />
+        <path class="js-outline-thin" fill="var(--book-page)" d="M 158 170 L 128 172 L 128 192 L 160 190 Z" />
+      </g>
+    </g>
+  </g>
+</svg>

@@ -59,8 +59,10 @@ const mascot = (page: Page) => page.getByTestId('mascot');
 
 test('a chosen built-in mascot shows on the home page and survives a reload', async ({ page }) => {
   await page.goto('/');
-  await expect(mascot(page)).toHaveAttribute('data-mascot', 'builtin:studyfox');
+  await expect(mascot(page)).toHaveAttribute('data-mascot', 'builtin:studyfox-day');
   await page.goto('/settings');
+  await page.getByRole('button', { name: /^Show all \d+ mascots$/ }).click();
+  await expect(page.getByRole('group', { name: 'Busy day' })).toBeVisible();
   await page.getByRole('radio', { name: 'Owl' }).click({ force: true });
   await expect(page.getByRole('radio', { name: 'Owl' })).toBeChecked();
   await page.goto('/');
@@ -117,4 +119,14 @@ test('an uploaded mascot is used, an oversize animation is refused, and a backup
   await page.goto('/');
   await expect(mascot(page)).toHaveAttribute('data-mascot', /^upload:[a-f0-9]{64}$/);
   await expect(mascot(page).locator('img')).toHaveAttribute('src', /^blob:/);
+});
+
+test('the busy-day default is drawn wide and still fits a phone @mobile', async ({ page }) => {
+  await page.goto('/');
+  await expect(mascot(page)).toHaveAttribute('data-mascot', 'builtin:studyfox-day');
+  await expect(mascot(page).locator('img')).toHaveJSProperty('complete', true);
+  const box = await mascot(page).boundingBox();
+  const width = page.viewportSize()?.width ?? 0;
+  expect(box?.width).toBeGreaterThan(box?.height ?? Infinity);
+  expect((box?.x ?? 0) + (box?.width ?? Infinity)).toBeLessThanOrEqual(width);
 });

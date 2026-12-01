@@ -85,5 +85,8 @@ user confirms the preview; it does not contact Gizmo at runtime.
 Home-page mascots: built-in ones are the image files in the repo-root `mascots/` folder, found at build time with
 `import.meta.glob` (a static site cannot list a folder at runtime) and emitted as hashed files, never inlined as `data:` URLs, so the
 CSP still allows them. Uploaded mascots are checked by their bytes (PNG/APNG, GIF, WebP, JPEG, SVG), uploaded SVGs are sanitised with
-DOMPurify, and every mascot renders through `<img>` from `'self'` or a `blob:` URL, which never runs scripts.
+DOMPurify, and every mascot renders through `<img>` from `'self'` or a `blob:` URL, which never runs scripts. `<img>` also keeps each SVG's
+styles to itself, which matters because several built-ins share class names. `mascots.json` gives each one a category (busy day, everyday,
+seasonal) for the Settings picker, which shows eight tiles until "Show all" opens the sections, and a `wide` flag for 3:2 scenes, drawn 1.5×
+as wide. Picker previews show a still first frame; only the chosen or hovered tile animates.
 No secrets are stored in the app; the Gizmo browser profile used by the exporter is gitignored and must be deleted after use.

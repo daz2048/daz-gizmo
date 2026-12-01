@@ -14,6 +14,17 @@
   },
   "mascots": {
     "legend": "Mascotte",
+    "showAll_one": "Afficher la {{count}} mascotte",
+    "showAll_many": "Afficher les {{count}} de mascottes",
+    "showAll_other": "Afficher les {{count}} mascottes",
+    "showFewer": "Afficher moins de mascottes",
+    "categories": {
+      "busyDay": "Journée chargée",
+      "everyday": "Au quotidien",
+      "seasonal": "De saison",
+      "uploads": "Vos mascottes importées"
+    },
+    "busyDayIntro": "Ces mascottes jouent toute une journée : lecture, cartes mémoire, thé, sport, amis et coucher.",
     "locked_one": "{{name}} : verrouillée, à débloquer pour {{count}} gemme",
     "locked_many": "{{name}} : verrouillée, à débloquer pour {{count}} de gemmes",
     "locked_other": "{{name}} : verrouillée, à débloquer pour {{count}} gemmes",

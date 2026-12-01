@@ -82,7 +82,12 @@
     "buy_one": "Acheter {{name}} pour {{count}} gemme",
     "buy_many": "Acheter {{name}} pour {{count}} de gemmes",
     "buy_other": "Acheter {{name}} pour {{count}} gemmes",
-    "mascot": "Mascotte"
+    "mascot": "Mascotte",
+    "groups": {
+      "palettes": "Palettes",
+      "mascots": "Mascottes",
+      "busyDay": "Mascottes « journée chargée »"
+    }
   },
   "earn": {
     "title": "Comment gagner des gemmes",

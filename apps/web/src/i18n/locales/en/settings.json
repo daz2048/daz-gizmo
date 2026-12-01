@@ -15,6 +15,16 @@
   },
   "mascots": {
     "legend": "Mascot",
+    "showAll_one": "Show all {{count}} mascot",
+    "showAll_other": "Show all {{count}} mascots",
+    "showFewer": "Show fewer mascots",
+    "categories": {
+      "busyDay": "Busy day",
+      "everyday": "Everyday",
+      "seasonal": "Seasonal",
+      "uploads": "Your uploads"
+    },
+    "busyDayIntro": "These mascots act out a whole day: reading, flashcards, tea, sport, friends and bedtime.",
     "locked_one": "{{name}}: locked, unlock for {{count}} gem",
     "locked_other": "{{name}}: locked, unlock for {{count}} gems",
     "rename": "Rename",

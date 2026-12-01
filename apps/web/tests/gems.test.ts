@@ -192,11 +192,13 @@ describe('gem wallet', () => {
 });
 
 describe('gem-locked mascots', () => {
-  it('lock only the listed mascots, never Studyfox or an upload', () => {
+  it('lock only the listed mascots, never the default, Studyfox classic or an upload', () => {
     const none = new Set<string>();
     expect(isMascotLocked('builtin:rocket-bunny', none)).toBe(true);
     expect(isMascotLocked('builtin:halloween-ghost', none)).toBe(true);
+    expect(isMascotLocked('builtin:penguin-day', none)).toBe(true);
     expect(isMascotLocked('builtin:owl', none)).toBe(false);
+    expect(isMascotLocked('builtin:studyfox-day', none)).toBe(false);
     expect(isMascotLocked('builtin:studyfox', none)).toBe(false);
     expect(isMascotLocked('upload:abc', none)).toBe(false);
     expect(isMascotLocked('builtin:rocket-bunny', new Set(['mascot:rocket-bunny']))).toBe(false);

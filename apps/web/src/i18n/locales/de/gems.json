@@ -71,7 +71,12 @@
     "owned": "Gehört dir: wähle sie in den Einstellungen",
     "buy_one": "{{name}} für {{count}} Edelstein kaufen",
     "buy_other": "{{name}} für {{count}} Edelsteine kaufen",
-    "mascot": "Maskottchen"
+    "mascot": "Maskottchen",
+    "groups": {
+      "palettes": "Farbpaletten",
+      "mascots": "Maskottchen",
+      "busyDay": "Maskottchen für einen vollen Tag"
+    }
   },
   "earn": {
     "title": "So verdienst du Edelsteine",

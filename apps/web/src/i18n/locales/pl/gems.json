@@ -93,7 +93,12 @@
     "buy_few": "Kup {{name}} za {{count}} klejnoty",
     "buy_many": "Kup {{name}} za {{count}} klejnotów",
     "buy_other": "Kup {{name}} za {{count}} klejnotu",
-    "mascot": "Maskotka"
+    "mascot": "Maskotka",
+    "groups": {
+      "palettes": "Palety",
+      "mascots": "Maskotki",
+      "busyDay": "Maskotki na pracowity dzień"
+    }
   },
   "earn": {
     "title": "Jak zdobywać klejnoty",

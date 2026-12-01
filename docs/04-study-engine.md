@@ -119,8 +119,10 @@ is in `features/gems/`; prices and earning rules are in `rules.ts`, cosmetic pri
   history never pays out.
 - **Earning.** One gem for each right first try per card per local day, except flashcards and answers after a hint. Daily streak-tier
   bonuses and automatically credited daily, weekly and streak quests are derived from review history.
-- **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and looks: four palettes and six built-in mascots (Rocket bunny,
-  Sparkle cloud and Dancing cactus for 400; the Christmas penguin, Easter chick and Halloween ghost for 600). The other mascots stay free.
+- **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and looks, grouped as palettes, mascots and busy-day mascots:
+  four palettes and 13 built-in mascots (Rocket bunny, Sparkle cloud, Dancing cactus, Midnight shiba, Professor fox and Beanie penguin for
+  400; the Christmas penguin, Easter chick and Halloween ghost for 600; the busy-day Penguin, Round fox, Round penguin and Red fox for 800).
+  The other 14 mascots, including the default Studyfox's day, stay free. The list lives in `COSMETICS` (`features/gems/cosmetics.ts`).
   Purchases check balance and write the ledger in one transaction. Chest results use `crypto.getRandomValues` and are stored, including
   the result, in the ledger; a chest can also give a look you do not own yet.
 - **Locked looks already in use.** The first time mascot locks apply on a device, a locked mascot that is already chosen is granted for free

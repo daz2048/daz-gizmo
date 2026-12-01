@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button.tsx';
@@ -12,7 +12,14 @@ import type { MascotRow } from '../../db/types.ts';
 import { formatBytes } from '../../lib/format.ts';
 import { mascotCosmetic } from '../gems/cosmetics.ts';
 import { useGemsEnabled, useLedger } from '../gems/hooks.ts';
-import { BUILTIN_MASCOTS } from './builtin.ts';
+import {
+  BUILTIN_MASCOTS,
+  DEFAULT_MASCOT_ID,
+  MASCOT_CATEGORIES,
+  mascotAspect,
+  type BuiltinMascot,
+  type MascotCategory,
+} from './builtin.ts';
 import { MascotView, useMascotChoice } from './Mascot.tsx';
 import {
   addMascot,
@@ -26,6 +33,31 @@ import { MASCOT_LIMITS, prepareMascotUpload } from './upload.ts';
 
 const ACCEPT =
   'image/png,image/gif,image/webp,image/jpeg,image/svg+xml,.png,.apng,.gif,.webp,.jpg,.jpeg,.svg';
+
+/** How many tiles the picker shows before "Show all". */
+export const COMPACT_TILES = 8;
+
+const CATEGORY_KEY = {
+  'busy-day': 'mascots.categories.busyDay',
+  everyday: 'mascots.categories.everyday',
+  seasonal: 'mascots.categories.seasonal',
+} as const satisfies Record<MascotCategory, string>;
+
+/**
+ * The short list: the default, uploads, then built-ins you can pick, in catalogue order. A choice that
+ * would not fit takes the last place, so the current mascot is always visible and tiles never reorder on a click.
+ */
+export function compactChoices(
+  available: readonly string[],
+  uploads: readonly string[],
+  choice: string | undefined,
+  limit = COMPACT_TILES,
+): string[] {
+  const order = [...new Set([DEFAULT_MASCOT_ID, ...uploads, ...available])];
+  const shown = order.slice(0, limit);
+  if (choice && order.includes(choice) && !shown.includes(choice)) shown[limit - 1] = choice;
+  return shown;
+}
 
 const tileClass = (selected: boolean) =>
   `flex w-28 cursor-pointer flex-col items-center gap-1 rounded-lg border p-2 text-center text-xs font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-500 ${
@@ -49,7 +81,29 @@ export function MascotPicker() {
   const [renaming, setRenaming] = useState<MascotRow | null>(null);
   const [deleting, setDeleting] = useState<MascotRow | null>(null);
 
+  const [expanded, setExpanded] = useState(false);
+  const allId = useId();
+
   const choose = (next: string) => void setMascotChoice(db, next);
+  const isLocked = (m: BuiltinMascot) => {
+    const cosmetic = mascotCosmetic(m.id);
+    return cosmetic !== undefined && !ledger?.owned.has(cosmetic.id);
+  };
+  const builtinTile = (m: BuiltinMascot) => {
+    const cosmetic = mascotCosmetic(m.id);
+    if (cosmetic && isLocked(m)) {
+      return gemsOn ? (
+        <LockedTile key={m.id} id={m.id} name={m.name} price={cosmetic.price} />
+      ) : null;
+    }
+    return <Tile key={m.id} id={m.id} name={m.name} selected={choice === m.id} onChoose={choose} />;
+  };
+  const compact = compactChoices(
+    BUILTIN_MASCOTS.filter((m) => !isLocked(m)).map((m) => m.id),
+    uploads.map((m) => uploadChoice(m.id)),
+    choice,
+  );
+  const total = BUILTIN_MASCOTS.filter((m) => gemsOn || !isLocked(m)).length + uploads.length;
 
   const upload = async (file: File) => {
     setError(null);
@@ -87,39 +141,77 @@ export function MascotPicker() {
   return (
     <fieldset className="space-y-2">
       <legend className="mb-1 text-sm font-medium">{t('mascots.legend')}</legend>
-      <div className="flex flex-wrap gap-2" data-testid="mascot-picker">
-        {BUILTIN_MASCOTS.map((m) => {
-          const cosmetic = mascotCosmetic(m.id);
-          if (cosmetic && !ledger?.owned.has(cosmetic.id)) {
-            return gemsOn ? (
-              <LockedTile key={m.id} id={m.id} name={m.name} price={cosmetic.price} />
+      {expanded ? (
+        <div id={allId} className="space-y-4" data-testid="mascot-picker">
+          {MASCOT_CATEGORIES.map((category) => {
+            const tiles = BUILTIN_MASCOTS.filter(
+              (m) => m.category === category && (gemsOn || !isLocked(m)),
+            );
+            if (tiles.length === 0) return null;
+            return (
+              <MascotGroup
+                key={category}
+                title={t(CATEGORY_KEY[category])}
+                intro={category === 'busy-day' ? t('mascots.busyDayIntro') : undefined}
+              >
+                {tiles.map(builtinTile)}
+              </MascotGroup>
+            );
+          })}
+          {uploads.length > 0 && (
+            <MascotGroup title={t('mascots.categories.uploads')}>
+              {uploads.map((m) => (
+                <div key={m.id} className="flex flex-col items-center gap-1">
+                  <Tile
+                    id={uploadChoice(m.id)}
+                    name={m.name}
+                    selected={choice === uploadChoice(m.id)}
+                    onChoose={choose}
+                  />
+                  <div className="flex gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => setRenaming(m)}>
+                      {t('mascots.rename')}
+                      <span className="sr-only"> {m.name}</span>
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setDeleting(m)}>
+                      {t('mascots.delete')}
+                      <span className="sr-only"> {m.name}</span>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </MascotGroup>
+          )}
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2" data-testid="mascot-picker">
+          {compact.map((id) => {
+            const builtin = BUILTIN_MASCOTS.find((m) => m.id === id);
+            if (builtin) return builtinTile(builtin);
+            const upload = uploads.find((m) => uploadChoice(m.id) === id);
+            return upload ? (
+              <Tile
+                key={id}
+                id={id}
+                name={upload.name}
+                selected={choice === id}
+                onChoose={choose}
+              />
             ) : null;
-          }
-          return (
-            <Tile key={m.id} id={m.id} name={m.name} selected={choice === m.id} onChoose={choose} />
-          );
-        })}
-        {uploads.map((m) => (
-          <div key={m.id} className="flex flex-col items-center gap-1">
-            <Tile
-              id={uploadChoice(m.id)}
-              name={m.name}
-              selected={choice === uploadChoice(m.id)}
-              onChoose={choose}
-            />
-            <div className="flex gap-1">
-              <Button size="sm" variant="ghost" onClick={() => setRenaming(m)}>
-                {t('mascots.rename')}
-                <span className="sr-only"> {m.name}</span>
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setDeleting(m)}>
-                {t('mascots.delete')}
-                <span className="sr-only"> {m.name}</span>
-              </Button>
-            </div>
-          </div>
-        ))}
-      </div>
+          })}
+        </div>
+      )}
+      {total > compact.length && (
+        <Button
+          size="sm"
+          aria-expanded={expanded}
+          aria-controls={expanded ? allId : undefined}
+          onClick={() => setExpanded((open) => !open)}
+          data-testid="mascot-show-all"
+        >
+          {expanded ? t('mascots.showFewer') : t('mascots.showAll', { count: total })}
+        </Button>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => picker.current?.click()} disabled={busy}>
           {busy ? t('mascots.adding') : t('mascots.uploadOwn')}
@@ -198,8 +290,15 @@ function Tile({
   selected: boolean;
   onChoose: (id: string) => void;
 }) {
+  const [active, setActive] = useState(false);
   return (
-    <label className={tileClass(selected)}>
+    <label
+      className={tileClass(selected)}
+      onPointerEnter={() => setActive(true)}
+      onPointerLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={() => setActive(false)}
+    >
       <input
         type="radio"
         name="mascot"
@@ -208,9 +307,7 @@ function Tile({
         checked={selected}
         onChange={() => onChoose(id)}
       />
-      <span className="pointer-events-none block size-16" aria-hidden="true">
-        <MascotView choice={id} size={64} float={false} />
-      </span>
+      <Preview id={id} still={!selected && !active} />
       <span className="line-clamp-2 break-words">{name}</span>
     </label>
   );
@@ -226,15 +323,46 @@ function LockedTile({ id, name, price }: { id: string; name: string; price: numb
       aria-label={t('mascots.locked', { name, count: price })}
       data-testid={`mascot-locked-${id}`}
     >
-      <span className="pointer-events-none block size-16" aria-hidden="true">
-        <MascotView choice={id} size={64} float={false} />
-      </span>
+      <Preview id={id} still />
       <span className="line-clamp-2 break-words">{name}</span>
       <span aria-hidden="true" className="flex items-center gap-0.5">
         🔒 <GemIcon size={14} />
         {price}
       </span>
     </Link>
+  );
+}
+
+function Preview({ id, still }: { id: string; still: boolean }) {
+  return (
+    <span
+      className="pointer-events-none block h-16"
+      style={{ width: 64 * mascotAspect(id) }}
+      aria-hidden="true"
+    >
+      <MascotView choice={id} size={64} float={false} still={still} />
+    </span>
+  );
+}
+
+function MascotGroup({
+  title,
+  intro,
+  children,
+}: {
+  title: string;
+  intro?: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="space-y-2">
+      <h3 id={id} className="text-sm font-semibold">
+        {title}
+      </h3>
+      {intro && <p className="text-sm text-slate-600 dark:text-slate-400">{intro}</p>}
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
   );
 }
 

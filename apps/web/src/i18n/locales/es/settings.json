@@ -14,6 +14,17 @@
   },
   "mascots": {
     "legend": "Mascota",
+    "showAll_one": "Mostrar la {{count}} mascota",
+    "showAll_many": "Mostrar las {{count}} de mascotas",
+    "showAll_other": "Mostrar las {{count}} mascotas",
+    "showFewer": "Mostrar menos mascotas",
+    "categories": {
+      "busyDay": "Día ajetreado",
+      "everyday": "Cotidianas",
+      "seasonal": "De temporada",
+      "uploads": "Tus mascotas subidas"
+    },
+    "busyDayIntro": "Estas mascotas representan un día entero: lectura, tarjetas, té, deporte, amigos y hora de dormir.",
     "locked_one": "{{name}}: bloqueada, desbloquéala por {{count}} gema",
     "locked_many": "{{name}}: bloqueada, desbloquéala por {{count}} de gemas",
     "locked_other": "{{name}}: bloqueada, desbloquéala por {{count}} gemas",

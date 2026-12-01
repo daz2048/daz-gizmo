@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Animated Black and Tan Kuroshiba mascot">
+  <defs>
+    <style>
+      .shiba-v3 {
+        --fur-black: #2B2D38;
+        --fur-black-highlight: #434756;
+        --fur-tan: #E89448;
+        --fur-cream: #FFF2D9;
+        --outline: #181920;
+        --eye-dark: #14151B;
+        --eye-shine: #FFFFFF;
+        --cheek-blush: #FF8274;
+        --collar-red: #D94E4E;
+        --book-cover: #2A7B88;
+        --book-page: #FFFDF9;
+        overflow: visible;
+      }
+
+      .sv3-stroke {
+        stroke: var(--outline);
+        stroke-width: 5.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .sv3-stroke-thin {
+        stroke: var(--outline);
+        stroke-width: 3.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      #sv3-body {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+        animation: sv3-breathe 7.5s ease-in-out infinite;
+      }
+
+      #sv3-head {
+        transform-box: fill-box;
+        transform-origin: 50% 82%;
+        animation: sv3-head 7.5s ease-in-out infinite;
+      }
+
+      #sv3-ear-l {
+        transform-box: fill-box;
+        transform-origin: 75% 92%;
+        animation: sv3-ear-l 7.5s ease-in-out infinite;
+      }
+
+      #sv3-ear-r {
+        transform-box: fill-box;
+        transform-origin: 25% 92%;
+        animation: sv3-ear-r 7.5s ease-in-out infinite;
+      }
+
+      #sv3-eyes-open {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: sv3-blink 7.5s infinite;
+      }
+
+      #sv3-eyes-closed {
+        opacity: 0;
+        animation: sv3-blink-lids 7.5s infinite;
+      }
+
+      #sv3-tail {
+        transform-box: fill-box;
+        transform-origin: 18% 82%;
+        animation: sv3-tail 7.5s ease-in-out infinite;
+      }
+
+      #sv3-paw-wave,
+      #sv3-book {
+        opacity: 0;
+      }
+
+      #sv3-paw-wave {
+        transform-box: fill-box;
+        transform-origin: 50% 85%;
+      }
+
+      @keyframes sv3-breathe {
+        0%, 100% { transform: translateY(0) scaleY(1); }
+        20% { transform: translateY(-3px) scaleY(1.022); }
+        42% { transform: translateY(0) scaleY(1); }
+        65% { transform: translateY(-2px) scaleY(1.015); }
+      }
+
+      @keyframes sv3-head {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-3deg) translateY(-1px); }
+        50% { transform: rotate(2.5deg) translateY(-1.5px); }
+        75% { transform: rotate(0deg); }
+      }
+
+      @keyframes sv3-ear-l {
+        0%, 16%, 22%, 100% { transform: rotate(0deg); }
+        18% { transform: rotate(-11deg); }
+        20% { transform: rotate(4deg); }
+      }
+
+      @keyframes sv3-ear-r {
+        0%, 50%, 56%, 100% { transform: rotate(0deg); }
+        52% { transform: rotate(11deg); }
+        54% { transform: rotate(-4deg); }
+      }
+
+      @keyframes sv3-blink {
+        0%, 10%, 13.5%, 60%, 63.5%, 100% { opacity: 1; transform: scaleY(1); }
+        11.5%, 61.5% { opacity: 0; transform: scaleY(0.1); }
+      }
+
+      @keyframes sv3-blink-lids {
+        0%, 10%, 13.5%, 60%, 63.5%, 100% { opacity: 0; }
+        11.5%, 61.5% { opacity: 1; }
+      }
+
+      @keyframes sv3-tail {
+        0%, 100% { transform: rotate(0deg); }
+        8% { transform: rotate(-12deg); }
+        15% { transform: rotate(12deg); }
+        22% { transform: rotate(-10deg); }
+        29% { transform: rotate(9deg); }
+        36% { transform: rotate(0deg); }
+      }
+
+      /* Actions */
+      .shiba-v3[data-action="wave"] #sv3-paw-idle { opacity: 0; }
+      .shiba-v3[data-action="wave"] #sv3-paw-wave {
+        opacity: 1;
+        animation: sv3-wave 2.4s ease-in-out 1 forwards;
+      }
+      @keyframes sv3-wave {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        20% { transform: translate(-6px, -38px) rotate(-25deg); }
+        38% { transform: translate(-6px, -38px) rotate(18deg); }
+        55% { transform: translate(-6px, -38px) rotate(-20deg); }
+        72% { transform: translate(-6px, -38px) rotate(14deg); }
+      }
+
+      .shiba-v3[data-action="hop"] #sv3-body {
+        animation: sv3-hop 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1 forwards;
+      }
+      @keyframes sv3-hop {
+        0%, 100% { transform: translateY(0) scaleY(1); }
+        12% { transform: translateY(4px) scaleX(1.07) scaleY(0.91); }
+        32% { transform: translateY(-24px) scaleX(0.95) scaleY(1.06); }
+        52% { transform: translateY(2px) scaleX(1.04) scaleY(0.95); }
+        68% { transform: translateY(-14px) scaleX(0.98) scaleY(1.03); }
+      }
+
+      .shiba-v3[data-action="reading"] #sv3-book {
+        opacity: 1;
+        animation: sv3-book 2.8s ease-in-out 1 forwards;
+      }
+      @keyframes sv3-book {
+        0%, 100% { opacity: 0; transform: translateY(10px); }
+        18%, 82% { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .shiba-v3 * { animation: none !important; transition: none !important; }
+        #sv3-eyes-closed, #sv3-paw-wave, #sv3-book { opacity: 0 !important; }
+        #sv3-eyes-open, #sv3-paw-idle { opacity: 1 !important; }
+      }
+    </style>
+  </defs>
+
+  <g class="shiba-v3">
+    
+    <g id="sv3-tail">
+      <path class="sv3-stroke" fill="var(--fur-black)" d="M 168 176 C 194 176, 212 158, 210 136 C 208 116, 188 106, 174 118 C 164 126, 168 142, 180 142 C 188 142, 192 135, 188 129" />
+      <path class="sv3-stroke-thin" fill="var(--fur-cream)" d="M 192 117 C 202 118, 210 126, 210 136 C 209 144, 202 148, 196 145 C 199 138, 198 125, 192 117 Z" />
+    </g>
+
+    
+    <g id="sv3-body">
+      
+      <path id="sv3-paw-right" class="sv3-stroke" fill="var(--fur-tan)" d="M 136 184 C 136 174, 158 174, 160 186 C 161 195, 152 200, 144 200 C 137 200, 135 192, 136 184 Z" />
+      <path id="sv3-paw-idle" class="sv3-stroke" fill="var(--fur-tan)" d="M 94 184 C 94 174, 116 174, 118 186 C 119 195, 110 200, 102 200 C 95 200, 93 192, 94 184 Z" />
+      <g id="sv3-paw-wave">
+        <path class="sv3-stroke" fill="var(--fur-tan)" d="M 94 182 C 92 172, 112 168, 116 179 C 119 188, 111 195, 103 195 C 96 195, 95 189, 94 182 Z" />
+      </g>
+
+      
+      <path class="sv3-stroke" fill="var(--fur-black)" d="M 86 144 C 82 164, 88 186, 126 188 C 164 188, 174 166, 170 144 C 166 126, 92 126, 86 144 Z" />
+
+      
+      <path class="sv3-stroke-thin" fill="var(--fur-cream)" d="M 102 134 C 110 154, 118 168, 128 174 C 138 168, 146 154, 154 134 C 142 139, 114 139, 102 134 Z" />
+
+      
+      <path class="sv3-stroke-thin" fill="var(--collar-red)" d="M 96 132 C 112 141, 144 141, 160 132 L 157 141 C 142 149, 114 149, 99 141 Z" />
+
+      
+      <g id="sv3-head">
+        
+        <g id="sv3-ear-l">
+          <path class="sv3-stroke" fill="var(--fur-black)" d="M 78 96 L 70 46 C 69 42, 74 40, 77 43 L 108 74 Z" />
+          <path fill="var(--fur-tan)" d="M 81 86 L 76 55 L 99 75 Z" />
+        </g>
+        <g id="sv3-ear-r">
+          <path class="sv3-stroke" fill="var(--fur-black)" d="M 178 96 L 186 46 C 187 42, 182 40, 179 43 L 148 74 Z" />
+          <path fill="var(--fur-tan)" d="M 175 86 L 180 55 L 157 75 Z" />
+        </g>
+
+        
+        <path class="sv3-stroke" fill="var(--fur-black)" d="M 128 62 C 94 62, 70 82, 68 106 C 61 110, 60 118, 67 121 C 64 127, 68 134, 76 134 C 84 146, 104 152, 128 152 C 152 152, 172 146, 180 134 C 188 134, 192 127, 189 121 C 196 118, 195 110, 188 106 C 186 82, 162 62, 128 62 Z" />
+
+        
+        <path fill="var(--fur-black-highlight)" d="M 102 74 C 116 67, 140 67, 154 74 C 142 73, 114 73, 102 74 Z" />
+
+        
+        <ellipse cx="105" cy="86" rx="6" ry="3.8" fill="var(--fur-tan)" transform="rotate(-14 105 86)" />
+        <ellipse cx="151" cy="86" rx="6" ry="3.8" fill="var(--fur-tan)" transform="rotate(14 151 86)" />
+
+        
+        <path class="sv3-stroke-thin" fill="var(--fur-cream)" d="M 128 112 C 115 112, 104 116, 96 123 C 88 130, 96 144, 112 146 C 118 147, 124 145, 128 142 C 132 145, 138 147, 144 146 C 160 144, 168 130, 160 123 C 152 116, 141 112, 128 112 Z" />
+        <circle cx="96" cy="126" r="5" fill="var(--fur-tan)" opacity="0.85" />
+        <circle cx="160" cy="126" r="5" fill="var(--fur-tan)" opacity="0.85" />
+
+        
+        <g id="sv3-eyes-open">
+          <g transform="rotate(-7 104 102)">
+            <ellipse cx="104" cy="102" rx="9" ry="10" fill="var(--fur-cream)" />
+            <ellipse cx="104.5" cy="102" rx="6.8" ry="7.8" fill="var(--eye-dark)" />
+            <circle cx="102" cy="99" r="3" fill="var(--eye-shine)" />
+          </g>
+          <g transform="rotate(7 152 102)">
+            <ellipse cx="152" cy="102" rx="9" ry="10" fill="var(--fur-cream)" />
+            <ellipse cx="151.5" cy="102" rx="6.8" ry="7.8" fill="var(--eye-dark)" />
+            <circle cx="149" cy="99" r="3" fill="var(--eye-shine)" />
+          </g>
+        </g>
+
+        <g id="sv3-eyes-closed">
+          <path fill="none" stroke="var(--fur-tan)" stroke-width="4" stroke-linecap="round" d="M 96 102 Q 104 107 112 101" />
+          <path fill="none" stroke="var(--fur-tan)" stroke-width="4" stroke-linecap="round" d="M 144 101 Q 152 107 160 102" />
+        </g>
+
+        
+        <ellipse cx="128" cy="122" rx="6.5" ry="4.5" fill="var(--outline)" />
+        <path fill="none" stroke="var(--outline)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M 128 126.5 L 128 130 M 119 131 Q 123.5 135.5 128 130 Q 132.5 135.5 137 131" />
+      </g>
+
+      
+      <g id="sv3-book">
+        <path class="sv3-stroke-thin" fill="var(--book-cover)" d="M 94 172 L 162 172 L 166 196 L 90 196 Z" />
+        <path class="sv3-stroke-thin" fill="var(--book-page)" d="M 98 170 L 128 172 L 128 192 L 96 190 Z" />
+        <path class="sv3-stroke-thin" fill="var(--book-page)" d="M 158 170 L 128 172 L 128 192 L 160 190 Z" />
+      </g>
+    </g>
+  </g>
+</svg>

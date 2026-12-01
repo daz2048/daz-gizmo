@@ -14,6 +14,16 @@
   },
   "mascots": {
     "legend": "Maskottchen",
+    "showAll_one": "Alle {{count}} Maskottchen zeigen",
+    "showAll_other": "Alle {{count}} Maskottchen zeigen",
+    "showFewer": "Weniger Maskottchen zeigen",
+    "categories": {
+      "busyDay": "Voller Tag",
+      "everyday": "Alltag",
+      "seasonal": "Saisonal",
+      "uploads": "Deine Uploads"
+    },
+    "busyDayIntro": "Diese Maskottchen spielen einen ganzen Tag durch: Lesen, Karteikarten, Tee, Sport, Freunde und Schlafenszeit.",
     "locked_one": "{{name}}: gesperrt, für {{count}} Edelstein freischalten",
     "locked_other": "{{name}}: gesperrt, für {{count}} Edelsteine freischalten",
     "rename": "Umbenennen",

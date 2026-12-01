@@ -41,9 +41,17 @@ export const COSMETICS: readonly Cosmetic[] = [
   mascot('rocket-bunny', 400),
   mascot('cloud', 400),
   mascot('cactus', 400),
+  mascot('midnight-shiba', 400),
+  mascot('professor-fox', 400),
+  mascot('beanie-penguin', 400),
   mascot('christmas-penguin', 600),
   mascot('easter-chick', 600),
   mascot('halloween-ghost', 600),
+  // Busy-day mascots act out a whole routine; Studyfox's day stays free as the default.
+  mascot('penguin-day', 800),
+  mascot('round-fox-day', 800),
+  mascot('round-penguin-day', 800),
+  mascot('red-fox-day', 800),
 ];
 
 export const findCosmetic = (id: string) => COSMETICS.find((c) => c.id === id);

@@ -71,7 +71,12 @@
     "owned": "Owned: choose it in Settings",
     "buy_one": "Buy {{name}} for {{count}} gem",
     "buy_other": "Buy {{name}} for {{count}} gems",
-    "mascot": "Mascot"
+    "mascot": "Mascot",
+    "groups": {
+      "palettes": "Palettes",
+      "mascots": "Mascots",
+      "busyDay": "Busy-day mascots"
+    }
   },
   "earn": {
     "title": "How you earn gems",

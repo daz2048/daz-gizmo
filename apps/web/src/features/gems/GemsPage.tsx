@@ -7,7 +7,7 @@ import { ConfirmDialog, Dialog } from '../../components/Dialog.tsx';
 import { GemIcon } from '../../components/icons.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import { findPalette } from '../appearance/palettes.ts';
-import { findBuiltin } from '../mascots/builtin.ts';
+import { findBuiltin, mascotAspect } from '../mascots/builtin.ts';
 import { MascotView } from '../mascots/Mascot.tsx';
 import { COSMETICS, findCosmetic, type Cosmetic } from './cosmetics.ts';
 import type { QuestStatus } from './earn.ts';
@@ -146,10 +146,28 @@ function PowerUpCard({
   );
 }
 
+type LookGroup = 'palettes' | 'mascots' | 'busyDay';
+
+const lookGroup = (c: Cosmetic): LookGroup =>
+  c.kind === 'palette'
+    ? 'palettes'
+    : findBuiltin(c.mascot)?.category === 'busy-day'
+      ? 'busyDay'
+      : 'mascots';
+
+/** The shop's looks, in sections so a long list stays easy to scan. */
+const LOOK_GROUPS = (['palettes', 'mascots', 'busyDay'] as const)
+  .map((key) => ({ key, cosmetics: COSMETICS.filter((c) => lookGroup(c) === key) }))
+  .filter((group) => group.cosmetics.length > 0);
+
 function LookPreview({ cosmetic }: { cosmetic: Cosmetic }) {
   if (cosmetic.kind === 'mascot') {
     return (
-      <span aria-hidden="true" className="block size-12 shrink-0">
+      <span
+        aria-hidden="true"
+        className="block h-12 shrink-0"
+        style={{ width: 48 * mascotAspect(cosmetic.mascot) }}
+      >
         <MascotView choice={cosmetic.mascot} size={48} float={false} />
       </span>
     );
@@ -431,17 +449,22 @@ export function GemsPage() {
 
       <Section id="looks-heading" title={t('looks.title')}>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t('looks.help')}</p>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {COSMETICS.map((cosmetic) => (
-            <LookCard
-              key={cosmetic.id}
-              cosmetic={cosmetic}
-              owned={wallet.owned.has(cosmetic.id)}
-              balance={wallet.balance}
-              onBuy={buyLook}
-            />
-          ))}
-        </ul>
+        {LOOK_GROUPS.map(({ key, cosmetics }) => (
+          <div key={key} className="space-y-2">
+            <h3 className="font-semibold">{t(`looks.groups.${key}`)}</h3>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {cosmetics.map((cosmetic) => (
+                <LookCard
+                  key={cosmetic.id}
+                  cosmetic={cosmetic}
+                  owned={wallet.owned.has(cosmetic.id)}
+                  balance={wallet.balance}
+                  onBuy={buyLook}
+                />
+              ))}
+            </ul>
+          </div>
+        ))}
       </Section>
 
       <Section id="earn-heading" title={t('earn.title')}>

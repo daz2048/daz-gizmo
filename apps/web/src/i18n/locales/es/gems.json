@@ -82,7 +82,12 @@
     "buy_one": "Comprar {{name}} por {{count}} gema",
     "buy_many": "Comprar {{name}} por {{count}} de gemas",
     "buy_other": "Comprar {{name}} por {{count}} gemas",
-    "mascot": "Mascota"
+    "mascot": "Mascota",
+    "groups": {
+      "palettes": "Paletas",
+      "mascots": "Mascotas",
+      "busyDay": "Mascotas de día ajetreado"
+    }
   },
   "earn": {
     "title": "Cómo ganas gemas",
