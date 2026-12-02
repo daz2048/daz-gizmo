@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { AreaError, areaStages, fastStages, resolveAreaTests, workspaceOf } from '../areas.ts';
 import { GUARDS } from '../guard.ts';
-import { AREAS, SLOW_TESTS, VERIFY_STAGES, WORKSPACES } from '../inventory.ts';
+import { AREAS, SLOW_TESTS, SMOKE_STAGES, VERIFY_STAGES, WORKSPACES } from '../inventory.ts';
 import { ROOT } from '../root.ts';
 import { matchesGlob, normalizeArgv, selectStages, UsageError } from '../run.ts';
 
@@ -13,8 +13,9 @@ const ids = (stages: { id: string }[]) => stages.map((s) => s.id);
 describe('inventory', () => {
   it('has unique stage IDs and existing working directories', () => {
     expect(new Set(ids(VERIFY_STAGES)).size).toBe(VERIFY_STAGES.length);
-    for (const stage of VERIFY_STAGES)
-      if (stage.cwd) expect(exists(stage.cwd), stage.id).toBe(true);
+    expect(new Set(ids(SMOKE_STAGES)).size).toBe(SMOKE_STAGES.length);
+    expect(SMOKE_STAGES.slice(0, VERIFY_STAGES.length)).toEqual(VERIFY_STAGES);
+    for (const stage of SMOKE_STAGES) if (stage.cwd) expect(exists(stage.cwd), stage.id).toBe(true);
   });
 
   it('only names guards that exist', () => {

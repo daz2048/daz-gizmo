@@ -9,7 +9,7 @@ import { ApkgError } from '../src/features/importExport/anki/readApkg.ts';
 import { loadSqlJs } from '../src/features/importExport/anki/sqlite.ts';
 import { importBundle, previewImport } from '../src/features/importExport/importBundle.ts';
 import { sniffImportFile } from '../src/features/importExport/sniffImportFile.ts';
-import { base64ToBytes, sha256Hex } from '../src/lib/binary.ts';
+import { base64ToBytes, readBlob, sha256Hex } from '../src/lib/binary.ts';
 import { buildLegacyApkg, MODEL, type FixtureNote } from './ankiFixture.ts';
 import { freshDb, PNG_B64 } from './helpers.ts';
 
@@ -76,7 +76,8 @@ describe('Anki package import', () => {
     const run = await importBundle(db, first.prepared.bundle, { runSource: 'anki-apkg' });
     expect(run.counts.cards.added).toBe(3);
     expect(run.counts.media.added).toBe(1);
-    expect((await db.media.toArray())[0]?.blob?.size).toBe(png().length);
+    const stored = (await db.media.toArray())[0]?.blob;
+    expect(stored && (await readBlob(stored)).byteLength).toBe(png().length);
     expect((await db.importRuns.toArray())[0]?.source).toBe('anki-apkg');
     expect(await db.schedule.count()).toBe(0);
 

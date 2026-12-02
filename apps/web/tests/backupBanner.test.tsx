@@ -29,9 +29,13 @@ describe('<BackupBanner>', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('stays hidden while there is nothing worth backing up', async () => {
-    renderWithApp(<BackupBanner />);
-    await new Promise((r) => setTimeout(r, 50));
+    const db = freshDb();
+    const deck = await deckWithCards(db, 9);
+    renderWithApp(<BackupBanner />, { db });
     expect(screen.queryByTestId('backup-banner')).toBeNull();
+
+    await db.cards.add({ ...qaCard('own9', deck.id, 'Own 9'), contentHash: 'o9' });
+    expect(await screen.findByTestId('backup-banner')).toBeTruthy();
   });
 
   it('nags once there are ten of your own cards and no backup was ever made', async () => {
@@ -60,9 +64,12 @@ describe('<BackupBanner>', () => {
         reviewLog(`short${i}`, 'c0', deck.id, { durationMs: 60_000 }),
       ),
     ]);
+    await db.cards.add({ ...qaCard('own9', deck.id, 'Own 9'), contentHash: 'o9' });
     renderWithApp(<BackupBanner />, { db });
-    await new Promise((r) => setTimeout(r, 50));
-    expect(screen.queryByTestId('backup-banner')).toBeNull();
+    expect(await screen.findByTestId('backup-banner')).toBeTruthy();
+
+    await db.cards.delete('own9');
+    await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
 
     await db.reviewLogs.add(reviewLog('short4', 'c0', deck.id, { durationMs: 60_000 }));
     expect((await screen.findByTestId('backup-banner')).textContent).toMatch(/never backed up/i);
@@ -76,18 +83,15 @@ describe('<BackupBanner>', () => {
   it('nags again once the last backup is more than a week old, and not before', async () => {
     const db = freshDb();
     await createDeck(db, { title: 'D' });
-    await setSetting(db, 'lastBackupAt', Date.now() - 6 * DAY);
+    await setSetting(db, 'lastBackupAt', Date.now() - 8 * DAY);
     renderWithApp(<BackupBanner />, { db });
-    await new Promise((r) => setTimeout(r, 50));
-    expect(screen.queryByTestId('backup-banner')).toBeNull();
+    expect((await screen.findByTestId('backup-banner')).textContent).toMatch(/over a week old/i);
+
+    await setSetting(db, 'lastBackupAt', Date.now() - 6 * DAY);
+    await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
 
     await setSetting(db, 'lastBackupAt', Date.now() - 8 * DAY);
-    await waitFor(() =>
-      expect(screen.getByTestId('backup-banner').textContent).toMatch(/over a week old/i),
-    );
-
-    await setSetting(db, 'lastBackupAt', Date.now());
-    await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
+    expect((await screen.findByTestId('backup-banner')).textContent).toMatch(/over a week old/i);
   });
 
   it('trusts the last verified backup over a newer unverified one', async () => {

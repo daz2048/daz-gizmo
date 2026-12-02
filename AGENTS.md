@@ -11,8 +11,11 @@ Julia Studyfox: a single-user, browser-only flashcard app (hosted on GitHub Page
 - `npm run verify` runs every stage in [scripts/test/inventory.ts](scripts/test/inventory.ts): format, lint, typecheck, docs links, unit tests,
   contracts (bundle schema, Dexie upgrades), guards (privacy paths, secrets, bundle data, no network, bundle size), build. It must pass before work is
   considered done. `npm run verify -- --list` shows the stages; a failure prints the log tail and rerun commands.
+- Before a PR, run `npm run smoke` locally on the final tree. It adds coverage floors, the production-preview browser suite in
+  Chromium/mobile/Firefox/WebKit, and the real one-command start check. It is deliberately not scheduled in GitHub Actions, to conserve the
+  free tier. `npm run smoke:check` succeeds only while the successful evidence matches the exact worktree.
 - While developing use `npm run t` (changed files, about 10 s) or `npm run t -- --area <name>`. Both are PARTIAL: never evidence that work is done.
-- Unit tests: Vitest. E2E: Playwright (`apps/web/e2e`); specs tagged `@mobile` run in the Pixel 7 `mobile` project, all others on desktop Chrome. Run the smallest relevant command while developing.
+- Unit tests: Vitest. E2E: Playwright (`apps/web/e2e`); specs tagged `@mobile` run in the Pixel 7 `mobile` project, all others on desktop Chrome. Run the smallest relevant command while developing. Service workers are blocked by default so mocks and the network guard remain hermetic; only the dedicated offline test opts in.
 - `./start-gizmo.sh` runs the app and offers the versioned `./bootstrap` check when development tooling is missing or stale; `./bootstrap`
   installs app dependencies and every Playwright browser by default. Both scripts share `scripts/lib/setup.sh`.
 - Format with Prettier (`npm run format`); lint with ESLint (`npm run lint`).

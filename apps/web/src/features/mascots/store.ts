@@ -1,7 +1,7 @@
 import { cardMarkdown, extractMediaIds } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
 import { putMediaBlob } from '../../db/repositories/media.ts';
-import { sha256OfBlob } from '../../lib/binary.ts';
+import { readBlob, sha256OfBlob } from '../../lib/binary.ts';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import type { MascotRow } from '../../db/types.ts';
 import { DEFAULT_MASCOT_ID, findBuiltin } from './builtin.ts';
@@ -46,10 +46,10 @@ export async function addMascot(
   name: string,
   now = Date.now(),
 ): Promise<AddResult> {
-  // Hash first: awaiting crypto inside a Dexie transaction would let it commit early.
-  const id = await sha256OfBlob(prepared.blob);
+  // Finish non-IndexedDB work first: waiting here inside a Dexie transaction would let it close.
+  const [id, data] = await Promise.all([sha256OfBlob(prepared.blob), readBlob(prepared.blob)]);
   return db.transaction('rw', db.mascots, db.media, async () => {
-    const media = await putMediaBlob(db, prepared.blob, { id, mime: prepared.mime });
+    const media = await putMediaBlob(db, prepared.blob, { id, mime: prepared.mime, data });
     const existing = await db.mascots.get(media.id);
     if (existing) return { status: 'exists', mascot: existing };
     if ((await db.mascots.count()) >= MASCOT_LIMITS.maxUploads) return { status: 'full' };

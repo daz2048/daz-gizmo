@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDb } from '../../components/DbContext.tsx';
 import { Studyfox } from '../../components/Studyfox.tsx';
+import { toBlob } from '../../lib/binary.ts';
 import { useAppearance } from '../appearance/AppearanceContext.tsx';
 import { findBuiltin, mascotAspect } from './builtin.ts';
 import { MascotUmbrella, umbrellaReach, useShelter } from './MascotUmbrella.tsx';
@@ -26,10 +27,11 @@ export function useReducedMotion(): boolean {
 /** An object URL for a stored image, revoked when it is no longer shown. */
 export function useMediaUrl(id: string | undefined): string | undefined | null {
   const db = useDb();
-  const blob = useLiveQuery(
-    async () => (id ? ((await db.media.get(id))?.blob ?? null) : null),
-    [db, id],
-  );
+  const blob = useLiveQuery(async () => {
+    if (!id) return null;
+    const row = await db.media.get(id);
+    return row?.blob ? toBlob(row.blob, row.mime) : null;
+  }, [db, id]);
   const [url, setUrl] = useState<string | null>();
   useEffect(() => {
     if (!blob) {

@@ -20,7 +20,7 @@ import { loadStudySettings, saveStudySettings } from '../src/features/settings/s
 import { setSetting, SETTING_KEYS } from '../src/db/repositories/settings.ts';
 import { sha256Hex } from '../src/lib/binary.ts';
 import { dumpDb, freshDb, makeBundle, NOW, qaCard, pngMedia, PNG_B64 } from './helpers.ts';
-import { base64ToBytes } from '../src/lib/binary.ts';
+import { base64ToBytes, isArrayBuffer, readBlob, toBlob } from '../src/lib/binary.ts';
 
 vi.mock('../src/lib/fileAccess.ts', () => ({ saveTextFile: vi.fn() }));
 
@@ -167,7 +167,7 @@ describe('importBundle (merge)', () => {
     expect(await db.cards.count()).toBe(8);
   });
 
-  it('imports embedded images as blobs and keeps listed-only images as metadata', async () => {
+  it('imports embedded images as portable bytes and keeps listed-only images as metadata', async () => {
     const db = freshDb();
     const bundle = await makeBundle();
     const missing = { id: 'e'.repeat(64), mime: 'image/jpeg', size: 10 };
@@ -177,8 +177,12 @@ describe('importBundle (merge)', () => {
 
     const png = await pngMedia();
     const stored = await db.media.get(png.id);
-    expect(stored?.blob?.size).toBe(base64ToBytes(PNG_B64).length);
-    expect(stored?.blob?.type).toBe('image/png');
+    expect(isArrayBuffer(stored?.blob)).toBe(true);
+    expect(stored?.blob && (await readBlob(stored.blob)).byteLength).toBe(
+      base64ToBytes(PNG_B64).length,
+    );
+    expect(stored?.blob && toBlob(stored.blob, stored.mime).type).toBe('image/png');
+    expect(stored?.size).toBe(base64ToBytes(PNG_B64).length);
     expect((await db.media.get(missing.id))?.blob).toBeUndefined();
   });
 
@@ -549,7 +553,8 @@ describe('importMediaFiles', () => {
       mismatched: [`${'a'.repeat(64)}.png`],
       ignored: ['notes.txt'],
     });
-    expect((await db.media.get(id))?.blob?.size).toBe(bytes.length);
+    const stored = (await db.media.get(id))?.blob;
+    expect(stored && (await readBlob(stored)).byteLength).toBe(bytes.length);
 
     const again = await importMediaFiles(db, [good]);
     expect(again).toMatchObject({ loaded: 0, alreadyHad: 1 });

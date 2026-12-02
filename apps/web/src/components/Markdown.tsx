@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { i18n } from '../i18n/index.ts';
+import { toBlob } from '../lib/binary.ts';
 import { renderMarkdown } from '../lib/markdown.ts';
 import { useDb } from './DbContext.tsx';
 
@@ -30,7 +31,7 @@ export const Markdown = memo(function Markdown({ md, className = '' }: MarkdownP
         const row = await db.media.get(img.dataset['mediaId'] ?? '').catch(() => undefined);
         if (cancelled) return;
         if (row?.blob) {
-          const url = URL.createObjectURL(row.blob);
+          const url = URL.createObjectURL(toBlob(row.blob, row.mime));
           urls.push(url);
           img.src = url;
         } else {

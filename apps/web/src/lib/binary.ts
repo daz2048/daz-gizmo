@@ -6,8 +6,15 @@ export async function sha256OfBlob(blob: Blob): Promise<string> {
   return sha256Hex(await readBlob(blob));
 }
 
-/** `Blob.arrayBuffer()` with a FileReader fallback for environments that lack it. */
-export function readBlob(blob: Blob): Promise<ArrayBuffer> {
+export type StoredMediaData = Blob | ArrayBuffer;
+
+export function isArrayBuffer(value: unknown): value is ArrayBuffer {
+  return Object.prototype.toString.call(value) === '[object ArrayBuffer]';
+}
+
+/** Reads current Blob rows and the ArrayBuffer form used for portable IndexedDB writes. */
+export async function readBlob(blob: StoredMediaData): Promise<ArrayBuffer> {
+  if (isArrayBuffer(blob)) return blob.slice(0);
   if (typeof blob.arrayBuffer === 'function') return blob.arrayBuffer();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -15,6 +22,10 @@ export function readBlob(blob: Blob): Promise<ArrayBuffer> {
     reader.onerror = () => reject(reader.error);
     reader.readAsArrayBuffer(blob);
   });
+}
+
+export function toBlob(data: StoredMediaData, type: string): Blob {
+  return isArrayBuffer(data) ? new Blob([data], { type }) : data;
 }
 
 export function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {

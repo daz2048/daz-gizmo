@@ -23,7 +23,7 @@ import type {
   ScheduleRow,
 } from '../../db/types.ts';
 import { i18n } from '../../i18n/index.ts';
-import { base64ToBytes, sha256Hex } from '../../lib/binary.ts';
+import { base64ToBytes, isArrayBuffer, sha256Hex } from '../../lib/binary.ts';
 import { newId } from '../../lib/ids.ts';
 import { mascotChoiceExists, setMascotChoice } from '../mascots/store.ts';
 import { setProfileName } from '../profile/name.ts';
@@ -520,8 +520,8 @@ async function planMedia(
 /** Decodes and verifies embedded image data; mismatching bytes are dropped with a warning. */
 async function decodeMedia(
   bundle: ExportBundle,
-): Promise<{ blobs: Map<string, Blob>; warnings: string[] }> {
-  const blobs = new Map<string, Blob>();
+): Promise<{ blobs: Map<string, ArrayBuffer>; warnings: string[] }> {
+  const blobs = new Map<string, ArrayBuffer>();
   const warnings: string[] = [];
   for (const m of bundle.media) {
     if (!m.dataBase64) continue;
@@ -536,7 +536,7 @@ async function decodeMedia(
       warnings.push(i18n.t('importExport:warnings.mediaHashMismatch', { id: m.id }));
       continue;
     }
-    blobs.set(m.id, new Blob([bytes], { type: m.mime }));
+    blobs.set(m.id, bytes.buffer);
   }
   return { blobs, warnings };
 }
@@ -654,13 +654,13 @@ async function writeMascots(db: AppDb, bundle: ExportBundle, warnings: string[])
 async function writeMedia(
   db: AppDb,
   rows: MediaRow[],
-  blobs: ReadonlyMap<string, Blob>,
+  blobs: ReadonlyMap<string, ArrayBuffer>,
 ): Promise<void> {
   const existing = indexById(await db.media.bulkGet(rows.map((r) => r.id)));
   await db.media.bulkPut(
     rows.map((row) => {
       const blob = blobs.get(row.id) ?? existing.get(row.id)?.blob;
-      return blob ? { ...row, blob, size: blob.size } : row;
+      return blob ? { ...row, blob, size: isArrayBuffer(blob) ? blob.byteLength : blob.size } : row;
     }),
   );
 }

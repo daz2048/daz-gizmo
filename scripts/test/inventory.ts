@@ -3,8 +3,8 @@
  * Stage IDs are stable: they are what `--only`, `--from` and the logs use.
  */
 
-export type Tier = 'static' | 'unit' | 'contract' | 'guard' | 'build';
-export type CiProfile = 'pr' | 'nightly';
+export type Tier = 'static' | 'unit' | 'contract' | 'guard' | 'build' | 'browser' | 'script';
+export type CiProfile = 'pr';
 
 export interface Stage {
   id: string;
@@ -13,12 +13,13 @@ export interface Stage {
   command: string[];
   /** Relative to the repository root. */
   cwd?: string;
+  env?: Record<string, string>;
   tier: Tier;
   estimateSec: number;
   ci: CiProfile[];
 }
 
-const BOTH: CiProfile[] = ['pr', 'nightly'];
+const BOTH: CiProfile[] = ['pr'];
 const guard = (name: string) => ['tsx', 'scripts/test/guard.ts', name];
 const noContracts = ['--exclude', 'tests/contracts/**'];
 
@@ -185,6 +186,51 @@ export const VERIFY_STAGES: Stage[] = [
   },
 ];
 
+/** The full pre-PR smoke profile. Verify remains the faster required PR gate. */
+export const SMOKE_STAGES: Stage[] = [
+  ...VERIFY_STAGES,
+  {
+    id: 'coverage.web',
+    title: 'web source coverage stays above the measured regression floor',
+    command: [
+      'vitest',
+      'run',
+      '--coverage',
+      '--coverage.provider=v8',
+      '--coverage.reporter=json-summary',
+      '--coverage.reportsDirectory=../../.smoke/coverage-web',
+      '--exclude=tests/contracts/**',
+      '--coverage.include=src/**/*.{ts,tsx}',
+      '--coverage.thresholds.lines=77',
+      '--coverage.thresholds.statements=76',
+      '--coverage.thresholds.functions=73',
+      '--coverage.thresholds.branches=69',
+    ],
+    cwd: 'apps/web',
+    tier: 'unit',
+    estimateSec: 60,
+    ci: [],
+  },
+  {
+    id: 'browser.e2e',
+    title: 'production-preview e2e in Chromium, mobile, Firefox and WebKit',
+    command: ['playwright', 'test'],
+    cwd: 'apps/web',
+    env: { E2E_TARGET: 'preview', E2E_BROWSERS: 'cross' },
+    tier: 'browser',
+    estimateSec: 150,
+    ci: [],
+  },
+  {
+    id: 'script.start',
+    title: './start-gizmo.sh boots on an isolated port and serves the app',
+    command: ['tsx', 'scripts/test/start-smoke.ts'],
+    tier: 'script',
+    estimateSec: 20,
+    ci: [],
+  },
+];
+
 export interface Workspace {
   name: string;
   dir: string;
@@ -232,7 +278,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/db'],
     unit: web('db', 'persist', 'scale', 'contracts/dexie-upgrade'),
     alsoRun: ['import-export', 'study', 'stats', 'search', 'mascots', 'history'],
-    e2e: ['deletion-safety', 'migration'],
+    e2e: ['deletion-safety', 'migration', 'persistence'],
   },
   'import-export': {
     source: [
@@ -392,6 +438,9 @@ export const AREAS: Record<string, Area> = {
       'deletion-safety',
       'local-images',
       'deck-tree',
+      'persistence',
+      'rescue-to-app',
+      'a11y',
     ],
   },
 };

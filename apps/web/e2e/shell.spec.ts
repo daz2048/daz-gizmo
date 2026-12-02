@@ -309,7 +309,12 @@ test('the sound button loads and loops the Opus track on demand and switches on 
   });
   const soundRequests: string[] = [];
   page.on('request', (request) => {
-    if (/\.(mp3|opus)$/.test(new URL(request.url()).pathname)) soundRequests.push(request.url());
+    if (
+      request.resourceType() === 'media' &&
+      /\.(mp3|opus)$/.test(new URL(request.url()).pathname)
+    ) {
+      soundRequests.push(request.url());
+    }
   });
   await page.goto('/');
   const button = page.getByTestId('sound-toggle');
