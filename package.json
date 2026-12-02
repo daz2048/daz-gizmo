@@ -1,6 +1,6 @@
 {
   "name": "julia-studyfox",
-  "version": "0.41.0",
+  "version": "0.42.0",
   "private": true,
   "type": "module",
   "description": "Private, single-user, browser-only flashcard app inspired by gizmo.ai, plus a tool to rescue existing Gizmo cards.",
@@ -24,6 +24,8 @@
     "t": "tsx scripts/test/t.ts",
     "test:e2e": "npm run test:e2e -w @julia-studyfox/web",
     "verify": "tsx scripts/test/run.ts",
+    "smoke": "tsx scripts/test/smoke.ts",
+    "smoke:check": "tsx scripts/test/smoke.ts --check",
     "actions:usage": "tsx scripts/ci/actions-usage.ts",
     "export:login": "npm run cli -w @julia-studyfox/gizmo-export -- login",
     "export:recon": "npm run cli -w @julia-studyfox/gizmo-export -- recon",
@@ -35,8 +37,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
-    "eslint": "^10.16.0",
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
     "globals": "^17.0.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",

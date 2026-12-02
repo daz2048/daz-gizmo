@@ -3,7 +3,7 @@ import { emptyBundle } from '@julia-studyfox/core';
 import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { AppDb } from '../src/db/dexie.ts';
-import { base64ToBytes, sha256Hex } from '../src/lib/binary.ts';
+import { base64ToBytes, readBlob, sha256Hex } from '../src/lib/binary.ts';
 
 export const NOW = Date.UTC(2026, 0, 15, 12, 0, 0);
 export const DAY = 86_400_000;
@@ -219,10 +219,12 @@ export async function dumpDb(db: AppDb) {
     reviewLogs: sorted(await db.reviewLogs.toArray(), (r) => r.id),
     deletions: sorted(await db.deletions.toArray(), (r) => `${r.kind}:${r.id}`),
     media: sorted(
-      media.map(({ blob, ...rest }) => ({
-        ...rest,
-        blob: blob ? { size: blob.size, type: blob.type } : null,
-      })),
+      await Promise.all(
+        media.map(async ({ blob, ...rest }) => ({
+          ...rest,
+          blob: blob ? { size: (await readBlob(blob)).byteLength, type: rest.mime } : null,
+        })),
+      ),
       (r) => r.id,
     ),
   };

@@ -48,7 +48,11 @@ process.on('SIGINT', () => {
 
 export function shellLine(stage: Stage): string {
   const cmd = stage.command.join(' ');
-  return stage.cwd ? `(cd ${stage.cwd} && ${cmd})` : cmd;
+  const env = Object.entries(stage.env ?? {})
+    .map(([key, value]) => `${key}=${value}`)
+    .join(' ');
+  const body = `${env ? `${env} ` : ''}${cmd}`;
+  return stage.cwd ? `(cd ${stage.cwd} && ${body})` : body;
 }
 
 function newLogDir(): string {
@@ -73,6 +77,7 @@ function runCommand(
     const [bin, ...args] = stage.command;
     const env: NodeJS.ProcessEnv = {
       ...process.env,
+      ...stage.env,
       PATH: [join(ROOT, 'node_modules', '.bin'), process.env['PATH'] ?? ''].join(delimiter),
       NO_COLOR: '1',
     };

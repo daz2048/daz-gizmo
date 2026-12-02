@@ -1,10 +1,11 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
-Status: **T2–T4 implemented on 2026-11-30** (runner, quick loops, contracts and guards; see the [progress log](#progress-log)). B17 owns T1 and
-T9; T1 (PR CI) is done, T9 waits for T7–T8. T0 and T5 are done; T6 is in progress (`first-run`, `import-edge`, `security`, `migration`, `study-keyboard` and `search` done); T7, T8 and T10 are still plan only. Written 2026-11-29.
+Status: **T0–T6, T8 and T10 are implemented** (runner, quick loops, contracts, guards, browser scenarios, smoke evidence and coverage floors;
+see the [progress log](#progress-log)). T7's Firefox/WebKit compatibility work is green; its dedicated browser-scale budget remains. B17 owns T1 and
+PR CI is done; scheduled smoke is deliberately not planned.
 Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
-[B17](../backlog/partially-done/B17-github-actions-ci.md) (GitHub Actions). Model: the stage runner, profiles and result marker in the `daz-dariamin`
-repo (`smoke.sh`, `scripts/common/smoke_stage.sh`, `backlog/smoke-tests.md`), adapted to a browser-only TypeScript app.
+[B17](../backlog/partially-done/B17-github-actions-ci.md) (GitHub Actions). The full smoke gate is local-only to preserve free Actions
+minutes; PR CI remains the inexpensive verify plus Chromium/mobile path.
 
 ## Resume contract
 
@@ -73,16 +74,14 @@ Rules for every test:
 
 ## Profiles
 
-| Profile   | Command                            | What runs                                                                                                  | Budget            | When                                                       |
-| --------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------- |
-| `watch`   | `npx vitest <file>` in a workspace | One file, watch mode                                                                                       | under 3 s         | While editing                                              |
-| `fast`    | `npm run t`                        | Changed files only: Prettier, ESLint, `tsc` for touched workspaces, `vitest related`. No build, no browser | 10 s              | After each change                                          |
-| `area`    | `npm run t -- --area study`        | One area plus its dependents' unit tests plus that area's e2e specs (dev server)                           | 30 s              | Before moving on to the next piece                         |
-| `verify`  | `npm run verify`                   | Format, lint, typecheck, all unit tests, contracts, guards, build                                          | 30 s (25 s today) | Before work is "done"; CI on every PR                      |
-| `smoke`   | `npm run smoke`                    | `verify` plus production-preview e2e in Chromium, Firefox and WebKit, scale, a11y, `./start-gizmo.sh`      | 5 min (estimate)  | **Once on the final tree before opening or updating a PR** |
-| `nightly` | CI schedule (weekly default)       | `smoke` minus local-only stages, plus `npm audit` and an outdated report                                   | 15 min            | CI only                                                    |
-
-`fast` and `area` print `PARTIAL: not regression evidence`. Only an unfiltered `smoke` on an unchanged tree counts as pre-PR evidence.
+| Profile                                                                                                                                | Command                            | What runs                                                                                                   | Budget            | When                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------- |
+| `watch`                                                                                                                                | `npx vitest <file>` in a workspace | One file, watch mode                                                                                        | under 3 s         | While editing                                              |
+| `fast`                                                                                                                                 | `npm run t`                        | Changed files only: Prettier, ESLint, `tsc` for touched workspaces, `vitest related`. No build, no browser  | 10 s              | After each change                                          |
+| `area`                                                                                                                                 | `npm run t -- --area study`        | One area plus its dependents' unit tests plus that area's e2e specs (dev server)                            | 30 s              | Before moving on to the next piece                         |
+| `verify`                                                                                                                               | `npm run verify`                   | Format, lint, typecheck, all unit tests, contracts, guards, build                                           | 30 s (25 s today) | Before work is "done"; CI on every PR                      |
+| `smoke`                                                                                                                                | `npm run smoke`                    | `verify`, coverage floors, production-preview e2e in Chromium/mobile/Firefox/WebKit, and `./start-gizmo.sh` | about 5 min       | **Once on the final tree before opening or updating a PR** |
+| `fast` and `area` print `PARTIAL: not regression evidence`. Only an unfiltered `smoke` on an unchanged tree counts as pre-PR evidence. |
 
 ### Area map (initial; the inventory is the source of truth)
 
@@ -118,7 +117,6 @@ npm run smoke -- --list           # stage IDs, tiers, estimates; runs nothing
 npm run smoke -- --only 'browser.*'      # filtered run, labelled PARTIAL
 npm run smoke -- --from <stage-id>       # resume after a failure, labelled PARTIAL
 npm run smoke -- --keep-going            # run every stage, list all failures at the end
-npm run smoke -- --profile pr|nightly    # what CI runs
 npm run smoke -- -v | -d                 # stream stage output | timings, paths and log tails on stderr
 npm run smoke:check               # is the last full run valid for exactly this worktree?
 npm run test:e2e -- e2e/<spec>    # unchanged: one spec against the dev server (reused if running)
@@ -137,35 +135,33 @@ An optional `./smoke` Bash wrapper mirrors `./start-gizmo.sh` (nvm Node selectio
 ## Full smoke: stage inventory
 
 Stage IDs are stable and map to rerun commands. Times are baseline measurements where known, otherwise **estimates** to be replaced in T0/T8.
-"CI" says where the stage also runs: `pr` (every PR) and/or `nightly`.
+"CI" says where the stage also runs: `pr` (every PR). Smoke-only stages are local.
 
-| Stage ID                 | Checks                                                                                                                                                                                      | Time  | CI                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------------------------- |
-| `preflight`              | Node matches `.nvmrc`; deps installed; Playwright browsers present (prints the install command, never installs); ports 5173/4173 free                                                       | 1 s   | pr, nightly               |
-| `static.format`          | `prettier --check .`                                                                                                                                                                        | 1.4 s | pr, nightly               |
-| `static.lint`            | `eslint .`                                                                                                                                                                                  | 1.9 s | pr, nightly               |
-| `static.typecheck`       | `tsc --noEmit` in every workspace                                                                                                                                                           | 3.8 s | pr, nightly               |
-| `static.docs-links`      | Relative links in `README.md`, `docs/`, `diagrams/` resolve                                                                                                                                 | 1 s   | pr, nightly               |
-| `unit.core`              | `packages/core` Vitest, includes contracts below                                                                                                                                            | 1 s   | pr, nightly               |
-| `unit.export`            | `tools/gizmo-export` Vitest (guard, redaction, normalise, CLI, all with fakes)                                                                                                              | 1 s   | pr, nightly               |
-| `unit.web`               | `apps/web` Vitest including `start` and `scale`                                                                                                                                             | 12 s  | pr, nightly               |
-| `contract.bundle-schema` | `ExportBundle` JSON Schema equals the committed snapshot for `BUNDLE_VERSION`; every older version has a fixture that migrates and passes `parseBundle` + `checkBundleIntegrity`            | 1 s   | pr, nightly               |
-| `contract.dexie-upgrade` | For every `DB_VERSIONS` entry n above 1: seed a database at n−1, reopen with all versions, rows and indexes survive                                                                         | 1 s   | pr, nightly               |
-| `contract.i18n`          | Every language file in `apps/web/src/i18n/locales` is a subset of English: same `{{placeholders}}` and tags, every plural form the language needs; `untranslated.json` equals the real gaps | 1 s   | pr, nightly               |
-| `guard.privacy-paths`    | `git ls-files` shows nothing under `data/raw`, `data/media`, `data/pdf`, `data/.browser-profile`, `data/.run`                                                                               | 1 s   | pr, nightly               |
-| `guard.secrets`          | Tracked text files contain no tokens, cookies, auth headers, JWTs or API keys (allowlist only via an explicit inline marker)                                                                | 1 s   | pr, nightly               |
-| `guard.data-valid`       | Every tracked `data/bundles/*.json` and `data/backups/*.json` passes `parseBundle` and the redaction check; no-op until one exists                                                          | 1 s   | pr, nightly               |
-| `guard.no-network-src`   | No `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon` in `apps/web/src` or `packages/core/src` (none today)                                                              | 1 s   | pr, nightly               |
-| `build.app`              | `npm run build`                                                                                                                                                                             | 2.5 s | pr, nightly               |
-| `guard.no-network-dist`  | No unexpected `http(s)://` host in `apps/web/dist` (allowlist: XML/SVG/MathML namespaces)                                                                                                   | 1 s   | pr, nightly               |
-| `guard.bundle-size`      | `dist` JS+CSS stays within baseline + 15 % (set in T4 from the measured value)                                                                                                              | 1 s   | pr, nightly               |
-| `browser.chromium`       | All Playwright specs below against `vite preview` of the production build                                                                                                                   | ~45 s | pr, nightly               |
-| `browser.scale`          | 2,200-card import, home, search, backup and restore in real IndexedDB within budgets                                                                                                        | ~20 s | nightly (and local smoke) |
-| `browser.cross`          | `@core` subset (round trip, first run, keyboard study) on Firefox and WebKit: exercises the download fallback, no File System Access API                                                    | ~60 s | nightly; PR once promoted |
-| `script.start`           | `./start-gizmo.sh -- --no-open` boots, `http://localhost:5173` returns 200, process stopped by PID                                                                                          | ~10 s | local only                |
+| Stage ID                 | Checks                                                                                                                                                                                      | Time   | CI               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------- |
+| `preflight`              | Node matches `.nvmrc`; deps installed; Playwright browsers present (prints the install command, never installs); ports 5173/4173 free                                                       | 1 s    | pr               |
+| `static.format`          | `prettier --check .`                                                                                                                                                                        | 1.4 s  | pr               |
+| `static.lint`            | `eslint .`                                                                                                                                                                                  | 1.9 s  | pr               |
+| `static.typecheck`       | `tsc --noEmit` in every workspace                                                                                                                                                           | 3.8 s  | pr               |
+| `static.docs-links`      | Relative links in `README.md`, `docs/`, `diagrams/` resolve                                                                                                                                 | 1 s    | pr               |
+| `unit.core`              | `packages/core` Vitest, includes contracts below                                                                                                                                            | 1 s    | pr               |
+| `unit.export`            | `tools/gizmo-export` Vitest (guard, redaction, normalise, CLI, all with fakes)                                                                                                              | 1 s    | pr               |
+| `unit.web`               | `apps/web` Vitest including `start` and `scale`                                                                                                                                             | 12 s   | pr               |
+| `contract.bundle-schema` | `ExportBundle` JSON Schema equals the committed snapshot for `BUNDLE_VERSION`; every older version has a fixture that migrates and passes `parseBundle` + `checkBundleIntegrity`            | 1 s    | pr               |
+| `contract.dexie-upgrade` | For every `DB_VERSIONS` entry n above 1: seed a database at n−1, reopen with all versions, rows and indexes survive                                                                         | 1 s    | pr               |
+| `contract.i18n`          | Every language file in `apps/web/src/i18n/locales` is a subset of English: same `{{placeholders}}` and tags, every plural form the language needs; `untranslated.json` equals the real gaps | 1 s    | pr               |
+| `guard.privacy-paths`    | `git ls-files` shows nothing under `data/raw`, `data/media`, `data/pdf`, `data/.browser-profile`, `data/.run`                                                                               | 1 s    | pr               |
+| `guard.secrets`          | Tracked text files contain no tokens, cookies, auth headers, JWTs or API keys (allowlist only via an explicit inline marker)                                                                | 1 s    | pr               |
+| `guard.data-valid`       | Every tracked `data/bundles/*.json` and `data/backups/*.json` passes `parseBundle` and the redaction check; no-op until one exists                                                          | 1 s    | pr               |
+| `guard.no-network-src`   | No `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon` in `apps/web/src` or `packages/core/src` (none today)                                                              | 1 s    | pr               |
+| `build.app`              | `npm run build`                                                                                                                                                                             | 2.5 s  | pr               |
+| `guard.no-network-dist`  | No unexpected `http(s)://` host in `apps/web/dist` (allowlist: XML/SVG/MathML namespaces)                                                                                                   | 1 s    | pr               |
+| `guard.bundle-size`      | `dist` JS+CSS stays within baseline + 15 % (set in T4 from the measured value)                                                                                                              | 1 s    | pr               |
+| `coverage.web`           | Web Vitest V8 coverage with floors of 77 lines / 76 statements / 73 functions / 69 branches                                                                                                 | ~60 s  | local smoke only |
+| `browser.e2e`            | All Playwright specs against `vite preview` in Chromium/mobile; `@core` also runs on Firefox and WebKit                                                                                     | ~150 s | local smoke only |
+| `script.start`           | `./start-gizmo.sh` boots on an isolated port and the owned process group is stopped after the app answers                                                                                   | ~3 s   | local only       |
 
-Total estimate for local `smoke`: about 3 minutes. Budget: 5 minutes; if it grows past that, split `nightly`-only stages out rather than
-trimming coverage silently.
+The measured local `smoke`: about 5 minutes. It runs only on demand before a PR and is never scheduled in GitHub Actions.
 
 ### Browser specs (`apps/web/e2e`)
 
@@ -224,44 +220,38 @@ When B3 (print) lands, add a Chromium `page.pdf()` check. Each later backlog ite
   `stages.jsonl`; the newest 10 runs are kept. On failure: the log tail (60 lines), the log path, and three rerun commands (stage only,
   `--only`, `--from`). `.smoke/` is gitignored and added to the Prettier and ESLint ignores.
 - **Fail-fast by default;** `--keep-going` for diagnosis and CI.
-- **Processes:** the runner starts the preview server on port 4173 with `--strictPort`, waits for readiness, and stops only the PIDs it
-  started, including on Ctrl-C. Never name-based kills. If a port is taken it says so and stops.
-- **Result marker** `.smoke/last-result.json`: status, profile (`full`, `partial`, `skipped`), started/finished, duration, git revision and
-  branch, worktree fingerprint, Node and Playwright versions, per-stage status, duration and skip reason. The fingerprint is a SHA-256 over
-  `HEAD`, `git diff HEAD` and the sorted path+hash of untracked files.
-- **`smoke:check`** exits 0 only if the marker has `status=success`, `profile=full`, no skips and a fingerprint equal to the current
-  worktree. It prints one evidence line to paste into a PR if you ask for it. It never posts anywhere.
-- **Skips are honest:** `--skip <glob>` is allowed for diagnosis, flips the profile to `skipped`, and `smoke:check` then fails.
-- **Timing history** `.smoke/timings.jsonl` gives the "estimate: median of last 5 runs" line; partial runs are excluded.
+- **Processes:** smoke allocates an unused production-preview port and the start stage allocates another. Both stop only the processes
+  they started, including on Ctrl-C; there are no name-based kills.
+- **Result marker** `.smoke/result.json`: status, profile, full/partial flag, SHA-256 worktree fingerprint, stage count and timestamp. The
+  fingerprint covers every tracked and unignored-untracked path, including content and file mode.
+- **`smoke:check`** exits 0 only if the marker records a successful full run whose fingerprint still equals the worktree. It prints only
+  local evidence and never posts anywhere. Filtered `--only` or `--from` runs are labelled partial and do not replace evidence.
 
 ## GitHub Actions plan
 
-> **Status:** [ci.yml](../.github/workflows/ci.yml) (B17 A1) runs on PRs; the weekly `nightly.yml` (B17 A2) waits for B11 T7–T8. Every
-> workflow is kept within GitHub's free minutes: see [GitHub Actions minutes](09-github-pages.md#github-actions-minutes).
-> Pick up the remaining workflow work from [B17](../backlog/partially-done/B17-github-actions-ci.md); B11 owns the local runner and smoke gate.
+> **Status:** [ci.yml](../.github/workflows/ci.yml) (B17 A1) runs the inexpensive PR gate. Full smoke is local-only and is not scheduled:
+> coverage, Firefox/WebKit and the real start check must not consume Actions minutes. See
+> [GitHub Actions minutes](09-github-pages.md#github-actions-minutes).
 
 ### What runs where
 
-| Check                                        | `fast`  | `verify` | `smoke` | CI on PR | CI weekly |
-| -------------------------------------------- | :-----: | :------: | :-----: | :------: | :-------: |
-| Format, lint, typecheck                      | changed |   all    |   all   |   all    |    all    |
-| Unit tests                                   | related |   all    |   all   |   all    |    all    |
-| Contracts and guards                         |         |   all    |   all   |   all    |    all    |
-| Production build and size/network guard      |         |  build   |   all   |   all    |    all    |
-| e2e, Chromium, production preview            |         |          |   all   |   all    |    all    |
-| e2e, Firefox + WebKit                        |         |          |   all   |          |    all    |
-| Scale and a11y budgets                       |         |          |   all   |   a11y   |    all    |
-| `./start-gizmo.sh` really boots              |         |          |   all   |          |           |
-| `npm audit --omit=dev`, outdated report      |         |          |         |          |    all    |
-| **Live Gizmo steps (login, recon, extract)** |  never  |  never   |  never  |  never   |   never   |
+| Check                                        | `fast`  | `verify` | `smoke` | CI on PR |
+| -------------------------------------------- | :-----: | :------: | :-----: | :------: |
+| Format, lint, typecheck                      | changed |   all    |   all   |   all    |
+| Unit tests                                   | related |   all    |   all   |   all    |
+| Contracts and guards                         |         |   all    |   all   |   all    |
+| Production build and size/network guard      |         |  build   |   all   |   all    |
+| e2e, Chromium/mobile production preview      |         |          |   all   |   all    |
+| e2e, Firefox + WebKit                        |         |          |   all   |          |
+| Coverage, a11y and local start               |         |          |   all   |          |
+| **Live Gizmo steps (login, recon, extract)** |  never  |  never   |  never  |  never   |
 
 ### Workflows
 
-| File                                | Trigger                                   | Jobs                                                                                                                            |
-| ----------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`          | `pull_request` (not drafts), by hand      | `verify` (`npm ci`, `npm run verify`, guards), then `e2e` (Chromium and mobile against the production build, report on failure) |
-| `.github/workflows/nightly.yml`     | weekly `schedule` and `workflow_dispatch` | `smoke` (`npm run smoke -- --profile nightly`, all browsers) and `audit`                                                        |
-| `.github/dependabot.yml` (optional) | weekly                                    | npm and github-actions updates, grouped                                                                                         |
+| File                                | Trigger                              | Jobs                                                                                                                            |
+| ----------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`          | `pull_request` (not drafts), by hand | `verify` (`npm ci`, `npm run verify`, guards), then `e2e` (Chromium and mobile against the production build, report on failure) |
+| `.github/dependabot.yml` (optional) | weekly                               | npm and github-actions updates, grouped                                                                                         |
 
 Hardening, all required:
 
@@ -272,10 +262,9 @@ Hardening, all required:
 - No `push` to `main` in `ci.yml`: the [Pages workflow](../.github/workflows/pages.yml) already runs `npm run verify` before every deploy.
   Draft PRs are skipped and `e2e` needs `verify`, so a failing or unfinished PR uses as few minutes as possible.
 - Node from `node-version-file: .nvmrc`, `cache: npm`, `npm ci`.
-- Ubuntu runners only (macOS minutes are 10× more expensive on private repos). The repository is public, so standard runners are free;
-  if it became private, a CI run would cost about 6–8 billed minutes and a weekly run about 10, well inside the free 2,000. Keep weekly
-  rather than daily. `npm run actions:usage` reports this month's minutes per workflow.
-- Playwright: `npx playwright install --with-deps chromium` (add `firefox webkit` only in the weekly job); `CI=1` selects `retries: 1`, the
+- Ubuntu runners only (macOS minutes are 10× more expensive on private repos). The repository is public, so standard runners are free.
+  `npm run actions:usage` reports this month's minutes per workflow; do not add a scheduled full-smoke job.
+- Playwright: `npx playwright install --with-deps chromium`; `CI=1` selects `retries: 1`, the
   `github` plus `html` reporters and a few parallel workers once isolation is shown (T7).
 - Local setup: `./bootstrap` installs all three browser builds, and `./bootstrap --check` distinguishes a new install, an
   outdated marker, an incomplete browser and missing Linux libraries. The shell logic is mocked on macOS and Linux shapes;
@@ -286,31 +275,27 @@ Hardening, all required:
 - After the first green runs, make `verify` and `e2e` required checks on `main` (branch protection or rulesets on a private repo may need a
   paid plan; see open questions).
 
-The real [ci.yml](../.github/workflows/ci.yml) is the reference: it uses the action SHAs pinned on 2026-11-30 (re-resolve them when adding
-`nightly.yml` much later). `CI=true` selects `retries: 1` and the HTML report in [playwright.config.ts](../apps/web/playwright.config.ts), and
+The real [ci.yml](../.github/workflows/ci.yml) is the reference. `CI=true` selects `retries: 1` and the HTML report in [playwright.config.ts](../apps/web/playwright.config.ts), and
 `E2E_TARGET=preview` tests the production build; it rebuilds and never reuses a server, so it needs no extra setup.
-
-`nightly.yml` is the same setup with `npx playwright install --with-deps`, `npm run smoke -- --profile nightly`, and a second job running
-`npm audit --omit=dev --audit-level=high`.
 
 ## Delivery slices
 
 Each slice is small enough to review alone and keeps `npm run verify` green. Do them in order unless the dependency column says otherwise.
 Sizes: S a few files, M a feature with tests, L a new subsystem.
 
-| Slice       | What                                                                                                                                                                                                                                | Size | Needs                     | Exit evidence                                                                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| T0          | Baseline and inventory. Table above is done; remaining: run `verify` and `test:e2e` 10× each to spot flakes, record Firefox/WebKit install size                                                                                     | S    | none                      | Flake counts and sizes in the progress log                                                                             |
-| T1 / B17 A1 | Minimal CI: add `ci.yml` as it is today (`verify`, Chromium `test:e2e`), required checks if the plan allows                                                                                                                         | S    | B11 T2                    | A PR shows both checks green and a red run on a deliberately broken commit                                             |
-| T2          | Runner skeleton and inventory: stages, logs, `--list/--only/--from/--keep-going/-v/-d/-h`, `npm run verify` through it, `.smoke/` ignores; retire `verify-all.sh`                                                                   | M    | T0                        | `verify` output equivalent to today; a failing stage prints log tail and rerun commands; `--list` works                |
-| T3          | Fast and area loops: `npm run t`, area map, `slow` tagging of `start.test.ts` and `scale.test.ts`, jsdom→Node split if it pays, `test:watch`                                                                                        | M    | T2                        | `npm run t` under 10 s on a typical edit, measured; area run matches the map; AGENTS.md "Stack and commands" updated   |
-| T4          | Contracts and guards: bundle-schema snapshot plus per-version fixtures, generic Dexie upgrade test, `privacy-paths`, `secrets`, `data-valid`, `no-network-src/dist`, `bundle-size`, `docs-links`                                    | M    | T2                        | Each guard has a negative test (a temp tree that violates it) and fails when the rule is broken once by hand           |
-| T5          | Browser harness: shared fixtures (console and network guards, import and counts helpers), `E2E_TARGET=preview` on port 4173, `retries`/reporters by `CI`, tags, Firefox/WebKit as opt-in projects, `roundtrip` moved onto it        | M    | T2                        | `roundtrip` passes on dev and preview; network guard fails when a remote request is injected                           |
-| T6          | Browser specs, one PR each: `first-run`, `study-keyboard`, `search`, `import-edge`, `security`, `persistence`, `migration`, `rescue-to-app`, `a11y`                                                                                 | L    | T5                        | Each spec green on Chromium; `security` fails when the sanitiser is bypassed; `rescue-to-app` leaves `data/` untouched |
-| T7          | Scale and cross-browser: `scale.spec`, budgets from measured baseline, `@core` on Firefox/WebKit, parallel workers once isolation is shown                                                                                          | M    | T6                        | Three consecutive green runs on each browser; budgets recorded with the measured baseline                              |
-| T8          | Smoke profile and evidence: `npm run smoke`, `script.start`, worktree fingerprint, `smoke:check`, timing history, optional `./smoke`, docs ([README.md](../README.md), [AGENTS.md](../AGENTS.md) "run `npm run smoke` before a PR") | M    | T4, T7                    | Full run on a clean tree passes and `smoke:check` is green; editing a file turns it red; a `--skip` run is rejected    |
-| T9 / B17 A2 | CI upgrade: `nightly.yml` (smoke, audit), Chromium `e2e` runs the full spec set, Dependabot, promote Firefox/WebKit to PR once stable                                                                                               | S    | B11 T7, T8; you add files | First weekly run green; audit finding path documented                                                                  |
-| T10         | Optional coverage: `@vitest/coverage-v8`, thresholds set at baseline minus 2 points in CI only, ratchet up                                                                                                                          | S    | T2                        | Threshold failure shown once, then green                                                                               |
+| Slice       | What                                                                                                                                                                                                                                | Size | Needs  | Exit evidence                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| T0          | Baseline and inventory. Table above is done; remaining: run `verify` and `test:e2e` 10× each to spot flakes, record Firefox/WebKit install size                                                                                     | S    | none   | Flake counts and sizes in the progress log                                                                             |
+| T1 / B17 A1 | Minimal CI: add `ci.yml` as it is today (`verify`, Chromium `test:e2e`), required checks if the plan allows                                                                                                                         | S    | B11 T2 | A PR shows both checks green and a red run on a deliberately broken commit                                             |
+| T2          | Runner skeleton and inventory: stages, logs, `--list/--only/--from/--keep-going/-v/-d/-h`, `npm run verify` through it, `.smoke/` ignores; retire `verify-all.sh`                                                                   | M    | T0     | `verify` output equivalent to today; a failing stage prints log tail and rerun commands; `--list` works                |
+| T3          | Fast and area loops: `npm run t`, area map, `slow` tagging of `start.test.ts` and `scale.test.ts`, jsdom→Node split if it pays, `test:watch`                                                                                        | M    | T2     | `npm run t` under 10 s on a typical edit, measured; area run matches the map; AGENTS.md "Stack and commands" updated   |
+| T4          | Contracts and guards: bundle-schema snapshot plus per-version fixtures, generic Dexie upgrade test, `privacy-paths`, `secrets`, `data-valid`, `no-network-src/dist`, `bundle-size`, `docs-links`                                    | M    | T2     | Each guard has a negative test (a temp tree that violates it) and fails when the rule is broken once by hand           |
+| T5          | Browser harness: shared fixtures (console and network guards, import and counts helpers), `E2E_TARGET=preview` on port 4173, `retries`/reporters by `CI`, tags, Firefox/WebKit as opt-in projects, `roundtrip` moved onto it        | M    | T2     | `roundtrip` passes on dev and preview; network guard fails when a remote request is injected                           |
+| T6          | Browser specs, one PR each: `first-run`, `study-keyboard`, `search`, `import-edge`, `security`, `persistence`, `migration`, `rescue-to-app`, `a11y`                                                                                 | L    | T5     | Each spec green on Chromium; `security` fails when the sanitiser is bypassed; `rescue-to-app` leaves `data/` untouched |
+| T7          | Scale and cross-browser: `scale.spec`, budgets from measured baseline, `@core` on Firefox/WebKit, parallel workers once isolation is shown                                                                                          | M    | T6     | Three consecutive green runs on each browser; budgets recorded with the measured baseline                              |
+| T8          | Smoke profile and evidence: `npm run smoke`, `script.start`, worktree fingerprint, `smoke:check`, timing history, optional `./smoke`, docs ([README.md](../README.md), [AGENTS.md](../AGENTS.md) "run `npm run smoke` before a PR") | M    | T4, T7 | Full run on a clean tree passes and `smoke:check` is green; editing a file turns it red; a `--skip` run is rejected    |
+| T9 / B17 A2 | Intentionally not planned: keep full smoke and Firefox/WebKit local, preserve free Actions minutes                                                                                                                                  | S    | none   | No scheduled workflow; local `smoke:check` is the evidence                                                             |
+| T10         | Optional coverage: `@vitest/coverage-v8`, thresholds set at baseline minus 2 points in CI only, ratchet up                                                                                                                          | S    | T2     | Threshold failure shown once, then green                                                                               |
 
 B17 A1 (test-plan T1) can be done independently as soon as B11 T2 merges: it gives CI today. B11 T3 delivers the quick loop; B11 T8
 delivers the full smoke. B11 T6 specs can interleave with feature work, since each feature PR adds its e2e anyway.
@@ -331,7 +316,7 @@ delivers the full smoke. B11 T6 specs can interleave with feature work, since ea
 1. Runner is Node/TypeScript, not Bash, to line up with B10 and avoid a second language for tests.
 2. dariamin's "native" tier maps to the **real-browser** tier here. It is headless, so no skip switches are needed; the only honest skip is
    `--skip`, which invalidates the evidence.
-3. Chromium is required on every PR. Firefox and WebKit start informational (weekly) and are promoted once stable. The primary target is
+3. Chromium/mobile are required on every PR. Firefox and WebKit are local smoke targets. The primary target is
    Chromium on a PC, but the Firefox/WebKit run is the only automated check of the no-File-System-Access fallback.
 4. e2e during development uses the dev server; smoke and CI use the production build via `vite preview`.
 5. Budgets (scale, bundle size, `fast`) are set from measured baselines, not guessed.
@@ -339,7 +324,6 @@ delivers the full smoke. B11 T6 specs can interleave with feature work, since ea
 ## Open questions
 
 - Does your GitHub plan allow required status checks on `main` for a private repo?
-- Weekly or daily scheduled run?
 - a11y strictness: fail on serious and critical only (the plan), or on every axe finding?
 - Should Firefox/WebKit ever block a PR, or stay informational?
 - Add a pre-push hook that runs `npm run t`? Default no.
@@ -353,11 +337,11 @@ delivers the full smoke. B11 T6 specs can interleave with feature work, since ea
 - [x] Bundle-schema and Dexie-upgrade contracts fail when the rules in AGENTS.md are broken (T4)
 - [x] The network and console guards fail a test when deliberately broken (T5; shown red once by hand and kept as `harness.spec.ts`)
 - [x] The sanitiser check fails when deliberately broken (T6 `security.spec.ts`)
-- [ ] Round trip, keyboard study, search, import edge cases, XSS, persistence, migration, rescue→app and a11y run in a real browser (T6)
-- [ ] 2,200-card scale budget and Firefox/WebKit fallback are covered (T7)
-- [ ] `npm run smoke` passes on a clean tree and `smoke:check` ties the result to that exact tree (T8)
-- [ ] Weekly CI runs the full set and `npm audit` (B17 A2 / T9)
-- [ ] Docs, README and AGENTS.md describe the profiles; the roadmap's "CI skipped" note is updated
+- [x] Round trip, keyboard study, search, import edge cases, XSS, persistence, migration, rescue→app and a11y run in a real browser (T6)
+- [ ] 2,200-card browser-scale budget is covered (Firefox/WebKit fallback and cross-browser data flows are already covered in `browser.e2e`)
+- [x] `npm run smoke` passes and `smoke:check` ties the result to that exact tree (T8)
+- [x] Full smoke remains local-only; no weekly CI is configured (B17 A2 / T9 is not planned)
+- [x] Docs, README and AGENTS.md describe the implemented profiles
 
 ## Progress log
 
@@ -544,4 +528,5 @@ Branch `feat/study-history`. Backlog [B27](../backlog/done/B27-study-history.md)
 Branch `ci/actions-minutes-budget`. Added [ci.yml](../.github/workflows/ci.yml): `verify`, then `e2e` (Chromium and mobile against the
 production build), on PRs only and never on drafts; superseded runs are cancelled. The Pages workflow skips backlog/docs/diagrams-only pushes and
 has shorter timeouts. `npm run actions:usage` totals the month's runner minutes per workflow (unit test: `actionsUsage.test.ts` in
-`unit.scripts`). Budget and reasoning: [GitHub Actions minutes](09-github-pages.md#github-actions-minutes). Next: B17 A2 after B11 T7–T8.
+`unit.scripts`). Budget and reasoning: [GitHub Actions minutes](09-github-pages.md#github-actions-minutes). Full smoke was later implemented
+locally; scheduled smoke (A2) is not planned because it would consume unnecessary hosted minutes.

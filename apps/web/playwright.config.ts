@@ -41,6 +41,9 @@ export default defineConfig({
   use: {
     baseURL: origin,
     acceptDownloads: true,
+    // Page/context request routing cannot guard fetches handed to a controlling worker in WebKit.
+    // The offline spec opts in explicitly.
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
   },
   projects: [

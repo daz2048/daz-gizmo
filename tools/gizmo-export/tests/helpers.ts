@@ -1,9 +1,11 @@
 import { mkdir, mkdtemp, rm, rmdir } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll } from 'vitest';
 
-const root = fileURLToPath(new URL('../.tmp/', import.meta.url));
+const packageTmp = fileURLToPath(new URL('../.tmp/', import.meta.url));
+const root = join(packageTmp, randomUUID());
 
 export const fixturePath = (...parts: string[]): string =>
   fileURLToPath(new URL(`../fixtures/${parts.join('/')}`, import.meta.url));
@@ -20,6 +22,7 @@ export async function tmpDir(): Promise<string> {
 
 afterAll(async () => {
   await Promise.all(created.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-  // Other test files may still be using the root; this only succeeds when it is empty.
   await rmdir(root).catch(() => undefined);
+  // Other test files use separate roots; this only succeeds when the shared parent is empty.
+  await rmdir(packageTmp).catch(() => undefined);
 });

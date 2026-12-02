@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.42.0 — Local full smoke confidence
+
+_2026-12-02 · PR #42_
+
+- Added a local full smoke gate with coverage floors, production-preview Chromium/mobile/Firefox/WebKit tests, accessibility checks, and a real start-script check.
+- Added exact-worktree evidence so `npm run smoke:check` proves the last successful smoke run still matches the current files.
+- Fixed WebKit IndexedDB media imports, stabilised browser and unit tests, and kept the expensive full smoke outside GitHub Actions to conserve free-tier minutes.
+
 ## 0.41.0 — Reliable startup recovery
 
 _2026-12-02 · PR #41_

@@ -95,6 +95,8 @@ npm install
 npm run dev
 npm run t          # quick loop: changed files only (npm run t -- --area study for one area)
 npm run verify     # every gate: format, lint, typecheck, tests, contracts, guards, build
+npm run smoke      # local-only: coverage + production preview in all browsers + start; not scheduled in Actions
+npm run smoke:check # confirm the last full smoke run still matches this exact worktree
 npm run test:e2e   # Playwright (run `./bootstrap` once; it installs all three browsers)
 # E2E_TARGET=preview npm run test:e2e   # the same specs against the production build
 npm run actions:usage   # GitHub Actions minutes this month (see docs/09-github-pages.md)

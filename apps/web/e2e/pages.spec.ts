@@ -200,24 +200,28 @@ test('stored data and the logo load from the sub-address', async ({ page }) => {
   expect(failed).toEqual([]);
 });
 
-test('after one visit the app opens offline, on any page, and a reload still works', async ({
-  page,
-  context,
-}) => {
-  await page.goto(BASE);
-  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
-  // The worker installs after load; "ready" waits for it and it claims this page when it activates.
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await expect
-    .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
-    .toBe(true);
+test.describe('offline service worker', () => {
+  test.use({ serviceWorkers: 'allow' });
 
-  await context.setOffline(true);
-  await page.goto(`${BASE}decks`);
-  await expect(page.getByRole('heading', { name: 'My decks', level: 1 })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'My decks', level: 1 })).toBeVisible();
-  await page.goto(`${BASE}settings`);
-  await expect(page.getByTestId('count-cards')).toHaveText('0');
-  await context.setOffline(false);
+  test('after one visit the app opens offline, on any page, and a reload still works', async ({
+    page,
+    context,
+  }) => {
+    await page.goto(BASE);
+    await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
+    // The worker installs after load; "ready" waits for it and it claims this page when it activates.
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await expect
+      .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
+      .toBe(true);
+
+    await context.setOffline(true);
+    await page.goto(`${BASE}decks`);
+    await expect(page.getByRole('heading', { name: 'My decks', level: 1 })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'My decks', level: 1 })).toBeVisible();
+    await page.goto(`${BASE}settings`);
+    await expect(page.getByTestId('count-cards')).toHaveText('0');
+    await context.setOffline(false);
+  });
 });

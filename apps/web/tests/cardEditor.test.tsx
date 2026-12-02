@@ -4,7 +4,7 @@ import { CardEditor } from '../src/features/cards/CardEditor.tsx';
 import { createCard, createDeck } from '../src/db/index.ts';
 import { freshDb, pngMedia, PNG_B64, reviewLog, schedule } from './helpers.ts';
 import { renderWithApp } from './render.tsx';
-import { base64ToBytes } from '../src/lib/binary.ts';
+import { base64ToBytes, readBlob } from '../src/lib/binary.ts';
 import type { CardDraft } from '../src/db/repositories/cards.ts';
 
 async function setup() {
@@ -79,7 +79,8 @@ describe('CardEditor images and read-only cards', () => {
 
     const { id } = await pngMedia();
     await waitFor(() => expect(textarea.value).toBe(`Look: ![](media:${id})`));
-    expect((await db.media.get(id))?.blob?.size).toBe(file.size);
+    const stored = (await db.media.get(id))?.blob;
+    expect(stored && (await readBlob(stored)).byteLength).toBe(file.size);
   });
 
   it('shows image questions read-only with an “editor coming later” note', async () => {

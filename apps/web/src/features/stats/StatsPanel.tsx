@@ -26,10 +26,10 @@ function Tile({
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
       <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
-      <dd className="text-3xl font-semibold" data-testid={testId}>
-        {value}
+      <dd className="text-3xl font-semibold">
+        <span data-testid={testId}>{value}</span>
+        {hint && <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{hint}</p>}
       </dd>
-      {hint && <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
     </div>
   );
 }

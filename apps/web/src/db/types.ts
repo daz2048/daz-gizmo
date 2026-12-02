@@ -19,12 +19,16 @@ export type DeletionRow = Deletion;
 export type MascotRow = Mascot;
 export type GemLedgerRow = GemLedgerEntry;
 
-/** `blob` is absent when a bundle listed the image but its bytes have not been loaded yet. */
+/**
+ * `blob` is absent when a bundle listed the image but its bytes have not been loaded yet.
+ * New rows store ArrayBuffer because WebKit cannot reliably clone Blob values into IndexedDB;
+ * Blob is retained in the type so existing databases remain readable.
+ */
 export interface MediaRow {
   id: string;
   mime: string;
   size: number;
-  blob?: Blob;
+  blob?: Blob | ArrayBuffer;
   sourceUrl?: string;
 }
 
