@@ -29,6 +29,7 @@
     "notifications": "Notifications",
     "soundOff": "Play a calming background sound",
     "soundOn": "Stop the background sound",
+    "rainSoundOn": "Stop the rain sound",
     "soundFailed": "The sound could not be played. Check your browser's sound settings and try again."
   },
   "errorBoundary": {

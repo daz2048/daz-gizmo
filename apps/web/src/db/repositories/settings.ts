@@ -33,6 +33,8 @@ export const SETTING_KEYS = {
   questionMode: 'study.questionMode',
   desiredRetention: 'study.desiredRetention',
   mascot: 'appearance.mascot',
+  /** The name the app greets you by (also in backups). */
+  profileName: 'profile.name',
   streakSeed: 'streak.seed',
   gemsEnabled: 'gems.enabled',
   /** Set once mascot locks were first applied here, after a mascot already in use was granted. */

@@ -8,6 +8,7 @@ import { listDecks } from '../../db/repositories/decks.ts';
 import { listFolders } from '../../db/repositories/folders.ts';
 import { useTick } from '../../lib/hooks.ts';
 import { Mascot } from '../mascots/Mascot.tsx';
+import { useDisplayName } from './name.ts';
 import { StatsPanel, useHomeStats } from '../stats/StatsPanel.tsx';
 import { loadProfileStats } from '../stats/stats.ts';
 import { StudyDeckButton } from '../decks/DeckNavigation.tsx';
@@ -30,12 +31,15 @@ export function ProfilePage() {
   const { t } = useTranslation('profile');
   const { tab } = useParams();
   const active = tab === 'decks' ? 'decks' : 'stats';
+  const { short, custom } = useDisplayName();
   return (
     <div>
       <header className="mb-4 flex items-center gap-4">
         <Mascot size={72} />
         <div>
-          <h1 className="text-2xl font-semibold">{t('title')}</h1>
+          <h1 className="text-2xl font-semibold break-words" data-testid="profile-title">
+            {custom ? t('titleNamed', { name: short }) : t('title')}
+          </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">{t('intro')}</p>
         </div>
       </header>

@@ -2,7 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDb } from '../../components/DbContext.tsx';
 import { Studyfox } from '../../components/Studyfox.tsx';
+import { useAppearance } from '../appearance/AppearanceContext.tsx';
 import { findBuiltin, mascotAspect } from './builtin.ts';
+import { MascotUmbrella, umbrellaReach, useShelter } from './MascotUmbrella.tsx';
 import { getMascotChoice, listMascots, resolveChoice, uploadIdOf } from './store.ts';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
@@ -57,14 +59,32 @@ export function useMascotChoice(): string | undefined {
 export function Mascot({ size = 150 }: { size?: number }) {
   const choice = useMascotChoice();
   const aspect = choice ? mascotAspect(choice) : 1;
+  const shelter = useShelter();
+  const { appearance } = useAppearance();
+  const reduced = useReducedMotion();
+  const umbrella = choice && shelter && appearance.umbrella !== 'none' ? appearance.umbrella : null;
   return (
     <div
-      className={aspect > 1 ? 'shrink' : 'shrink-0'}
-      style={{ width: size * aspect, minWidth: size, height: size }}
+      className={`relative isolate ${aspect > 1 ? 'shrink' : 'shrink-0'}`}
+      style={{
+        width: size * aspect,
+        minWidth: size,
+        height: size,
+        // Room above for the umbrella, so it never covers what is over the mascot.
+        marginTop: umbrella && shelter ? umbrellaReach(size, shelter === 'cloud') : undefined,
+      }}
       aria-hidden="true"
       data-testid="mascot"
       data-mascot={choice ?? ''}
     >
+      {umbrella && shelter && (
+        <MascotUmbrella
+          umbrella={umbrella}
+          shelter={shelter}
+          size={size}
+          moving={appearance.animations ?? !reduced}
+        />
+      )}
       {choice && <MascotView choice={choice} size={size} />}
     </div>
   );

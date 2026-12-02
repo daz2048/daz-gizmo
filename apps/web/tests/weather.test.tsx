@@ -62,7 +62,9 @@ describe('weather codes', () => {
       86, 95, 96, 99,
     ];
     for (const code of codes) expect(SCENES).toContain(sceneForCode(code));
-    expect(sceneForCode(61)).toBe('rain');
+    expect([51, 53, 55, 56, 57].map(sceneForCode)).toEqual(Array(5).fill('drizzle'));
+    expect([61, 63, 66, 80, 81].map(sceneForCode)).toEqual(Array(5).fill('rain'));
+    expect([65, 67, 82].map(sceneForCode)).toEqual(Array(3).fill('heavy-rain'));
     expect(sceneForCode(75)).toBe('snow');
     expect(sceneForCode(95)).toBe('storm');
     expect(() => sceneForCode(42)).toThrow();
@@ -131,7 +133,14 @@ describe('parseForecast', () => {
       rainChance: 70,
       periods: [{ sunrise: SECONDS - 6 * 3600, sunset: SECONDS + 6 * 3600 }],
       observedAt: SECONDS - 600,
+      windy: false,
     });
+  });
+
+  it('calls the wind strong from 25 km/h, and calm when the provider did not say', () => {
+    expect(parseForecast(forecast({ wind_speed_10m: 24.9 }), NOW).windy).toBe(false);
+    expect(parseForecast(forecast({ wind_speed_10m: 25 }), NOW).windy).toBe(true);
+    expect(parseForecast(forecast({ wind_speed_10m: 'gale' }), NOW).windy).toBe(false);
   });
 
   it('copes with missing sun times and rain chance', () => {
@@ -385,7 +394,7 @@ describe('live weather', () => {
   });
 
   it('drives the scenery: the weather scene wins over the one picked by hand', async () => {
-    fetchMock.mockImplementation(() => answer(live({ weather_code: 61 })));
+    fetchMock.mockImplementation(() => answer(live({ weather_code: 61, wind_speed_10m: 31 })));
     localStorage.setItem(
       APPEARANCE_KEY,
       JSON.stringify({
@@ -408,6 +417,7 @@ describe('live weather', () => {
     await act(async () => fireEvent.click(screen.getByText('warsaw')));
     await waitFor(() => expect(document.documentElement.dataset['scene']).toBe('rain'));
     expect(document.documentElement.dataset['skyStage']).toBe('day');
+    expect(document.documentElement.dataset['wind']).toBe('');
     fireEvent.click(screen.getByText('off'));
     expect(document.documentElement.dataset['scene']).toBe('snow');
   });

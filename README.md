@@ -11,13 +11,18 @@ artwork (the fox, the icons) is original.
 
 - Browser-only by default: React + IndexedDB, **no server, no accounts, no sync**. An opt-in Social feature (friends, leagues, groups, shared decks, on Supabase) is planned and not built: [ADR 0010](docs/adr/0010-optional-social-supabase.md), [B25](backlog/to-do/B25-social.md).
 - Light by default, with dark and "match my device" themes (Settings, or the button in the top bar), four colour palettes for each, and an
-  animated **scenery** background by default (sun, stars, rain with a hopping frog, snow, fog, storm) that can be held still or replaced by a plain
-  or soft-gradient one.
+  animated **scenery** background by default (sun, stars, drizzle, rain and heavy rain, snow, fog, storm, with wind that slants the rain) that can
+  be held still or replaced by a plain or soft-gradient one. Each kind of weather has its own visitors: a snail in drizzle, a frog and a duck in the
+  rain, ducklings in heavy rain, an owl peeping from a tree in a storm, a kite on windy days, a rabbit in the snow, an owl in the fog, a hedgehog on
+  clear nights and sheep on cloudy days. When it rains, the mascot holds an umbrella (more can be bought with gems).
+- **Your name**: set it in Settings and the app greets you by it on Home (with a little wave), and shows it in the sidebar, the avatar, your
+  profile and the tab title instead of "Julia". Long names are kept up to 40 characters; tight places show the first 12.
 - **Live weather**, on by default: the scenery follows the weather at a rough place (found once from your IP address, or a city you type) and Home
   shows a small weather icon with the place, temperature and chance of rain. Turn it off in Settings → Appearance. This is the only feature that
   uses the internet; see [ADR 0008](docs/adr/0008-optional-weather-requests.md).
 - A **sound button** in the top bar loops a random track from the [sound catalogue](sounds/README.md): white, pink or brown noise,
-  or background music. It never starts by itself. Stop and start it again to hear a different track.
+  or background music. Stop and start it again to hear a different track. The only sound that starts by itself is a quiet, 20-second
+  rain sound, once a visit, when it is raining (the browser may wait for your first click); the same button stops it.
 - Screens that are not built yet (Social, Public decks, Study groups and so on) lead to an "in progress" page that links to
   GitHub issues, so you can say what you would like to see.
 - Your cards live in your browser profile, so **backups are a first-class feature** (see [Backups](#backups)).

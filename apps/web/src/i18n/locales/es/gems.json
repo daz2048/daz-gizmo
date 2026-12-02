@@ -73,7 +73,7 @@
   },
   "looks": {
     "title": "Estilos",
-    "help": "Paletas de colores y mascotas para Ajustes → Apariencia. La mascota que ya usabas sigue siendo tuya.",
+    "help": "Paletas de colores, mascotas y paraguas para Ajustes → Apariencia. La mascota que ya usabas sigue siendo tuya.",
     "mode": {
       "light": "Paleta clara",
       "dark": "Paleta oscura"
@@ -83,10 +83,12 @@
     "buy_many": "Comprar {{name}} por {{count}} de gemas",
     "buy_other": "Comprar {{name}} por {{count}} gemas",
     "mascot": "Mascota",
+    "umbrella": "Paraguas",
     "groups": {
       "palettes": "Paletas",
       "mascots": "Mascotas",
-      "busyDay": "Mascotas de día ajetreado"
+      "busyDay": "Mascotas de día ajetreado",
+      "umbrellas": "Paraguas"
     }
   },
   "earn": {

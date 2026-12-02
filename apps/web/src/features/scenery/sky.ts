@@ -1,13 +1,31 @@
-export type SceneId = 'clear' | 'partly-cloudy' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';
+export type SceneId =
+  | 'clear'
+  | 'partly-cloudy'
+  | 'cloudy'
+  | 'fog'
+  | 'drizzle'
+  | 'rain'
+  | 'heavy-rain'
+  | 'snow'
+  | 'storm';
 export const SCENES: readonly SceneId[] = [
   'clear',
   'partly-cloudy',
   'cloudy',
   'fog',
+  'drizzle',
   'rain',
+  'heavy-rain',
   'snow',
   'storm',
 ];
+
+/** Any scene with rain falling, from drizzle to a storm. */
+export const isRainyScene = (scene: SceneId | undefined): boolean =>
+  scene === 'drizzle' || scene === 'rain' || scene === 'heavy-rain' || scene === 'storm';
+
+/** With fresh live weather the scene follows it; otherwise it is the one picked by hand. */
+export const sceneShown = (live: SceneId | undefined, chosen: SceneId): SceneId => live ?? chosen;
 
 export type SkyStage = 'dawn' | 'day' | 'sunset' | 'dusk' | 'night';
 /** A time of day picked by hand; "live" follows the clock (and, with live weather, the sun at the chosen place). */

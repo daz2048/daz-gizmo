@@ -46,7 +46,7 @@ html[data-background='scenery'][data-theme='light'] {
 .scenery-front {
   z-index: 10;
 }
-html[data-scene='storm'] .scenery-back {
+html:is([data-scene='storm'], [data-scene='heavy-rain']) .scenery-back {
   background: var(--sky-storm);
 }
 .scenery-daylight,
@@ -262,7 +262,9 @@ html:is(
     [data-scene='partly-cloudy'],
     [data-scene='cloudy'],
     [data-scene='fog'],
+    [data-scene='drizzle'],
     [data-scene='rain'],
+    [data-scene='heavy-rain'],
     [data-scene='snow'],
     [data-scene='storm']
   )
@@ -273,7 +275,7 @@ html:is(
 html[data-scene='fog'] .scenery-clouds {
   background: repeating-linear-gradient(175deg, #c5d5e844, transparent 160px, #c5d5e833 320px);
 }
-html[data-scene='storm'] .scenery-daylight {
+html:is([data-scene='storm'], [data-scene='heavy-rain']) .scenery-daylight {
   background: var(--sky-storm-day);
 }
 html[data-scene='storm'] .scenery-twilight {
@@ -284,7 +286,13 @@ html[data-scene='storm'] .scenery-twilight {
   inset: -100px 0 0;
   opacity: 0.4;
 }
-html:is([data-scene='rain'], [data-scene='storm']) .scenery-particles {
+html:is(
+    [data-scene='drizzle'],
+    [data-scene='rain'],
+    [data-scene='heavy-rain'],
+    [data-scene='storm']
+  )
+  .scenery-particles {
   background:
     repeating-linear-gradient(175deg, var(--sky-rain-a) 0 10px, transparent 11px 70px) 0 0 / 71px
       90px,
@@ -294,6 +302,34 @@ html:is([data-scene='rain'], [data-scene='storm']) .scenery-particles {
   /* Narrow masks keep the rain as streaks rather than full-width stripes. */
   mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 33px);
   animation: scenery-rain 1.1s linear infinite;
+}
+/* Drizzle: short, faint streaks falling slowly. Heavy rain: dense, long and fast. */
+html[data-scene='drizzle'] .scenery-particles {
+  opacity: 0.3;
+  background:
+    repeating-linear-gradient(176deg, var(--sky-rain-a) 0 4px, transparent 5px 60px) 0 0 / 53px 90px,
+    repeating-linear-gradient(176deg, var(--sky-rain-b) 0 3px, transparent 4px 90px) 17px 0 / 89px
+      90px;
+  mask-image: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 29px);
+  animation-duration: 2.2s;
+}
+html[data-scene='heavy-rain'] .scenery-particles {
+  opacity: 0.55;
+  background:
+    repeating-linear-gradient(175deg, var(--sky-rain-a) 0 16px, transparent 17px 45px) 0 0 / 41px
+      90px,
+    repeating-linear-gradient(175deg, var(--sky-rain-b) 0 12px, transparent 13px 60px) 13px 0 / 67px
+      90px;
+  mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 17px);
+  animation-duration: 0.6s;
+}
+/* Wind: the whole curtain of rain is skewed, so it falls on a slant and still loops without a jump. */
+html[data-wind] .scenery-particles {
+  inset: -100px -40vw 0;
+  animation-name: scenery-rain-wind;
+}
+html[data-wind] .scenery-clouds {
+  animation-duration: 7s;
 }
 html[data-scene='snow'] .scenery-particles {
   background:
@@ -395,8 +431,168 @@ html[data-scene='fog'] .scenery-fireflies {
 html:is([data-scene='cloudy'], [data-scene='storm']) .scenery-leaf {
   animation: scenery-visitor-crossing 24s linear -2s infinite;
 }
-html[data-scene='storm'] .scenery-leaf {
-  animation-duration: 14s;
+html[data-scene='storm'] .scenery-leaf,
+html[data-wind] .scenery-leaf {
+  animation: scenery-visitor-crossing 13s linear -2s infinite;
+}
+
+/* More visitors, one or two for each kind of weather. Walkers keep to the bottom edge. */
+.scenery-walker {
+  top: auto;
+  bottom: 10px;
+  --visitor-rise: 0;
+  --visitor-tilt: 0deg;
+}
+.scenery-snail {
+  width: 64px;
+  height: 40px;
+}
+.scenery-duck {
+  width: 64px;
+  height: 56px;
+}
+.scenery-ducklings {
+  left: -190px;
+  width: 170px;
+  height: 56px;
+}
+.scenery-rabbit {
+  width: 62px;
+  height: 54px;
+}
+.scenery-hedgehog {
+  width: 72px;
+  height: 46px;
+}
+.scenery-sheep {
+  width: 80px;
+  height: 60px;
+}
+.scenery-kite {
+  top: 12%;
+  width: 56px;
+  height: 92px;
+  --visitor-rise: 14vh;
+  --visitor-tilt: 35deg;
+}
+.scenery-owl {
+  top: 28%;
+  width: 84px;
+  height: 56px;
+  --visitor-rise: -6vh;
+  --visitor-tilt: 0deg;
+}
+.scenery-owl-hollow {
+  left: auto;
+  right: 4%;
+  top: auto;
+  bottom: 0;
+  width: 64px;
+  height: 112px;
+}
+.scenery-waddle,
+.scenery-blink,
+.scenery-owl-face {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.scenery-blink {
+  transform-origin: center;
+}
+html[data-scene='drizzle'] .scenery-snail {
+  animation: scenery-visitor-crossing 70s linear -12s infinite;
+}
+html[data-scene='rain'] .scenery-duck {
+  animation: scenery-visitor-crossing 34s linear 6s infinite;
+}
+html[data-scene='heavy-rain'] .scenery-ducklings {
+  animation: scenery-visitor-crossing 40s linear -4s infinite;
+}
+:is(.scenery-duck, .scenery-ducklings) .scenery-waddle {
+  animation: scenery-waddle 0.45s ease-in-out infinite alternate;
+}
+html[data-scene='storm'] .scenery-owl-hollow {
+  animation: scenery-stand 30s linear infinite;
+}
+html[data-scene='storm'] .scenery-owl-face {
+  animation: scenery-peek 10s ease-in-out infinite;
+}
+html[data-scene='storm'] .scenery-blink {
+  animation: scenery-blink 4s step-end infinite;
+}
+html[data-wind] .scenery-kite {
+  animation: scenery-visitor-crossing 16s linear -3s infinite;
+}
+html[data-wind] .scenery-kite svg {
+  animation: scenery-tumble 1.6s ease-in-out infinite alternate;
+}
+html[data-scene='snow'] .scenery-rabbit {
+  animation: scenery-frog-hops 28s linear 5s infinite;
+}
+html[data-scene='fog'] .scenery-owl {
+  animation: scenery-visitor-crossing 36s linear 8s infinite;
+}
+html[data-scene='fog'] .scenery-owl .scenery-wings {
+  animation: scenery-wingbeat 0.9s ease-in-out infinite alternate;
+}
+html:is([data-scene='clear'], [data-scene='partly-cloudy'])[data-sky-stage='night']
+  .scenery-hedgehog {
+  animation: scenery-visitor-crossing 50s linear -6s infinite;
+}
+html[data-scene='cloudy'][data-sky-stage='day'] .scenery-sheep {
+  animation: scenery-visitor-crossing 60s linear -8s infinite;
+}
+@keyframes scenery-waddle {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg) translateY(-2px);
+  }
+}
+@keyframes scenery-stand {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  96% {
+    opacity: 0.9;
+  }
+}
+@keyframes scenery-peek {
+  0%,
+  15%,
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scenery-blink {
+  0%,
+  100% {
+    transform: none;
+  }
+  48% {
+    transform: scaleY(0.1);
+  }
+  52% {
+    transform: none;
+  }
+}
+@keyframes scenery-tumble {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
 }
 @keyframes scenery-visitor-crossing {
   0% {
@@ -477,6 +673,14 @@ html[data-scene='storm'] .scenery-leaf {
 @keyframes scenery-rain {
   to {
     transform: translateY(90px);
+  }
+}
+@keyframes scenery-rain-wind {
+  from {
+    transform: skewX(-24deg);
+  }
+  to {
+    transform: skewX(-24deg) translateY(90px);
   }
 }
 @keyframes scenery-snow {

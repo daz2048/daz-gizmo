@@ -50,7 +50,12 @@ describe('appearance storage', () => {
 
   it('keeps valid fields and resets the rest, including a palette of the wrong mode', () => {
     expect(
-      parseAppearance({ lightPalette: 'mint', darkPalette: 'cream', background: 'neon' }),
+      parseAppearance({
+        lightPalette: 'mint',
+        darkPalette: 'cream',
+        background: 'neon',
+        umbrella: 'paper',
+      }),
     ).toEqual({ ...DEFAULT_APPEARANCE, lightPalette: 'mint' });
   });
 

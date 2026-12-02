@@ -5,6 +5,7 @@ import { DeckList } from './features/decks/DeckList.tsx';
 import { JumpBackIn } from './features/home/JumpBackIn.tsx';
 import { StudyPrompt } from './features/home/StudyPrompt.tsx';
 import { Mascot } from './features/mascots/Mascot.tsx';
+import { NameGreeting } from './features/profile/NameGreeting.tsx';
 import { WeatherChip } from './features/weather/WeatherChip.tsx';
 import { VersionLink } from './features/releases/ReleaseNotesPage.tsx';
 import { StatsPanel, useHomeStats } from './features/stats/StatsPanel.tsx';
@@ -21,7 +22,8 @@ export function HomePage() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center justify-center gap-4 text-left">
           <Mascot size={150} />
-          <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+          <p className="min-w-0 text-sm font-semibold break-words text-slate-600 dark:text-slate-300">
+            <NameGreeting />
             <Trans
               t={t}
               i18nKey="hero"

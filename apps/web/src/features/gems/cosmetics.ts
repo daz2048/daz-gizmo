@@ -1,4 +1,5 @@
 import type { PaletteId } from '../appearance/palettes.ts';
+import type { UmbrellaChoice, UmbrellaId } from '../mascots/umbrellas.ts';
 
 export type Cosmetic =
   | {
@@ -14,6 +15,12 @@ export type Cosmetic =
       /** The built-in mascot choice it unlocks, such as `builtin:owl`. */
       mascot: `builtin:${string}`;
       price: number;
+    }
+  | {
+      kind: 'umbrella';
+      id: `umbrella:${UmbrellaId}`;
+      umbrella: UmbrellaId;
+      price: number;
     };
 
 const palette = (id: PaletteId, price: number): Cosmetic => ({
@@ -26,6 +33,12 @@ const mascot = (slug: string, price: number): Cosmetic => ({
   kind: 'mascot',
   id: `mascot:${slug}`,
   mascot: `builtin:${slug}`,
+  price,
+});
+const umbrella = (id: UmbrellaId, price: number): Cosmetic => ({
+  kind: 'umbrella',
+  id: `umbrella:${id}`,
+  umbrella: id,
   price,
 });
 
@@ -52,6 +65,12 @@ export const COSMETICS: readonly Cosmetic[] = [
   mascot('round-fox-day', 800),
   mascot('round-penguin-day', 800),
   mascot('red-fox-day', 800),
+  // The mascot holds an umbrella when it rains; the classic one stays free.
+  umbrella('polka-dot', 300),
+  umbrella('sunshine', 300),
+  umbrella('pond', 300),
+  umbrella('rainbow', 500),
+  umbrella('starry-night', 500),
 ];
 
 export const findCosmetic = (id: string) => COSMETICS.find((c) => c.id === id);
@@ -71,5 +90,14 @@ export const isPaletteLocked = (id: PaletteId, owned: ReadonlySet<string>) => {
 
 export const isMascotLocked = (choice: string, owned: ReadonlySet<string>) => {
   const cosmetic = mascotCosmetic(choice);
+  return cosmetic !== undefined && !owned.has(cosmetic.id);
+};
+
+/** The cosmetic that unlocks an umbrella, or `undefined` for the free one. */
+export const umbrellaCosmetic = (id: UmbrellaChoice) =>
+  COSMETICS.find((c) => c.kind === 'umbrella' && c.umbrella === id);
+
+export const isUmbrellaLocked = (id: UmbrellaChoice, owned: ReadonlySet<string>) => {
+  const cosmetic = umbrellaCosmetic(id);
   return cosmetic !== undefined && !owned.has(cosmetic.id);
 };

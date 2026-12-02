@@ -1,5 +1,19 @@
 {
   "title": "Einstellungen",
+  "name": {
+    "title": "Dein Name",
+    "label": "Name",
+    "help": "Erscheint in der Seitenleiste, auf der Startseite und im Tabtitel statt „{{name}}“. Er bleibt auf diesem Gerät und in deinen Sicherungen.",
+    "save": "Namen speichern",
+    "clear": "Standard verwenden",
+    "saved": "Hallo, {{name}}! Dein Name ist gespeichert.",
+    "cleared": "Der Name ist wieder „{{name}}“.",
+    "failed": "Der Name konnte nicht gespeichert werden.",
+    "tooLongToShow_one": "In der Seitenleiste und auf der Startseite erscheint nur das erste Zeichen: „{{short}}“.",
+    "tooLongToShow_other": "In der Seitenleiste und auf der Startseite erscheinen nur die ersten {{count}} Zeichen: „{{short}}“.",
+    "tooLongToKeep_one": "Namen werden auf {{count}} Zeichen gekürzt; der Rest wird weggelassen.",
+    "tooLongToKeep_other": "Namen werden auf {{count}} Zeichen gekürzt; der Rest wird weggelassen."
+  },
   "appearance": {
     "title": "Darstellung",
     "themeHelp": "Hell ist voreingestellt. „Wie mein Gerät“ folgt der Einstellung deines Systems und wechselt mit ihr."
@@ -59,6 +73,21 @@
       "resizeFailed": "Die Größe dieses Bildes konnte nicht geändert werden.",
       "stillTooLarge": "Selbst nach dem Verkleinern ist dieses Bild größer als {{limit}}."
     }
+  },
+  "umbrella": {
+    "legend": "Regenschirm",
+    "help": "Dein Maskottchen spannt seinen Schirm auf, wenn es regnet: wenn der Hintergrund Regen oder Gewitter zeigt oder, bei einem Hintergrund ohne Wetter, wenn das Live-Wetter Regen meldet (dann bringt der Schirm seine eigene kleine Wolke mit).",
+    "names": {
+      "classic": "Klassisch",
+      "polka-dot": "Gepunktet",
+      "sunshine": "Sonnenschein",
+      "pond": "Teich",
+      "rainbow": "Regenbogen",
+      "starry-night": "Sternennacht",
+      "none": "Kein Schirm"
+    },
+    "locked_one": "{{name}}: gesperrt, für {{count}} Edelstein freischalten",
+    "locked_other": "{{name}}: gesperrt, für {{count}} Edelsteine freischalten"
   },
   "storage": {
     "title": "Speicher",

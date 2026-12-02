@@ -1,6 +1,7 @@
 {
   "title": "Головна",
   "hero": "Що ви хочете<accent>вивчати?</accent>",
+  "greeting": "Привіт, <name/>!",
   "studyPrompt": {
     "addMaterial": "Додати матеріал для навчання",
     "searchLabel": "Шукати у ваших колодах і картках",

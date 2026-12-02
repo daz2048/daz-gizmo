@@ -31,6 +31,7 @@
     "notifications": "Powiadomienia",
     "soundOff": "Włącz kojący dźwięk w tle",
     "soundOn": "Wyłącz dźwięk w tle",
+    "rainSoundOn": "Zatrzymaj odgłos deszczu",
     "soundFailed": "Nie udało się odtworzyć dźwięku. Sprawdź ustawienia dźwięku w przeglądarce i spróbuj ponownie."
   },
   "errorBoundary": {

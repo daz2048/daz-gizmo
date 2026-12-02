@@ -1,7 +1,7 @@
 import type { SceneId, SolarPeriod } from '../scenery/sky.ts';
 import { getJson } from './http.ts';
 import { parsePlace, placeName, type Place } from './place.ts';
-import { sceneForCode } from './weatherCode.ts';
+import { sceneForCode, WINDY_KMH } from './weatherCode.ts';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -20,6 +20,8 @@ export interface Weather {
   periods: SolarPeriod[];
   /** When the provider measured it, in Unix seconds. */
   observedAt: number;
+  /** Strong wind now. Missing in caches written before it was asked for, which means calm. */
+  windy?: boolean;
 }
 
 type Json = Record<string, unknown>;
@@ -69,6 +71,7 @@ export function parseForecast(data: unknown, nowMs: number): Weather {
     rainChance: rainChance(object(root['hourly']), nowMs / 1000),
     periods: solarPeriods(object(root['daily'])),
     observedAt: time,
+    windy: finite(current['wind_speed_10m']) && current['wind_speed_10m'] >= WINDY_KMH,
   };
 }
 
@@ -76,7 +79,7 @@ export async function fetchWeather(place: Place, signal?: AbortSignal): Promise<
   const query = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
-    current: 'weather_code,is_day,temperature_2m',
+    current: 'weather_code,is_day,temperature_2m,wind_speed_10m',
     daily: 'sunrise,sunset',
     hourly: 'precipitation_probability',
     timeformat: 'unixtime',

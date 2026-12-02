@@ -1,3 +1,4 @@
+import { DEFAULT_UMBRELLA, UMBRELLA_CHOICES, type UmbrellaChoice } from '../mascots/umbrellas.ts';
 import { SCENES, TIMES_OF_DAY, type SceneId, type TimeOfDay } from '../scenery/sky.ts';
 import type { ResolvedTheme } from '../theme/theme.ts';
 import { WEATHER_KEY } from '../weather/weatherStore.ts';
@@ -27,12 +28,16 @@ export interface Appearance {
   /** The scene and time of day shown by the "Scenery" background. */
   scene: SceneId;
   time: TimeOfDay;
+  /** Blow the hand-picked scene about; live weather decides this itself. */
+  windy: boolean;
   /** Unset until chosen: the scenery then moves unless the device asks for reduced motion. */
   animations?: boolean;
   /** Pause the moving scenery on study pages so it never competes with a question. */
   calmWhileStudying: boolean;
   /** Show the weather where the person is (ADR 0008). On by default, and the only thing that makes network requests. */
   liveWeather: boolean;
+  /** The umbrella the mascot holds when it rains; some cost gems (`features/gems/cosmetics.ts`). */
+  umbrella: UmbrellaChoice;
 }
 
 export const APPEARANCE_KEY = 'julia-studyfox.appearance';
@@ -44,8 +49,10 @@ export const DEFAULT_APPEARANCE: Appearance = {
   background: 'scenery',
   scene: 'clear',
   time: 'live',
+  windy: false,
   calmWhileStudying: true,
   liveWeather: true,
+  umbrella: DEFAULT_UMBRELLA,
 };
 
 const paletteOf = (value: unknown, mode: ResolvedTheme, fallback: PaletteId): PaletteId => {
@@ -82,12 +89,14 @@ export function parseAppearance(raw: unknown, rememberedPlace = false): Appearan
     background: BACKGROUNDS.find((b) => b === value['background']) ?? DEFAULT_APPEARANCE.background,
     scene: SCENES.find((id) => id === value['scene']) ?? DEFAULT_APPEARANCE.scene,
     time: TIMES_OF_DAY.find((id) => id === value['time']) ?? DEFAULT_APPEARANCE.time,
+    windy: value['windy'] === true,
     ...(typeof value['animations'] === 'boolean' ? { animations: value['animations'] } : {}),
     calmWhileStudying:
       typeof value['calmWhileStudying'] === 'boolean'
         ? value['calmWhileStudying']
         : DEFAULT_APPEARANCE.calmWhileStudying,
     liveWeather: liveWeatherOf(value, rememberedPlace),
+    umbrella: UMBRELLA_CHOICES.find((u) => u === value['umbrella']) ?? DEFAULT_APPEARANCE.umbrella,
   };
 }
 

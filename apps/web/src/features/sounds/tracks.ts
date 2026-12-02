@@ -23,9 +23,15 @@ export function isSoundMetadata(value: unknown): value is SoundMetadata {
   return nonEmpty(m['name']) && nonEmpty(m['credit']) && nonEmpty(m['licence']);
 }
 
-/** The `sounds` map of `sounds/sounds.json`, keeping only well-formed entries. */
-export function readSoundMetadata(json: unknown): Record<string, SoundMetadata> {
-  const map = (json as { sounds?: unknown } | null)?.sounds;
+/**
+ * A map of `sounds/sounds.json`, keeping only well-formed entries: `sounds` lists the background tracks, `weather` the
+ * sounds in `sounds/weather/` that play by themselves for the weather (never part of the background playlist).
+ */
+export function readSoundMetadata(
+  json: unknown,
+  section: 'sounds' | 'weather' = 'sounds',
+): Record<string, SoundMetadata> {
+  const map = (json as Record<string, unknown> | null)?.[section];
   if (typeof map !== 'object' || map === null) return {};
   return Object.fromEntries(Object.entries(map).filter(([, v]) => isSoundMetadata(v)));
 }
@@ -63,3 +69,14 @@ export function pickTrack(
   const pool = tracks.length > 1 ? tracks.filter((t) => t.file !== previous?.file) : tracks;
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
 }
+
+const weatherFiles = import.meta.glob('../../../../../sounds/weather/*.{mp3,ogg,opus,m4a,wav}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+/** The short rain sound played once a visit when it rains, or undefined when the file is missing. */
+export const RAIN_SOUND_URL: string | undefined = Object.entries(weatherFiles).find(
+  ([path]) => fileName(path) === 'rain.mp3',
+)?.[1];

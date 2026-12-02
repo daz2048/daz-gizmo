@@ -56,8 +56,10 @@ test('a palette and background are chosen per look and survive a reload @core', 
   await expect(html).toHaveAttribute('data-palette', 'mint');
   await expect(page.getByRole('radio', { name: 'Mint' })).toBeChecked();
 
-  // dark has its own palette; the light choice is kept for later
-  await page.getByRole('radio', { name: 'Dark', exact: true }).check({ force: true });
+  // dark has its own palette; the light choice is kept for later. Clicking the visible label waits for the page to
+  // settle after the reload restores its scroll position.
+  await page.getByRole('group', { name: 'Theme' }).getByText('Dark', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked();
   await expect(html).toHaveAttribute('data-palette', 'slate');
   await page.getByRole('radio', { name: 'Plum' }).check({ force: true });
   await expect(html).toHaveAttribute('data-palette', 'plum');
@@ -91,6 +93,50 @@ test('the Scenery background draws the chosen scene, can be held still, and is g
   await page.getByRole('radio', { name: 'Plain' }).check({ force: true });
   await expect(page.getByTestId('scenery')).toHaveCount(0);
   await expect(html).not.toHaveAttribute('data-scene', /.*/);
+});
+
+test('drizzle, heavy rain and wind each look different and bring their own visitors', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  const html = page.locator('html');
+  const animation = (selector: string) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).animationName);
+
+  await page.getByRole('radio', { name: 'Drizzle (with a snail)' }).check({ force: true });
+  await expect(html).toHaveAttribute('data-scene', 'drizzle');
+  expect(await animation('.scenery-snail')).toBe('scenery-visitor-crossing');
+  expect(await animation('.scenery-ducklings')).toBe('none');
+
+  await page.getByRole('radio', { name: 'Heavy rain (with ducklings)' }).check({ force: true });
+  await page.getByRole('checkbox', { name: 'Windy (with a kite)' }).check();
+  await expect(html).toHaveAttribute('data-scene', 'heavy-rain');
+  await expect(html).toHaveAttribute('data-wind', '');
+  expect(await animation('.scenery-ducklings')).toBe('scenery-visitor-crossing');
+  expect(await animation('.scenery-kite')).toBe('scenery-visitor-crossing');
+  expect(await animation('.scenery-particles')).toBe('scenery-rain-wind');
+
+  await page.getByRole('radio', { name: 'Storm' }).check({ force: true });
+  await page.getByRole('checkbox', { name: 'Windy (with a kite)' }).uncheck();
+  await expect(html).not.toHaveAttribute('data-wind', /.*/);
+  expect(await animation('.scenery-owl-hollow')).toBe('scenery-stand');
+});
+
+test('the rain sound plays once when it rains and the sound button stops it', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'Rain (with a frog)' }).check({ force: true });
+  await page.goto('/');
+  // The browser may wait for a first click before any sound; a click on the page is one.
+  await page.getByRole('heading', { name: 'Home' }).click();
+  const button = page.getByTestId('sound-toggle');
+  await expect(button).toHaveAttribute('data-rain-sound', 'playing');
+  await expect(button).toHaveAccessibleName('Stop the rain sound');
+  await button.click();
+  await expect(button).not.toHaveAttribute('data-rain-sound', /.*/);
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await page.getByRole('heading', { name: 'Home' }).click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
 });
 
 const COMING_SOON_ITEMS: { name: string; open: (page: Page) => Promise<void>; title: string }[] = [

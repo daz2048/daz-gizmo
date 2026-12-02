@@ -29,6 +29,7 @@
     "notifications": "Benachrichtigungen",
     "soundOff": "Beruhigenden Hintergrundklang abspielen",
     "soundOn": "Hintergrundklang stoppen",
+    "rainSoundOn": "Regengeräusch stoppen",
     "soundFailed": "Der Klang konnte nicht abgespielt werden. Prüfe die Toneinstellungen des Browsers und versuche es erneut."
   },
   "errorBoundary": {

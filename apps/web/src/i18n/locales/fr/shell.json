@@ -30,6 +30,7 @@
     "notifications": "Notifications",
     "soundOff": "Jouer un son d’ambiance apaisant",
     "soundOn": "Arrêter le son d’ambiance",
+    "rainSoundOn": "Arrêter le bruit de la pluie",
     "soundFailed": "Le son n’a pas pu être lu. Vérifiez les réglages audio du navigateur, puis réessayez."
   },
   "errorBoundary": {

@@ -1,6 +1,7 @@
 {
   "title": "Accueil",
   "hero": "Que voulez-vous<accent>étudier ?</accent>",
+  "greeting": "Bonjour, <name/> !",
   "studyPrompt": {
     "addMaterial": "Ajouter du contenu à étudier",
     "searchLabel": "Rechercher dans vos paquets et vos cartes",

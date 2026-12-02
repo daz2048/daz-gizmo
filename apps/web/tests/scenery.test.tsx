@@ -147,6 +147,18 @@ describe('<Scenery />', () => {
     expect(document.documentElement.dataset['motion']).toBe('on');
   });
 
+  it('blows a hand-picked scene about when "Windy" is on, and cleans up', () => {
+    const { unmount } = setup({ background: 'scenery', scene: 'heavy-rain', windy: true });
+    const root = document.documentElement;
+    expect(root.dataset['scene']).toBe('heavy-rain');
+    expect(root.dataset['wind']).toBe('');
+    unmount();
+    expect(root.dataset['wind']).toBeUndefined();
+    setup({ background: 'scenery', scene: 'drizzle' });
+    expect(root.dataset['scene']).toBe('drizzle');
+    expect(root.dataset['wind']).toBeUndefined();
+  });
+
   it('holds still on study pages only while "calm while studying" is on', () => {
     const calm = setup({ background: 'scenery' }, <Scenery studying />);
     expect(document.documentElement.dataset['paused']).toBe('');

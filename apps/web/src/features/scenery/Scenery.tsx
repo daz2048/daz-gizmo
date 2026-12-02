@@ -3,7 +3,8 @@ import { useAppearance } from '../appearance/AppearanceContext.tsx';
 import { useWeather } from '../weather/WeatherContext.tsx';
 import { applySky, clearSky } from './applySky.ts';
 import { prefersReducedMotion } from './motion.ts';
-import { clockPeriods, computeSky, fixedSky, isClockDay } from './sky.ts';
+import { clockPeriods, computeSky, fixedSky, isClockDay, sceneShown } from './sky.ts';
+import { OwlHollow, WeatherVisitors } from './Visitors.tsx';
 import './scenery.css';
 
 function useHidden(): boolean {
@@ -23,8 +24,9 @@ export default function Scenery({ studying }: { studying: boolean }) {
   const { calmWhileStudying } = appearance;
   // With fresh live weather the scene and sky follow it; otherwise they are the ones picked by hand.
   const { weather } = useWeather();
-  const scene = weather ? weather.scene : appearance.scene;
+  const scene = sceneShown(weather?.scene, appearance.scene);
   const time = weather ? 'live' : appearance.time;
+  const windy = weather ? (weather.windy ?? false) : appearance.windy;
   const animated = appearance.animations ?? !prefersReducedMotion();
   const paused = hidden || (studying && calmWhileStudying);
 
@@ -36,12 +38,12 @@ export default function Scenery({ studying }: { studying: boolean }) {
         : time === 'live'
           ? computeSky(now.getTime() / 1000, clockPeriods(now), isClockDay(now))
           : fixedSky(time);
-      applySky({ scene, sky, fixed: time !== 'live', animated, paused });
+      applySky({ scene, sky, fixed: time !== 'live', animated, paused, windy });
     };
     update();
     const timer = time === 'live' ? window.setInterval(update, 60_000) : undefined;
     return () => window.clearInterval(timer);
-  }, [scene, time, weather, animated, paused]);
+  }, [scene, time, weather, animated, paused, windy]);
 
   useEffect(() => clearSky, []);
 
@@ -57,6 +59,7 @@ export default function Scenery({ studying }: { studying: boolean }) {
         </div>
         <div className="scenery-moon" />
         <div className="scenery-clouds" />
+        <OwlHollow />
       </div>
       <div className="scenery-front" aria-hidden="true">
         <div className="scenery-particles" />
@@ -130,6 +133,7 @@ export default function Scenery({ studying }: { studying: boolean }) {
           </svg>
         </div>
         <div className="scenery-visitor scenery-fireflies" />
+        <WeatherVisitors />
         <div className="scenery-visitor scenery-leaf">
           <svg viewBox="0 0 64 48" focusable="false">
             <path d="M8 38Q3 4 54 6Q60 40 8 38" fill="#d7a75c" stroke="#90643b" strokeWidth="2" />

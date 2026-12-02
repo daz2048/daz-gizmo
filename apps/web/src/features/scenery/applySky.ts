@@ -16,11 +16,13 @@ export interface SceneryState {
   fixed: boolean;
   animated: boolean;
   paused: boolean;
+  /** Strong wind: the rain slants and the clouds and visitors hurry. */
+  windy?: boolean;
 }
 
 /** Writes the scene to `<html>`, where `scenery.css` reads it. Nothing else reads the raw settings. */
 export function applySky(
-  { scene, sky, fixed, animated, paused }: SceneryState,
+  { scene, sky, fixed, animated, paused, windy = false }: SceneryState,
   root: HTMLElement = document.documentElement,
 ) {
   const { dataset, style } = root;
@@ -31,6 +33,8 @@ export function applySky(
   else delete dataset['paused'];
   if (fixed) dataset['skyFixed'] = '';
   else delete dataset['skyFixed'];
+  if (windy) dataset['wind'] = '';
+  else delete dataset['wind'];
   style.setProperty('--sky-light', sky.light.toFixed(3));
   style.setProperty('--sky-darkness', (1 - sky.light).toFixed(3));
   style.setProperty('--sky-twilight', sky.twilight.toFixed(3));
@@ -48,7 +52,7 @@ export function applySky(
 }
 
 export function clearSky(root: HTMLElement = document.documentElement) {
-  for (const name of ['scene', 'skyStage', 'motion', 'paused', 'skyFixed'])
+  for (const name of ['scene', 'skyStage', 'motion', 'paused', 'skyFixed', 'wind'])
     delete root.dataset[name];
   for (const name of VARIABLES) root.style.removeProperty(name);
 }

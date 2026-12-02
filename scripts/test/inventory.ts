@@ -279,6 +279,11 @@ export const AREAS: Record<string, Area> = {
     unit: web('sounds'),
     e2e: ['shell'],
   },
+  profile: {
+    source: ['apps/web/src/features/profile'],
+    unit: web('profileName'),
+    e2e: ['profile-name'],
+  },
   search: {
     source: ['apps/web/src/features/search'],
     unit: web('search', 'searchPage', 'quickSearch'),

@@ -17,9 +17,10 @@ import { CosmeticGuard } from '../features/gems/CosmeticGuard.tsx';
 import { useGemsEnabled, useWallet } from '../features/gems/hooks.ts';
 import { applyStreakFreezes, ensureGemSeed } from '../features/gems/wallet.ts';
 import { useTick } from '../lib/hooks.ts';
+import { RainSoundProvider } from '../features/sounds/RainSound.tsx';
 import { SoundButton } from '../features/sounds/SoundButton.tsx';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
-import { APP_NAME } from '../lib/project.ts';
+import { useDisplayName } from '../features/profile/name.ts';
 import { useDb } from './DbContext.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import {
@@ -69,15 +70,29 @@ const MAIN_NAV: NavItem[] = [
 
 function Sidebar({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation('shell');
+  const { name, short, custom } = useDisplayName();
   return (
     <div className="flex h-full flex-col">
       <Link
         to="/"
         onClick={onNavigate}
-        className="flex items-center gap-2 px-5 pt-5 pb-3 text-xl font-extrabold tracking-tight"
+        className="flex min-w-0 items-center gap-2 px-5 pt-5 pb-3 text-xl font-extrabold tracking-tight"
+        title={`${name} Studyfox`}
       >
-        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8" />
-        <span>{APP_NAME}</span>
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8 shrink-0" />
+        {/* A chosen name gets the whole line, with "Studyfox" below it, so even a long one never pushes it away. */}
+        {custom ? (
+          <span className="flex min-w-0 flex-col leading-tight" data-testid="brand-name">
+            <span className="truncate">{short}</span>
+            <span className="text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+              Studyfox
+            </span>
+          </span>
+        ) : (
+          <span className="min-w-0 truncate" data-testid="brand-name">
+            {name} Studyfox
+          </span>
+        )}
       </Link>
       <nav aria-label={t('nav.label')} className="space-y-1 px-3">
         {MAIN_NAV.map(({ labelKey, to, icon: Icon, end }) => (
@@ -154,6 +169,7 @@ function TopBar({
   const [streakOpen, setStreakOpen] = useState(false);
   const gemsOn = useGemsEnabled() === true;
   const wallet = useWallet();
+  const { initial } = useDisplayName();
   const hour = useTick(3_600_000);
   useEffect(() => {
     void (async () => {
@@ -230,8 +246,9 @@ function TopBar({
           to="/settings"
           aria-label={t('nav.settings')}
           className={`${extra} grid size-9 pointer-coarse:size-11 place-items-center rounded-full bg-gradient-to-br from-orange-300 to-rose-400 text-sm font-bold text-white`}
+          data-testid="avatar"
         >
-          J
+          <span aria-hidden="true">{initial}</span>
         </Link>
       </div>
       {streakOpen && stats && <StreakDialog stats={stats} onClose={() => setStreakOpen(false)} />}
@@ -242,8 +259,19 @@ function TopBar({
 // The sky and its stylesheet are a separate chunk, fetched only once "Scenery" is chosen.
 const Scenery = lazy(() => import('../features/scenery/Scenery.tsx'));
 
+/** Puts the chosen name in the tab title in place of "Julia"; every language's title starts with the app's name. */
+function useNameInTitle() {
+  const { i18n } = useTranslation();
+  const { short, custom } = useDisplayName();
+  useEffect(() => {
+    const title = i18n.t('common:meta.title');
+    document.title = custom ? title.replace(/^Julia Studyfox/, `${short} Studyfox`) : title;
+  }, [i18n, i18n.language, short, custom]);
+}
+
 export function AppShell() {
   const { t } = useTranslation(['shell', 'common']);
+  useNameInTitle();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const studying = pathname === '/study' || pathname.startsWith('/study/');
@@ -258,49 +286,51 @@ export function AppShell() {
   }, [menuOpen]);
 
   return (
-    <div className="flex min-h-dvh">
-      {appearance.background === 'scenery' && (
-        <Suspense fallback={null}>
-          <Scenery studying={studying} />
-        </Suspense>
-      )}
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900"
-      >
-        {t('common:skipToContent')}
-      </a>
-      {menuOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-900/40 md:hidden"
-          aria-hidden="true"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-      <aside
-        id="sidebar"
-        className={`scenery-surface fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0 dark:border-slate-800 dark:bg-slate-950 ${
-          menuOpen ? 'translate-x-0' : 'invisible -translate-x-full md:visible'
-        }`}
-      >
-        <Sidebar onNavigate={() => setMenuOpen(false)} />
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} studying={studying} />
-        <div className={studying ? 'max-md:hidden' : undefined}>
-          <UpdateBanner />
-          <ServiceBanner />
-          <BackupBanner />
-        </div>
-        <main
-          id="main"
-          className="scenery-surface mx-auto w-full max-w-5xl flex-1 px-4 py-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] md:px-8"
+    <RainSoundProvider>
+      <div className="flex min-h-dvh">
+        {appearance.background === 'scenery' && (
+          <Suspense fallback={null}>
+            <Scenery studying={studying} />
+          </Suspense>
+        )}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900"
         >
-          <ErrorBoundary key={pathname}>
-            <Outlet />
-          </ErrorBoundary>
-        </main>
+          {t('common:skipToContent')}
+        </a>
+        {menuOpen && (
+          <div
+            className="fixed inset-0 z-30 bg-slate-900/40 md:hidden"
+            aria-hidden="true"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
+        <aside
+          id="sidebar"
+          className={`scenery-surface fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0 dark:border-slate-800 dark:bg-slate-950 ${
+            menuOpen ? 'translate-x-0' : 'invisible -translate-x-full md:visible'
+          }`}
+        >
+          <Sidebar onNavigate={() => setMenuOpen(false)} />
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} studying={studying} />
+          <div className={studying ? 'max-md:hidden' : undefined}>
+            <UpdateBanner />
+            <ServiceBanner />
+            <BackupBanner />
+          </div>
+          <main
+            id="main"
+            className="scenery-surface mx-auto w-full max-w-5xl flex-1 px-4 py-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] md:px-8"
+          >
+            <ErrorBoundary key={pathname}>
+              <Outlet />
+            </ErrorBoundary>
+          </main>
+        </div>
       </div>
-    </div>
+    </RainSoundProvider>
   );
 }

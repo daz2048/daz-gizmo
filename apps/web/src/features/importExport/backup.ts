@@ -1,3 +1,4 @@
+import { getProfileName } from '../profile/name.ts';
 import {
   BACKUP_MANIFEST_SCHEMA_ID,
   BACKUP_MANIFEST_VERSION,
@@ -67,6 +68,7 @@ export async function buildBackupBundle(
     mascots,
     mascot,
     gemLedger,
+    profileName,
   ] = await db.transaction('r', [...db.contentTables, db.settings], () =>
     Promise.all([
       db.folders.toArray(),
@@ -80,6 +82,7 @@ export async function buildBackupBundle(
       db.mascots.toArray(),
       getSetting<unknown>(db, SETTING_KEYS.mascot, undefined),
       db.gemLedger.toArray(),
+      getProfileName(db),
     ]),
   );
 
@@ -104,6 +107,7 @@ export async function buildBackupBundle(
   const settings = {
     ...(Object.keys(study).length > 0 ? { study } : {}),
     ...(typeof mascot === 'string' ? { appearance: { mascot } } : {}),
+    ...(profileName ? { profile: { name: profileName } } : {}),
   };
   if (Object.keys(settings).length > 0) bundle.settings = settings;
   const stored = new Set(media.filter((m) => m.blob).map((m) => m.id));

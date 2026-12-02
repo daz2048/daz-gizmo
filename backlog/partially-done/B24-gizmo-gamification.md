@@ -45,7 +45,7 @@ and targets, never other people. Leagues against other people are part of [B25](
 4. **Solo leagues.** A weekly league (Monday to Sunday, local time): tiers named after weather or animals, promotion by beating your own
    recent weekly XP, a countdown and a week summary. No other players.
 5. **Gems and shop (built).** Gems are earned from first-try correct answers, streak tiers and quests. `/gems` sells freezes, repairs,
-   hints, a mystery chest and four palettes; streak protection, hints and the Settings switch are implemented. The Dexie ledger is v4
+   hints, a mystery chest, four palettes, mascots and rain umbrellas for the mascot; streak protection, hints and the Settings switch are implemented. The Dexie ledger is v4
    and backups use `ExportBundle` v7. See [the Gems design](../../docs/04-study-engine.md#gems).
 6. **Top bar (partly built).** The Gems coming-soon entry is replaced by the balance chip. The level chip remains open with XP and
    levels.

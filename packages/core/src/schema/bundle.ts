@@ -14,9 +14,10 @@ export const BUNDLE_SCHEMA_ID = 'daz-gizmo/bundle';
  * 5: `mascots` (uploaded home-page mascots, bytes in `media`) and `settings.appearance.mascot`.
  * 6: optional `Deck.position`, so decks and folders share one order inside their parent.
  * 7: `gemLedger` (gem grants, purchases and uses) and optional `ReviewLog.hinted`.
+ * 8: optional `settings.profile.name`, the name the app greets you by.
  * Older bundles are upgraded on parse; their data is unchanged.
  */
-export const BUNDLE_VERSION = 7;
+export const BUNDLE_VERSION = 8;
 
 /**
  * One change to the gem wallet. Earned gems are derived from review logs and never stored; only
@@ -60,9 +61,12 @@ export const StudyPrefsSchema = z.object({
 });
 /** `mascot` is `builtin:<slug>` or `upload:<sha256>`; the app falls back to its default if it is unknown. */
 export const AppearancePrefsSchema = z.object({ mascot: z.string().min(1).max(200).optional() });
+/** The name the app shows; the app cleans it and shortens it for display when applied. */
+export const ProfilePrefsSchema = z.object({ name: z.string().min(1).max(400).optional() });
 export const BundleSettingsSchema = z.object({
   study: StudyPrefsSchema.optional(),
   appearance: AppearancePrefsSchema.optional(),
+  profile: ProfilePrefsSchema.optional(),
 });
 export type BundleSettings = z.infer<typeof BundleSettingsSchema>;
 
@@ -113,6 +117,7 @@ function migrateBundle(input: unknown): unknown {
   if (bundle.version === 4) bundle = { ...bundle, version: 5 };
   if (bundle.version === 5) bundle = { ...bundle, version: 6 };
   if (bundle.version === 6) bundle = { ...bundle, version: 7 };
+  if (bundle.version === 7) bundle = { ...bundle, version: 8 };
   return bundle;
 }
 
