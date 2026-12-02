@@ -1,7 +1,7 @@
 {
   "title": "Profile",
   "titleNamed": "{{name}}’s profile",
-  "intro": "Your progress in this browser. Nothing here leaves your device.",
+  "intro": "Your progress in this browser. Nothing is shared unless you choose to.",
   "tabs": {
     "label": "Profile",
     "stats": "Stats",
@@ -19,6 +19,25 @@
     "retention": "Retention (90 days)",
     "percent": "{{percent}}%",
     "none": "–"
+  },
+  "share": {
+    "open": "Share progress",
+    "working": "Creating card…",
+    "shared": "Progress card shared.",
+    "downloaded": "Progress card downloaded.",
+    "failed": "Could not create the progress card: {{message}}",
+    "card": {
+      "brand": "Julia Studyfox",
+      "heading": "{{name}} · study progress",
+      "streak": "Day streak",
+      "best": "Best streak",
+      "reviews": "Reviews",
+      "retention": "Retention",
+      "noRetention": "No data",
+      "footer": "A little every day.",
+      "shareTitle": "My Julia Studyfox progress",
+      "shareText": "A progress card from my flashcard study."
+    }
   },
   "decks": {
     "loading": "Loading decks…",

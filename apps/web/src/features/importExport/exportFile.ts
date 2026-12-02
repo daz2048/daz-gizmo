@@ -1,4 +1,6 @@
 import {
+  cardMarkdown,
+  emptyBundle,
   extractMediaIds,
   notesToAnkiText,
   notesToCsv,
@@ -7,12 +9,13 @@ import {
   type ExportPlan,
 } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
-import { readBlob } from '../../lib/binary.ts';
+import { bytesToBase64, readBlob } from '../../lib/binary.ts';
 import { fileStamp } from '../../lib/format.ts';
 import { markdownToAnkiHtml } from '../../lib/ankiHtml.ts';
+import { serializeBundle } from './backup.ts';
 import type { PackageMedia } from './anki/writeApkg.ts';
 
-export type ExportFormat = 'apkg' | 'anki-text' | 'csv';
+export type ExportFormat = 'studyfox' | 'apkg' | 'anki-text' | 'csv';
 
 export type ExportScope =
   { kind: 'all' } | { kind: 'deck'; id: string } | { kind: 'folder'; id: string };
@@ -29,7 +32,7 @@ export interface ExportSummary {
 export interface ExportFile extends ExportSummary {
   blob: Blob;
   name: string;
-  /** Images actually written into the file (only a package carries images). */
+  /** Images actually written into the file. */
   imagesWritten: number;
 }
 
@@ -44,6 +47,7 @@ const EXTENSIONS: Record<string, string> = {
 };
 
 const FILE_EXTENSION: Record<ExportFormat, string> = {
+  studyfox: 'json',
   apkg: 'apkg',
   'anki-text': 'txt',
   csv: 'csv',
@@ -102,6 +106,54 @@ export async function summariseExport(db: AppDb, scope: ExportScope): Promise<Ex
   return (await load(db, scope)).summary;
 }
 
+/** A shareable, content-only bundle. It contains no schedules, history, preferences or gem ledger. */
+export async function buildShareBundle(db: AppDb, scope: ExportScope, now = Date.now()) {
+  const [folders, decks, cards, media, deckIds] = await Promise.all([
+    db.folders.toArray(),
+    db.decks.toArray(),
+    db.cards.toArray(),
+    db.media.toArray(),
+    deckIdsInScope(db, scope),
+  ]);
+  const selectedDecks = decks.filter(
+    (deck) => !deck.archivedAt && (!deckIds || deckIds.has(deck.id)),
+  );
+  const selectedIds = new Set(selectedDecks.map((deck) => deck.id));
+  const selectedCards = cards.filter((card) => selectedIds.has(card.deckId));
+  const folderById = new Map(folders.map((folder) => [folder.id, folder]));
+  const folderIds = new Set<string>();
+  for (const deck of selectedDecks) {
+    let folderId = deck.folderId;
+    while (folderId && !folderIds.has(folderId)) {
+      folderIds.add(folderId);
+      folderId = folderById.get(folderId)?.parentId;
+    }
+  }
+  const referencedMedia = new Set(
+    selectedCards.flatMap((card) => [
+      ...cardMarkdown(card).flatMap(extractMediaIds),
+      ...(card.type === 'image_question' ? [card.content.mediaId] : []),
+    ]),
+  );
+  const bundle = emptyBundle('app-backup', now);
+  bundle.folders = folders.filter((folder) => folderIds.has(folder.id));
+  bundle.decks = selectedDecks;
+  bundle.cards = selectedCards;
+  bundle.media = await Promise.all(
+    media
+      .filter((item) => referencedMedia.has(item.id))
+      .map(async (item) => ({
+        id: item.id,
+        mime: item.mime,
+        size: item.size,
+        ...(item.blob
+          ? { dataBase64: bytesToBase64(new Uint8Array(await readBlob(item.blob))) }
+          : {}),
+      })),
+  );
+  return bundle;
+}
+
 /** Builds the file for a format. Content only: schedules and review history are never written. */
 export async function buildExportFile(
   db: AppDb,
@@ -109,8 +161,20 @@ export async function buildExportFile(
 ): Promise<ExportFile> {
   const now = options.now ?? Date.now();
   const { plan, stored, summary } = await load(db, options.scope);
-  const name = `julia-studyfox-cards-${fileStamp(now)}.${FILE_EXTENSION[options.format]}`;
+  const name =
+    options.format === 'studyfox'
+      ? `julia-studyfox-deck-${fileStamp(now)}.json`
+      : `julia-studyfox-cards-${fileStamp(now)}.${FILE_EXTENSION[options.format]}`;
 
+  if (options.format === 'studyfox') {
+    const bundle = await buildShareBundle(db, options.scope, now);
+    return {
+      ...summary,
+      blob: new Blob([serializeBundle(bundle)], { type: 'application/json' }),
+      name,
+      imagesWritten: bundle.media.filter((item) => item.dataBase64 !== undefined).length,
+    };
+  }
   if (options.format === 'csv') {
     const blob = new Blob([notesToCsv(plan.notes, stripMediaRefs)], { type: 'text/csv' });
     return { ...summary, blob, name, imagesWritten: 0 };

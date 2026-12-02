@@ -79,7 +79,7 @@ no referrer. Only `features/weather/http.ts` may call `fetch` (the `guard.no-net
 those hosts and the two attribution links as the only remote hosts, and the production CSP gets `connect-src 'self'` plus the three hosts at build time
 (`connectSrc` in `vite.config.ts`; the development server keeps none so hot reload works). The place and the last answer live in `localStorage`, not in
 backups. A failed, unknown or stale (over two hours) answer shows no weather; the scenery falls back to the scene picked by hand.
-**Planned: opt-in Social** ([ADR 0010](adr/0010-optional-social-supabase.md), proposed, not built; plan in [B25](../backlog/to-do/B25-social.md)). It would be the second feature to use the internet, only after sign-in, with its own single network module, CSP hosts and a guard against shipping a `service_role` key. Until it is built, the sentence above stays true.
+**Planned: opt-in Social** ([ADR 0010](adr/0010-optional-social-self-hosted.md), proposed, not built; plan in [B25](../backlog/social/B25-social.md)). It would call a separately operated Node/PostgreSQL API on a self-hosted VM, only after sign-in, through one network module and an explicitly configured CSP host. GitHub OAuth secrets and user sessions stay on that server. Until it is built, the sentence above stays true.
 The public-deck catalogue is shipped as static Vite chunks and imported into IndexedDB only after the
 user confirms the preview; it does not contact Gizmo at runtime.
 Home-page mascots: built-in ones are the image files in the repo-root `mascots/` folder, found at build time with

@@ -13,6 +13,7 @@ import { StatsPanel, useHomeStats } from '../stats/StatsPanel.tsx';
 import { loadProfileStats } from '../stats/stats.ts';
 import { StudyDeckButton } from '../decks/DeckNavigation.tsx';
 import { buildDeckTree, countsUnder, nodePath, studyPath } from '../decks/tree.ts';
+import { ProgressShareButton } from '../social/ProgressShareButton.tsx';
 
 const TABS = [
   { slug: 'stats', to: '/profile' },
@@ -98,6 +99,9 @@ function ProfileStatsTab() {
           testId="profile-retention"
         />
       </dl>
+      <div className="mb-6">
+        <ProgressShareButton stats={stats} />
+      </div>
       <StatsPanel stats={home} />
     </section>
   );

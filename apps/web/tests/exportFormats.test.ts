@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { SqlJsStatic } from 'sql.js';
-import { parseTextCards } from '@julia-studyfox/core';
+import { parseBundle, parseTextCards } from '@julia-studyfox/core';
 import { apkgToBundle } from '../src/features/importExport/anki/apkgBundle.ts';
 import { loadSqlJs } from '../src/features/importExport/anki/sqlite.ts';
 import {
@@ -47,6 +47,27 @@ describe('markdownToAnkiHtml', () => {
 });
 
 describe('export for Anki and spreadsheets', () => {
+  it('writes a content-only Studyfox deck file that previews through the normal bundle path', async () => {
+    const { db } = await seeded();
+    const file = await buildExportFile(db, {
+      format: 'studyfox',
+      scope: { kind: 'deck', id: 'd1' },
+      now: 5_000_000,
+    });
+    expect(file.name).toMatch(/^julia-studyfox-deck-\d{8}-\d{4}\.json$/);
+    expect(file.imagesWritten).toBe(1);
+
+    const parsed = parseTextBundle(JSON.parse(await file.blob.text()));
+    expect(parsed.decks.map((deck) => deck.id)).toEqual(['d1']);
+    expect(parsed.folders.map((folder) => folder.id)).toEqual(['f1', 'f2']);
+    expect(parsed.cards.map((card) => card.id)).toEqual(['c1', 'c2', 'c3']);
+    expect(parsed.media).toHaveLength(1);
+    expect(parsed.schedule).toEqual([]);
+    expect(parsed.reviewLogs).toEqual([]);
+    expect(parsed.gemLedger).toEqual([]);
+    expect(parsed.settings).toBeUndefined();
+  });
+
   it('summarises what would leave, including cards that degrade to Basic notes', async () => {
     const { db, bundle } = await seeded();
     const summary = await summariseExport(db, all);
@@ -110,3 +131,9 @@ describe('export for Anki and spreadsheets', () => {
     }
   });
 });
+
+function parseTextBundle(input: unknown) {
+  const parsed = parseBundle(input);
+  if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+  return parsed.value;
+}

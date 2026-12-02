@@ -15,10 +15,14 @@ import {
   type ExportSummary,
 } from './exportFile.ts';
 
-const FORMATS: ExportFormat[] = ['apkg', 'anki-text', 'csv'];
+const FORMATS: ExportFormat[] = ['studyfox', 'apkg', 'anki-text', 'csv'];
 
 const SAVE_TYPES: Record<ExportFormat, { description: string; accept: Record<string, string[]> }> =
   {
+    studyfox: {
+      description: 'Julia Studyfox deck',
+      accept: { 'application/json': ['.json'] },
+    },
     apkg: { description: 'Anki deck package', accept: { 'application/octet-stream': ['.apkg'] } },
     'anki-text': { description: 'Anki text', accept: { 'text/plain': ['.txt'] } },
     csv: { description: 'CSV', accept: { 'text/csv': ['.csv'] } },
@@ -45,7 +49,7 @@ export function ExportDialog({
   const { t } = useTranslation('importExport');
   const db = useDb();
   const toast = useToast();
-  const [format, setFormat] = useState<ExportFormat>('apkg');
+  const [format, setFormat] = useState<ExportFormat>('studyfox');
   const [chosen, setChosen] = useState<ExportScope>({ kind: 'all' });
   const [summary, setSummary] = useState<ExportSummary | null>(null);
   const [busy, setBusy] = useState(false);
@@ -110,7 +114,7 @@ export function ExportDialog({
     }
   };
 
-  const degraded = Object.entries(summary?.plan.degraded ?? {});
+  const degraded = format === 'studyfox' ? [] : Object.entries(summary?.plan.degraded ?? {});
   const cards = summary?.plan.notes.length ?? 0;
 
   return (
@@ -181,7 +185,7 @@ export function ExportDialog({
           )}
           {summary.images > 0 && (
             <p>
-              {format === 'apkg'
+              {format === 'apkg' || format === 'studyfox'
                 ? t('export.images.included', { n: summary.imagesAvailable, total: summary.images })
                 : t('export.images.notInText', { total: summary.images })}
             </p>

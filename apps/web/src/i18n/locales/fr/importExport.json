@@ -108,6 +108,14 @@
     "mediaHashMismatch": "média {{id}} : les données intégrées ne correspondent pas à leur SHA-256, octets non importés",
     "mascotImageMissing": "mascotte « {{name}} » : son image n’est pas dans le fichier, non restaurée"
   },
+  "export": {
+    "format": {
+      "studyfox": {
+        "label": "Paquet Julia Studyfox (.json)",
+        "hint": "Idéal pour partager avec une autre personne utilisant Studyfox. Conserve les types de cartes, les images et les dossiers ; les cartes repartent comme neuves."
+      }
+    }
+  },
   "service": {
     "failed": {
       "label": "Problème du serveur de développement",
