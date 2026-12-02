@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, normalize } from 'node:path';
@@ -23,6 +23,7 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
+  '.xml': 'application/xml',
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
   '.woff2': 'font/woff2',
@@ -69,8 +70,14 @@ test.beforeAll(async () => {
     const file = path.startsWith(base)
       ? normalize(join(root, path.slice(base.length) || 'index.html'))
       : '';
-    const found = file.startsWith(root) && existsSync(file) && !file.endsWith(root);
-    const target = found ? file : join(root, '404.html');
+    const requested = file.startsWith(root) && existsSync(file) && !file.endsWith(root) ? file : '';
+    const found =
+      requested && !statSync(requested).isDirectory()
+        ? requested
+        : requested && existsSync(join(requested, 'index.html'))
+          ? join(requested, 'index.html')
+          : '';
+    const target = found || join(root, '404.html');
     res.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(target)] ?? 'text/plain' });
     res.end(readFileSync(target));
   });
@@ -96,6 +103,62 @@ test('the Pages build opens under its sub-address and keeps links inside it', as
   await expect(page).toHaveURL(`http://localhost:${PORT}${BASE}coming-soon/social`);
   await expect(page.getByTestId('coming-soon')).toBeVisible();
   expect(failed).toEqual([]);
+});
+
+test('the public product copy and metadata are present before JavaScript runs', async ({
+  request,
+}) => {
+  const response = await request.get(BASE);
+  expect(response.status()).toBe(200);
+  const source = await response.text();
+
+  expect(source).toContain('data-seo-fallback');
+  expect(source).toContain('Julia Studyfox');
+  expect(source).toContain('browser-only flashcard app with spaced repetition');
+  expect(source).toContain(`${BASE}about/`);
+  expect(source).toContain('Studyfox on GitHub');
+  expect(source).toContain('rel="canonical" href="https://daz2048.github.io/studyfox/"');
+  expect(source).toContain('application/ld+json');
+});
+
+test('About is a real 200 public page with its own metadata', async ({ page }) => {
+  const response = await page.goto(`${BASE}about/`);
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', { name: 'Private flashcards that stay on your device', level: 1 }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle(/private browser flashcards with spaced repetition/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://daz2048.github.io/studyfox/about/',
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
+});
+
+test('the sitemap contains only public 200 pages', async ({ request }) => {
+  const response = await request.get(`${BASE}sitemap.xml`);
+  expect(response.status()).toBe(200);
+  const body = await response.text();
+  const urls = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] as string);
+  expect(urls).toEqual([
+    'https://daz2048.github.io/studyfox/',
+    'https://daz2048.github.io/studyfox/about/',
+  ]);
+
+  for (const [path, expectedStatus] of [
+    [BASE, 200],
+    [`${BASE}about/`, 200],
+  ] as const) {
+    expect((await request.get(path)).status(), path).toBe(expectedStatus);
+  }
+});
+
+test('personal app routes are functional but not indexable', async ({ page }) => {
+  const response = await page.goto(`${BASE}settings`);
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 });
 
 test('cards saved at the old path remain available at the new path on the same origin', async ({

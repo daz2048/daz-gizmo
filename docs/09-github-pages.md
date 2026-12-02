@@ -21,6 +21,19 @@ Public address: **https://daz2048.github.io/studyfox/**
 The repository is public and GitHub Actions deploys the site from `main`. The source branch does not need a
 root `index.html`. Vite builds the deployable `index.html`, `404.html`, assets and catalogue into `apps/web/dist`.
 
+## Search discovery
+
+The public, indexable URLs are the app root and `/studyfox/about/`. The build puts product copy in the
+initial HTML, emits the About page and `sitemap.xml` as real files, and adds canonical, Open Graph and
+structured-data metadata. Personal deck, study, profile, history, search, settings and other dynamic app
+screens are marked `noindex`; their IndexedDB data is never included in the public build.
+
+`/studyfox/robots.txt` is deliberately not used as the site policy: `robots.txt` is authoritative only at
+the host root (`https://daz2048.github.io/robots.txt`), which a project Pages repository cannot control.
+Submit `https://daz2048.github.io/studyfox/sitemap.xml` directly in Google Search Console and Bing Webmaster
+Tools instead. If a custom domain or user-level Pages site takes control of the host root later, add a
+host-root `robots.txt` there as a separate infrastructure change.
+
 Publication includes the generated Public decks catalogue from `main`. This is the chosen publication mode for the existing repository; the catalogue
 is part of both the repository and the deployed site.
 

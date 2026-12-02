@@ -163,9 +163,11 @@ describe('guard.no-network-src', () => {
 });
 
 describe('guard.no-network-dist and guard.bundle-size', () => {
-  it('allows XML namespaces and react.dev but not other hosts', () => {
+  it('allows reviewed inert metadata and library URLs but not other hosts', () => {
     const js =
-      'a="http://www.w3.org/2000/svg";b="https://react.dev/errors/1";c="https://evil.example.test/x?y=1"';
+      'a="http://www.w3.org/2000/svg";b="https://react.dev/errors/1";' +
+      'c="https://schema.org/WebApplication";d="https://daz2048.github.io/studyfox/";' +
+      'e="https://evil.example.test/x?y=1"';
     expect(remoteHosts(js)).toEqual(['evil.example.test']);
   });
 

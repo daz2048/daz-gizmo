@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.40.0 — Search discovery
+
+_2026-12-02 · PR #40_
+
+- Added crawlable public product copy and an About page for Julia Studyfox, including search-focused titles and descriptions.
+- Added canonical, social, structured-data and sitemap output, with private app routes marked as non-indexable.
+- Updated GitHub repository discovery metadata and added Pages SEO end-to-end coverage.
+
 ## 0.39.0 — Local social sharing
 
 _2026-12-02 · PR #39_

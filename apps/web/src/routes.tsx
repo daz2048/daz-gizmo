@@ -15,6 +15,7 @@ import { StudyPage } from './features/study/StudyPage.tsx';
 import { HomePage } from './HomePage.tsx';
 import { PublicDecksPage } from './features/publicDecks/PublicDecksPage.tsx';
 import { ReleaseNotesPage } from './features/releases/ReleaseNotesPage.tsx';
+import { AboutPage } from './features/seo/AboutPage.tsx';
 
 function NotFound() {
   const { t } = useTranslation('shell');
@@ -33,6 +34,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="decks" element={<DecksPage />} />
         <Route path="decks/:deckId" element={<DeckPage />} />
         <Route path="folders/:folderId" element={<FolderPage />} />
