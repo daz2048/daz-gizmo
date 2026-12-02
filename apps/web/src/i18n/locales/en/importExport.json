@@ -180,6 +180,10 @@
     },
     "format": {
       "label": "Format",
+      "studyfox": {
+        "label": "Julia Studyfox deck (.json)",
+        "hint": "Best for sharing with another Studyfox user. Keeps card types, images and deck folders; starts cards as new."
+      },
       "apkg": {
         "label": "Anki deck package (.apkg)",
         "hint": "Opens in Anki with your decks, folders and images. Cards start as new."

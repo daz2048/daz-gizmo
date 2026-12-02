@@ -1,7 +1,7 @@
 {
   "title": "Profil",
   "titleNamed": "Profil: {{name}}",
-  "intro": "Twoje postępy w tej przeglądarce. Nic stąd nie opuszcza Twojego urządzenia.",
+  "intro": "Twoje postępy w tej przeglądarce. Nic nie jest udostępniane bez Twojego wyboru.",
   "tabs": {
     "label": "Profil",
     "stats": "Statystyki",
@@ -21,6 +21,25 @@
     "retention": "Zapamiętywanie (90 dni)",
     "percent": "{{percent}}%",
     "none": "–"
+  },
+  "share": {
+    "open": "Udostępnij postępy",
+    "working": "Tworzenie karty…",
+    "shared": "Karta postępów została udostępniona.",
+    "downloaded": "Karta postępów została pobrana.",
+    "failed": "Nie udało się utworzyć karty postępów: {{message}}",
+    "card": {
+      "brand": "Julia Studyfox",
+      "heading": "{{name}} · postępy w nauce",
+      "streak": "Seria dni",
+      "best": "Najlepsza seria",
+      "reviews": "Powtórki",
+      "retention": "Zapamiętywanie",
+      "noRetention": "Brak danych",
+      "footer": "Trochę każdego dnia.",
+      "shareTitle": "Moje postępy w Julia Studyfox",
+      "shareText": "Karta postępów z nauki z fiszek."
+    }
   },
   "decks": {
     "loading": "Wczytywanie talii…",

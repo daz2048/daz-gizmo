@@ -102,6 +102,14 @@
     "mediaHashMismatch": "Medium {{id}}: Die eingebetteten Daten passen nicht zu ihrem SHA-256, Bytes nicht importiert",
     "mascotImageMissing": "Maskottchen „{{name}}“: Sein Bild ist nicht in der Datei, nicht wiederhergestellt"
   },
+  "export": {
+    "format": {
+      "studyfox": {
+        "label": "Julia-Studyfox-Stapel (.json)",
+        "hint": "Am besten zum Teilen mit anderen Studyfox-Nutzenden. Erhält Kartentypen, Bilder und Ordner; Karten beginnen als neu."
+      }
+    }
+  },
   "service": {
     "failed": {
       "label": "Problem mit dem Entwicklungsserver",

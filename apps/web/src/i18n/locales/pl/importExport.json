@@ -114,6 +114,14 @@
     "mediaHashMismatch": "multimedia {{id}}: osadzone dane nie pasują do swojego SHA-256, bajty nie zostały zaimportowane",
     "mascotImageMissing": "maskotka „{{name}}”: jej obrazu nie ma w pliku, nie została przywrócona"
   },
+  "export": {
+    "format": {
+      "studyfox": {
+        "label": "Talia Julia Studyfox (.json)",
+        "hint": "Najlepiej do udostępniania innemu użytkownikowi Studyfox. Zachowuje typy fiszek, obrazy i foldery; fiszki zaczynają jako nowe."
+      }
+    }
+  },
   "service": {
     "failed": {
       "label": "Problem z serwerem deweloperskim",

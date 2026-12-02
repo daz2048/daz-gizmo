@@ -1,6 +1,6 @@
 # ADR 0001 — Browser-only app with IndexedDB
 
-**Status:** accepted · **Date:** 2026-11-29 · **Partly amended by:** [ADR 0010](0010-optional-social-supabase.md) (proposed: an opt-in Social feature on Supabase; the default app stays browser-only)
+**Status:** accepted · **Date:** 2026-11-29 · **Partly amended by:** [ADR 0010](0010-optional-social-self-hosted.md) (proposed: an opt-in Social feature on a self-hosted VM; the default app stays browser-only)
 
 ## Context
 

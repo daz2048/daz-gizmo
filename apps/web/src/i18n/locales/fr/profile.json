@@ -1,7 +1,7 @@
 {
   "title": "Profil",
   "titleNamed": "Profil de {{name}}",
-  "intro": "Votre progression dans ce navigateur. Rien ne quitte votre appareil.",
+  "intro": "Votre progression dans ce navigateur. Rien n’est partagé sans votre choix.",
   "tabs": {
     "label": "Profil",
     "stats": "Statistiques",
@@ -20,6 +20,25 @@
     "retention": "Rétention (90 jours)",
     "percent": "{{percent}} %",
     "none": "–"
+  },
+  "share": {
+    "open": "Partager la progression",
+    "working": "Création de la carte…",
+    "shared": "Carte de progression partagée.",
+    "downloaded": "Carte de progression téléchargée.",
+    "failed": "Impossible de créer la carte : {{message}}",
+    "card": {
+      "brand": "Julia Studyfox",
+      "heading": "{{name}} · progression d’étude",
+      "streak": "Série de jours",
+      "best": "Meilleure série",
+      "reviews": "Révisions",
+      "retention": "Rétention",
+      "noRetention": "Aucune donnée",
+      "footer": "Un peu chaque jour.",
+      "shareTitle": "Ma progression Julia Studyfox",
+      "shareText": "Une carte de progression de mes révisions."
+    }
   },
   "decks": {
     "loading": "Chargement des paquets…",

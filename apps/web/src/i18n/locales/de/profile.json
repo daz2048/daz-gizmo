@@ -1,7 +1,7 @@
 {
   "title": "Profil",
   "titleNamed": "Profil von {{name}}",
-  "intro": "Dein Fortschritt in diesem Browser. Nichts davon verlässt dein Gerät.",
+  "intro": "Dein Fortschritt in diesem Browser. Nichts wird ohne deine Auswahl geteilt.",
   "tabs": {
     "label": "Profil",
     "stats": "Statistik",
@@ -19,6 +19,25 @@
     "retention": "Behalten (90 Tage)",
     "percent": "{{percent}} %",
     "none": "–"
+  },
+  "share": {
+    "open": "Fortschritt teilen",
+    "working": "Karte wird erstellt…",
+    "shared": "Fortschrittskarte geteilt.",
+    "downloaded": "Fortschrittskarte heruntergeladen.",
+    "failed": "Fortschrittskarte konnte nicht erstellt werden: {{message}}",
+    "card": {
+      "brand": "Julia Studyfox",
+      "heading": "{{name}} · Lernfortschritt",
+      "streak": "Serie",
+      "best": "Beste Serie",
+      "reviews": "Wiederholungen",
+      "retention": "Behalten",
+      "noRetention": "Keine Daten",
+      "footer": "Jeden Tag ein bisschen.",
+      "shareTitle": "Mein Fortschritt in Julia Studyfox",
+      "shareText": "Eine Fortschrittskarte von meinem Lernen."
+    }
   },
   "decks": {
     "loading": "Stapel werden geladen…",

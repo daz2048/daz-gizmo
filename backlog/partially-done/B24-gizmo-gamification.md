@@ -23,7 +23,7 @@ every review is logged locally (`reviewLogs`), there is a day streak and a best 
 | Badges             | Aura, Best streak, Cards (total cards), Crowns                                                                                                             |
 
 Gizmo's leagues rank you against other students. This item stays **solo**: weekly personal tiers
-and targets, never other people. Leagues against other people are part of [B25](../to-do/B25-social.md) (opt-in, needs accounts) and reuse this item's XP.
+and targets, never other people. Leagues against other people are part of [B25](../social/B25-social.md) (opt-in, needs accounts) and reuse this item's XP.
 
 ## Design rules
 

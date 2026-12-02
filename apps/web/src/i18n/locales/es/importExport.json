@@ -108,6 +108,14 @@
     "mediaHashMismatch": "medio {{id}}: los datos incrustados no coinciden con su SHA-256, bytes no importados",
     "mascotImageMissing": "mascota «{{name}}»: su imagen no está en el archivo, no se restauró"
   },
+  "export": {
+    "format": {
+      "studyfox": {
+        "label": "Mazo de Julia Studyfox (.json)",
+        "hint": "Ideal para compartir con otra persona que use Studyfox. Conserva los tipos de tarjetas, las imágenes y las carpetas; las tarjetas empiezan como nuevas."
+      }
+    }
+  },
   "service": {
     "failed": {
       "label": "Problema del servidor de desarrollo",

@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseBundle } from '@julia-studyfox/core';
 import { HomePage } from '../src/HomePage.tsx';
 import { buildBackupBundle } from '../src/features/importExport/backup.ts';
@@ -14,10 +14,61 @@ import {
 } from '../src/features/profile/name.ts';
 import { NameSettings } from '../src/features/profile/NameSettings.tsx';
 import { ProfilePage } from '../src/features/profile/ProfilePage.tsx';
+import { drawProgressCard } from '../src/features/social/progressCard.ts';
 import { freshDb, NOW } from './helpers.ts';
 import { renderWithApp } from './render.tsx';
 
 describe('the name', () => {
+  it('draws a local progress card with only the selected aggregate labels', () => {
+    const fillText = vi.fn();
+    const context = {
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
+      closePath: vi.fn(),
+      fill: vi.fn(),
+      fillRect: vi.fn(),
+      arc: vi.fn(),
+      createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      fillText,
+      fillStyle: '',
+      font: '',
+    } as unknown as CanvasRenderingContext2D;
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => context),
+    } as unknown as HTMLCanvasElement;
+
+    drawProgressCard(
+      canvas,
+      {
+        streak: 12,
+        bestStreak: 24,
+        cards: 300,
+        studied: 240,
+        reviews: 456,
+        retention: 0.91,
+      },
+      {
+        brand: 'Julia Studyfox',
+        heading: 'Anna · study progress',
+        streak: 'Day streak',
+        best: 'Best streak',
+        reviews: 'Reviews',
+        retention: 'Retention',
+        noRetention: 'No data',
+        footer: 'A little every day.',
+      },
+    );
+
+    expect([canvas.width, canvas.height]).toEqual([1200, 630]);
+    expect(fillText.mock.calls.map(([text]) => text)).toEqual(
+      expect.arrayContaining(['Anna · study progress', '12', '24', '456', '91%']),
+    );
+  });
+
   it('is tidied: no control or direction characters, single spaces, at most 40 characters', () => {
     expect(cleanName('  Anna \n  Maria\u0007 ')).toBe('Anna Maria');
     expect(cleanName('\u202Eanna')).toBe('anna');

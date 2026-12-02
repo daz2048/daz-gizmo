@@ -1,7 +1,7 @@
 {
   "title": "Perfil",
   "titleNamed": "Perfil de {{name}}",
-  "intro": "Tu progreso en este navegador. Nada de esto sale de tu dispositivo.",
+  "intro": "Tu progreso en este navegador. No se comparte nada salvo que tú lo elijas.",
   "tabs": {
     "label": "Perfil",
     "stats": "Estadísticas",
@@ -20,6 +20,25 @@
     "retention": "Retención (90 días)",
     "percent": "{{percent}} %",
     "none": "–"
+  },
+  "share": {
+    "open": "Compartir progreso",
+    "working": "Creando tarjeta…",
+    "shared": "Tarjeta de progreso compartida.",
+    "downloaded": "Tarjeta de progreso descargada.",
+    "failed": "No se pudo crear la tarjeta: {{message}}",
+    "card": {
+      "brand": "Julia Studyfox",
+      "heading": "{{name}} · progreso de estudio",
+      "streak": "Racha de días",
+      "best": "Mejor racha",
+      "reviews": "Repasos",
+      "retention": "Retención",
+      "noRetention": "Sin datos",
+      "footer": "Un poco cada día.",
+      "shareTitle": "Mi progreso en Julia Studyfox",
+      "shareText": "Una tarjeta de progreso de mis estudios."
+    }
   },
   "decks": {
     "loading": "Cargando mazos…",
