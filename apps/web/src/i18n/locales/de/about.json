@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "title": "Julia Studyfox — private Browser-Lernkarten mit verteiltem Lernen",
+    "description": "Julia Studyfox ist eine kostenlose, private Browser-App für Lernkarten mit verteiltem Lernen. Deine Karten bleiben auf deinem Gerät."
+  },
+  "eyebrow": "Julia Studyfox auf GitHub",
+  "title": "Private Lernkarten, die auf deinem Gerät bleiben",
+  "intro": "Julia Studyfox ist eine kostenlose Lernkarten-App im Browser. Sie kombiniert verteiltes Lernen, Lückentexte, Mehrfachauswahl, Zuordnungen und Importwerkzeuge ohne Konto oder Lernserver.",
+  "privacy": {
+    "title": "Deine Karten bleiben deine",
+    "body": "Stapel, Karten, Bilder und Lernverlauf werden im Browser gespeichert. Die öffentliche Anwendung lädt sie nicht zu Julia Studyfox hoch."
+  },
+  "study": {
+    "title": "Mit verteiltem Lernen wiederholen",
+    "body": "Der Lernplan verwendet FSRS, um Karten zum passenden Zeitpunkt wieder anzuzeigen, und Statistiken helfen dir beim schwierigen Stoff."
+  },
+  "portable": {
+    "title": "Nimm deine Lernkarten mit",
+    "body": "Importiere CSV, TSV, Anki-Text und Anki-Pakete oder stelle eine Julia-Studyfox-Sicherung wieder her. Exportiere jederzeit eine tragbare Kopie."
+  },
+  "ai": {
+    "title": "Studyfox und Gizmo AI",
+    "body": "Suchst du Studyfox AI? Julia Studyfox ist unabhängig und erzeugt derzeit keine Karten mit KI. Es enthält ein reines Lesewerkzeug zur Rettung eigener Karten aus dem Produkt Gizmo AI."
+  },
+  "openApp": "Julia Studyfox öffnen",
+  "viewSource": "Studyfox auf GitHub ansehen"
+}

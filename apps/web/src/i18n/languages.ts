@@ -31,6 +31,7 @@ export const languageInfo = (code: LanguageCode): LanguageInfo =>
 /** Names the translators and the app use for the `locales/<code>/<namespace>.json` files. */
 export const NAMESPACES = [
   'common',
+  'about',
   'shell',
   'home',
   'decks',

@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "title": "Julia Studyfox — private browser flashcards with spaced repetition",
+    "description": "Julia Studyfox is a free, private, browser-only flashcard app with spaced repetition. Study on GitHub Pages while your cards stay on your device."
+  },
+  "eyebrow": "Julia Studyfox on GitHub",
+  "title": "Private flashcards that stay on your device",
+  "intro": "Julia Studyfox is a free browser-only flashcard app. It combines spaced repetition, highlighted cloze questions, multiple-choice cards, matching cards and import tools without accounts or a study server.",
+  "privacy": {
+    "title": "Your cards stay yours",
+    "body": "Decks, cards, images and study history are stored in your browser. The public app never uploads them to Julia Studyfox or stores them in a shared database."
+  },
+  "study": {
+    "title": "Study with spaced repetition",
+    "body": "The study schedule uses FSRS to bring cards back when they are ready for review, with insights that help you return to difficult material."
+  },
+  "portable": {
+    "title": "Bring your flashcards with you",
+    "body": "Import CSV, TSV, Anki text and Anki packages, or restore a Julia Studyfox backup. Export again whenever you need a portable copy."
+  },
+  "ai": {
+    "title": "Studyfox and Gizmo AI",
+    "body": "Looking for Studyfox AI? Julia Studyfox is independent and does not currently generate cards with AI. It includes a read-only rescue tool for a user's own cards in the Gizmo AI product."
+  },
+  "openApp": "Open Julia Studyfox",
+  "viewSource": "View Studyfox on GitHub"
+}

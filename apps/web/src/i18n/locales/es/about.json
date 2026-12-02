@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "title": "Julia Studyfox — tarjetas privadas en el navegador con repetición espaciada",
+    "description": "Julia Studyfox es una aplicación gratuita y privada de tarjetas en el navegador con repetición espaciada. Tus tarjetas se quedan en tu dispositivo."
+  },
+  "eyebrow": "Julia Studyfox en GitHub",
+  "title": "Tarjetas privadas que se quedan en tu dispositivo",
+  "intro": "Julia Studyfox es una aplicación gratuita de tarjetas que funciona en el navegador. Combina repetición espaciada, preguntas con espacios, opción múltiple, emparejamientos e importación sin cuentas ni servidor de estudio.",
+  "privacy": {
+    "title": "Tus tarjetas siguen siendo tuyas",
+    "body": "Los mazos, tarjetas, imágenes e historial de estudio se guardan en tu navegador. La aplicación pública no los sube a Julia Studyfox."
+  },
+  "study": {
+    "title": "Estudia con repetición espaciada",
+    "body": "El calendario usa FSRS para volver a cada tarjeta en el momento adecuado, con estadísticas que te ayudan a repasar el material difícil."
+  },
+  "portable": {
+    "title": "Lleva tus tarjetas contigo",
+    "body": "Importa CSV, TSV, texto de Anki y paquetes de Anki, o restaura una copia de Julia Studyfox. Exporta otra copia portátil cuando la necesites."
+  },
+  "ai": {
+    "title": "Studyfox y Gizmo AI",
+    "body": "¿Buscas Studyfox AI? Julia Studyfox es independiente y actualmente no genera tarjetas con IA. Incluye una herramienta de solo lectura para recuperar las propias tarjetas de un usuario de Gizmo AI."
+  },
+  "openApp": "Abrir Julia Studyfox",
+  "viewSource": "Ver Studyfox en GitHub"
+}

@@ -21,6 +21,7 @@ import { RainSoundProvider } from '../features/sounds/RainSound.tsx';
 import { SoundButton } from '../features/sounds/SoundButton.tsx';
 import { ThemeToggle } from '../features/theme/ThemePicker.tsx';
 import { useDisplayName } from '../features/profile/name.ts';
+import { PageMetadata } from '../features/seo/PageMetadata.tsx';
 import { useDb } from './DbContext.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import {
@@ -61,6 +62,7 @@ const soon = (slug: ComingSoonSlug) => comingSoonPath(slug);
 
 const MAIN_NAV: NavItem[] = [
   { labelKey: 'nav.home', to: '/', icon: HomeIcon, end: true },
+  { labelKey: 'nav.about', to: '/about', icon: PublicIcon },
   { labelKey: 'nav.social', to: soon('social'), icon: SocialIcon },
   { labelKey: 'nav.myDecks', to: '/decks', icon: DecksIcon },
   { labelKey: 'nav.publicDecks', to: '/public-decks', icon: PublicIcon },
@@ -259,19 +261,8 @@ function TopBar({
 // The sky and its stylesheet are a separate chunk, fetched only once "Scenery" is chosen.
 const Scenery = lazy(() => import('../features/scenery/Scenery.tsx'));
 
-/** Puts the chosen name in the tab title in place of "Julia"; every language's title starts with the app's name. */
-function useNameInTitle() {
-  const { i18n } = useTranslation();
-  const { short, custom } = useDisplayName();
-  useEffect(() => {
-    const title = i18n.t('common:meta.title');
-    document.title = custom ? title.replace(/^Julia Studyfox/, `${short} Studyfox`) : title;
-  }, [i18n, i18n.language, short, custom]);
-}
-
 export function AppShell() {
   const { t } = useTranslation(['shell', 'common']);
-  useNameInTitle();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const studying = pathname === '/study' || pathname.startsWith('/study/');
@@ -287,6 +278,7 @@ export function AppShell() {
 
   return (
     <RainSoundProvider>
+      <PageMetadata />
       <div className="flex min-h-dvh">
         {appearance.background === 'scenery' && (
           <Suspense fallback={null}>

@@ -9,10 +9,39 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Studyfox" />
+    <meta data-seo="robots" name="robots" content="index,follow" />
     <meta
+      data-seo="description"
       name="description"
       content="Julia Studyfox is a free, private flashcard app that runs in your browser. Your cards stay on your device."
     />
+    <meta data-seo="og-title" property="og:title" content="Julia Studyfox" />
+    <meta
+      data-seo="og-description"
+      property="og:description"
+      content="Free, private flashcards with spaced repetition that stay on your device."
+    />
+    <meta data-seo="og-type" property="og:type" content="website" />
+    <meta data-seo="og-url" property="og:url" content="https://daz2048.github.io/studyfox/" />
+    <meta
+      data-seo="og-image"
+      property="og:image"
+      content="https://daz2048.github.io/studyfox/icons/icon-512.png"
+    />
+    <meta property="og:site_name" content="Julia Studyfox" />
+    <meta name="twitter:card" content="summary" />
+    <meta data-seo="twitter-title" name="twitter:title" content="Julia Studyfox" />
+    <meta
+      data-seo="twitter-description"
+      name="twitter:description"
+      content="Free, private flashcards with spaced repetition that stay on your device."
+    />
+    <meta
+      data-seo="twitter-image"
+      name="twitter:image"
+      content="https://daz2048.github.io/studyfox/icons/icon-512.png"
+    />
+    <link data-seo="canonical" rel="canonical" href="https://daz2048.github.io/studyfox/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -21,10 +50,54 @@
       http-equiv="Content-Security-Policy"
       content="img-src 'self' blob:; media-src 'self'; object-src 'none'"
     />
-    <title>Julia Studyfox: flashcards that stay on your device</title>
+    <script data-seo="structured-data" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Julia Studyfox",
+        "alternateName": "Studyfox",
+        "url": "https://daz2048.github.io/studyfox/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires a modern web browser",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+        "sameAs": "https://github.com/daz2048/studyfox",
+        "description": "Free, private browser flashcards with spaced repetition that stay on your device."
+      }
+    </script>
+    <title data-seo="title">Julia Studyfox: flashcards that stay on your device</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main
+        data-seo-fallback
+        class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-6 py-12 text-slate-900"
+      >
+        <p class="mb-3 text-sm font-bold tracking-wide text-indigo-700 uppercase">
+          Free, private flashcards
+        </p>
+        <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Julia Studyfox</h1>
+        <p class="mt-5 text-lg leading-8 text-slate-600">
+          Julia Studyfox is a browser-only flashcard app with spaced repetition. Your cards, images
+          and study history stay on your device.
+        </p>
+        <p class="mt-3 text-slate-600">
+          Open the app, read about Studyfox on GitHub, or learn how this independent project relates
+          to Gizmo AI card rescue.
+        </p>
+        <nav class="mt-8 flex flex-wrap gap-4 text-sm font-bold">
+          <a class="rounded-full bg-slate-900 px-5 py-3 text-white" href="%BASE_URL%about/"
+            >About Julia Studyfox</a
+          >
+          <a
+            class="rounded-full border border-slate-300 px-5 py-3"
+            href="https://github.com/daz2048/studyfox"
+            >Studyfox on GitHub</a
+          >
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

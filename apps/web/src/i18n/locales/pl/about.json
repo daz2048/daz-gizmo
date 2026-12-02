@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "title": "Julia Studyfox — prywatne fiszki w przeglądarce z powtórkami rozłożonymi w czasie",
+    "description": "Julia Studyfox to darmowa, prywatna aplikacja z fiszkami w przeglądarce i powtórkami rozłożonymi w czasie. Twoje karty pozostają na urządzeniu."
+  },
+  "eyebrow": "Julia Studyfox na GitHubie",
+  "title": "Prywatne fiszki, które pozostają na Twoim urządzeniu",
+  "intro": "Julia Studyfox to darmowa aplikacja z fiszkami działająca w przeglądarce. Łączy powtórki rozłożone w czasie, pytania z lukami, wybór wielokrotny, dopasowywanie i import — bez konta i serwera nauki.",
+  "privacy": {
+    "title": "Twoje karty należą do Ciebie",
+    "body": "Talie, karty, obrazy i historia nauki są przechowywane w przeglądarce. Publiczna aplikacja nie wysyła ich do Julia Studyfox."
+  },
+  "study": {
+    "title": "Ucz się z powtórkami w czasie",
+    "body": "Plan nauki używa FSRS, aby przywracać karty we właściwym momencie, a statystyki pomagają wracać do trudnego materiału."
+  },
+  "portable": {
+    "title": "Zabierz swoje fiszki ze sobą",
+    "body": "Importuj CSV, TSV, tekst Anki i pakiety Anki albo przywróć kopię zapasową Julia Studyfox. Wyeksportuj ją ponownie, kiedy potrzebujesz przenośnej kopii."
+  },
+  "ai": {
+    "title": "Studyfox i Gizmo AI",
+    "body": "Szukasz Studyfox AI? Julia Studyfox jest niezależny i obecnie nie generuje kart za pomocą AI. Zawiera tylko narzędzie do odczytu własnych kart użytkownika z produktu Gizmo AI."
+  },
+  "openApp": "Otwórz Julia Studyfox",
+  "viewSource": "Zobacz Studyfox na GitHubie"
+}
