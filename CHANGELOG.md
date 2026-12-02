@@ -3,15 +3,24 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
-## 0.38.0 — Rain umbrellas for your mascot
+## 0.38.0 — Rainy days, weather visitors and your own name
 
 _2026-12-02 · PR #38_
 
-- When it rains, your mascot on Home and Profile opens an umbrella. With the Scenery background it appears while the scene shows rain or a
-  storm; with a plain or gradient background it appears when live weather says it is raining, and then brings its own little cloud that
-  drips onto it.
+- When it rains, your mascot on Home and Profile opens an umbrella. With the Scenery background it appears while the scene shows rain; with a
+  plain or gradient background it appears when live weather says it is raining, and then brings its own little cloud that drips onto it.
 - Pick the umbrella in Settings → Appearance, or choose "No umbrella". The Classic umbrella is free and matches your palette; Polka dot,
   Sunshine and Pond (300 gems) and Rainbow and Starry night (500 gems) are in the Gems shop, and can come out of a mystery chest.
+- Rain now comes in kinds: fine, slow drizzle, ordinary rain and heavy rain under a darker sky. On windy days the rain falls on a slant, the
+  clouds hurry and the umbrella sways in the gusts. Live weather picks all of this for you; you can also choose Drizzle, Heavy rain and Windy
+  by hand.
+- New visitors for every kind of weather: a snail in drizzle, a duck in the rain, a line of ducklings in heavy rain, an owl peeping out of a tree
+  in a storm, a kite on windy days, a rabbit in the snow, an owl in the fog, a hedgehog on clear nights and sheep on cloudy days.
+- When it rains, a quiet rain sound plays for 20 seconds, once a visit. Your browser may wait for your first click before it plays. Press the
+  sound button to stop it at once.
+- Tell the app your name in Settings. It greets you on Home with a little wave, and shows your name in the sidebar, on the avatar, on your
+  profile and in the tab title instead of "Julia". Names can be up to 40 characters; the sidebar and Home show the first 12, and Settings
+  tells you when a name is longer. Your name is included in backups.
 
 ## 0.37.0 — Deploys on every merge, within GitHub's free minutes
 

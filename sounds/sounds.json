@@ -20,5 +20,12 @@
       "credit": "Generated for Julia Studyfox with FFmpeg's anoisesrc filter (seed 2026)",
       "licence": "CC0 1.0: generated, no recording and no third-party rights"
     }
+  },
+  "weather": {
+    "rain.mp3": {
+      "name": "Rain",
+      "credit": "Generated for Julia Studyfox with FFmpeg (filtered pink and white noise with random drops, seeds 2026 and 2027)",
+      "licence": "CC0 1.0: generated, no recording and no third-party rights"
+    }
   }
 }

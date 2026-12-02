@@ -227,6 +227,9 @@ export function SceneryControls() {
             label={(value) => t(`scenery.time.${value}`)}
             onPick={(time) => update({ time })}
           />
+          <Toggle checked={appearance.windy} onChange={(windy) => update({ windy })}>
+            {t('scenery.windy')}
+          </Toggle>
         </>
       )}
       <div className="space-y-2">

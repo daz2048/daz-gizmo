@@ -50,10 +50,22 @@ export function WeatherIcon({
         ))}
       {scene === 'cloudy' && <path d={CLOUD} />}
       {scene === 'fog' && <path d="M4 8h16M6 12h12M4 16h16M8 20h8" />}
-      {scene === 'rain' && (
+      {scene === 'drizzle' && (
         <>
           <path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.6 9H18a3 3 0 0 1 0 6" />
-          <path d="m8 18-1 3m5-3-1 3m5-3-1 3" />
+          <path d="M8 18v1m4 1v1m4-3v1" />
+        </>
+      )}
+      {(scene === 'rain' || scene === 'heavy-rain') && (
+        <>
+          <path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.6 9H18a3 3 0 0 1 0 6" />
+          <path
+            d={
+              scene === 'rain'
+                ? 'm8 18-1 3m5-3-1 3m5-3-1 3'
+                : 'm7 17-1.5 4.5m4-4.5L8 21.5m4-4.5-1.5 4.5m4-4.5L13 21.5m4-4.5-1.5 4.5'
+            }
+          />
         </>
       )}
       {scene === 'snow' && (

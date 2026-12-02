@@ -28,6 +28,8 @@ export interface Appearance {
   /** The scene and time of day shown by the "Scenery" background. */
   scene: SceneId;
   time: TimeOfDay;
+  /** Blow the hand-picked scene about; live weather decides this itself. */
+  windy: boolean;
   /** Unset until chosen: the scenery then moves unless the device asks for reduced motion. */
   animations?: boolean;
   /** Pause the moving scenery on study pages so it never competes with a question. */
@@ -47,6 +49,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   background: 'scenery',
   scene: 'clear',
   time: 'live',
+  windy: false,
   calmWhileStudying: true,
   liveWeather: true,
   umbrella: DEFAULT_UMBRELLA,
@@ -86,6 +89,7 @@ export function parseAppearance(raw: unknown, rememberedPlace = false): Appearan
     background: BACKGROUNDS.find((b) => b === value['background']) ?? DEFAULT_APPEARANCE.background,
     scene: SCENES.find((id) => id === value['scene']) ?? DEFAULT_APPEARANCE.scene,
     time: TIMES_OF_DAY.find((id) => id === value['time']) ?? DEFAULT_APPEARANCE.time,
+    windy: value['windy'] === true,
     ...(typeof value['animations'] === 'boolean' ? { animations: value['animations'] } : {}),
     calmWhileStudying:
       typeof value['calmWhileStudying'] === 'boolean'

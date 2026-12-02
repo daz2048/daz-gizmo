@@ -1,5 +1,19 @@
 {
   "title": "Einstellungen",
+  "name": {
+    "title": "Dein Name",
+    "label": "Name",
+    "help": "Erscheint in der Seitenleiste, auf der Startseite und im Tabtitel statt „{{name}}“. Er bleibt auf diesem Gerät und in deinen Sicherungen.",
+    "save": "Namen speichern",
+    "clear": "Standard verwenden",
+    "saved": "Hallo, {{name}}! Dein Name ist gespeichert.",
+    "cleared": "Der Name ist wieder „{{name}}“.",
+    "failed": "Der Name konnte nicht gespeichert werden.",
+    "tooLongToShow_one": "In der Seitenleiste und auf der Startseite erscheint nur das erste Zeichen: „{{short}}“.",
+    "tooLongToShow_other": "In der Seitenleiste und auf der Startseite erscheinen nur die ersten {{count}} Zeichen: „{{short}}“.",
+    "tooLongToKeep_one": "Namen werden auf {{count}} Zeichen gekürzt; der Rest wird weggelassen.",
+    "tooLongToKeep_other": "Namen werden auf {{count}} Zeichen gekürzt; der Rest wird weggelassen."
+  },
   "appearance": {
     "title": "Darstellung",
     "themeHelp": "Hell ist voreingestellt. „Wie mein Gerät“ folgt der Einstellung deines Systems und wechselt mit ihr."

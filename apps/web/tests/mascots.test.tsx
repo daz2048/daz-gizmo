@@ -478,6 +478,8 @@ describe('rain umbrella', () => {
     const shown = { umbrella: 'classic', shelter: 'scenery', cloud: false, room: true };
     expect(await umbrellaOf({ background: 'scenery', scene: 'rain' })).toEqual(shown);
     expect(await umbrellaOf({ background: 'scenery', scene: 'storm' })).toEqual(shown);
+    expect(await umbrellaOf({ background: 'scenery', scene: 'drizzle' })).toEqual(shown);
+    expect(await umbrellaOf({ background: 'scenery', scene: 'heavy-rain' })).toEqual(shown);
     expect(await umbrellaOf({ background: 'scenery', scene: 'clear' })).toBeNull();
     expect(await umbrellaOf({ background: 'scenery', scene: 'rain', umbrella: 'none' })).toBeNull();
     // A hand-picked rainy scene does not count once the background shows no sky.

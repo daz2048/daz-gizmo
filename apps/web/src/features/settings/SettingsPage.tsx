@@ -28,6 +28,7 @@ import { ImportFlow } from '../importExport/ImportFlow.tsx';
 import { IMPORT_ACCEPT } from '../importExport/sniffImportFile.ts';
 import { MascotPicker } from '../mascots/MascotPicker.tsx';
 import { UmbrellaPicker } from '../mascots/UmbrellaPicker.tsx';
+import { NameSettings } from '../profile/NameSettings.tsx';
 import { LanguagePicker } from '../language/LanguagePicker.tsx';
 import { APP_NAME } from '../../lib/project.ts';
 import {
@@ -70,6 +71,9 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
+      <Section id="name-heading" title={t('name.title')}>
+        <NameSettings />
+      </Section>
       <AppearanceSection />
       <StorageSection />
       <BackupSection />

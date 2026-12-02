@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SoundIcon } from '../../components/icons.tsx';
 import { useToast } from '../../components/Toast.tsx';
+import { useRainSoundControl } from './RainSound.tsx';
 import { pickTrack, SOUND_TRACKS, type SoundTrack } from './tracks.ts';
 
 const VOLUME = 0.35;
 
 /**
- * Top-bar toggle that loops a random background sound from `sounds/`. It never starts on its own (browsers block that,
- * and a quiet room should stay quiet) and is not remembered between visits.
+ * Top-bar toggle that loops a random background sound from `sounds/`. Background sound never starts on its own and is
+ * not remembered between visits. The only sound that does start by itself is the short, quiet rain sound
+ * (`RainSound.tsx`); while it plays this button shows it, and pressing it stops the rain without starting music.
  */
 export function SoundButton({
   className = '',
@@ -22,6 +24,8 @@ export function SoundButton({
   const audio = useRef<HTMLAudioElement | null>(null);
   const current = useRef<SoundTrack | undefined>(undefined);
   const [playing, setPlaying] = useState(false);
+  const rain = useRainSoundControl();
+  const raining = rain?.playing === true;
 
   useEffect(
     () => () => {
@@ -61,6 +65,10 @@ export function SoundButton({
   };
 
   const toggle = () => {
+    if (raining) {
+      rain.stop();
+      return;
+    }
     const player = element();
     if (playing) {
       player.pause();
@@ -71,21 +79,27 @@ export function SoundButton({
     playRandom(player);
   };
 
-  const label = playing ? t('topBar.soundOn') : t('topBar.soundOff');
+  const on = playing || raining;
+  const label = raining
+    ? t('topBar.rainSoundOn')
+    : playing
+      ? t('topBar.soundOn')
+      : t('topBar.soundOff');
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-pressed={playing}
+      aria-pressed={on}
       aria-label={label}
       title={label}
       data-testid="sound-toggle"
       data-track={playing ? current.current?.file : undefined}
+      data-rain-sound={raining ? 'playing' : undefined}
       className={`grid size-9 place-items-center rounded-full border border-slate-200 bg-white hover:bg-slate-100 pointer-coarse:size-11 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 ${
-        playing ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-200'
+        on ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-200'
       } ${className}`}
     >
-      <SoundIcon size={18} playing={playing} />
+      <SoundIcon size={18} playing={on} />
     </button>
   );
 }

@@ -1,5 +1,21 @@
 {
   "title": "Paramètres",
+  "name": {
+    "title": "Votre prénom",
+    "label": "Prénom",
+    "help": "Affiché dans la barre latérale, sur l’Accueil et dans le titre de l’onglet à la place de « {{name}} ». Il reste sur cet appareil et dans vos sauvegardes.",
+    "save": "Enregistrer le prénom",
+    "clear": "Revenir au prénom par défaut",
+    "saved": "Bonjour, {{name}} ! Votre prénom est enregistré.",
+    "cleared": "Le prénom est de nouveau « {{name}} ».",
+    "failed": "Le prénom n’a pas pu être enregistré.",
+    "tooLongToShow_one": "Seul le premier caractère s’affiche dans la barre latérale et sur l’Accueil : « {{short}} ».",
+    "tooLongToShow_many": "Seuls les {{count}} premiers caractères s’affichent dans la barre latérale et sur l’Accueil : « {{short}} ».",
+    "tooLongToShow_other": "Seuls les {{count}} premiers caractères s’affichent dans la barre latérale et sur l’Accueil : « {{short}} ».",
+    "tooLongToKeep_one": "Le prénom est limité à {{count}} caractère ; le reste est ignoré.",
+    "tooLongToKeep_many": "Le prénom est limité à {{count}} de caractères ; le reste est ignoré.",
+    "tooLongToKeep_other": "Le prénom est limité à {{count}} caractères ; le reste est ignoré."
+  },
   "appearance": {
     "title": "Apparence",
     "themeHelp": "Le thème clair est celui par défaut. « Comme mon appareil » suit le réglage de votre système et change avec lui."

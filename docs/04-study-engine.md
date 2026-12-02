@@ -126,8 +126,8 @@ is in `features/gems/`; prices and earning rules are in `rules.ts`, cosmetic pri
   The other 14 mascots, including the default Studyfox's day, and the Classic umbrella stay free. The list lives in `COSMETICS`
   (`features/gems/cosmetics.ts`).
 - **Rain umbrellas.** When it rains the Home and Profile mascot holds the umbrella chosen in Settings → Appearance (or none). With the
-  Scenery background it opens while that scene is rain or a storm, picked by hand or from live weather. With another background it opens
-  only when live weather says rain or a storm, and then brings its own small cloud that drips onto it, since the background shows no rain.
+  Scenery background it opens while that scene is drizzle, rain, heavy rain or a storm, picked by hand or from live weather. With another background it opens
+  only when live weather says it is raining, and then brings its own small cloud that drips onto it, since the background shows no rain.
   The choice is a device preference in `appearance` (`localStorage`), like the palette, never in a backup (`features/mascots/umbrellas.ts`).
   Purchases check balance and write the ledger in one transaction. Chest results use `crypto.getRandomValues` and are stored, including
   the result, in the ledger; a chest can also give a look you do not own yet.

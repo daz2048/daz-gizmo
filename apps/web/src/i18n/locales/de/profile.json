@@ -1,5 +1,6 @@
 {
   "title": "Profil",
+  "titleNamed": "Profil von {{name}}",
   "intro": "Dein Fortschritt in diesem Browser. Nichts davon verlässt dein Gerät.",
   "tabs": {
     "label": "Profil",

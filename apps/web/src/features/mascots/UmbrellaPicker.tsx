@@ -8,7 +8,7 @@ import { UmbrellaArt } from './MascotUmbrella.tsx';
 import { UMBRELLA_CHOICES } from './umbrellas.ts';
 
 const optionClass = (selected: boolean) =>
-  `flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-500 ${
+  `flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium pointer-coarse:min-h-11 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-500 ${
     selected
       ? 'border-indigo-500 bg-indigo-50 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-100'
       : 'border-slate-300 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800'

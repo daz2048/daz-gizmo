@@ -30,6 +30,7 @@
     "notifications": "Notificaciones",
     "soundOff": "Reproducir un sonido de fondo relajante",
     "soundOn": "Detener el sonido de fondo",
+    "rainSoundOn": "Detener el sonido de la lluvia",
     "soundFailed": "No se pudo reproducir el sonido. Revisa los ajustes de sonido del navegador e inténtalo de nuevo."
   },
   "errorBoundary": {

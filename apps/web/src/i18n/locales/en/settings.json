@@ -1,5 +1,19 @@
 {
   "title": "Settings",
+  "name": {
+    "title": "Your name",
+    "label": "Name",
+    "help": "Shown in the sidebar, on Home and in the tab title instead of “{{name}}”. It stays on this device and in your backups.",
+    "save": "Save name",
+    "clear": "Use the default",
+    "saved": "Hello, {{name}}! Your name is saved.",
+    "cleared": "The name is back to “{{name}}”.",
+    "failed": "The name could not be saved.",
+    "tooLongToShow_one": "Only the first {{count}} character shows in the sidebar and on Home: “{{short}}”.",
+    "tooLongToShow_other": "Only the first {{count}} characters show in the sidebar and on Home: “{{short}}”.",
+    "tooLongToKeep_one": "Names are kept to {{count}} character; the rest is left out.",
+    "tooLongToKeep_other": "Names are kept to {{count}} characters; the rest is left out."
+  },
   "appearance": {
     "title": "Appearance",
     "themeHelp": "Light is the default. “Match my device” follows your system setting and changes with it.",
@@ -209,7 +223,9 @@
       "partly-cloudy": "Partly cloudy",
       "cloudy": "Cloudy",
       "fog": "Fog",
+      "drizzle": "Drizzle (with a snail)",
       "rain": "Rain (with a frog)",
+      "heavy-rain": "Heavy rain (with ducklings)",
       "snow": "Snow",
       "storm": "Storm"
     },
@@ -221,6 +237,7 @@
       "night": "Night",
       "dawn": "Dawn"
     },
+    "windy": "Windy (with a kite)",
     "animations": "Animate the scenery",
     "calm": "Hold still while I study",
     "help": "The scenery is only decoration. It stops moving in a hidden tab, and starts still if your device asks for reduced motion.",
@@ -266,7 +283,9 @@
       "partly-cloudy": "Partly cloudy",
       "cloudy": "Cloudy",
       "fog": "Fog",
+      "drizzle": "Drizzle",
       "rain": "Rain",
+      "heavy-rain": "Heavy rain",
       "snow": "Snow",
       "storm": "Storm"
     }

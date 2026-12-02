@@ -1,5 +1,23 @@
 {
   "title": "Ustawienia",
+  "name": {
+    "title": "Twoje imię",
+    "label": "Imię",
+    "help": "Wyświetlane na pasku bocznym, na stronie głównej i w tytule karty zamiast „{{name}}”. Zostaje na tym urządzeniu i w kopiach zapasowych.",
+    "save": "Zapisz imię",
+    "clear": "Przywróć domyślne",
+    "saved": "Cześć, {{name}}! Imię zapisane.",
+    "cleared": "Imię to znowu „{{name}}”.",
+    "failed": "Nie udało się zapisać imienia.",
+    "tooLongToShow_one": "Na pasku bocznym i stronie głównej widać tylko pierwszy {{count}} znak: „{{short}}”.",
+    "tooLongToShow_few": "Na pasku bocznym i stronie głównej widać tylko pierwsze {{count}} znaki: „{{short}}”.",
+    "tooLongToShow_many": "Na pasku bocznym i stronie głównej widać tylko pierwszych {{count}} znaków: „{{short}}”.",
+    "tooLongToShow_other": "Na pasku bocznym i stronie głównej widać tylko pierwsze {{count}} znaku: „{{short}}”.",
+    "tooLongToKeep_one": "Imię może mieć najwyżej {{count}} znak; reszta zostanie pominięta.",
+    "tooLongToKeep_few": "Imię może mieć najwyżej {{count}} znaki; reszta zostanie pominięta.",
+    "tooLongToKeep_many": "Imię może mieć najwyżej {{count}} znaków; reszta zostanie pominięta.",
+    "tooLongToKeep_other": "Imię może mieć najwyżej {{count}} znaku; reszta zostanie pominięta."
+  },
   "appearance": {
     "title": "Wygląd",
     "themeHelp": "Domyślnie włączony jest jasny motyw. Opcja „Jak na urządzeniu” podąża za ustawieniem systemu i zmienia się razem z nim."

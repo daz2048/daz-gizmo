@@ -1,6 +1,7 @@
 {
   "title": "Start",
   "hero": "Was möchtest du<accent>lernen?</accent>",
+  "greeting": "Hallo, <name/>!",
   "studyPrompt": {
     "addMaterial": "Lernmaterial hinzufügen",
     "searchLabel": "Deine Stapel und Karten durchsuchen",

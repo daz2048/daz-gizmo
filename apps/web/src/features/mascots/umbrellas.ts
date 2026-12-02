@@ -1,4 +1,4 @@
-import type { SceneId } from '../scenery/sky.ts';
+import { isRainyScene, type SceneId } from '../scenery/sky.ts';
 
 export type UmbrellaId = 'classic' | 'polka-dot' | 'sunshine' | 'pond' | 'rainbow' | 'starry-night';
 /** What the mascot holds when it rains; `none` puts the umbrella away. */
@@ -36,8 +36,6 @@ export const UMBRELLA_CHOICES: readonly UmbrellaChoice[] = [...UMBRELLAS.map((u)
 
 export const findUmbrella = (id: UmbrellaId): Umbrella =>
   UMBRELLAS.find((u) => u.id === id) ?? (UMBRELLAS[0] as Umbrella);
-
-export const isRainyScene = (scene: SceneId | undefined) => scene === 'rain' || scene === 'storm';
 
 /**
  * Whether the mascot needs its umbrella. `scenery`: the Scenery background is raining, so the umbrella is enough.

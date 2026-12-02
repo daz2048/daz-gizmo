@@ -14,7 +14,7 @@ for anyone who does not turn it on.
   `ipwho.is` once for an approximate place, as the games site does; a failed lookup is not retried until the next visit. "Turn off" stops every
   request; a fixed scene needs no network.
 - **Three hosts, nothing else:**
-  - `api.open-meteo.com`: current weather, sunrise/sunset and rain chance for rounded coordinates.
+  - `api.open-meteo.com`: current weather (including wind speed, since 2026-12-02), sunrise/sunset and rain chance for rounded coordinates.
   - `geocoding-api.open-meteo.com`: city search for the name you type.
   - `ipwho.is`: a one-time, approximate location from your IP address, on the first visit (or when you choose "Use my approximate location"). It sees
     your IP address; Settings says so. Typing a city replaces it. If the lookup fails the app asks you to type a city; it never guesses one.

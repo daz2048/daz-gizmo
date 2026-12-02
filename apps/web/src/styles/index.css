@@ -194,6 +194,63 @@ html[data-background='scenery'][data-theme='dark'] .scenery-surface {
     mascot-umbrella-open 0.5s ease-out both,
     mascot-umbrella-sway 4s ease-in-out 0.5s infinite;
 }
+html[data-wind] .mascot-umbrella[data-moving] {
+  animation-name: mascot-umbrella-open, mascot-umbrella-gust;
+  animation-duration: 0.5s, 1.6s;
+}
+@keyframes mascot-umbrella-gust {
+  30% {
+    transform: rotate(-9deg);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+}
 .mascot-umbrella[data-moving] .mascot-umbrella-drip {
   animation: mascot-umbrella-drip 1.4s linear infinite both;
+}
+
+/* Your name on Home waves hello once, letter by letter, then floats gently in time with the mascot. */
+@keyframes home-name-wave {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+}
+@keyframes home-name-colour {
+  50% {
+    color: var(--color-rose-500);
+  }
+}
+.home-name {
+  display: inline-block;
+  animation: mascot-float 3s ease-in-out infinite;
+}
+/* After the wave, a soft colour ripple runs along the letters. */
+.home-name-letter {
+  display: inline-block;
+  animation:
+    home-name-wave 0.7s ease-out calc(var(--i) * 70ms) both,
+    home-name-colour 4s ease-in-out calc(1s + var(--i) * 150ms) infinite;
+}
+[data-theme='dark'] .home-name-letter {
+  animation-name: home-name-wave, home-name-colour-dark;
+}
+@keyframes home-name-colour-dark {
+  50% {
+    color: var(--color-rose-300);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-name,
+  .home-name-letter {
+    animation: none;
+  }
+}
+html[data-motion='off'] :is(.home-name, .home-name-letter) {
+  animation: none;
 }

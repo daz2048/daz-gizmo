@@ -1,6 +1,7 @@
 {
   "title": "Home",
   "hero": "What shall we<accent>Study?</accent>",
+  "greeting": "Hi, <name/>!",
   "studyPrompt": {
     "addMaterial": "Add material to study",
     "searchLabel": "Search your decks and cards",
@@ -53,7 +54,9 @@
       "partly-cloudy": "Partly cloudy",
       "cloudy": "Cloudy",
       "fog": "Fog",
+      "drizzle": "Drizzle",
       "rain": "Rain",
+      "heavy-rain": "Heavy rain",
       "snow": "Snow",
       "storm": "Storm"
     }

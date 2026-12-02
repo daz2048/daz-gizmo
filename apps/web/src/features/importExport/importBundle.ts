@@ -26,6 +26,7 @@ import { i18n } from '../../i18n/index.ts';
 import { base64ToBytes, sha256Hex } from '../../lib/binary.ts';
 import { newId } from '../../lib/ids.ts';
 import { mascotChoiceExists, setMascotChoice } from '../mascots/store.ts';
+import { setProfileName } from '../profile/name.ts';
 import { applyStudySettings } from '../settings/studySettings.ts';
 import { backupErrorMessage, MAX_BUNDLE_BYTES } from './backup.ts';
 
@@ -602,6 +603,8 @@ export async function importBundle(
     if (plan.wipe && mascot && (await mascotChoiceExists(db, mascot))) {
       await setMascotChoice(db, mascot);
     }
+    const name = bundle.settings?.profile?.name;
+    if (plan.wipe && name) await setProfileName(db, name);
 
     const run: ImportRunRow = {
       id: newId(startedAt),

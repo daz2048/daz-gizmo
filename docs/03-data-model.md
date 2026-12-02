@@ -21,7 +21,7 @@ media        { id (= sha256), mime, size, blob, sourceUrl? }                    
 deletions    { kind: 'deck'|'card', id, gizmoId?, deletedAt }                                 // pk [kind+id]; Dexie version 2
 mascots      { id (= media sha256), name, mime, width, height, animated, addedAt }            // uploaded home-page mascots; Dexie version 3
 gemLedger    { id, at, kind: 'grant'|'purchase'|'use'|'chest', gems, item?, qty?, day?, cardId? } // idx: at, kind; Dexie version 4
-settings     { key, value }                                                                   // study prefs (also in backups), lastBackupAt, streak.seed, gems.enabled (local), ...
+settings     { key, value }                                                                   // study prefs and profile.name (also in backups), lastBackupAt, streak.seed, gems.enabled (local), ...
 importRuns   { id, source, startedAt, bundleHash, counts }                                    // provenance and audit
 notes        { id, deckId?, title, md, createdAt, updatedAt }                                 // Phase 2/3, only if the data shows usage
 ```
@@ -65,7 +65,7 @@ is not a highlight.
 > The exact mapping from Gizmo's real payload is finalised after recon (ADR 0003). The normaliser maps whatever Gizmo returns to
 > `Rich`; anything unmappable is listed in the report and kept in `data/raw/`, never silently dropped.
 
-## `ExportBundle v7` (the contract between exporter and app)
+## `ExportBundle v8` (the contract between exporter and app)
 
 ```jsonc
 {
@@ -85,6 +85,7 @@ is not a highlight.
   "settings": {
     "study": { "newPerDay": 20, "questionMode": "flashcard", "desiredRetention": 0.9 },
     "appearance": { "mascot": "builtin:owl" }, // or "upload:<sha256>"
+    "profile": { "name": "Anna" }, // the name the app greets you by
   }, // optional, backups only
 }
 ```
@@ -110,6 +111,9 @@ images are not, since nothing else could bring them back. Any import adds mascot
 `settings.appearance.mascot`, and only when that mascot exists after the restore. Deleting a mascot keeps its `media` row if a card
 shows the same picture.
 
+`settings.profile.name` is the name set in Settings (the `profile.name` row). Only a restore applies it, cleaned the same way as when it is
+typed (no control or text-direction characters, at most 40 characters); a merge keeps the local name.
+
 `gemLedger` stores grants, purchases, used hints, streak freezes and repairs, and chest results; earned gems are recomputed from
 `reviewLogs`, so backups never carry a balance that could drift. A restore replaces the ledger; a merge adds only entries with new ids,
 so importing the same backup twice never grants value twice. Older backups restore with an empty ledger and receive the one-time starting
@@ -130,8 +134,9 @@ Version history (a change to the contract needs a bump and a migration in `parse
 | 5       | `mascots` section and `settings.appearance.mascot`. Every mascot must be listed in `media`. v1 to v4 bundles are upgraded on parse (`mascots` empty)  |
 | 6       | Optional `decks[].position`, so folders and decks share Gizmo's order inside their parent. v1 to v5 bundles are upgraded on parse; no data changes    |
 | 7       | `gemLedger` section and optional `reviewLogs[].hinted`. v1 to v6 bundles are upgraded on parse (`gemLedger` empty)                                    |
+| 8       | Optional `settings.profile.name`. v1 to v7 bundles are upgraded on parse; no data changes                                                             |
 
-Files written before a bump (v1 to v6 backups and exports) stay importable. Everything written now is v7, so an older build of the app
+Files written before a bump (v1 to v7 backups and exports) stay importable. Everything written now is v8, so an older build of the app
 cannot read a new backup.
 
 ## Backup manifest (`julia-studyfox/backup-manifest` v1)

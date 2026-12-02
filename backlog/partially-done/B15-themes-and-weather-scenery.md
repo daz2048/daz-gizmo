@@ -22,6 +22,10 @@ Palettes, scenery, live weather and the Home chip were built together, with thes
 - **Chip answered:** the Home header shows a weather chip (icon, place, temperature, rain chance) once live weather is on; it links to the weather settings.
 - **Surfaces:** the sidebar and page use a translucent blurred surface only while the background is Scenery; rain, snow and visitors draw in front of the
   page so they stay visible, the sky behind it.
+- **More weather (2026-12-02, PR #38):** live weather tells drizzle (WMO 51–57), rain and heavy rain (65, 67, 82) apart, and asks Open-Meteo for
+  `wind_speed_10m` (windy from 25 km/h, `<html data-wind>`). Drizzle and Heavy rain are also hand-picked scenes, with a Windy switch. New visitors
+  (`scenery/Visitors.tsx`): snail, duck, ducklings, storm owl in a tree hollow, kite, rabbit, fog owl, hedgehog and sheep. When it rains the
+  mascot holds an umbrella and a quiet 20-second rain sound plays once a visit (`sounds/RainSound.tsx`).
 - **Not built yet:** T4 (dark between sunset and sunrise) and T5's contrast audit, performance profile and the remaining docs.
 
 ## Remaining work and release hand-off

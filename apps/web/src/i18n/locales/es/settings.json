@@ -1,5 +1,21 @@
 {
   "title": "Ajustes",
+  "name": {
+    "title": "Tu nombre",
+    "label": "Nombre",
+    "help": "Se muestra en la barra lateral, en Inicio y en el título de la pestaña en lugar de «{{name}}». Se queda en este dispositivo y en tus copias de seguridad.",
+    "save": "Guardar nombre",
+    "clear": "Usar el predeterminado",
+    "saved": "¡Hola, {{name}}! Tu nombre está guardado.",
+    "cleared": "El nombre vuelve a ser «{{name}}».",
+    "failed": "No se pudo guardar el nombre.",
+    "tooLongToShow_one": "Solo se ve el primer carácter en la barra lateral y en Inicio: «{{short}}».",
+    "tooLongToShow_many": "Solo se ven los primeros {{count}} de caracteres en la barra lateral y en Inicio: «{{short}}».",
+    "tooLongToShow_other": "Solo se ven los primeros {{count}} caracteres en la barra lateral y en Inicio: «{{short}}».",
+    "tooLongToKeep_one": "El nombre se guarda con {{count}} carácter como máximo; el resto se omite.",
+    "tooLongToKeep_many": "El nombre se guarda con {{count}} de caracteres como máximo; el resto se omite.",
+    "tooLongToKeep_other": "El nombre se guarda con {{count}} caracteres como máximo; el resto se omite."
+  },
   "appearance": {
     "title": "Apariencia",
     "themeHelp": "El tema claro es el predeterminado. «Igual que mi dispositivo» sigue el ajuste de tu sistema y cambia con él."
