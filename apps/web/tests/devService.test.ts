@@ -103,6 +103,26 @@ describe('diagnose', () => {
     expect(strayArgs(['--open', '/study', '--port', '5180'])).toEqual([]);
   });
 
+  it('keeps a missing Vite address distinct from a foreign app response', () => {
+    const starting = diagnose(
+      'the dev server is restarting',
+      log('[vite] VITE ready in 200 ms'),
+      [],
+    );
+    expect(starting).toMatchObject({
+      kind: 'startup',
+    });
+    expect(starting.summary).toContain('did not publish a usable app address');
+
+    const foreign = diagnose(
+      'http://localhost:5173 answers, but does not identify as the julia-studyfox app',
+      log('[vite] Local: http://localhost:5173/'),
+      [],
+    );
+    expect(foreign.kind).toBe('not-app');
+    expect(foreign.hint).toContain('Inspect the port owner');
+  });
+
   it('tells a taken port and missing packages apart, from the last run only', () => {
     expect(diagnose('x', log('[vite] Error: Port 5173 is already in use'), []).kind).toBe('port');
     expect(
@@ -149,7 +169,7 @@ async function until(check: () => boolean | Promise<boolean>, what: string, ms =
   throw new Error(`timed out waiting for ${what}`);
 }
 
-async function makeService(extra: Partial<ServiceOptions> = {}) {
+async function makeService(extra: Partial<ServiceOptions> = {}, waitForReady = true) {
   const root = mkdtempSync(join(tmpdir(), 'daz-svc-'));
   writeFileSync(join(root, 'package.json'), '{"version":"1"}');
   writeFileSync(join(root, 'start-gizmo.sh'), '#!/bin/sh\n');
@@ -175,7 +195,7 @@ async function makeService(extra: Partial<ServiceOptions> = {}) {
     rmSync(root, { recursive: true, force: true });
   });
   await service.start();
-  await until(() => service.snapshot().phase === 'running', 'dev server ready');
+  if (waitForReady) await until(() => service.snapshot().phase === 'running', 'dev server ready');
   return { root, service, logFile, log: () => readFileSync(logFile, 'utf8') };
 }
 
@@ -193,6 +213,30 @@ const post = (url: string, path: string) =>
   fetch(`${url}${path}`, { method: 'POST', headers: { 'X-Daz-Service': '1' } });
 
 describe('Service', () => {
+  it('waits for the Vite local address before reporting the dev server ready', async () => {
+    const { service, log } = await makeService(
+      {
+        childCommand: () => ({
+          cmd: process.execPath,
+          args: [
+            '-e',
+            `console.log('VITE v8.4.0 ready in 12 ms');
+setTimeout(() => console.log('  Local:   http://localhost:5173/'), 150);
+setInterval(() => {}, 1000);`,
+          ],
+        }),
+      },
+      false,
+    );
+    await until(() => log().includes('ready in 12 ms'), 'Vite ready banner');
+    expect(service.snapshot()).toMatchObject({
+      phase: 'starting',
+      appUrl: null,
+    });
+    await until(() => service.snapshot().phase === 'running', 'reported local address');
+    expect(service.snapshot().appUrl).toBe('http://localhost:5173');
+  });
+
   it('restarts right away for a config change when no UI is open', async () => {
     const { root, service } = await makeService();
     writeFileSync(join(root, 'package.json'), '{"version":"2"}');

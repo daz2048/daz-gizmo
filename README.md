@@ -72,7 +72,11 @@ themselves change, the app offers **Restart service**, **Later** and **Dismiss**
 `status` checks the address really serves the app and lists what needs attention; `stop` reports each step and checks the port is free;
 `logs --errors` shows only problem lines. `gizmo debug` (or `-debug`) ends any command with a debug report on stderr: paths, Node, service state, port owner and the log tail. When the app does not start, the log is diagnosed: a taken port moves to the next one,
 missing packages get one `npm install`, a crash one retry; anything else stops with the reason and the log lines that matter. Logs are in
-`data/.run/service/service.log` (`./start-gizmo.sh logs -f`); add `--verbose` or `-debug` for more. Details: [B16](backlog/to-do/B16-always-on-start-service.md).
+`data/.run/service/service.log` (`./start-gizmo.sh logs -f`); add `--verbose` or `-debug` for more. A failed start prints a `Fresh start`
+section with `./start-gizmo.sh stop && ./start-gizmo.sh`, status, error-log, full-log and port-owner commands. If another process still owns
+the port, inspect its PID before using `kill <PID>`; `./start-gizmo.sh stop` is always the first choice. If `studyfox` or `sf` is not found,
+use the direct script from this repository, then run `source ~/.zshrc` and fix any earlier error in that file before relying on the aliases.
+Details: [B16](backlog/to-do/B16-always-on-start-service.md).
 
 For development, `./bootstrap` does the same Node and dependency setup and installs Chromium, Firefox and WebKit for Playwright.
 `./start-gizmo.sh` never downloads browsers: when the versioned bootstrap marker is missing or stale, it offers to run `./bootstrap` interactively.

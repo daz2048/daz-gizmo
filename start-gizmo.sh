@@ -42,6 +42,7 @@ print_help() {
   printf '  ./start-gizmo.sh restart --service # relaunch the whole service after its scripts changed\n'
   printf '  ./start-gizmo.sh logs -f           # follow the service log\n'
   printf '  ./start-gizmo.sh stop              # stop the service\n'
+  printf '  ./start-gizmo.sh stop && ./start-gizmo.sh # clean stop, then fresh start\n'
   printf '  ./start-gizmo.sh --foreground      # run attached to this terminal (Ctrl+C stops it)\n'
   printf '  ./start-gizmo.sh -- --no-open      # start without opening a browser\n\n'
   printf '%sCOMMANDS%s\n' "$c_bold" "$c_reset"
@@ -102,8 +103,15 @@ print_help() {
   printf '  HTTP requests and state changes. Failures say to re-run with -debug.\n'
   printf '\n%sTROUBLESHOOTING%s\n' "$c_bold" "$c_reset"
   printf '  "Node 26.x is required": install nvm (https://github.com/nvm-sh/nvm), then re-run.\n'
-  printf '  "port %s is busy": the owner is shown; stop it (lsof -iTCP:%s) and re-run to get your data back.\n' \
+  printf '  Fresh start: ./start-gizmo.sh stop && ./start-gizmo.sh (or add -- --no-open).\n'
+  printf '  Inspect first: ./start-gizmo.sh status, ./start-gizmo.sh logs --errors,\n'
+  printf '  ./start-gizmo.sh logs -n 100, then ./start-gizmo.sh -debug.\n'
+  printf '  Alias missing: run ./start-gizmo.sh directly; reload with source ~/.zshrc and use\n'
+  printf '  command -v studyfox. Fix any earlier missing-file error reported while ~/.zshrc is loading.\n'
+  printf '  "port %s is busy": inspect the owner with lsof -nP -iTCP:%s -sTCP:LISTEN.\n' \
     "$APP_PORT" "$APP_PORT"
+  printf '  If it is a stale Vite/service PID, run kill <PID>; wait, then recheck. kill -9 <PID>\n'
+  printf '  is only a last resort after SIGTERM; never kill a PID without checking its command and port.\n'
   printf '  Set BROWSER=none to skip opening a browser; check ./start-gizmo.sh logs for launch errors.\n'
   printf '  Broken dependencies: ./start-gizmo.sh stop, then ./start-gizmo.sh --install, or delete node_modules and re-run.\n'
   printf '  Dev server keeps crashing: ./start-gizmo.sh logs -n 100; the service retries with backoff, then waits\n'
@@ -528,7 +536,7 @@ while :; do
     case "$kind" in
       port) if [[ -n "$port" ]]; then recovery=port; fi ;;
       deps) if [[ $recovered_deps -eq 0 ]]; then recovery=deps; fi ;;
-      crash | unknown) if [[ $retried_same -eq 0 ]]; then recovery=same; fi ;;
+      startup | crash | unknown) if [[ $retried_same -eq 0 ]]; then recovery=same; fi ;;
     esac
   fi
   case "$recovery" in
