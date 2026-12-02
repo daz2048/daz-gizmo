@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.39.0 — Local social sharing
+
+_2026-12-02 · PR #39_
+
+- Added a Share progress button to Profile. It creates a branded PNG on your device and uses Web Share when available, or downloads the image otherwise.
+- Added a Julia Studyfox JSON export format for sharing a selected deck or folder through an ordinary file. The file keeps folders, decks, cards and images, and deliberately excludes schedules, review history, gems and settings.
+- Added a dedicated Social planning area covering server-backed accounts and private features, GitHub/PR-only sharing, the Oracle VM architecture, unresolved launch prerequisites and a later Google sign-in option.
+
 ## 0.38.0 — Rainy days, weather visitors and your own name
 
 _2026-12-02 · PR #38_
