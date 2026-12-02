@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.41.0 — Reliable startup recovery
+
+_2026-12-02 · PR #41_
+
+- Made the background launcher wait for Vite's reported local address and verify a stable Julia Studyfox page marker before declaring the app ready.
+- Kept transient startup and restart states separate from genuine foreign responses, then retried recoverable startup failures once instead of showing the wrong port diagnosis.
+- Added copyable fresh-start, status, debug, log, port-owner and targeted PID commands to startup failures and full help, with a direct-script fallback when shell aliases fail to load.
+
 ## 0.40.0 — Search discovery
 
 _2026-12-02 · PR #40_

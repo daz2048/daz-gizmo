@@ -84,6 +84,7 @@ async function call(state: State, method: 'GET' | 'POST', path: string): Promise
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const APP_MARKER = 'data-julia-studyfox-app';
 
 /** Returns null when `url` serves the julia-studyfox page, otherwise what is wrong with it. */
 async function checkApp(url: string): Promise<string | null> {
@@ -91,9 +92,9 @@ async function checkApp(url: string): Promise<string | null> {
     const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) return `${url} answered HTTP ${res.status}`;
     const page = await res.text();
-    return page.includes('<title>Julia Studyfox')
+    return page.includes(APP_MARKER)
       ? null
-      : `${url} answers, but not with the julia-studyfox page`;
+      : `${url} answers, but does not identify as the julia-studyfox app`;
   } catch {
     return `${url} does not answer`;
   }
@@ -362,6 +363,30 @@ function describeRecord(r: RestartRecord): string {
   return `#${r.id} at ${at} by ${r.trigger}, ${outcome}`;
 }
 
+function reportedPort(problem: string): string {
+  const match = /https?:\/\/[^\s/)]+(?:\/[^\s)]*)?/.exec(problem);
+  if (match) {
+    try {
+      return new URL(match[0]).port || (match[0].startsWith('https:') ? '443' : '80');
+    } catch {
+      // The fallback below is more useful than echoing malformed diagnostic text.
+    }
+  }
+  return process.env['DAZ_APP_PORT'] ?? '5173';
+}
+
+function printFreshStart(problem: string): void {
+  const port = reportedPort(problem);
+  heading('Fresh start');
+  info('Stop + start', './start-gizmo.sh stop && ./start-gizmo.sh');
+  info('Status', './start-gizmo.sh status');
+  info('Problem lines', './start-gizmo.sh logs --errors');
+  info('Full log', `./start-gizmo.sh logs -n 100`);
+  info('Debug', './start-gizmo.sh -debug');
+  info('Port owner', `lsof -nP -iTCP:${port} -sTCP:LISTEN`);
+  info('Targeted stop', 'kill <PID> (only after checking that PID is a stale service)');
+}
+
 /** The "Service" section shared by status, stop, restart and restart --service. */
 function printService(state: State, snap: Snapshot | null): void {
   heading('Service');
@@ -585,7 +610,8 @@ function diagnoseCmd(own: string[], viteArgs: string[]): number {
   warn(d.summary);
   info('Fix', d.hint);
   printLogLines('Log lines from the last start', d.lines);
-  info('Full log', `./start-gizmo.sh logs -n 100 ${dim(`(${logFile})`)}`);
+  info('Log file', `./start-gizmo.sh logs -n 100 ${dim(`(${logFile})`)}`);
+  printFreshStart(problem);
   return 0;
 }
 

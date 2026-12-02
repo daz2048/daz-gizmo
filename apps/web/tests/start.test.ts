@@ -64,7 +64,7 @@ port=5173
 while [[ $# -gt 0 ]]; do [[ "$1" == --port ]] && port="$2"; shift; done
 if [[ "\${MOCK_SERVE:-0}" == 1 ]]; then
   echo "  Local:   http://localhost:$port/"
-  exec "$REAL_NODE" -e 'require("node:http").createServer((q, s) => s.end(process.env.MOCK_PAGE ?? "<title>Julia Studyfox</title>")).listen(Number(process.argv[1]), "localhost")' "$port"
+  exec "$REAL_NODE" -e 'require("node:http").createServer((q, s) => s.end(process.env.MOCK_PAGE ?? "<meta data-julia-studyfox-app><title>Julia Studyfox</title>")).listen(Number(process.argv[1]), "localhost")' "$port"
 fi`,
   );
   executable('uname', 'if [[ "$1" == "-s" ]]; then echo "$MOCK_OS"; else echo test; fi');
@@ -178,10 +178,17 @@ describe('startup browser opening', { timeout: 30_000 }, () => {
     expect(debug.stderr).toContain('Service state  none');
   });
 
-  it('keeps help side-effect free', () => {
-    const { dir, result } = runStart(['-h']);
+  it('keeps compact and full help side-effect free', () => {
+    const { dir, result, again } = runStart(['-h']);
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('--no-open');
+    expect(result.stdout).toContain('stop && ./start-gizmo.sh');
+    const full = again(['-h', '--full']);
+    expect(full.status).toBe(0);
+    expect(full.stdout).toContain('lsof -nP -iTCP:');
+    expect(full.stdout).toContain('kill <PID>');
+    expect(full.stdout).toContain('kill -9 <PID>');
+    expect(full.stdout).toContain('command -v studyfox');
     expect(() => readFileSync(join(dir, 'npm-args'))).toThrow();
     expect(() => readFileSync(join(dir, 'open-args'))).toThrow();
     expect(existsSync(join(dir, '.zshrc'))).toBe(false);
@@ -309,11 +316,17 @@ describe('background service', { timeout: 60_000 }, () => {
       false,
     );
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain(`port ${port}: http://localhost:${port} answers, but not with`);
+    expect(result.stdout).toContain(
+      `port ${port}: http://localhost:${port} answers, but does not identify`,
+    );
     expect(result.stdout).not.toContain(`port ${port + 1}:`);
     expect(result.stdout).toContain('>>> Why it did not start');
-    expect(result.stdout).toContain('Vite runs but does not serve the app');
+    expect(result.stdout).toContain('The reported port answers, but not with this checkout');
     expect(result.stdout).toContain('>>> Log lines from the last start');
+    expect(result.stdout).toContain('>>> Fresh start');
+    expect(result.stdout).toContain('./start-gizmo.sh stop && ./start-gizmo.sh');
+    expect(result.stdout).toContain(`lsof -nP -iTCP:${port} -sTCP:LISTEN`);
+    expect(result.stdout).toContain('kill <PID>');
     expect(result.stderr).toContain('auto-recovery cannot fix this one');
     expect(() => readFileSync(join(dir, 'open-args'))).toThrow();
     expect(existsSync(join(dir, 'data/.run/service/service.json'))).toBe(false);

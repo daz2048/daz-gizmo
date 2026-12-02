@@ -1,6 +1,6 @@
 /** Explains a failed start from the service log, so the start script knows whether retrying can help. No node imports. */
 
-export type FailureKind = 'port' | 'deps' | 'not-app' | 'crash' | 'unknown';
+export type FailureKind = 'port' | 'deps' | 'not-app' | 'startup' | 'crash' | 'unknown';
 
 export interface Diagnosis {
   kind: FailureKind;
@@ -17,7 +17,9 @@ const PORT = /already in use|EADDRINUSE|Found another Vite dev process/i;
 const DEPS =
   /Cannot find (module|package)|ERR_MODULE_NOT_FOUND|vite: (command )?not found|command not found: vite|npm (ERR!|error) (missing|code E)/i;
 const CRASH = /crashed|uncaught exception|unhandled rejection/i;
-const NOT_APP = /answered HTTP \d+|not with the julia-studyfox page/;
+const NOT_APP = /answered HTTP \d+|does not identify as the julia-studyfox app/i;
+const NOT_READY =
+  /did not report its address|dev server is (starting|restarting|stopping)|timed out waiting for the dev server/i;
 const INTERESTING =
   /\b(ERROR|WARN)\b|error|ERR!|fail|cannot|not found|denied|EADDRINUSE|already in use|exception|✘/i;
 
@@ -77,11 +79,19 @@ export function diagnose(problem: string, log: string, viteArgs: string[]): Diag
       lines,
     };
   }
+  if (NOT_READY.test(problem)) {
+    return {
+      kind: 'startup',
+      summary: `Vite did not publish a usable app address before the start check ended (${problem}).`,
+      hint: 'Check for a pending restart or invalid Vite option in the log, then stop and start once more with -debug.',
+      lines,
+    };
+  }
   if (NOT_APP.test(problem)) {
     return {
       kind: 'not-app',
-      summary: `Vite runs but does not serve the app (${problem}).`,
-      hint: 'Check the Vite options and VITE_BASE; another project may answer on this port.',
+      summary: `The reported port answers, but not with this checkout's Studyfox page (${problem}).`,
+      hint: 'Inspect the port owner. If it is this checkout, check Vite options and VITE_BASE; otherwise stop that process before retrying.',
       lines,
     };
   }
@@ -96,7 +106,7 @@ export function diagnose(problem: string, log: string, viteArgs: string[]): Diag
   return {
     kind: 'unknown',
     summary: problem || 'The app did not start.',
-    hint: 'Read the lines below; ./start-gizmo.sh logs -n 100 shows more, -debug adds timings.',
+    hint: 'Use the Fresh start commands below; ./start-gizmo.sh -debug adds timings, state and the port owner.',
     lines,
   };
 }

@@ -550,7 +550,7 @@ export class Service {
       this.portBusyLine = line.trim();
     const local = tag === 'vite' ? /Local:\s+(https?:\/\/\S+)/.exec(line) : null;
     if (local?.[1]) this.appUrl = local[1].replace(/\/$/, '');
-    if (tag === 'vite' && !this.childReady && /Local:|ready in/.test(line)) {
+    if (local?.[1] && !this.childReady) {
       this.childReady = true;
       this.log.info(
         `dev server ready ${Math.round((Date.now() - this.childStartedAt) / 100) / 10}s after launch`,
