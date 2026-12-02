@@ -73,7 +73,7 @@
   },
   "looks": {
     "title": "Apparences",
-    "help": "Des palettes de couleurs et des mascottes pour Paramètres → Apparence. Une mascotte que vous utilisiez déjà reste à vous.",
+    "help": "Des palettes de couleurs, des mascottes et des parapluies pour Paramètres → Apparence. Une mascotte que vous utilisiez déjà reste à vous.",
     "mode": {
       "light": "Palette claire",
       "dark": "Palette sombre"
@@ -83,10 +83,12 @@
     "buy_many": "Acheter {{name}} pour {{count}} de gemmes",
     "buy_other": "Acheter {{name}} pour {{count}} gemmes",
     "mascot": "Mascotte",
+    "umbrella": "Parapluie",
     "groups": {
       "palettes": "Palettes",
       "mascots": "Mascottes",
-      "busyDay": "Mascottes « journée chargée »"
+      "busyDay": "Mascottes « journée chargée »",
+      "umbrellas": "Parapluies"
     }
   },
   "earn": {

@@ -3,7 +3,7 @@ import { useAppearance } from '../appearance/AppearanceContext.tsx';
 import { useWeather } from '../weather/WeatherContext.tsx';
 import { applySky, clearSky } from './applySky.ts';
 import { prefersReducedMotion } from './motion.ts';
-import { clockPeriods, computeSky, fixedSky, isClockDay } from './sky.ts';
+import { clockPeriods, computeSky, fixedSky, isClockDay, sceneShown } from './sky.ts';
 import './scenery.css';
 
 function useHidden(): boolean {
@@ -23,7 +23,7 @@ export default function Scenery({ studying }: { studying: boolean }) {
   const { calmWhileStudying } = appearance;
   // With fresh live weather the scene and sky follow it; otherwise they are the ones picked by hand.
   const { weather } = useWeather();
-  const scene = weather ? weather.scene : appearance.scene;
+  const scene = sceneShown(weather?.scene, appearance.scene);
   const time = weather ? 'live' : appearance.time;
   const animated = appearance.animations ?? !prefersReducedMotion();
   const paused = hidden || (studying && calmWhileStudying);

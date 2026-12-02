@@ -75,6 +75,31 @@ test('a chosen built-in mascot shows on the home page and survives a reload', as
   ).toBeGreaterThan(0);
 });
 
+test('the mascot opens its umbrella while the scenery rains, on Home and Profile, unless it is put away', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'Rain (with a frog)' }).check({ force: true });
+  for (const path of ['/', '/profile']) {
+    await page.goto(path);
+    await expect(page.getByTestId('mascot-umbrella')).toBeVisible();
+    await expect(page.getByTestId('mascot-umbrella')).toHaveAttribute('data-umbrella', 'classic');
+  }
+
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'No umbrella' }).check({ force: true });
+  await page.goto('/');
+  await expect(page.getByTestId('mascot')).toBeVisible();
+  await expect(page.getByTestId('mascot-umbrella')).toHaveCount(0);
+
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'Classic' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Clear', exact: true }).check({ force: true });
+  await page.goto('/');
+  await expect(page.getByTestId('mascot')).toBeVisible();
+  await expect(page.getByTestId('mascot-umbrella')).toHaveCount(0);
+});
+
 test('an uploaded mascot is used, an oversize animation is refused, and a backup brings it back', async ({
   page,
 }) => {

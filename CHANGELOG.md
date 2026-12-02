@@ -3,6 +3,16 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.38.0 — Rain umbrellas for your mascot
+
+_2026-12-02 · PR #38_
+
+- When it rains, your mascot on Home and Profile opens an umbrella. With the Scenery background it appears while the scene shows rain or a
+  storm; with a plain or gradient background it appears when live weather says it is raining, and then brings its own little cloud that
+  drips onto it.
+- Pick the umbrella in Settings → Appearance, or choose "No umbrella". The Classic umbrella is free and matches your palette; Polka dot,
+  Sunshine and Pond (300 gems) and Rainbow and Starry night (500 gems) are in the Gems shop, and can come out of a mystery chest.
+
 ## 0.37.0 — Deploys on every merge, within GitHub's free minutes
 
 _2026-12-01 · PR #36_

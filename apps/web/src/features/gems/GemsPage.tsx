@@ -9,6 +9,7 @@ import { useToast } from '../../components/Toast.tsx';
 import { findPalette } from '../appearance/palettes.ts';
 import { findBuiltin, mascotAspect } from '../mascots/builtin.ts';
 import { MascotView } from '../mascots/Mascot.tsx';
+import { UmbrellaArt } from '../mascots/MascotUmbrella.tsx';
 import { COSMETICS, findCosmetic, type Cosmetic } from './cosmetics.ts';
 import type { QuestStatus } from './earn.ts';
 import { useGemsEnabled, useWallet } from './hooks.ts';
@@ -43,13 +44,15 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-/** The name a look is shown by: a palette's translated name, or a built-in mascot's own name. */
+/** The name a look is shown by: a palette's or umbrella's translated name, or a built-in mascot's own name. */
 function useCosmeticName() {
   const { t: ts } = useTranslation('settings');
   return (cosmetic: Cosmetic) =>
     cosmetic.kind === 'palette'
       ? ts(`palette.names.${cosmetic.palette}`)
-      : (findBuiltin(cosmetic.mascot)?.name ?? cosmetic.id);
+      : cosmetic.kind === 'umbrella'
+        ? ts(`umbrella.names.${cosmetic.umbrella}`)
+        : (findBuiltin(cosmetic.mascot)?.name ?? cosmetic.id);
 }
 
 function Price({ value }: { value: number }) {
@@ -146,17 +149,19 @@ function PowerUpCard({
   );
 }
 
-type LookGroup = 'palettes' | 'mascots' | 'busyDay';
+type LookGroup = 'palettes' | 'mascots' | 'busyDay' | 'umbrellas';
 
 const lookGroup = (c: Cosmetic): LookGroup =>
   c.kind === 'palette'
     ? 'palettes'
-    : findBuiltin(c.mascot)?.category === 'busy-day'
-      ? 'busyDay'
-      : 'mascots';
+    : c.kind === 'umbrella'
+      ? 'umbrellas'
+      : findBuiltin(c.mascot)?.category === 'busy-day'
+        ? 'busyDay'
+        : 'mascots';
 
 /** The shop's looks, in sections so a long list stays easy to scan. */
-const LOOK_GROUPS = (['palettes', 'mascots', 'busyDay'] as const)
+const LOOK_GROUPS = (['palettes', 'mascots', 'busyDay', 'umbrellas'] as const)
   .map((key) => ({ key, cosmetics: COSMETICS.filter((c) => lookGroup(c) === key) }))
   .filter((group) => group.cosmetics.length > 0);
 
@@ -171,6 +176,9 @@ function LookPreview({ cosmetic }: { cosmetic: Cosmetic }) {
         <MascotView choice={cosmetic.mascot} size={48} float={false} />
       </span>
     );
+  }
+  if (cosmetic.kind === 'umbrella') {
+    return <UmbrellaArt umbrella={cosmetic.umbrella} className="block h-12 w-auto shrink-0" />;
   }
   const [page, surface, accent] = findPalette(cosmetic.palette).swatch;
   return (
@@ -216,7 +224,9 @@ function LookCard({
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {cosmetic.kind === 'palette'
             ? t(`looks.mode.${findPalette(cosmetic.palette).mode}`)
-            : t('looks.mascot')}
+            : cosmetic.kind === 'umbrella'
+              ? t('looks.umbrella')
+              : t('looks.mascot')}
         </p>
       </div>
       {owned ? (

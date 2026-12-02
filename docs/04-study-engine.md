@@ -119,15 +119,21 @@ is in `features/gems/`; prices and earning rules are in `rules.ts`, cosmetic pri
   history never pays out.
 - **Earning.** One gem for each right first try per card per local day, except flashcards and answers after a hint. Daily streak-tier
   bonuses and automatically credited daily, weekly and streak quests are derived from review history.
-- **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and looks, grouped as palettes, mascots and busy-day mascots:
-  four palettes and 13 built-in mascots (Rocket bunny, Sparkle cloud, Dancing cactus, Midnight shiba, Professor fox and Beanie penguin for
-  400; the Christmas penguin, Easter chick and Halloween ghost for 600; the busy-day Penguin, Round fox, Round penguin and Red fox for 800).
-  The other 14 mascots, including the default Studyfox's day, stay free. The list lives in `COSMETICS` (`features/gems/cosmetics.ts`).
+- **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and looks, grouped as palettes, mascots, busy-day mascots and
+  umbrellas: four palettes, 13 built-in mascots (Rocket bunny, Sparkle cloud, Dancing cactus, Midnight shiba, Professor fox and Beanie penguin for
+  400; the Christmas penguin, Easter chick and Halloween ghost for 600; the busy-day Penguin, Round fox, Round penguin and Red fox for 800)
+  and five rain umbrellas (Polka dot, Sunshine and Pond for 300; Rainbow and Starry night for 500).
+  The other 14 mascots, including the default Studyfox's day, and the Classic umbrella stay free. The list lives in `COSMETICS`
+  (`features/gems/cosmetics.ts`).
+- **Rain umbrellas.** When it rains the Home and Profile mascot holds the umbrella chosen in Settings → Appearance (or none). With the
+  Scenery background it opens while that scene is rain or a storm, picked by hand or from live weather. With another background it opens
+  only when live weather says rain or a storm, and then brings its own small cloud that drips onto it, since the background shows no rain.
+  The choice is a device preference in `appearance` (`localStorage`), like the palette, never in a backup (`features/mascots/umbrellas.ts`).
   Purchases check balance and write the ledger in one transaction. Chest results use `crypto.getRandomValues` and are stored, including
   the result, in the ledger; a chest can also give a look you do not own yet.
 - **Locked looks already in use.** The first time mascot locks apply on a device, a locked mascot that is already chosen is granted for free
-  (a zero-gem `grant`), so nobody loses it. After that, a locked palette or mascot that is not owned (say, from an older backup) falls back to
-  the default (`CosmeticGuard`, `settleLockedMascot`).
+  (a zero-gem `grant`), so nobody loses it. After that, a locked palette, mascot or umbrella that is not owned (say, from an older backup)
+  falls back to the default (`CosmeticGuard`, `settleLockedMascot`).
 - **Developer gems.** For testing, typing `studyfoxdev` on the Gems page (or tapping the balance seven times within three seconds) opens a
   Developer panel that adds 100, 1,000 or 10,000 gems. Each is a `grant` with item `dev-grant`, so it is visible in the ledger and backups.
   It works in every build: gems exist only on the device, so it can only change your own balance.
@@ -135,4 +141,4 @@ is in `features/gems/`; prices and earning rules are in `rules.ts`, cosmetic pri
   day from the streak dialog. Protected days count like reviews but do not earn review tiers.
 - **Hints.** The study Hint button reveals a progressive clue for supported question types. It never gives away the full answer, does not
   change scheduling, and marks the review so it earns no gem. Flashcards and true/false questions have no hints.
-- **Off switch.** Settings → Study hides the chip, shop, hints and locked palettes and mascots. Earnings continue and freezes still apply.
+- **Off switch.** Settings → Study hides the chip, shop, hints and locked palettes, mascots and umbrellas. Earnings continue and freezes still apply.

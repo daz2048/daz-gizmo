@@ -1,8 +1,15 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { parseBundle } from '@julia-studyfox/core';
+import { APPEARANCE_KEY } from '../src/features/appearance/appearance.ts';
+import { CosmeticGuard } from '../src/features/gems/CosmeticGuard.tsx';
+import { buyCosmetic, ensureGemSeed } from '../src/features/gems/wallet.ts';
+import { UmbrellaPicker } from '../src/features/mascots/UmbrellaPicker.tsx';
+import { parseForecast } from '../src/features/weather/openMeteo.ts';
+import { placeKey, type Place } from '../src/features/weather/place.ts';
+import { writeWeatherStore } from '../src/features/weather/weatherStore.ts';
 import { withContentHash } from '../src/db/repositories/cards.ts';
 import { getSetting, SETTING_KEYS } from '../src/db/repositories/settings.ts';
 import { buildBackupBundle, serializeBundle } from '../src/features/importExport/backup.ts';
@@ -422,5 +429,97 @@ describe('mascot picker', () => {
       qty: 1,
     });
     expect(await screen.findByRole('radio', { name: 'Rocket bunny' })).toBeTruthy();
+  });
+});
+
+describe('rain umbrella', () => {
+  afterEach(() => localStorage.clear());
+
+  const look = (settings: Record<string, unknown>) =>
+    localStorage.setItem(
+      APPEARANCE_KEY,
+      JSON.stringify({ version: 2, liveWeather: false, ...settings }),
+    );
+  /** Fresh live weather for a place, already cached, so nothing is fetched. */
+  const liveWeather = (code: number) => {
+    const place: Place = { name: 'Warsaw', latitude: 52.23, longitude: 21.01, source: 'chosen' };
+    const at = Date.now() / 1000;
+    const weather = parseForecast(
+      {
+        current: { time: at - 600, weather_code: code, is_day: 1, temperature_2m: 12 },
+        daily: { sunrise: [at - 6 * 3600], sunset: [at + 6 * 3600] },
+        hourly: { time: [at - 1800], precipitation_probability: [70] },
+      },
+      Date.now(),
+    );
+    writeWeatherStore(localStorage, {
+      version: 1,
+      place,
+      cache: { placeKey: placeKey(place), weather, fetchedAt: Date.now() },
+    });
+  };
+  const umbrellaOf = async (settings: Record<string, unknown>) => {
+    look(settings);
+    const { unmount } = renderWithApp(<Mascot size={100} />);
+    const mascot = screen.getByTestId('mascot');
+    await waitFor(() => expect(mascot.dataset['mascot']).toBe(DEFAULT_MASCOT_ID));
+    const umbrella = screen.queryByTestId('mascot-umbrella');
+    const found = umbrella && {
+      umbrella: umbrella.dataset['umbrella'],
+      shelter: umbrella.dataset['shelter'],
+      cloud: umbrella.querySelector('[data-testid="umbrella-cloud"]') !== null,
+      room: mascot.style.marginTop !== '',
+    };
+    unmount();
+    return found;
+  };
+
+  it('opens over the mascot while the scenery shows rain or a storm, unless put away', async () => {
+    const shown = { umbrella: 'classic', shelter: 'scenery', cloud: false, room: true };
+    expect(await umbrellaOf({ background: 'scenery', scene: 'rain' })).toEqual(shown);
+    expect(await umbrellaOf({ background: 'scenery', scene: 'storm' })).toEqual(shown);
+    expect(await umbrellaOf({ background: 'scenery', scene: 'clear' })).toBeNull();
+    expect(await umbrellaOf({ background: 'scenery', scene: 'rain', umbrella: 'none' })).toBeNull();
+    // A hand-picked rainy scene does not count once the background shows no sky.
+    expect(await umbrellaOf({ background: 'plain', scene: 'rain' })).toBeNull();
+  });
+
+  it('brings its own little rain cloud when live weather says rain but the background shows none', async () => {
+    liveWeather(61);
+    expect(await umbrellaOf({ background: 'plain', liveWeather: true })).toEqual({
+      umbrella: 'classic',
+      shelter: 'cloud',
+      cloud: true,
+      room: true,
+    });
+    // With the Scenery background the rain is already on screen, so the umbrella is enough.
+    expect(await umbrellaOf({ background: 'scenery', liveWeather: true })).toMatchObject({
+      shelter: 'scenery',
+      cloud: false,
+    });
+    liveWeather(0);
+    expect(await umbrellaOf({ background: 'plain', liveWeather: true })).toBeNull();
+  });
+
+  it('can be chosen or put away, sells the others for gems, and falls back when one is not owned', async () => {
+    look({ umbrella: 'rainbow' });
+    const { db } = renderWithApp(
+      <>
+        <CosmeticGuard />
+        <UmbrellaPicker />
+      </>,
+    );
+    const stored = () => JSON.parse(localStorage.getItem(APPEARANCE_KEY) ?? '{}') as object;
+    await waitFor(() => expect(stored()).toMatchObject({ umbrella: 'classic' }));
+    expect(await screen.findByTestId('umbrella-locked-polka-dot')).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Classic' }).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'No umbrella' }));
+    expect(stored()).toMatchObject({ umbrella: 'none' });
+
+    await ensureGemSeed(db, NOW);
+    expect(await buyCosmetic(db, 'umbrella:polka-dot', NOW)).toBe('ok');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Polka dot' }));
+    expect(stored()).toMatchObject({ umbrella: 'polka-dot' });
+    expect(screen.queryByTestId('umbrella-locked-polka-dot')).toBeNull();
   });
 });

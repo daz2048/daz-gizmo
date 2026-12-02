@@ -66,6 +66,23 @@
       "stillTooLarge": "Nawet po zmniejszeniu ten obraz przekracza {{limit}}."
     }
   },
+  "umbrella": {
+    "legend": "Parasol",
+    "help": "Twoja maskotka otwiera parasol, gdy pada: gdy tło pokazuje deszcz lub burzę albo, przy tle bez pogody, gdy pogoda na żywo podaje deszcz (wtedy parasol przynosi własną małą chmurkę).",
+    "names": {
+      "classic": "Klasyczny",
+      "polka-dot": "W kropki",
+      "sunshine": "Słoneczny",
+      "pond": "Staw",
+      "rainbow": "Tęczowy",
+      "starry-night": "Gwiaździsta noc",
+      "none": "Bez parasola"
+    },
+    "locked_one": "{{name}}: zablokowany, odblokuj za {{count}} klejnot",
+    "locked_few": "{{name}}: zablokowany, odblokuj za {{count}} klejnoty",
+    "locked_many": "{{name}}: zablokowany, odblokuj za {{count}} klejnotów",
+    "locked_other": "{{name}}: zablokowany, odblokuj za {{count}} klejnotu"
+  },
   "storage": {
     "title": "Pamięć",
     "checking": "Sprawdzanie…",

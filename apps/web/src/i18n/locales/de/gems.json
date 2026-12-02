@@ -63,7 +63,7 @@
   },
   "looks": {
     "title": "Farbwelten",
-    "help": "Farbpaletten und Maskottchen für Einstellungen → Darstellung. Ein Maskottchen, das du schon benutzt hast, bleibt deins.",
+    "help": "Farbpaletten, Maskottchen und Regenschirme für Einstellungen → Darstellung. Ein Maskottchen, das du schon benutzt hast, bleibt deins.",
     "mode": {
       "light": "Helle Palette",
       "dark": "Dunkle Palette"
@@ -72,10 +72,12 @@
     "buy_one": "{{name}} für {{count}} Edelstein kaufen",
     "buy_other": "{{name}} für {{count}} Edelsteine kaufen",
     "mascot": "Maskottchen",
+    "umbrella": "Regenschirm",
     "groups": {
       "palettes": "Farbpaletten",
       "mascots": "Maskottchen",
-      "busyDay": "Maskottchen für einen vollen Tag"
+      "busyDay": "Maskottchen für einen vollen Tag",
+      "umbrellas": "Regenschirme"
     }
   },
   "earn": {

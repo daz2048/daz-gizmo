@@ -63,7 +63,7 @@
   },
   "looks": {
     "title": "Looks",
-    "help": "Colour palettes and mascots for Settings → Appearance. A mascot you were already using stays yours.",
+    "help": "Colour palettes, mascots and rain umbrellas for Settings → Appearance. A mascot you were already using stays yours.",
     "mode": {
       "light": "Light palette",
       "dark": "Dark palette"
@@ -72,10 +72,12 @@
     "buy_one": "Buy {{name}} for {{count}} gem",
     "buy_other": "Buy {{name}} for {{count}} gems",
     "mascot": "Mascot",
+    "umbrella": "Umbrella",
     "groups": {
       "palettes": "Palettes",
       "mascots": "Mascots",
-      "busyDay": "Busy-day mascots"
+      "busyDay": "Busy-day mascots",
+      "umbrellas": "Umbrellas"
     }
   },
   "earn": {

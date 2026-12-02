@@ -61,6 +61,21 @@
       "stillTooLarge": "Even after resizing, this image is over {{limit}}."
     }
   },
+  "umbrella": {
+    "legend": "Umbrella",
+    "help": "Your mascot opens its umbrella when it rains: when the background shows rain or a storm, or, with a background without weather, when live weather says it is raining (the umbrella then brings its own little cloud).",
+    "names": {
+      "classic": "Classic",
+      "polka-dot": "Polka dot",
+      "sunshine": "Sunshine",
+      "pond": "Pond",
+      "rainbow": "Rainbow",
+      "starry-night": "Starry night",
+      "none": "No umbrella"
+    },
+    "locked_one": "{{name}}: locked, unlock for {{count}} gem",
+    "locked_other": "{{name}}: locked, unlock for {{count}} gems"
+  },
   "storage": {
     "title": "Storage",
     "checking": "Checking…",

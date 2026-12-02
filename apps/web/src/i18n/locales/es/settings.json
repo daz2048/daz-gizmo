@@ -63,6 +63,22 @@
       "stillTooLarge": "Incluso después de redimensionarla, esta imagen pesa más de {{limit}}."
     }
   },
+  "umbrella": {
+    "legend": "Paraguas",
+    "help": "Tu mascota abre su paraguas cuando llueve: cuando el fondo muestra lluvia o tormenta o, con un fondo sin tiempo, cuando el tiempo en directo indica lluvia (entonces el paraguas trae su propia nubecita).",
+    "names": {
+      "classic": "Clásico",
+      "polka-dot": "De lunares",
+      "sunshine": "Sol",
+      "pond": "Estanque",
+      "rainbow": "Arcoíris",
+      "starry-night": "Noche estrellada",
+      "none": "Sin paraguas"
+    },
+    "locked_one": "{{name}}: bloqueado, desbloquéalo por {{count}} gema",
+    "locked_many": "{{name}}: bloqueado, desbloquéalo por {{count}} de gemas",
+    "locked_other": "{{name}}: bloqueado, desbloquéalo por {{count}} gemas"
+  },
   "storage": {
     "title": "Almacenamiento",
     "checking": "Comprobando…",

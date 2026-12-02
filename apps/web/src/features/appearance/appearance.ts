@@ -1,3 +1,4 @@
+import { DEFAULT_UMBRELLA, UMBRELLA_CHOICES, type UmbrellaChoice } from '../mascots/umbrellas.ts';
 import { SCENES, TIMES_OF_DAY, type SceneId, type TimeOfDay } from '../scenery/sky.ts';
 import type { ResolvedTheme } from '../theme/theme.ts';
 import { WEATHER_KEY } from '../weather/weatherStore.ts';
@@ -33,6 +34,8 @@ export interface Appearance {
   calmWhileStudying: boolean;
   /** Show the weather where the person is (ADR 0008). On by default, and the only thing that makes network requests. */
   liveWeather: boolean;
+  /** The umbrella the mascot holds when it rains; some cost gems (`features/gems/cosmetics.ts`). */
+  umbrella: UmbrellaChoice;
 }
 
 export const APPEARANCE_KEY = 'julia-studyfox.appearance';
@@ -46,6 +49,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   time: 'live',
   calmWhileStudying: true,
   liveWeather: true,
+  umbrella: DEFAULT_UMBRELLA,
 };
 
 const paletteOf = (value: unknown, mode: ResolvedTheme, fallback: PaletteId): PaletteId => {
@@ -88,6 +92,7 @@ export function parseAppearance(raw: unknown, rememberedPlace = false): Appearan
         ? value['calmWhileStudying']
         : DEFAULT_APPEARANCE.calmWhileStudying,
     liveWeather: liveWeatherOf(value, rememberedPlace),
+    umbrella: UMBRELLA_CHOICES.find((u) => u === value['umbrella']) ?? DEFAULT_APPEARANCE.umbrella,
   };
 }
 

@@ -9,6 +9,9 @@ export const SCENES: readonly SceneId[] = [
   'storm',
 ];
 
+/** With fresh live weather the scene follows it; otherwise it is the one picked by hand. */
+export const sceneShown = (live: SceneId | undefined, chosen: SceneId): SceneId => live ?? chosen;
+
 export type SkyStage = 'dawn' | 'day' | 'sunset' | 'dusk' | 'night';
 /** A time of day picked by hand; "live" follows the clock (and, with live weather, the sun at the chosen place). */
 export type TimeOfDay = 'live' | 'day' | 'dusk' | 'night' | 'dawn';

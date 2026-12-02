@@ -83,7 +83,7 @@
   },
   "looks": {
     "title": "Wygląd",
-    "help": "Palety kolorów i maskotki do Ustawienia → Wygląd. Maskotka, której już używasz, pozostaje Twoja.",
+    "help": "Palety kolorów, maskotki i parasole do Ustawienia → Wygląd. Maskotka, której już używasz, pozostaje Twoja.",
     "mode": {
       "light": "Jasna paleta",
       "dark": "Ciemna paleta"
@@ -94,10 +94,12 @@
     "buy_many": "Kup {{name}} za {{count}} klejnotów",
     "buy_other": "Kup {{name}} za {{count}} klejnotu",
     "mascot": "Maskotka",
+    "umbrella": "Parasol",
     "groups": {
       "palettes": "Palety",
       "mascots": "Maskotki",
-      "busyDay": "Maskotki na pracowity dzień"
+      "busyDay": "Maskotki na pracowity dzień",
+      "umbrellas": "Parasole"
     }
   },
   "earn": {

@@ -27,6 +27,7 @@ import { ImportDialog } from '../importExport/ImportDialog.tsx';
 import { ImportFlow } from '../importExport/ImportFlow.tsx';
 import { IMPORT_ACCEPT } from '../importExport/sniffImportFile.ts';
 import { MascotPicker } from '../mascots/MascotPicker.tsx';
+import { UmbrellaPicker } from '../mascots/UmbrellaPicker.tsx';
 import { LanguagePicker } from '../language/LanguagePicker.tsx';
 import { APP_NAME } from '../../lib/project.ts';
 import {
@@ -95,6 +96,7 @@ function AppearanceSection() {
       <p className="text-sm text-slate-600 dark:text-slate-400">{t('appearance.deviceOnly')}</p>
       <LanguagePicker />
       <MascotPicker />
+      <UmbrellaPicker />
     </Section>
   );
 }

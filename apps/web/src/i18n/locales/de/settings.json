@@ -60,6 +60,21 @@
       "stillTooLarge": "Selbst nach dem Verkleinern ist dieses Bild größer als {{limit}}."
     }
   },
+  "umbrella": {
+    "legend": "Regenschirm",
+    "help": "Dein Maskottchen spannt seinen Schirm auf, wenn es regnet: wenn der Hintergrund Regen oder Gewitter zeigt oder, bei einem Hintergrund ohne Wetter, wenn das Live-Wetter Regen meldet (dann bringt der Schirm seine eigene kleine Wolke mit).",
+    "names": {
+      "classic": "Klassisch",
+      "polka-dot": "Gepunktet",
+      "sunshine": "Sonnenschein",
+      "pond": "Teich",
+      "rainbow": "Regenbogen",
+      "starry-night": "Sternennacht",
+      "none": "Kein Schirm"
+    },
+    "locked_one": "{{name}}: gesperrt, für {{count}} Edelstein freischalten",
+    "locked_other": "{{name}}: gesperrt, für {{count}} Edelsteine freischalten"
+  },
   "storage": {
     "title": "Speicher",
     "checking": "Wird geprüft…",

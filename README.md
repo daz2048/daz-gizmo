@@ -12,7 +12,7 @@ artwork (the fox, the icons) is original.
 - Browser-only by default: React + IndexedDB, **no server, no accounts, no sync**. An opt-in Social feature (friends, leagues, groups, shared decks, on Supabase) is planned and not built: [ADR 0010](docs/adr/0010-optional-social-supabase.md), [B25](backlog/to-do/B25-social.md).
 - Light by default, with dark and "match my device" themes (Settings, or the button in the top bar), four colour palettes for each, and an
   animated **scenery** background by default (sun, stars, rain with a hopping frog, snow, fog, storm) that can be held still or replaced by a plain
-  or soft-gradient one.
+  or soft-gradient one. When it rains, the mascot holds an umbrella (more can be bought with gems).
 - **Live weather**, on by default: the scenery follows the weather at a rough place (found once from your IP address, or a city you type) and Home
   shows a small weather icon with the place, temperature and chance of rain. Turn it off in Settings → Appearance. This is the only feature that
   uses the internet; see [ADR 0008](docs/adr/0008-optional-weather-requests.md).

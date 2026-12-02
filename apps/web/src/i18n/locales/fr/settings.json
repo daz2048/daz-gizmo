@@ -63,6 +63,22 @@
       "stillTooLarge": "Même après redimensionnement, cette image dépasse {{limit}}."
     }
   },
+  "umbrella": {
+    "legend": "Parapluie",
+    "help": "Votre mascotte ouvre son parapluie quand il pleut : quand le fond montre de la pluie ou un orage, ou, avec un fond sans météo, quand la météo en direct annonce de la pluie (le parapluie apporte alors son propre petit nuage).",
+    "names": {
+      "classic": "Classique",
+      "polka-dot": "À pois",
+      "sunshine": "Soleil",
+      "pond": "Mare",
+      "rainbow": "Arc-en-ciel",
+      "starry-night": "Nuit étoilée",
+      "none": "Pas de parapluie"
+    },
+    "locked_one": "{{name}} : verrouillé, à débloquer pour {{count}} gemme",
+    "locked_many": "{{name}} : verrouillé, à débloquer pour {{count}} de gemmes",
+    "locked_other": "{{name}} : verrouillé, à débloquer pour {{count}} gemmes"
+  },
   "storage": {
     "title": "Stockage",
     "checking": "Vérification…",
